@@ -2,6 +2,14 @@
 
 [SDK 1.0.0](https://github.com/moi-meta/moi/releases/tag/v1.0.0) starts the 1.x compatibility commitment. See the [API inventory](docs/api-stability.md), [upgrade instructions](docs/sdk-upgrades.md), [validation evidence](docs/testing.md#stable-release-coverage) and [release notes](CHANGELOG.md). Unchecked items are planned work.
 
+## moi 2.1
+
+### 2.1.0 · Linux development environments
+
+- [x] Document manual source builds for all desktop hosts. Supply a locked Nix flake and a Guix manifest for [Linux x64](docs/linux.md#nix-and-guix).
+- [x] Discover the shell, compiler, host libraries and SDL backends from the active environment. Keep Ubuntu installations with only the OpenSSL 3 runtime working.
+- [x] [Verify both package stores](https://github.com/moi-meta/moi/actions/runs/51283281759) with extracted release apps, native loaders, X11 rendering and font measurements on Linux runners. Full distribution desktops and Android cross-builds in these shells remain untested.
+
 ## moi 2.0
 
 Keep [1.1.0](https://github.com/moi-meta/moi/releases/tag/v1.1.0) available for existing applications and source conversions. The 2.0 line makes a one-time exception to the 1.x deprecation waiting period. The current examples and packages already use the replacement APIs. Preserve immutable release records, app data, native plugin ABI 2 and operating system fallbacks.

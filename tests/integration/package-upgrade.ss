@@ -60,7 +60,7 @@
       (for-each (lambda (k) (expect (json:stringify (ref entry k)) => (json:stringify (ref pin k))))
                 '("version" "sha256" "source" "targets" "requires" "sdk"))
       (for-each (lambda (v) (expect (in-sdk-range? range v)))
-                '("2.0.0-beta.1" "2.0.0-beta.1+local" "2.0.0-rc.1" "2.0.0"))
+                (list "2.0.0-beta.1" "2.0.0-beta.1+local" "2.0.0-rc.1" "2.0.0" (sdk-version root)))
       (for-each (lambda (v) (expect (not (in-sdk-range? range v))))
                 '("1.1.0" "2.0.0-alpha.1" "2.0.0-beta.2" "2.0.0-rc.2" "3.0.0"))))
   next)

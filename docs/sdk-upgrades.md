@@ -1,14 +1,20 @@
 # Upgrade moi
 
+## Moving to 2.1
+
+**2.1.0 is the stable SDK.** Install it and change a project’s `.moi-version` to `2.1.0` if it is pinned. Projects using 2.0.0 can keep their package versions, lock files and editor clients. The [2.0 API contract](api-stability.md) and native plugin ABI 2 are unchanged.
+
+For Nix or Guix, follow the [Linux development shell guide](linux.md#nix-and-guix). Start with a separate toolchain directory when changing package stores. Existing projects on other platforms need no source changes.
+
 ## Moving to 2.0
 
-**2.0.0 is the stable SDK.** Projects on beta.1 or RC1 can keep their [24 package versions](#package-migration-table). For a 1.x application, keep the 1.1 SDK and its package pins together until you can migrate the whole project.
+Projects on beta.1 or RC1 can keep their [24 package versions](#package-migration-table). For a 1.x application, keep the 1.1 SDK and its package pins together until you can migrate the whole project.
 
 For an SDK source checkout that still has CMake output from the retired top-level native directory, review `moi clean --dry-run` and clean the affected desktop target with `moi clean --target windows` (substitute `linux` or `macos` as appropriate) before rebuilding. See [cleanup scope](projects.md#clean-build-outputs). Fresh installs need no cleanup.
 
 1. Save your sources, package pins and Android locks. If Charts or Markdown shares a graph with other packages, remove those preview pins using `moi remove NAME` with the old SDK first. Batch updates skip previews and reject mixed SDK ranges. Pin any projects staying on 1.1.0 before running the [installer](../README.md#installation). Clear any prerelease override in `MOI_VERSION`.
-2. If you have a global `MOI_REGISTRY` override, unset it for this project or [select the SDK 2 catalog](libraries.md#sdk-ranges). Run `upgrade --dry-run --project . --target windows` with the installed 2.0 executable, for example `& "$HOME/.moi/sdk/moi/2.0.0/moi.cmd" upgrade --dry-run --project . --target windows` in PowerShell. On Unix use the corresponding `moi` launcher and target. Review the indirect pins for Playback and Spectrum.
-3. Put `2.0.0` in [`.moi-version`](projects.md#pin-a-project-to-an-sdk), confirm with `moi docs` and apply the source changes below. Use `moi update` for shared packages and `moi update --flavor NAME --target arm64-v8a` for each Android flavor. Restore removed previews with `moi add moi-charts@0.1.0-preview.5` or `moi add moi-markdown@0.1.0-preview.6`, preserving flavor and `--dev` flags. For a single existing preview pin use `moi update NAME@VERSION`.
+2. If you have a global `MOI_REGISTRY` override, unset it for this project or [select the SDK 2 catalog](libraries.md#sdk-ranges). Run `upgrade --dry-run --project . --target windows` with the installed 2.1 executable, for example `& "$HOME/.moi/sdk/moi/2.1.0/moi.cmd" upgrade --dry-run --project . --target windows` in PowerShell. On Unix use the corresponding `moi` launcher and target. Review the indirect pins for Playback and Spectrum.
+3. Put `2.1.0` in [`.moi-version`](projects.md#pin-a-project-to-an-sdk), confirm with `moi docs` and apply the source changes below. Use `moi update` for shared packages and `moi update --flavor NAME --target arm64-v8a` for each Android flavor. Restore removed previews with `moi add moi-charts@0.1.0-preview.5` or `moi add moi-markdown@0.1.0-preview.6`, preserving flavor and `--dev` flags. For a single existing preview pin use `moi update NAME@VERSION`.
 4. Review the pins, run `moi deps .`, restart the editor server, then run `moi check .` and `moi test .`. Repeat restore with `--offline` for each target. Review Android lock changes before shipping. To roll back, restore the saved files and prior SDK pin together.
 
 | Old spelling or behavior | Migration |

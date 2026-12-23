@@ -1,5 +1,12 @@
 # Release notes
 
+## 2.1.0 · Nix and Guix desktop development
+
+- Build Linux x64 apps in a pinned Nix development shell or a Guix manifest environment. Follow the [source build guide](https://github.com/moi-meta/moi/blob/v2.1.0/README.md#build-from-source) for Linux, Windows and macOS.
+- Unix launchers find `sh` on `PATH`. The Linux bootstrap supports GCC without a `cc` alias and discovers OpenSSL and zlib through the active toolchain. SDL can locate dynamically loaded display and audio libraries in the package store.
+- [Release tests](https://github.com/moi-meta/moi/actions/runs/51283281759) compiled and launched extracted apps in both shells on Ubuntu runners. See [Linux distribution requirements](https://github.com/moi-meta/moi/blob/v2.1.0/docs/linux.md#nix-and-guix) before moving binaries between machines.
+- Projects on 2.0.0 can keep their package pins, native plugin ABI 2 and editor clients. Browse the [2.1.0 API reference](https://moi-meta.github.io/moi/v2.1.0/).
+
 ## 2.0.0 · Stable SDK
 
 - **Breaking changes for 1.x applications.** Follow the [migration guide](https://github.com/moi-meta/moi/blob/v2.0.0/docs/sdk-upgrades.md#moving-to-20) for retired imports, declarations, project settings and package versions. The 42-library contract and plugin ABI 2 match RC1.
