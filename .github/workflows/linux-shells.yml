@@ -30,9 +30,7 @@ jobs:
       - name: Test the Nix shell
         if: matrix.shell == 'Nix'
         run: |
-          nix flake lock
-          cat flake.lock
-          xvfb-run -a nix develop --command ./moi test --suite linux-shell
+          xvfb-run -a nix develop --no-update-lock-file --command env MOI_TEST_STORE=/nix/store/ ./moi test --suite linux-shell
       - name: Start Guix on the disposable runner
         if: matrix.shell == 'Guix'
         run: |
@@ -52,4 +50,4 @@ jobs:
       - name: Test the Guix shell
         if: matrix.shell == 'Guix'
         run: |
-          xvfb-run -a guix shell --pure --preserve='^(DISPLAY|XAUTHORITY|CMAKE_BUILD_PARALLEL_LEVEL|SDL_VIDEO_DRIVER)$' -m manifest.scm -- ./moi test --suite linux-shell
+          xvfb-run -a guix shell --pure --preserve='^(DISPLAY|XAUTHORITY|CMAKE_BUILD_PARALLEL_LEVEL|SDL_VIDEO_DRIVER)$' -m manifest.scm -- env MOI_TEST_STORE=/gnu/store/ ./moi test --suite linux-shell

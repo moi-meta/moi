@@ -6,7 +6,7 @@ install_moi() (
         Linux-x86_64|Darwin-arm64|Darwin-x86_64) ;;
         *) echo "Use Linux x64, macOS x64 or macOS arm64." >&2; exit 1 ;;
     esac
-    for tool in curl tar unzip make cc; do
+    for tool in curl tar unzip make; do
         command -v "$tool" >/dev/null || { echo "Install $tool first." >&2; exit 1; }
     done
     version=${MOI_VERSION:-}

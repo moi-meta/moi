@@ -4,6 +4,9 @@ set -eu
 tools=$(cd "$(dirname "$0")" && pwd)
 chez="$MOI_SDK/csv10.4.1"
 machine=$1
+compiler=${CC:-cc}
+if [ -z "${CC:-}" ] && ! command -v cc >/dev/null; then compiler=gcc; fi
+command -v "$compiler" >/dev/null || { echo "Install a C compiler or set CC." >&2; exit 1; }
 if [ ! -d "$chez" ]; then
     cache="$MOI_SDK/moi-cache"
     mkdir -p "$cache"
@@ -28,12 +31,18 @@ case $machine in
     ta6le)
         # Respect the toolchain's library search path, including split dev
         # outputs. Plain compiler defaults also work for host-only installs.
-        set -- -shared -fPIC -lcrypto -lz
         if command -v pkg-config >/dev/null && pkg-config --exists libcrypto zlib; then
+            flags=$(pkg-config --cflags --libs libcrypto zlib)
             set -f
             # pkg-config emits a list of compiler arguments.
-            set -- -shared -fPIC $(pkg-config --cflags --libs libcrypto zlib)
+            set -- -shared -fPIC $flags
+        elif [ "$("$compiler" -print-file-name=libcrypto.so)" = libcrypto.so ] &&
+             crypto=$("$compiler" -print-file-name=libcrypto.so.3) && [ -f "$crypto" ]; then
+            # Ubuntu hosts with just the OpenSSL 3 runtime lack the linker alias.
+            set -- -shared -fPIC "$crypto" -lz
+        else
+            set -- -shared -fPIC -lcrypto -lz
         fi ;;
     *) set -- -dynamiclib -lz ;;
 esac
-cc -O2 "$tools/cli/host.c" -o "$bin/moi-host-3.so" "$@"
+"$compiler" -O2 "$tools/cli/host.c" -o "$bin/moi-host-3.so" "$@"
