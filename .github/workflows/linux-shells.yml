@@ -1,0 +1,55 @@
+name: Linux development shells
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['flake.nix', 'flake.lock', 'manifest.scm', 'moi', 'tools/bootstrap.sh', 'tools/cli/host.c', 'tools/cli/desktop.ss', 'platforms/linux/host.cmake', 'tests/integration/linux-shell.ss', '.github/workflows/linux-shells.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: ${{ matrix.shell }} desktop
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [Nix, Guix]
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: 4
+      SDL_VIDEO_DRIVER: x11
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Nix
+        if: matrix.shell == 'Nix'
+        uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - name: Test the Nix shell
+        if: matrix.shell == 'Nix'
+        run: |
+          nix flake lock
+          cat flake.lock
+          xvfb-run -a nix develop --command ./moi test --suite linux-shell
+      - name: Start Guix on the disposable runner
+        if: matrix.shell == 'Guix'
+        run: |
+          curl -fsSL --retry 3 https://ftp.gnu.org/gnu/guix/guix-binary-1.5.0.x86_64-linux.tar.xz -o guix.tar.xz
+          echo 'aa41025489c5061543e9c48873eaa829b900b2da75d40f9648913622f5f47817  guix.tar.xz' | sha256sum -c -
+          sudo tar -C / -xf guix.tar.xz
+          profile=$(sudo readlink -f /var/guix/profiles/per-user/root/current-guix)
+          echo "$profile/bin" >> "$GITHUB_PATH"
+          sudo groupadd --system guixbuild
+          for n in 1 2 3 4; do
+            sudo useradd --system --no-create-home --shell /usr/sbin/nologin -g guixbuild -G guixbuild guixbuilder$n
+          done
+          sudo systemd-run --unit=guix-daemon "$profile/bin/guix-daemon" --build-users-group=guixbuild
+          for host in ci.guix.gnu.org bordeaux.guix.gnu.org; do
+            sudo "$profile/bin/guix" archive --authorize < "$profile/share/guix/$host.pub"
+          done
+      - name: Test the Guix shell
+        if: matrix.shell == 'Guix'
+        run: |
+          xvfb-run -a guix shell --pure --preserve='^(DISPLAY|XAUTHORITY|CMAKE_BUILD_PARALLEL_LEVEL|SDL_VIDEO_DRIVER)$' -m manifest.scm -- ./moi test --suite linux-shell

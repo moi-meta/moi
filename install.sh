@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env sh
 # Read the entire function before running a piped installation.
 install_moi() (
     set -eu
@@ -75,7 +75,7 @@ install_moi() (
     esac
     mkdir -p "$bin"
     {
-        echo '#!/bin/sh'
+        echo '#!/usr/bin/env sh'
         echo '# moi SDK launcher'
         printf "export MOI_SDK='%s'\n" "$(printf '%s' "$MOI_SDK" | sed "s/'/'\\\\''/g")"
         printf 'exec "$MOI_SDK/moi/%s/moi" "$@"\n' "$version"

@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env sh
 # Install the pinned Chez compiler before the Scheme CLI can run.
 set -eu
 tools=$(cd "$(dirname "$0")" && pwd)
@@ -21,11 +21,19 @@ fi
 cd "$chez"
 bin="$chez/$machine/bin/$machine"
 if [ ! -x "$bin/scheme" ]; then
-    ./configure "-m=$machine" --disable-x11 --disable-curses
+    sh ./configure "-m=$machine" --disable-x11 --disable-curses
     make
 fi
 case $machine in
-    ta6le) set -- -shared -fPIC -l:libcrypto.so.3 ;;
-    *) set -- -dynamiclib ;;
+    ta6le)
+        # Respect the toolchain's library search path, including split dev
+        # outputs. Plain compiler defaults also work for host-only installs.
+        set -- -shared -fPIC -lcrypto -lz
+        if command -v pkg-config >/dev/null && pkg-config --exists libcrypto zlib; then
+            set -f
+            # pkg-config emits a list of compiler arguments.
+            set -- -shared -fPIC $(pkg-config --cflags --libs libcrypto zlib)
+        fi ;;
+    *) set -- -dynamiclib -lz ;;
 esac
-cc -O2 "$tools/cli/host.c" -o "$bin/moi-host-3.so" "$@" -lz
+cc -O2 "$tools/cli/host.c" -o "$bin/moi-host-3.so" "$@"

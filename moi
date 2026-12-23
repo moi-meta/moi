@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env sh
 set -eu
 root=$(cd "$(dirname "$0")" && pwd)
 export MOI_SDK="${MOI_SDK:-$HOME/.moi/sdk}"

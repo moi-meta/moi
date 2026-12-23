@@ -82,7 +82,7 @@
     (if (member profile '("macos" "linux"))
         (begin (run "cmake" "--version") (run "ninja" "--version")
           (if mac? (run "xcrun" "--find" "clang")
-              (run "pkg-config" "--print-errors" "--exists" "pangocairo" "pangoft2" "gio-2.0"
+              (run "pkg-config" "--print-errors" "--exists" "pangocairo" "pangoft2" "fontconfig" "gio-2.0"
                    "atk" "atk-bridge-2.0" "liblz4" "zlib")))
         (run (exe (path cmake-bin "cmake")) "--version"))
     (when (equal? profile "all") (run (exe (path jdk "bin/java")) "-version") (run adb "devices" "-l"))))
