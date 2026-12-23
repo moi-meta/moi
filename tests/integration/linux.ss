@@ -90,7 +90,7 @@
         (await-control "Updated  1"))
       (lambda () (when (and (file? log) (find-at (text log) "Ready. Watching")) (moi "stop" "--target" host)))))))
 (check-renderers)
-(apply ok "cc" "-Wall" "-o" client "tests/linux-access.c"
+(apply ok (env "CC" "gcc") "-Wall" "-o" client "tests/linux-access.c"
        (filter nonempty? (split (trim (ok "pkg-config" "--cflags" "--libs" "atspi-2" "gobject-2.0")) " ")))
 (putenv "MOI_RENDERER" "software")
 (controls "counter")

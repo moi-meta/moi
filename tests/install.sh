@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env sh
 # Exercise the exact piped installer against an unpublished source archive.
 set -eu
 : "${MOI_SDK:?Set MOI_SDK to an isolated SDK root}"
@@ -14,7 +14,7 @@ export MOI_TEST_RELEASE
 MOI_TEST_RELEASE=$(tr -d '\r\n' < VERSION)
 git archive --prefix="moi-$MOI_TEST_RELEASE/" --format=zip --output="$FIXTURE/moi-source.zip" HEAD
 cat > "$FIXTURE/curl" <<'STUB'
-#!/bin/sh
+#!/usr/bin/env sh
 case "$*" in
     *moi-meta/moi/releases/latest) echo "https://github.com/moi-meta/moi/releases/tag/v$MOI_TEST_RELEASE" ;;
     *moi-meta/moi/releases/download/v"$MOI_TEST_RELEASE"/*)
@@ -36,6 +36,7 @@ if sh install.sh; then echo 'Accepted an invalid checksum' >&2; exit 1; fi
 test ! -e "$HOME/.moi/bin/moi"
 (cd "$FIXTURE"; if command -v sha256sum >/dev/null; then sha256sum moi-source.zip; else shasum -a 256 moi-source.zip; fi) > "$FIXTURE/SHA256SUMS.txt"
 cat install.sh | sh
+test "$(head -n 1 "$HOME/.moi/bin/moi")" = '#!/usr/bin/env sh'
 case ${MOI_TEST_RELEASE%%+*} in
     *-*) echo '# preserved launcher' >> "$HOME/.moi/bin/moi"
          cp "$HOME/.moi/bin/moi" "$FIXTURE/launcher" ;;

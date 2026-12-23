@@ -6,7 +6,7 @@
 
 **Build native apps with Chez Scheme and SDL3.** Describe a screen, send events to an update function and let moi draw the result. Edit a running app, jump from a control to its source, then package the saved program with the same CLI.
 
-[Install](#installation) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.0.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
+[Install](#installation) · [Build from source](#build-from-source) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.0.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
 
 **[moi 2.0.0](docs/sdk-upgrades.md#moving-to-20)** supports Windows x64, Linux x64 and Android. macOS remains in preview on Apple silicon and Intel.
 
@@ -46,10 +46,53 @@ Review the [Windows](install.ps1) or [Unix](install.sh) installer before running
 | Build host | Desktop target | What to have ready |
 | --- | --- | --- |
 | Windows x64 | `windows` | Visual Studio 2022 with **Desktop development with C++** and the Windows SDK for native builds. Fresh installs can use the prebuilt Chez toolchain. |
-| Linux x64 | [`linux`](docs/linux.md) | A C compiler, Make, curl, tar, unzip, zlib development files and libcrypto.so.3. See the [desktop dependencies](docs/linux.md) before building. |
+| Linux x64 | [`linux`](docs/linux.md) | GCC, Make, curl, tar, unzip and development files for zlib and OpenSSL. See [Ubuntu dependencies](docs/linux.md#build-a-first-app) or use the [Nix or Guix shell](docs/linux.md#nix-and-guix). |
 | Intel or Apple silicon Mac | [`macos` preview](docs/macos.md) | Xcode command line tools, CMake and Ninja. Some Android tools may require Rosetta on Apple silicon. |
 
 All three hosts can build Android ARM64 and x86-64 apps. Desktop builds use the host OS and architecture. Check the [capability matrix](docs/capabilities.md) and each package’s targets before choosing a service.
+
+## Build from source
+
+Install Git and the prerequisites above. You can run the SDK directly from a checkout without a global install or changes to your shell profile.
+
+```sh
+git clone https://github.com/moi-meta/moi.git
+cd moi
+```
+
+**Linux x64** · On NixOS, run `nix develop` with flakes enabled. On Guix, run `guix shell -m manifest.scm`. Stay in that shell for the commands below. On Ubuntu, install the [desktop dependencies](docs/linux.md#build-a-first-app) first.
+
+```sh
+./moi setup --target linux
+./moi doctor --target linux
+./moi new ../Counter --id org.example.counter
+./moi test ../Counter
+./moi build ../Counter --target linux --release
+```
+
+**Windows x64** · Run in PowerShell with the Visual Studio C++ workload installed.
+
+```powershell
+.\moi.cmd setup --target windows
+.\moi.cmd doctor --target windows
+.\moi.cmd new ..\Counter --id org.example.counter
+.\moi.cmd test ..\Counter
+.\moi.cmd build ..\Counter --target windows --release
+```
+
+**macOS preview** · Run in a native terminal on [Apple silicon or Intel](docs/macos.md) with the Xcode command line tools, CMake and Ninja installed.
+
+```sh
+./moi setup --target macos
+./moi doctor --target macos
+./moi new ../Counter --id org.example.counter
+./moi test ../Counter
+./moi build ../Counter --target macos --release
+```
+
+The first invocation downloads and verifies the pinned Chez Scheme source if missing, then builds the compiler and CLI adapter. Desktop setup fetches the target dependencies. The release build writes an archive to `build/release/org.example.counter/`. To open a window during development, use `./moi run ../Counter --target linux` or the equivalent for your host.
+
+For just the compiler and CLI, use `./moi setup --host-only` and `./moi doctor --host-only`. Set `MOI_SDK` to an empty directory before the first command for an isolated toolchain. [Build details and Android targets](docs/projects.md#building-from-source) · [Nix and Guix notes](docs/linux.md#nix-and-guix)
 
 ## Create a project
 

@@ -216,7 +216,7 @@ The SDK reads its version from `VERSION` at the framework root. For older instal
 
 ## Building from source
 
-Use a checkout when modifying moi or running its integration tests. Install the [host prerequisites](../README.md#installation) and run the following from the repository root on Windows.
+Follow the [source build instructions](../README.md#build-from-source) to clone moi and build for your desktop. On Linux you can use the [Nix or Guix development shell](linux.md#nix-and-guix). The following Windows commands additionally prepare the Android toolchain, test the framework and build Daybreak for an ARM64 phone.
 
 ```powershell
 .\moi.cmd setup

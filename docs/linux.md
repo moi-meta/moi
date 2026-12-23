@@ -2,25 +2,47 @@
 
 The CLI target is `linux`. Package manifests use `linux-x64`. Use [Relay](../examples/relay/) for a small example with a Scheme dependency or [Daybreak](../examples/daybreak/) to exercise a native sound plugin. For development tools and portable archives, see [live development](development.md) and [distribution](distribution.md#linux-x64).
 
-Build native Linux x64 applications from a checkout on Ubuntu 24.04 or inside WSL 2 with WSLg. Run the commands in Linux. Use a Linux filesystem for the checkout and SDK so symlinks, file modes and case-sensitive paths work. A Windows SDK directory cannot double as the Linux toolchain.
+Start with a [source checkout](../README.md#build-from-source). Choose the Ubuntu packages below or a [Nix or Guix development shell](#nix-and-guix). In WSL 2 with WSLg, run the commands in Linux. Use a Linux filesystem for the checkout and SDK so symlinks, file modes and case-sensitive paths work. A Windows SDK directory cannot double as the Linux toolchain.
 
 ## Build a first app
 
-Install these development packages on Ubuntu 24.04.
+Install these development packages on Ubuntu 24.04. Run the commands from the checkout root.
 
 ```sh
 sudo apt-get update
-sudo apt-get install build-essential cmake ninja-build pkg-config curl unzip zlib1g-dev libssl-dev liblz4-dev \
+sudo apt-get install git build-essential cmake ninja-build pkg-config curl unzip zlib1g-dev libssl-dev liblz4-dev \
   libpango1.0-dev libatk-bridge2.0-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev \
   libxfixes-dev libxi-dev libxss-dev libxtst-dev libwayland-dev libxkbcommon-dev libdecor-0-dev \
   libdrm-dev libgbm-dev libegl-dev libgl-dev libasound2-dev libpulse-dev glslc fonts-dejavu-core
-./moi setup --target linux
-./moi doctor --target linux
-./moi new Counter
-./moi run Counter --target linux
 ```
 
-The first build compiles the pinned SDL3 source and Chez Scheme for Linux. The Android SDK is unnecessary for this target. Foreground builds take the current project or a single source file. To develop interactively, run `./moi dev Counter --target linux` and use `./moi repl --target linux` in another terminal. Use `stop --target linux` to end the session.
+With your dependencies ready, create a project beside the checkout.
+
+```sh
+./moi setup --target linux
+./moi doctor --target linux
+./moi new ../Counter --id org.example.counter
+./moi run ../Counter --target linux
+```
+
+The first invocation builds Chez Scheme and the first desktop build compiles the pinned SDL3 source. The Android SDK is unnecessary for this target. To develop interactively, run `./moi dev ../Counter --target linux` and use `./moi repl --target linux` in another terminal. Use `./moi stop --target linux` to end the session.
+
+## Nix and Guix
+
+Choose **one** shell from the checkout root on x86-64 Linux. Both provide the compiler, build tools, graphics, audio, text and accessibility dependencies for a desktop app. You can also use these package managers on another Linux distribution.
+
+| Environment | Command | Definition |
+| --- | --- | --- |
+| NixOS or Nix with flakes | `nix develop` | [flake.nix](../flake.nix) and [flake.lock](../flake.lock) |
+| Guix System or GNU Guix | `guix shell -m manifest.scm` | [manifest.scm](../manifest.scm) |
+
+If flakes are disabled, use `nix --extra-experimental-features 'nix-command flakes' develop`. Nix uses the locked nixpkgs revision. Guix resolves the manifest against your channels. Use `guix describe -f channels > channels.scm` to record them and `guix time-machine -C channels.scm -- shell -m manifest.scm` to recreate that environment.
+
+Run the [first app commands](#build-a-first-app) starting at `./moi setup` inside the shell. The first run needs network access for the package store and moi’s verified sources. The shell supplies system dependencies while moi builds its own pinned Chez and SDL3. Keep the shell open when you run the CLI or start an editor that uses it.
+
+Use separate writable toolchains and checkouts if you switch between distributions or package stores. For instance, set `export MOI_SDK="$HOME/.moi/sdk-nix"` before the first Nix build. The compiler, CMake files and release executables can refer to absolute store paths. Keep the referenced dependencies available. An extracted tarball alone cannot recreate another machine’s store.
+
+These environments target Linux desktop development. Android’s prebuilt host tools and downloaded plugin binaries can have additional loader and library requirements. The desktop setup does not install an FHS compatibility layer. For an optional native service, add its development packages to the chosen environment before building.
 
 ## Release builds
 
@@ -78,6 +100,8 @@ GALLIUM_DRIVER=d3d12 MOI_RENDERER=default "$app"
 Check for `D3D12` and the adapter name. This selects Mesa's OpenGL path. Check SDL_GPU separately with `MOI_RENDERER=gpu`. The two renderers can use different devices. To test a particular display server, set `SDL_VIDEO_DRIVER=wayland` or `SDL_VIDEO_DRIVER=x11` for that run.
 
 ## Integration tests
+
+Run `SDL_VIDEO_DRIVER=x11 ./moi test --suite linux-shell` with an X11 display, or prefix the command with `xvfb-run -a` after setting the environment variable. The [development shell workflow](../.github/workflows/linux-shells.yml) uses this suite in both environments on disposable Ubuntu runners. It builds and extracts release apps, checks their first frames and packaged font measurements, and verifies that the loader and X11 paths belong to the selected store. This tests the toolchains independently of a full NixOS or Guix System desktop session.
 
 Install `xvfb xauth xdotool at-spi2-core libatspi2.0-dev dbus-x11 fonts-noto-color-emoji` alongside the build dependencies. Run `SDL_VIDEO_DRIVER=x11 dbus-run-session -- xvfb-run -a ./moi test --suite linux` from the checkout. The default suite extracts a Counter release, runs it outside the build tree and drives controls through X11 and an independent AT-SPI client. It checks that a live edit preserves the count. Pass `--with-examples` explicitly to add Tasks and Characters for text editing and Unicode grapheme checks. A separate test app loads two fonts from Daybreak and checks that their measurements differ and remain stable after drawing.
 

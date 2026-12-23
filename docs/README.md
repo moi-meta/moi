@@ -1,6 +1,6 @@
 # moi documentation
 
-Build a [first project](../README.md#create-a-project), then follow the path that matches the change you want to make. The [examples](../examples/README.md) run from a source checkout. The [release notes](../CHANGELOG.md) track changes between SDK versions.
+Build a [first project](../README.md#create-a-project) or [build moi from source](../README.md#build-from-source). The [examples](../examples/README.md) run from a source checkout. The [release notes](../CHANGELOG.md) track changes between SDK versions.
 
 The SDK includes these guides. Run `moi docs` for a topic list or `moi docs index` to read this page offline. For project-specific instructions, see [coding assistants](projects.md#coding-assistants).
 

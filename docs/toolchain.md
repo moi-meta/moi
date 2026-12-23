@@ -2,11 +2,11 @@
 
 The [architecture guide](architecture.md) follows the app at runtime. Here the entry point is [tools/moi.ss](../tools/moi.ss). The [CLI modules](../tools/cli/) handle project loading, package resolution, build planning, target selection and integration tests. Put new commands there so all hosts run the same implementation.
 
-From a checkout, use `./moi` on Linux and macOS or `.\moi.cmd` on Windows. The installed command is `moi` everywhere. The Windows PowerShell entry point remains available for existing projects.
+From a [source checkout](../README.md#build-from-source), use `./moi` on Linux and macOS or `.\moi.cmd` on Windows. The installed command is `moi` everywhere.
 
 ## Bootstrap
 
-The launcher picks the host compiler under `MOI_SDK`, which defaults to `~/.moi/sdk`. The first source installation verifies the Chez 10.4.1 archive, builds Chez and compiles a small [host adapter](../tools/cli/host.c). Windows SDK archives include both binaries. Linux uses system zlib and libcrypto.so.3. macOS uses zlib and CommonCrypto. Windows uses the pinned Chez zlib sources and BCrypt.
+The launcher picks the host compiler under `MOI_SDK`, which defaults to `~/.moi/sdk`. The first source installation verifies the Chez 10.4.1 archive, builds Chez and compiles a small [host adapter](../tools/cli/host.c). Windows SDK archives include both binaries. Linux uses **pkg-config** to find zlib and OpenSSL’s libcrypto, falling back to the compiler’s library search path for minimal host installations. See [Nix and Guix](linux.md#nix-and-guix) for isolated development environments. macOS uses zlib and CommonCrypto. Windows uses the pinned Chez zlib sources and BCrypt.
 
 After bootstrap the launcher runs [tools/moi.ss](../tools/moi.ss). The adapter provides direct argument-vector process creation, locks, digest and compression primitives. Platform choices, package formats, compilation, signing and cleanup belong to [the Scheme CLI](../tools/cli). It passes arguments to the platform toolchains directly. On Windows, the Visual Studio batch file supplies the C++ build environment. Android builds start Gradle through the JDK.
 
