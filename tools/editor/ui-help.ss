@@ -202,7 +202,7 @@
     "A measured height policy for lazy-column." "(@ 80 locale)")
    (lazy-column "Render visible items with stable keys. Use a fixed height (default 56) or estimated-height to measure each mounted row. Measured renderers can take item and available width."
     "A virtualized vertical list element." "(@ :tasks tasks (fn [t] t.id) task-card 72)")
-   (make-indicator-painter "Return a traversal callback. Before each node and once with #f at the end, flush completed viewport overlays through draw(node, bounds, opacity)."
+   (make-indicator-painter "Return a traversal callback. Before each node and once with #f at the end, flush completed viewport overlays through draw(node, bounds, opacity). Pass #f as a second argument to flush without queuing a rail."
     "A procedure accepting a node or #f." "(define overlays (@ tree draw-thumb))")
    (scroll-indicators "Add overlay thumbs to a viewport. Use :auto (default) for edge hover and scroll feedback, :always for persistent indicators or :never to hide them. No space is reserved."
     "A viewport with an indicator policy." "(@ :auto (%scroll-view :settings content))")
@@ -287,6 +287,7 @@
       (node-name "Read the display name supplied to the constructor." "A string, empty for an unnamed node.")
       (node-value "Read the control's current model value. Passwords are masked." "The value for this role, or `#f`.")
       (node-bounds "Read layout geometry including current animation and scrolling." "A rectangle in logical units.")
+      (node-ancestor-clip "Read the intersection of enclosing viewports and clips before applying the node's own bounds." "A rectangle in logical units, or #f when unconstrained.")
       (node-visible-bounds "Intersect the node's rectangle with its clipping ancestors and scroll viewports." "The clipped rectangle in logical units.")
       (node-enabled? "Check the node's effective enabled state." "A boolean.")
       (node-selected? "Check whether selection styling is enabled." "The selection flag.")

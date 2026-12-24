@@ -343,6 +343,16 @@
 (mount (u:direction 'rtl (u:scroll-indicators 'always items)))
 (frame 3)
 (expect (< (l:x (cadar thumbs)) 20))
+;; Enter and leave a scrolling panel without painting its rail outside it.
+(let* ([root (node 'list)] [count 0]
+       [pass (make-indicator-painter tree (lambda (n box opacity) (set! count (+ count 1))))])
+  (pass root #f)
+  (pass root)
+  (expect (= count 0))
+  (pass root #f)
+  (expect (= count 1))
+  (pass #f)
+  (expect (= count 1)))
 (u:set-reduced-motion! tree #t)
 (mount (u:scroll-indicators 'auto
          (u:scroll-view 'h 'horizontal (u:size 500 80 (row 8)))))
@@ -365,6 +375,8 @@
          (u:size 480 160 items)))
 ;; The vertical rail stays at the clipped edge when its wider parent pans.
 (u:scroll-to! tree (node 'pane) 140)
+(expect (not (u:node-ancestor-clip (node 'pane))))
+(expect (= 240 (l:width (u:node-ancestor-clip (node 'list)))))
 (send '(hover 245 45))
 (frame 10)
 (expect (= 242 (l:x (cadr (assq 'list thumbs)))))

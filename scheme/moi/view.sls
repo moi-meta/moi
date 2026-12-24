@@ -21,13 +21,13 @@
           node-enabled? node-selected? node-painter native-view native-dock native-views?)
   (import (chezscheme) (only (moi private control-metrics) measure-width)
           (only (moi private element) root-viewport)
-          (prefix (moi private insets) edge:) (moi view tree) (only (moi private preferences) glass-allowed?) (only (moi private instrument) with-paint-node) (only (moi private loop) run-ui)
+          (prefix (moi private insets) edge:) (moi view tree) (only (moi private preferences) glass-allowed?) (only (moi private instrument) with-paint-node project-clip) (only (moi private loop) run-ui)
           (prefix (moi private session) session:) (prefix (moi private trace) trace:)
           (prefix (moi private reactive) r:)
           (prefix (moi private embedded) embedded:)
           (only (moi private editor) reject-pending! preedit upstream?)
           (prefix (moi private field) f:) (prefix (moi clipboard) clip:)
-          (only (moi private native) clear pointer-x pointer-y) (only (moi private paint-state) frame-origin)
+          (only (moi private native) clear pointer-x pointer-y) (only (moi private paint-state) frame-origin panel-boundary panel-projection panel-box)
           (prefix (moi layout) l:) (prefix (moi canvas) c:) (prefix (moi theme) t:))
 
   (define-syntax paint-local
@@ -391,21 +391,32 @@
               (error 'dialog "could not composite popup")))))))
 
   (define end-panel (foreign-procedure "moi_panel_end" (double double double double) int))
-  (define (paint-panel opacity scale angle x y thunk)
-    (define mode #f)
-    (unless (zero? opacity)
-      (dynamic-wind
-        (lambda ()
-          (set! mode (begin-dialog (inexact opacity)))
-          (when (zero? mode) (error 'panel-motion "could not restore render target")))
-        (lambda ()
-          (parameterize ([painting-panel? #t])
-            (if (= mode 2) (thunk)
-                (c:with ([opacity opacity] [translate x y] [rotate angle]
-                         [scale scale scale] [translate (- x) (- y)]) (thunk)))))
-        (lambda ()
-          (when (and (= mode 2) (zero? (end-panel (inexact scale) (inexact angle) (inexact x) (inexact y))))
-            (error 'panel-motion "could not composite panel"))))))
+  (define (paint-panel n state thunk)
+    (define outer (node-ancestor-clip n))
+    (define parent (panel-projection))
+    (define (paint opacity scale angle x y)
+      (define mode #f)
+      (define (direct)
+        (parameterize ([panel-projection
+                        (lambda (box)
+                          (let ([b (panel-box state box)]) (if parent (parent b) b)))])
+          (c:with ([opacity opacity] [translate x y] [rotate angle]
+                   [scale scale scale] [translate (- x) (- y)]) (thunk))))
+      (parameterize ([painting-panel? #t] [panel-boundary n])
+        (cond
+          [outer (when (and (positive? (l:width outer)) (positive? (l:height outer)))
+                   (c:clip outer direct))]
+          [(or parent (let ([b (node-bounds n)]) (not (eq? b (project-clip b))))) (direct)]
+          [else
+            (dynamic-wind
+              (lambda ()
+                (set! mode (begin-dialog (inexact opacity)))
+                (when (zero? mode) (error 'panel-motion "could not restore render target")))
+              (lambda () (if (= mode 2) (thunk) (direct)))
+              (lambda ()
+                (when (and (= mode 2) (zero? (end-panel (inexact scale) (inexact angle) (inexact x) (inexact y))))
+                  (error 'panel-motion "could not composite panel"))))])))
+    (unless (zero? (car state)) (apply paint state)))
   (define (draw tree screen)
     (define items (nodes tree))
     (define background (t:color (node-theme (car items)) 'background))
@@ -446,15 +457,17 @@
           (cond
             [state
               (let ([after (after-panel xs)])
-                (indicators n)
-                (apply paint-panel (append state
-                  (list (lambda () (paint n) (render (cdr xs) after) (indicators n)))))
+                ;; Flush previous siblings outside the transform. Only paint
+                ;; queues the panel's own rail, even when it is a viewport.
+                (indicators n #f)
+                (paint-panel n state
+                  (lambda () (paint n) (render (cdr xs) after) (indicators n #f)))
                 (render after stop))]
             [(fading? n)
               (paint n)
               (let ([after (after-panel xs)])
                 (fade-dialog (backdrop-level n)
-                  (lambda () (render (cdr xs) after) (indicators n)))
+                  (lambda () (render (cdr xs) after) (indicators n #f)))
                 (render after stop))]
             [else (paint n) (render (cdr xs) stop)]))))
     ;; Never split a popup between backdrop capture and foreground paint.

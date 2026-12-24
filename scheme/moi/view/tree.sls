@@ -8,7 +8,7 @@
           row column stack wrap form popover focus-group list-tile node-tile? divider inset size label button text-button node-text-button? checkbox field canvas spacer
           field-content field-text-bounds focus-within?
           scroll-view lazy-column lazy-row lazy-grid scroll-to-item estimated-height content-padding scroll-indicators scroll-to scroll-by scroll-position scroll-limit
-          scroll-to! scroll-by! node-visible-bounds
+          scroll-to! scroll-by! node-visible-bounds node-ancestor-clip
           tree-revision tree-dragging tracking-position?
           themed type-style surface node-theme node-type node-finish
           keyed typography corner-radius checkmark icon-button
@@ -23,7 +23,7 @@
           transition enter-from slide shared offset animate animated animation-time marquee make-frame-painter advance! animating? reduced-motion? set-reduced-motion!
           autofocus on-submit on-back on-wheel back-message input!)
   (import (chezscheme) (moi private element) (moi private control-metrics) (moi private instrument) (prefix (moi private trace) trace:) (prefix (moi private reactive) r:) (prefix (moi private editor) e:) (prefix (moi text) txt:)
-          (prefix (moi layout) l:) (prefix (moi motion) m:) (only (moi private paint-state) frame-origin)
+          (prefix (moi layout) l:) (prefix (moi motion) m:) (only (moi private paint-state) frame-origin panel-boundary panel-point panel-box)
           (prefix (moi theme) t:) (prefix (moi private scroll) s:) (prefix (moi private heights) h:)
           (prefix (moi private motion-lab) lab:))
 
@@ -531,13 +531,6 @@
                    (* p (vector-ref e 2)) (+ (l:x b) (/ (l:width b) 2))
                    (+ (l:y b) (/ (l:height b) 2)))))))
   (define (owner-panel n) (if (node-effect n) n (node-panel-parent n)))
-  (define (panel-point state x y inverse?)
-    (let* ([cx (list-ref state 3)] [cy (list-ref state 4)]
-           [scale (if inverse? (/ (cadr state)) (cadr state))]
-           [angle (if inverse? (- (caddr state)) (caddr state))]
-           [c (* scale (cos angle))] [s (* scale (sin angle))])
-      (cons (+ cx (* c (- x cx)) (* s (- cy y)))
-            (+ cy (* s (- x cx)) (* c (- y cy))))))
   (define (unproject n x y)
     (let loop ([owner (and n (owner-panel n))])
       (if owner
@@ -549,12 +542,7 @@
       (if (not owner) box
           (let ([state (panel-state owner)] [parent (node-panel-parent owner)])
             (if (not state) (loop box parent)
-                (let* ([w (/ (l:width box) 2)] [h (/ (l:height box) 2)]
-                       [p (panel-point state (+ (l:x box) w) (+ (l:y box) h) #f)]
-                       [a (* (cadr state) (abs (cos (caddr state))))]
-                       [b (* (cadr state) (abs (sin (caddr state))))]
-                       [dx (+ (* a w) (* b h))] [dy (+ (* b w) (* a h))])
-                  (loop (l:bounds (- (car p) dx) (- (cdr p) dy) (* 2 dx) (* 2 dy)) parent)))))))
+                (loop (panel-box state box) parent))))))
   (define (inside-node? n x y)
     (define (inside? item)
       (if (owner-panel item)
@@ -580,13 +568,20 @@
              (<= (+ (l:y a) (l:height a)) (+ (l:y b) (l:height b))))
         a
         (l:bounds (max (l:x a) (l:x b)) (max (l:y a) (l:y b)) (size #t) (size #f))))
-  (define (node-visible-bounds n)
-    ;; Resolve clips at sample time. Clipping is independent of scrolling
-    ;; and must never introduce a scroll lane or consume a gesture.
-    (let loop ([box (fold-left (lambda (b p) (intersect b (node-bounds p)))
-                       (node-bounds n) (node-parents n))]
-               [clip (node-clip n)])
-      (if clip (loop (intersect box (node-bounds clip)) (node-clip clip)) box)))
+  ;; Apply clips outside a panel once, in the parent's coordinate system.
+  ;; The subtree only needs its own clips when painting onto the layer.
+  (define (clip-ancestors n box)
+    (define boundary (panel-boundary))
+    (define (limit b p)
+      (if b (intersect b (node-bounds p)) (node-bounds p)))
+    (let parents ([b box] [ps (node-parents n)])
+      (if (or (null? ps) (and boundary (eq? ps (node-parents boundary))))
+          (let clips ([box b] [clip (node-clip n)])
+            (if (or (not clip) (and boundary (eq? clip (node-clip boundary)))) box
+                (clips (limit box clip) (node-clip clip))))
+          (parents (limit b (car ps)) (cdr ps)))))
+  (define (node-ancestor-clip n) (clip-ancestors n #f))
+  (define (node-visible-bounds n) (clip-ancestors n (node-bounds n)))
   (define (visible? n)
     (let ([b (node-visible-bounds n)]) (and (positive? (l:width b)) (positive? (l:height b)))))
   (define (animated n name)
@@ -1637,7 +1632,7 @@
   ;; sibling. Indicators add neither layout children nor accessibility nodes.
   (define (make-indicator-painter tree draw)
     (let ([pending '()])
-      (lambda (next)
+      (define (visit next queue?)
         (let loop ()
           (when (and (pair? pending) (not (and next (memq (car pending) (node-parents next)))))
             (let* ([n (car pending)] [r (rail n)])
@@ -1646,8 +1641,11 @@
                   (when (positive? alpha) (draw n (car r) alpha)))))
             (set! pending (cdr pending))
             (loop)))
-        (when (and next (node-indicator next))
-          (set! pending (cons next pending))))))
+        (when (and queue? next (node-indicator next))
+          (set! pending (cons next pending))))
+      (case-lambda
+        [(next) (visit next #t)]
+        [(next queue?) (visit next queue?)])))
 
   (define (chain n)
     (cond [(not n) '()]

@@ -806,6 +806,7 @@
 (export "moi/view/tree" "native-view" procedure (3) (("key" "provider" "settings")))
 (export "moi/view/tree" "native-visible?" procedure (2) (("tree" "node")))
 (export "moi/view/tree" "node-accessible-name" procedure (1) (("node")))
+(export "moi/view/tree" "node-ancestor-clip" procedure (1) (("node")))
 (export "moi/view/tree" "node-bounds" procedure (1) (("node")))
 (export "moi/view/tree" "node-children" record-binding (1) (("node")))
 (record "moi/view/tree" "node-children" node read children)

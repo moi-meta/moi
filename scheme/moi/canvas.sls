@@ -96,7 +96,8 @@
     (unless (<= 0 value 1) (error 'opacity "expected a value from 0 to 1" value))
     (parameterize ([alpha (* value (alpha))]) (thunk)))
   (define (clip bounds thunk)
-    (define box (project-clip bounds))
+    (define project (panel-projection))
+    (define box (project-clip (if project (project bounds) bounds)))
     (apply (lambda (left top right bottom)
              (define (limit x bound) (max 0 (if (< bound 0) x (min x bound))))
              (parameterize ([scissor

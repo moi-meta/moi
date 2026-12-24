@@ -5,8 +5,17 @@
   (define result (path build "screenshots/org.moi.panels" host "dialog"))
   (define (render color)
     (save source (cat
-      "(import (open moi/test) moi/test/screen moi/ui moi/view moi/canvas app/model)\n"
+      "(import (open moi/test) moi/test/screen moi/ui moi/view moi/canvas moi/layout app/model)\n"
       "(defn art [tree node] (canvas/rectangle (view/node-bounds node) " color "))\n"
+      "(defn tile [tree node]\n"
+      "  (let [box (layout/bounds 0 0 20 20)]\n"
+      "    (canvas/clip box (fn [] (canvas/rectangle box #x52ba83)))))\n"
+      "(defn reference [tree node] (canvas/rectangle (layout/bounds 25 25 10 10) #x52ba83))\n"
+      "(defn pixels [el] (screen/screenshot el 100 100 1 0 #f))\n"
+      "(test \"panel clip moves inside a stationary viewport\"\n"
+      "  (expect (pixels (view/clip-children (ui/stack\n"
+      "    (view/panel-motion #f 1 .5 0 :quick (ui/canvas tile)))))\n"
+      "    => (pixels (ui/canvas reference))))\n"
       "(test \"panel pixels\"\n"
       "  (screen/check-screenshot \"dialog\"\n"
       "    (view/panel-motion #t .3 .7 .3 :quick\n"
