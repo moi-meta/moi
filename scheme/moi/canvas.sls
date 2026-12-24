@@ -401,7 +401,7 @@
     (case weight
       [(normal) 400] [(medium) 500] [(semibold) 600] [(bold) 700]
       [else (error 'canvas "expected normal, medium, semibold or bold" weight)]))
-  (define (font-name font) (if font (asset-name font) ""))
+  (define (font-name font) (if (or font (frame-font)) (asset-name (or font (frame-font))) ""))
   (define (label-size size text)
     (unless (and (real? size) (< 0 size 1025)
                  (string? text) (<= (string-length text) 8192)

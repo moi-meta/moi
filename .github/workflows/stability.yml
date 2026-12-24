@@ -98,7 +98,7 @@ jobs:
         run: ./moi.cmd test --suite production --target windows --runs 3
       - name: Check release recovery and window resource usage
         run: |
-          foreach ($case in 'diagnostics','renderers','resilience') {
+          foreach ($case in 'diagnostics','locations','screenshots','renderers','resilience') {
             ./moi.cmd test --suite $case
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }

@@ -10,6 +10,35 @@
     (putenv "MOI_LOCATION_MAP" file)
     (call-with-output-file file (lambda (p) (write id p) (newline p)) 'replace)))
 (define entry (or unit (application-entry source work)))
+(when (and screen-root (not unit))
+  ;; Stage only the runner. Application forms still come from the original
+  ;; .moi file, including its locations and lexical context.
+  (let-values ([(imports body) (call-with-input-file entry (lambda (p)
+                                 (let ([imports (read p)]) (values imports (read p)))))])
+    (call-with-output-file entry
+      (lambda (p)
+        (write (append imports '((prefix (only (moi private test-runner) run-file) %test/)
+                                 (prefix (only (moi private paint-state) frame-renderer) %test/)
+                                 (prefix (only (moi private control-metrics) measure-width) %test/)
+                                 (prefix (only (moi view) draw-frame! make-tree reconcile! advance!) %test/)
+                                 (prefix (only (moi layout) width) %test/)
+                                 (prefix (only (moi canvas) measure-text) %test/)
+                                 (rename (only (chezscheme) lambda) (lambda %thunk)))) p)
+        (newline p)
+        (write `(scheme-start
+                  (%thunk args
+                    (%test/frame-renderer
+                      (%thunk (component screen seconds)
+                        (parameterize ([%test/measure-width (%thunk (s size font weight)
+                                         (%test/width (%test/measure-text size s font weight)))])
+                          (let ([tree (%test/make-tree)])
+                            (%test/reconcile! tree component screen)
+                            (%test/advance! tree seconds)
+                            (%test/draw-frame! tree screen seconds)))))
+                    (let ([counts (%test/run-file (or (getenv "MOI_SCREEN_FILTER") "")
+                                    (%thunk () ,body (void)))])
+                      (if (and (positive? (car counts)) (zero? (cadr counts))) 0 1)))) p))
+      'replace)))
 ;; Keep the conventional boot format for cross-compiled Android kernels.
 (define native-boot? (and release? (member (list-ref args 7) '("windows" "linux" "macos"))))
 (unless (string=? (car args) "host") (load (car args)))

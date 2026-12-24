@@ -43,6 +43,10 @@
     "The node's accessible name." "(@ tree :save)")
    (role "Inspect the semantic role of the unique keyed node. This does not query a native screen reader."
     "The role symbol." "(@ tree :save)")
+   (screenshot "Render an element with the desktop software renderer under moi test PROJECT --screenshots. Specify logical width, height, scale, seconds and an asset font or #f."
+    "A packed RGBA8 bytevector." "(@ page 320 480 2 0 #f)")
+   (check-screenshot "Compare a named PNG with a fixed frame. Last arguments are seconds, font asset or #f, and channel tolerance. Only --update-baselines writes baselines."
+    "Unspecified on success. Raises on differences and writes comparison images." "(@ \"settings\" page 320 480 2 0 #f 2)")
    (pixel-differences "Count different pixels in packed RGBA8 frames. Each channel has an inclusive tolerance of 0–255. Supply decoded pixels."
     "The number of pixels with at least one channel outside tolerance." "(@ expected actual 400 800 2)")))
 

@@ -180,10 +180,44 @@ static int moi_texture_limit(void) {
                                     SDL_PROP_RENDERER_MAX_TEXTURE_SIZE_NUMBER, 0);
 }
 
+#ifdef MOI_SCREENSHOTS
+// Only the desktop screenshot host registers these entry points. SDL owns
+// a hidden dummy window and software renderer, with no display or vsync.
+static int moi_test_frame(int w, int h, double dpi) {
+    if (w < 1 || h < 1 || w > 8192 || h > 8192 || dpi <= 0 || dpi > 8) return 0;
+    int actual_w, actual_h;
+    if (!SDL_SetWindowSize(window, w, h) ||
+        !SDL_SetRenderLogicalPresentation(renderer, 0, 0, SDL_LOGICAL_PRESENTATION_DISABLED) ||
+        !SDL_SetRenderScale(renderer, (float)dpi, (float)dpi) ||
+        !SDL_GetRenderOutputSize(renderer, &actual_w, &actual_h) || actual_w != w || actual_h != h) return 0;
+    width = (float)(w / dpi);
+    height = (float)(h / dpi);
+    scale = (float)dpi;
+    responsive = true;
+    return 1;
+}
+
+static int moi_test_pixels(int op, const char *path, int w, int h, unsigned char *bytes) {
+    SDL_Surface *s = op == 0 ? SDL_RenderReadPixels(renderer, NULL) :
+                     op == 1 ? SDL_LoadPNG(path) :
+                     SDL_CreateSurfaceFrom(w, h, SDL_PIXELFORMAT_RGBA32, bytes, 4*w);
+    if (!s) return 0;
+    int ok = 0;
+    if (op == 2) ok = SDL_SavePNG(s, path);
+    else if (s->w != w || s->h != h) ok = -1;
+    else ok = SDL_ConvertPixels(w, h, s->format, s->pixels, s->pitch, SDL_PIXELFORMAT_RGBA32, bytes, w*4);
+    SDL_DestroySurface(s);
+    return ok;
+}
+#endif
+
 void moi_canvas_register(void) {
     moi_geometry_register();
 #define BIND(name) Sforeign_symbol(#name, (void *)name)
     BIND(moi_insets);
+#ifdef MOI_SCREENSHOTS
+    BIND(moi_test_frame); BIND(moi_test_pixels);
+#endif
     BIND(moi_responsive); BIND(moi_window_size); BIND(moi_viewport); BIND(moi_backend); BIND(moi_texture_limit);
 #undef BIND
 }

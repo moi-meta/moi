@@ -23,7 +23,7 @@
           transition enter-from slide shared offset animate animated animation-time marquee make-frame-painter advance! animating? reduced-motion? set-reduced-motion!
           autofocus on-submit on-back on-wheel back-message input!)
   (import (chezscheme) (moi private element) (moi private control-metrics) (moi private instrument) (prefix (moi private trace) trace:) (prefix (moi private reactive) r:) (prefix (moi private editor) e:) (prefix (moi text) txt:)
-          (prefix (moi layout) l:) (prefix (moi motion) m:)
+          (prefix (moi layout) l:) (prefix (moi motion) m:) (only (moi private paint-state) frame-origin)
           (prefix (moi theme) t:) (prefix (moi private scroll) s:) (prefix (moi private heights) h:)
           (prefix (moi private motion-lab) lab:))
 
@@ -1086,7 +1086,7 @@
           (define (sample key)
             (and (not reduced?)
                  (let* ([seen (assoc key active)]
-                        [origin (or seen (assoc key previous) (cons key now))])
+                        [origin (or seen (assoc key previous) (cons key (or (frame-origin) now)))])
                    (unless seen (set! active (cons origin active)))
                    (- now (cdr origin)))))
           (parameterize ([paint-time sample]) (paint))

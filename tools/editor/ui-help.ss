@@ -68,6 +68,8 @@
    (paint-local (("[tree node width height]" "element" "body ..."))
     "Paint from the top left of a mounted element. The body runs at draw time and the underlying control handles input."
     "The element with a local painter." "(@ [tree node w h] control (draw tree node w h))")
+   (draw-frame! "Paint a mounted tree to the current renderer with a fixed animation clock in seconds. Use screen/screenshot in tests."
+    "Whether a painter requested continuing frames." "(@ tree bounds 0)")
    (default-paint (("tree" "node")) "Call the standard renderer from a custom painter with the current tree and node. Draw your overlay afterward."
     "No useful value. Draws the control." "(@ tree node)")
    (reduce-motion? (() ("flag")) "Read or override the application's preference. System reduced motion also takes precedence."

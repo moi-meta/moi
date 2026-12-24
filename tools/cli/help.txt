@@ -31,6 +31,7 @@ moi • Chez Scheme and SDL3
   moi test --suite NAME [--target TARGET] [--serial DEVICE]
   moi test [project]
   moi test PROJECT --filter TEXT   Run named tests containing TEXT (case-insensitive)
+  moi test PROJECT --screenshots [--update-baselines]   Run tests/screenshots/main.moi offscreen on this host
   moi test --with-examples   Include the example test suites
   moi tools release-guide --source DIR --output NOTES [--with-examples]
   moi tools build-speed --target TARGET [--runs 1..15] [--warm-framework]

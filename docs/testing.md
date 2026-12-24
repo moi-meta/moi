@@ -67,6 +67,26 @@ Use `screen/node` for unique keys, `screen/send!` for raw input events and `scre
 
 Chez scripts can import `(moi test)` and `(prefix (moi test screen) screen/)`. In a standalone script, a failing test raises immediately. Keep these imports in test files so they stay out of app builds.
 
+### Screenshot tests
+
+Put a separate suite in `tests/screenshots/main.moi`. This keeps ordinary `moi test .` runs independent of the desktop toolchain. Import your project's views as usual. Here is a complete example.
+
+```scheme
+(import
+  (open moi/test)
+  moi/test/screen
+  moi/ui)
+
+(test "Back button"
+  (screen/check-screenshot "back"
+    (ui/button "Back" (on-click '(back)))
+    160 56 2 0 #f 1))
+```
+
+Run `moi test . --screenshots`. A missing baseline fails and saves the actual PNG under the SDK's `build/screenshots/<id>/<host>/`. After reviewing the image, explicitly run `moi test . --screenshots --update-baselines` to write the PNG in `tests/baselines/`. Commit approved images with the suite. Use `--filter TEXT` to update only selected tests. A mismatch saves expected, actual and red-on-black difference PNGs, leaving the baseline untouched.
+
+Arguments after the element are logical width, logical height, scale, elapsed animation seconds, default font asset (or `#f` for the host default), and inclusive byte tolerance per channel. A positive scale up to 8 must produce whole pixel dimensions up to 8192 per side. `screen/screenshot` takes the same arguments without the name and tolerance and returns packed RGBA8 bytes. The hidden SDL software renderer paints the normal controls and canvas callbacks. Use a bundled font such as `"fonts/Regular.ttf"` and the same host for repeatability. Platform text shaping can differ. Keep wall clocks, network data and OS surfaces out of fixtures.
+
 ## Integration runner
 
 Integration suites can use `(same actual expected)` for structural equality or `(expect = actual expected)` for numerical equality. Both evaluate operands once from left to right and include the expression and values on failure.

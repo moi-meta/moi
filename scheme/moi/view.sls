@@ -10,7 +10,7 @@
           text-area input-mode validation-error direction selection selected-text
           node-input-mode node-error node-multiline? node-direction
           disabled inert selected paint gestures focus-visible? default-paint clip-children
-          at paint-local interaction root-animation presence slide-in slide-out panel-motion
+          at paint-local interaction root-animation presence slide-in slide-out panel-motion draw-frame!
           transition enter-from slide shared offset animate animated animation-time marquee advance! animating? reduced-motion? set-reduced-motion!
           reduce-motion? transparency?
           themed type-style surface node-theme node-type node-finish
@@ -27,7 +27,7 @@
           (prefix (moi private embedded) embedded:)
           (only (moi private editor) reject-pending! preedit upstream?)
           (prefix (moi private field) f:) (prefix (moi clipboard) clip:)
-          (only (moi private native) clear pointer-x pointer-y)
+          (only (moi private native) clear pointer-x pointer-y) (only (moi private paint-state) frame-origin)
           (prefix (moi layout) l:) (prefix (moi canvas) c:) (prefix (moi theme) t:))
 
   (define-syntax paint-local
@@ -475,6 +475,10 @@
         (begin (clear background) (render items '())))
     (indicators #f)
     (cond [(active-tooltip tree) => draw-tooltip]))
+
+  (define (draw-frame! tree screen seconds)
+    (parameterize ([frame-origin 0])
+      ((make-frame-painter) seconds (reduced-motion? tree) (lambda () (draw tree screen)))))
 
   (define (native-views?) (foreign-entry? "moi_view_scene"))
   (define (mount initial update view on-error mode)

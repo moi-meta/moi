@@ -10,7 +10,7 @@
   '(service runs app baseline candidate metric percentile max-ratio pattern hertz budget))
 (define flags
   (append history-flags suite-flags '(pin check dry-run cache dev json release host-only pick reset disabled selected offline write-lock no-shrink
-                        live restore scheme checkout publish warm-framework prepare-only headless with-examples undo save edits)))
+                        screenshots update-baselines live restore scheme checkout publish warm-framework prepare-only headless with-examples undo save edits)))
 (define values-needed
   (append suite-values '(template previous certificate record rewind exclude suite registry kind project sha256 format target renderer seconds output serial name site flavor filter
                          editor expression replace speed width height theme radius font-size id source repository version)))
@@ -49,7 +49,8 @@
                   (string-downcase v)))))
 (define targets '("windows" "linux" "macos" "arm64-v8a" "x86_64"))
 (define requested (choice 'target targets))
-(define target (cond [(or (option 'host-only) (eq? action 'test) (and (eq? action 'check) (not requested)))
+(define target (cond [(option 'screenshots) host]
+                     [(or (option 'host-only) (eq? action 'test) (and (eq? action 'check) (not requested)))
                       (if windows? "windows" "host")]
                      [else (or requested "arm64-v8a")]))
 (define desktop? (member target '("windows" "linux" "macos" "host")))
@@ -64,6 +65,9 @@
     (ensure (and (real? n) (<= lo n hi) (or (not integer?) (fixnum? n))) "~a must be between ~a and ~a" k lo hi)
     n))
 (define (validate-options)
+  (when (or (option 'screenshots) (option 'update-baselines))
+    (ensure (and (option 'screenshots) (eq? action 'test) input (not (option 'suite)) (not requested))
+            "Use moi test PROJECT --screenshots [--update-baselines] on the desktop host."))
   (when (option 'live)
     (ensure (and (eq? action 'inspect) output) "Use moi inspect --live --output FILE.html."))
   (when (and (option 'id) (eq? action 'tools))

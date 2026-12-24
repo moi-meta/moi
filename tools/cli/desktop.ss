@@ -29,6 +29,7 @@
           (cmake-def "MOI_PLUGIN_DIR" (if plugins? plugins ""))
           (cmake-def "MOI_RENDERER" (renderer))
           (cmake-def "MOI_DEVELOPMENT" (on-off? development?))
+          (cmake-def "MOI_SCREENSHOTS" (on-off? (option 'screenshots)))
           (cmake-def "MOI_PRODUCTION" (on-off? release?)))
     (if mac? (list (cmake-def "MOI_CHEZ_MACHINE" machine-name) (cmake-def "CMAKE_OSX_ARCHITECTURES" mac-arch))
         (list (cmake-def "MOI_SERVICE_PROBE" (on-off? (enabled? "MOI_SERVICE_PROBE")))
@@ -140,7 +141,8 @@
     (unless development?
       (verify-release-boot (path native "app.boot"))
       (executable! title)
-      (cond [windows? (build-phase 'package (windows-zip title files))] [(and release? mac?) (mac-bundle title files)]
+      (cond [(option 'screenshots) (void)]
+            [windows? (build-phase 'package (windows-zip title files))] [(and release? mac?) (mac-bundle title files)]
             [release? (linux-tar title files)])
       (unless release?
         (printf "Built ~a\n" (exe (path native "moi")))

@@ -87,7 +87,7 @@
 (define (execute)
   (case action
     [(deps) (ensure project "Pass a project directory to deps.") (unless libs (printf "No dependencies\n"))]
-    [(test) (if project (test-project project libs)
+    [(test) (if project (if (option 'screenshots) (test-screenshots!) (test-project project libs))
                 (begin (ensure (not input) "Pass a project directory to test.") (test-framework)))]
     [(prepare)
      (prepare!)
