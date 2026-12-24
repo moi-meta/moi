@@ -2,6 +2,14 @@
 
 [SDK 1.0.0](https://github.com/moi-meta/moi/releases/tag/v1.0.0) starts the 1.x compatibility commitment. See the [API inventory](docs/api-stability.md), [upgrade instructions](docs/sdk-upgrades.md), [validation evidence](docs/testing.md#stable-release-coverage) and [release notes](CHANGELOG.md). Unchecked items are planned work.
 
+## moi 2.3
+
+### 2.3.0 · Compositing, canvas layout and animation testing
+
+- [ ] **Composite nested animations predictably.** Apply [panel opacity](docs/motion.md#sliding-a-panel) once to the finished group, including nested panels and clipped content. Test a dark dialog with a gold border and a moving button throughout entry, reversal and exit. Check for color bleed on accelerated and software renderers and document fallback behavior when a layer exceeds the memory budget.
+- [ ] **Simplify responsive canvas layout.** Let [canvas painters](docs/canvas.md) and controls share named bounds derived from anchors, insets, gaps and alignment. Test a bottom action bar flanked by status labels across window sizes, display scales, safe areas and right-to-left layouts. Keep hit targets aligned with the artwork as the layout changes.
+- [ ] **Record and replay interactions frame by frame.** Extend [screenshot tests](docs/testing.md#screenshot-tests) with timed input sequences and a deterministic clock. Support stepping through taps, drags, cancellations and interrupted animations. Report the first divergent frame with its input event, timestamp and expected, actual and difference images.
+
 ## moi 2.2
 
 ### 2.2.0 · Motion, virtual layouts and developer tools
