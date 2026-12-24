@@ -2,6 +2,16 @@
 
 [SDK 1.0.0](https://github.com/moi-meta/moi/releases/tag/v1.0.0) starts the 1.x compatibility commitment. See the [API inventory](docs/api-stability.md), [upgrade instructions](docs/sdk-upgrades.md), [validation evidence](docs/testing.md#stable-release-coverage) and [release notes](CHANGELOG.md). Unchecked items are planned work.
 
+## moi 2.2
+
+### 2.2.0 · Motion, virtual layouts and developer tools
+
+- [x] **Animate a panel and its controls together.** Extend [inherited layout motion](docs/motion.md#sliding-a-panel) with opacity, scale and rotation for a whole view subtree, including [custom painters](docs/canvas.md#scoped-drawing). Keep clipping, hit testing, focus and accessibility bounds aligned. Test a dialog whose Back button enters with the panel, including interrupted entry and reduced motion.
+- [x] **Trace runtime failures to source.** Show the original `.moi` file, line and column for failing callbacks in development, including handlers and painters expanded from macros. Give [redacted release reports](docs/distribution.md#diagnosing-failures) an opaque location ID that developers can resolve offline with the matching build’s private source map. Test mismatched builds and keep source paths, messages and user data out of release logs.
+- [x] **Add horizontal lazy lists and responsive lazy grids.** Extend [scrolling and virtualization](docs/ui.md#scrolling-and-virtualized-lists) with keyed items in both layouts. Mount only visible items plus a buffer. Verify animated jumps to an item, RTL scrolling, keyboard and accessibility navigation, and retention of the visible item when the column count changes.
+- [x] **Render and compare screenshots in project tests.** Extend [headless screen tests](docs/testing.md#testing-an-app) to render canvas painters and controls offscreen with fixed dimensions, scale, fonts and animation time. Reuse `screen/pixel-differences` for tolerance checks. Save the expected, actual and difference images on failure and require an explicit action to update baselines.
+- [x] **Refresh the visual inspector during a live session.** Feed the [interactive frame timeline](docs/development.md#trace-a-rebuild) from the running app. Let developers pause and resume updates while keeping the selected node in view. Show [frame phase timings](docs/profile.md#understanding-the-trace), draw calls and texture uploads together. Bound the sample history, avoid waking an idle app and keep the live inspector out of releases.
+
 ## moi 2.1
 
 ### 2.1.0 · Linux development environments

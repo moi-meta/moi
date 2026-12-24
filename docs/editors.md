@@ -1,12 +1,12 @@
 # Editing moi applications
 
-**2.1** · Pin the project to `2.1.0`, restore its 2.0 package versions with `moi deps .` and restart the language server. In Palette, hover over a Swatches export to see the signature, example and link for 7.0.0. Go to Definition opens the pinned source. A project on SDK 1.1.0 keeps the previous package help.
+**2.2** · Pin the project to `2.2.0`, restore its 2.0 package versions with `moi deps .` and restart the language server. Hover over `ui/lazy-grid`, `view/panel-motion` or `screen/check-screenshot` for the new call shapes. In Palette, hover over a Swatches export to see the signature, example and link for 7.0.0. Go to Definition opens the pinned source. A project on SDK 1.1.0 keeps the previous package help.
 
-Explore the [API reference](https://moi-meta.github.io/moi/v2.1.0/) before installing packages. Hover over a binding to inspect its arguments, defaults, result, failure modes and examples where documented. The **API reference** link opens the matching release for a registered dependency. Run `moi deps .` after changing pins and restart the language server.
+Explore the [API reference](https://moi-meta.github.io/moi/v2.2.0/) before installing packages. Hover over a binding to inspect its arguments, defaults, result, failure modes and examples where documented. The **API reference** link opens the matching release for a registered dependency. Run `moi deps .` after changing pins and restart the language server.
 
 Hover over an SDK import such as `moi/ui` to check whether the library is stable or experimental. Hover over `ui/text` for its signature, example and declaring interface. Retired imports and declarations produce diagnostics pointing to replacements. Package and local declarations keep their own help. See the [stability guide](api-stability.md).
 
-With SDK 2.1.0, VS Code and Zed use the same project pin and local language server. On Windows, [live updates](build-speed.md#installation-and-live-updates) wake on project directory changes, including editor saves that replace a file. Polling remains available if notifications fail. The editor packages are at 0.53.0.
+With SDK 2.2.0, VS Code and Zed use the same project pin and local language server. On Windows, [live updates](build-speed.md#installation-and-live-updates) wake on project directory changes, including editor saves that replace a file. Polling remains available if notifications fail. The editor packages are at 0.53.0.
 
 [Upgrade a project](sdk-upgrades.md#upgrade-a-project) by installing the desired SDK and setting its project pin. Installing the editor update leaves the SDK selection unchanged. Run `moi docs` at the project root and confirm the selected version, then reload the VS Code window or restart the Zed language server. Restore the original pin and restart the server to switch back.
 
@@ -16,7 +16,7 @@ Hover over `screen/mount-at`, `screen/render-at!`, `screen/focused?`, `screen/ro
 
 Starting with moi 0.60.0, both clients use the same hover entries for `moi/build` settings and [native view elements](native-views.md). For a [distribution](distribution.md#distribution-flavors), run `moi deps . --flavor ocean`, set `MOI_EDITOR_FLAVOR=ocean` in the editor environment and restart the language server. Set `MOI_EDITOR_MODE=release` for release pins. The default is debug. Omit the flavor for shared pins only.
 
-Install the [moi SDK](../README.md#installation) and run `moi help` in a new terminal. Download `moi-language-0.53.0.vsix` for VS Code or `moi-zed-0.53.0.zip` for Zed from the [SDK 2.1.0 release](https://github.com/moi-meta/moi/releases/tag/v2.1.0). Editor clients have their own version. Both use the installed SDK’s local language server. An Android device is optional.
+Install the [moi SDK](../README.md#installation) and run `moi help` in a new terminal. Download `moi-language-0.53.0.vsix` for VS Code or `moi-zed-0.53.0.zip` for Zed from the [SDK 2.2.0 release](https://github.com/moi-meta/moi/releases/tag/v2.2.0). Editor clients have their own version. Both use the installed SDK’s local language server. An Android device is optional.
 
 ### Use the project SDK
 
@@ -71,7 +71,7 @@ Import `moi/async` to complete `async/flush` and inspect its stop-only contract,
 
 Run `moi deps examples/tally` from the SDK checkout and open [Tally’s export library](../examples/tally/tally/exports.moi). Hover over `csv/write-safe-row!` to see which cells change. At `pdf/write-report` check the row callback and cancellation arguments. Go to Definition on `dt/format-date` opens the pinned library. The [reporting guide](reports.md) explains the different port types.
 
-With SDK 2.1.0 and clients 0.53.0, try this reducer in either editor.
+With SDK 2.2.0 and clients 0.53.0, try this reducer in either editor.
 
 ```scheme
 (import)
@@ -92,7 +92,7 @@ to see how the button caption is calculated.
 
 ## VS Code
 
-Download [moi-language-0.53.0.vsix](https://github.com/moi-meta/moi/releases/download/v2.1.0/moi-language-0.53.0.vsix). Choose **Extensions → … → Install from VSIX…**, or run the following command.
+Download [moi-language-0.53.0.vsix](https://github.com/moi-meta/moi/releases/download/v2.2.0/moi-language-0.53.0.vsix). Choose **Extensions → … → Install from VSIX…**, or run the following command.
 
 ```sh
 code --install-extension moi-language-0.53.0.vsix
@@ -102,7 +102,7 @@ Open a trusted folder containing a `.moi` file. To inspect generated code, put t
 
 ## Zed
 
-Download and extract [moi-zed-0.53.0.zip](https://github.com/moi-meta/moi/releases/download/v2.1.0/moi-zed-0.53.0.zip) into a directory you can keep. Install [Rust via rustup](https://rustup.rs/). In the command palette, run **zed: install dev extension** and select the inner directory containing `extension.toml`. In a checkout, select [editors/zed](../editors/zed) directly.
+Download and extract [moi-zed-0.53.0.zip](https://github.com/moi-meta/moi/releases/download/v2.2.0/moi-zed-0.53.0.zip) into a directory you can keep. Install [Rust via rustup](https://rustup.rs/). In the command palette, run **zed: install dev extension** and select the inner directory containing `extension.toml`. In a checkout, select [editors/zed](../editors/zed) directly.
 
 Zed builds a WebAssembly adapter and the pinned Tree-sitter Scheme grammar. The first build needs internet access. See [Zed's extension setup](https://zed.dev/docs/extensions/developing-extensions) for the Rust target and WASI SDK. Open a trusted project and choose a `.moi` file. The status bar should show **moi**. The extension also recognizes `.sls` dependencies.
 

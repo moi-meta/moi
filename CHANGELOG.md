@@ -1,5 +1,14 @@
 # Release notes
 
+## 2.2.0 · Motion, virtual layouts and developer tools
+
+- Animate a panel, its controls and custom painters around one pivot with [`view/panel-motion`](https://github.com/moi-meta/moi/blob/v2.2.0/docs/motion.md#sliding-a-panel). Pointer input, focus and accessibility follow the transition.
+- Build [horizontal lazy rows and responsive grids](https://github.com/moi-meta/moi/blob/v2.2.0/docs/ui.md#scrolling-and-virtualized-lists). Jump to fixed-size items with `scroll-to-item` and preserve the visible item across grid reflow.
+- Find a failing callback in development and resolve opaque release locations offline. Keep the [matching private map](https://github.com/moi-meta/moi/blob/v2.2.0/docs/distribution.md#diagnosing-failures) with the build’s symbols.
+- Compare controls and canvas painters with [PNG baselines](https://github.com/moi-meta/moi/blob/v2.2.0/docs/testing.md#screenshot-tests) using `moi test . --screenshots`. Only `--update-baselines` approves new images.
+- Follow the latest 360 completed frames with [`moi inspect --live --output timeline.html`](https://github.com/moi-meta/moi/blob/v2.2.0/docs/development.md#trace-a-rebuild). Pause the timeline, inspect a selected node and compare frame timings, draw calls and texture uploads.
+- The [2.2 API](https://moi-meta.github.io/moi/v2.2.0/) keeps the 2.0 exports, native plugin ABI 2 and editor clients 0.53.0. No package migration is required.
+
 ## 2.1.0 · Nix and Guix desktop development
 
 - Build Linux x64 apps in a pinned Nix development shell or a Guix manifest environment. Follow the [source build guide](https://github.com/moi-meta/moi/blob/v2.1.0/README.md#build-from-source) for Linux, Windows and macOS.
