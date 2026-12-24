@@ -14,7 +14,7 @@
           keyed typography corner-radius checkmark icon-button
           node-font-size node-font-weight node-text-color node-radius node-icon
           disabled inert selected paint gestures focus-visible? at interaction root-animation clip-children
-          presence slide-in slide-out
+          presence slide-in slide-out panel-motion panel-state painting-panel?
           make-tree reconcile! nodes semantics semantic-items focused hovered pressed composition cursor
           semantic-group accessible-description decorative live-region
           node-group node-description node-live? horizontal?
@@ -220,6 +220,15 @@
     (with el 'shared key))
   (define (offset dx dy el) (with el 'offset (cons dx dy)))
   (define (at x y width height el) (offset x y (size width height el)))
+  ;; A single progress track preserves the pivot, relative placement and
+  ;; phase of all children, even when a transition is reversed mid-frame.
+  (define panel-track (gensym "panel"))
+  (define (panel-motion shown? opacity scale radians curve el)
+    (unless (and (boolean? shown?) (for-all finite-real? (list opacity scale radians))
+                 (<= 0 opacity 1) (> scale 0))
+      (error 'panel-motion "expected visibility, opacity in [0,1], positive scale and finite radians"))
+    (with (animate panel-track (if shown? 1 0) curve el)
+          'panel-effect (vector opacity scale radians)))
   (define (animate name goal curve el)
     (check-curve 'animate curve)
     (unless (symbol? name) (error 'animate "expected a channel name" name))
@@ -481,7 +490,7 @@
   (define-record-type node
     (fields id el destination enabled? inert? (mutable children) curve theme
             (mutable raw) (mutable geometry) (mutable channels)
-            parents lane window direction frame clip indicator index))
+            parents lane window direction frame clip indicator index panel-parent effect))
   (define (horizontal? n) (eq? 'horizontal (option (node-el n) 'axis #f)))
   (define (reverse-row? n) (and (eq? (node-role n) 'lazy-row) (eq? (node-direction n) 'rtl)))
   (define (logical-delta n d) (if (reverse-row? n) (- d) d))
@@ -500,7 +509,7 @@
               (let ([b (lab:bounds p (node-raw p))])
                 (loop (node-frame p) (+ x (* sign (l:x b))) (+ y (* sign (l:y b)))))
               (l:bounds x y (l:width box) (l:height box))))))
-  (define (node-bounds n)
+  (define (layout-box n)
     (let ([box (frame-shift (lab:bounds n (node-raw n)) (node-frame n) 1)])
       (if (null? (node-parents n)) box
           (let loop ([parents (node-parents n)] [x (l:x box)] [y (l:y box)])
@@ -511,6 +520,51 @@
                   (if (horizontal? p)
                       (loop (cdr parents) (- x d) y)
                       (loop (cdr parents) x (- y d)))))))))
+  (define painting-panel? (make-parameter #f))
+  (define (panel-state n)
+    (and (node-effect n)
+         (let* ([e (node-effect n)] [b (layout-box n)]
+                [p (- 1 (animated n panel-track))])
+           (and (not (zero? p))
+             (list (l:clamp (+ 1 (* p (- (vector-ref e 0) 1))) 0 1)
+                   (max .0001 (+ 1 (* p (- (vector-ref e 1) 1))))
+                   (* p (vector-ref e 2)) (+ (l:x b) (/ (l:width b) 2))
+                   (+ (l:y b) (/ (l:height b) 2)))))))
+  (define (owner-panel n) (if (node-effect n) n (node-panel-parent n)))
+  (define (panel-point state x y inverse?)
+    (let* ([cx (list-ref state 3)] [cy (list-ref state 4)]
+           [scale (if inverse? (/ (cadr state)) (cadr state))]
+           [angle (if inverse? (- (caddr state)) (caddr state))]
+           [c (* scale (cos angle))] [s (* scale (sin angle))])
+      (cons (+ cx (* c (- x cx)) (* s (- cy y)))
+            (+ cy (* s (- x cx)) (* c (- y cy))))))
+  (define (unproject n x y)
+    (let loop ([owner (and n (owner-panel n))])
+      (if owner
+          (let ([p (loop (node-panel-parent owner))] [state (panel-state owner)])
+            (if state (panel-point state (car p) (cdr p) #t) p))
+          (cons x y))))
+  (define (node-bounds n)
+    (let loop ([box (layout-box n)] [owner (and (not (painting-panel?)) (owner-panel n))])
+      (if (not owner) box
+          (let ([state (panel-state owner)] [parent (node-panel-parent owner)])
+            (if (not state) (loop box parent)
+                (let* ([w (/ (l:width box) 2)] [h (/ (l:height box) 2)]
+                       [p (panel-point state (+ (l:x box) w) (+ (l:y box) h) #f)]
+                       [a (* (cadr state) (abs (cos (caddr state))))]
+                       [b (* (cadr state) (abs (sin (caddr state))))]
+                       [dx (+ (* a w) (* b h))] [dy (+ (* b w) (* a h))])
+                  (loop (l:bounds (- (car p) dx) (- (cdr p) dy) (* 2 dx) (* 2 dy)) parent)))))))
+  (define (inside-node? n x y)
+    (define (inside? item)
+      (if (owner-panel item)
+          (let ([pt (unproject item x y)])
+            (l:contains? (layout-box item) (car pt) (cdr pt)))
+          (l:contains? (layout-box item) x y)))
+    (if (not (owner-panel n)) (l:contains? (node-visible-bounds n) x y)
+        (and (inside? n) (for-all inside? (node-parents n))
+             (let loop ([clip (node-clip n)])
+               (or (not clip) (and (inside? clip) (loop (node-clip clip))))))))
   (define (intersect a b)
     (define (size horizontal?)
       (let ([x (origin a horizontal?)] [y (origin b horizontal?)])
@@ -1052,6 +1106,7 @@
     (map (lambda (spec)
            (let* ([name (car spec)] [goal (cadr spec)]
                   [prior (cond [(and same (assq name (node-channels same))) => cdr]
+                               [(eq? name panel-track) (m:at 0)]
                                [(and (eq? name 'dimming)
                                      (or (eq? 'backdrop (element-kind el))
                                          (eq? 'dialog (option el 'finish #f))))
@@ -1111,6 +1166,7 @@
                 (l:bounds (origin-value (car next)) (origin-value (cadr next))
                           (max 0 (m:value (caddr next))) (max 0 (m:value (cadddr next))))
                 (node-destination n)))))
+      (when (node-effect n) (set! moved? #t))
       (node-channels-set! n
         (map (lambda (entry) (cons (car entry) (step (cdr entry)))) (node-channels n)))
       (when (and (option (node-el n) 'modal-exit #f) (not (in-flight? n)))
@@ -1315,7 +1371,7 @@
               (let ([p (scroll-position parent)])
                 (shift box (if (horizontal? parent) (cons p 0) (cons 0 p)))))
             world parents))))
-    (define (build el box old enabled? inert? inherited parent-theme parents inherited-dir entry frame clip)
+    (define (build el box old enabled? inert? inherited parent-theme parents inherited-dir entry frame clip panel)
       (let* ([same (and old (equal? (node-key old) (element-key el))
                          (eq? (node-role old) (element-kind el)) old)]
              [theme (option el 'theme parent-theme)]
@@ -1332,6 +1388,7 @@
         (if (and same (not scrolling?) (eq? el (node-el same)) (eq? enabled? (node-enabled? same))
                  (eq? frame (node-frame same))
                  (eq? clip (node-clip same))
+                 (eq? panel (node-panel-parent same))
                  (eq? parents (node-parents same)) (eq? dir (node-direction same)) (eq? inert? (node-inert? same))
                  (eq? theme (node-theme same)) (eq? curve (node-curve same))
                  (same-box? (node-destination same) box))
@@ -1365,7 +1422,8 @@
                               [else from]) tracks
                         (channels same el (reduced-motion? tree) theme) parents lane window dir frame clip
                         (and lane (not (eq? (option el 'indicators 'auto) 'never))
-                             (or (and same (node-indicator same)) (make-indicator (s:position lane) #f #f))) index)]
+                             (or (and same (node-indicator same)) (make-indicator (s:position lane) #f #f)))
+                        index panel (option el 'panel-effect #f))]
                    [child-clip (if (option el 'clip-children #f) n clip)]
                    [chain (if lane (cons n parents) parents)]
                    [previous (make-hashtable equal-hash equal?)])
@@ -1382,7 +1440,7 @@
                                      [else area])
                          (hashtable-ref previous (element-key child) #f)
                          enabled? inert? (and (not slide) curve) theme chain dir
-                         (and (not slide) entry) (if slide n frame) (if screen clip child-clip))))
+                         (and (not slide) entry) (if slide n frame) (if screen clip child-clip) (owner-panel n))))
               (when same
                 (for-each (lambda (n) (hashtable-set! previous (node-key n) n))
                           (node-children same)))
@@ -1447,7 +1505,7 @@
               n))))
     (define (flatten n rest) (cons n (fold-right flatten rest (node-children n))))
     (constraint el t:night (l:width area))
-    (let ([root (build el area (tree-root tree) #t #f #f t:night '() 'auto #f #f #f)])
+    (let ([root (build el area (tree-root tree) #t #f #f t:night '() 'auto #f #f #f #f)])
       (tree-root-set! tree root)
       (tree-flat-set! tree (flatten root '()))
       (tree-area-set! tree area)
@@ -1503,7 +1561,7 @@
     (fold-left
       (lambda (hit n)
         (if (and (or (control? n) (scrollable? n) (option (node-el n) 'gestures #f))
-                 (l:contains? (node-visible-bounds n) x y))
+                 (inside-node? n x y))
             (cond [(departing? n) hit]
                   [(available? n) n]
                   [(not (node-inert? n))
@@ -1876,7 +1934,10 @@
              (focus! tree (and (not coasting) hit (control? hit) hit)))
            (when hit (tree-capture-set! tree
                        (list (node-id (or coasting hit)) x y #f time
-                             (and (not coasting) (begin-selection! tree hit x y previous))
+                             (and (not coasting)
+                                  (let ([pt (unproject hit x y)])
+                                    (parameterize ([painting-panel? #t])
+                                      (begin-selection! tree hit (car pt) (cdr pt) previous))))
                              prior)))))
        #f]
       [(move up)
@@ -1898,11 +1959,15 @@
               (cond [(eq? kind 'up) (tree-capture-set! tree #f)]
                     [(and drag? (not (cadddr p)))
                      (tree-capture-set! tree (list (car p) (cadr p) (caddr p) #t (list-ref p 4)))])
-              (and (or (eq? kind 'up) drag?) (slider-pointer n x (eq? kind 'up) drag?))]
+              (and (or (eq? kind 'up) drag?)
+                   (parameterize ([painting-panel? #t])
+                     (slider-pointer n (car (unproject n x y)) (eq? kind 'up) drag?)))]
              [(and selection-start (eq? n (focused tree)) (or drag? held?))
               (tree-capture-set! tree
                 (and (eq? kind 'move) (list (car p) (cadr p) (caddr p) drag? (list-ref p 4) selection-start)))
-              (let* ([ed (tree-editor tree)] [pos (and (field-hit) ((field-hit) tree n x y #f))]
+              (let* ([ed (tree-editor tree)] [pt (unproject n x y)]
+                     [pos (and (field-hit) (parameterize ([painting-panel? #t])
+                                             ((field-hit) tree n (car pt) (cdr pt) #f)))]
                      [anchor (if (pair? selection-start) (cdr selection-start) selection-start)]
                      [len (string-length (e:value ed))])
                 (cond [drag? (when pos (e:select! ed (min len anchor) (if (pair? pos) (car pos) pos)))]

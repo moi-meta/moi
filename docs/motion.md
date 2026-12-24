@@ -95,6 +95,16 @@ Input and accessibility follow the animated bounds. Reduced motion skips the tra
 
 ## Sliding a panel
 
+Wrap the panel once to give its controls and custom painters one pivot and one progress track.
+
+```scheme
+(view/panel-motion open? 0 .92 -.05 :quick
+  (view/clip-children
+    (ui/column (ui/button "Back" (on-click '(back))) (ui/text "Settings"))))
+```
+
+The three numbers specify the closed opacity, positive uniform scale and clockwise rotation in radians. A new open panel enters from that pose. Reversing the flag retargets the current sample. Keep the panel mounted during exit and use `view/inert` to block actions while hidden. Reduced motion selects the endpoint immediately. Painters receive layout coordinates. Outside paint, node bounds enclose the transformed rectangle and pointer hits use its inverse. Native OS overlays remain rectangular. Nested layers and large or unsupported targets use canvas transforms and per-draw opacity with rectangular clipping.
+
 A panel needs a destination, an offscreen position and a way to stop receiving input when dismissed. Before, a custom panel combined three modifiers and had to distinguish first entry from a hidden first mount.
 
 ```scheme

@@ -298,6 +298,18 @@ int moi_dialog_end(void) {
     return SDL_SetRenderTarget(fx->renderer, NULL) && SDL_RenderTexture(fx->renderer, fx->dialog, NULL, NULL);
 }
 
+// Draw a fully clipped subtree around its logical layout center. SDL uses
+// a pivot relative to the destination and an angle in clockwise degrees.
+int moi_panel_end(double scale, double radians, double x, double y) {
+    SDL_Renderer *r = fx->renderer;
+    float sx, sy;
+    if (!SDL_SetRenderTarget(r, NULL) || !SDL_GetRenderScale(r, &sx, &sy) || sx <= 0 || sy <= 0) return 0;
+    SDL_FPoint pivot = {(float)(x * scale), (float)(y * scale)};
+    SDL_FRect dst = {(float)x - pivot.x, (float)y - pivot.y,
+                     (float)(fx->dialog->w * scale / sx), (float)(fx->dialog->h * scale / sy)};
+    return SDL_RenderTextureRotated(r, fx->dialog, NULL, &dst, radians * 57.29577951308232, &pivot, SDL_FLIP_NONE);
+}
+
 // An overlay contains the source-over result on transparent black. Its
 // RGB is already multiplied by alpha, including at rounded panel edges.
 // 1 draws directly, 2 captures, 3 replayed an existing layer.

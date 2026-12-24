@@ -27,5 +27,6 @@ int moi_overlay_begin(int replay, int show);
 int moi_overlay_end(int show);
 int moi_dialog_begin(double opacity);
 int moi_dialog_end(void);
+int moi_panel_end(double scale, double radians, double x, double y);
 int moi_panel(const MoiPaint *paint, const double *box, int tint);
 void moi_effects_end_frame(bool presented);

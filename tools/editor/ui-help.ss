@@ -21,6 +21,10 @@
     "A clipped modal root." "(@ :review page panel '(close) :sheet #t)")
    (modal-closing? "Check whether a mounted overlay is retiring and still owns Back."
     "A boolean." "(@ tree)")
+   (panel-state "Read the active compositing transform on a panel root. Descendants inherit it automatically."
+    "Opacity, scale, angle and pivot as a list, or #f at rest." "(@ node)")
+   (painting-panel? (()) "Check whether bounds are currently being read inside a panel paint pass."
+    "A boolean." "(@)")
    (backdrop-level "Read the mounted backdrop’s dimming multiplier for custom painting."
     "A number between zero and one." "(@ scrim-node)")
    (backdrop "Create a background element for a modal layer. The flag controls dimming."
@@ -219,6 +223,9 @@
     "Updates the tree in place." "(@ tree viewport 56)")
    (transition "Animate geometry changes for a keyed element. Pass a motion token, curve or `#f` to disable the transition."
     "An element with a layout transition." "(@ :move panel)")
+   (panel-motion (("shown?" "opacity" "scale" "radians" "curve" "element"))
+    "Interpolate the subtree from the specified appearance to identity around its center. Keep the element mounted to reverse. Reduced motion applies the endpoint."
+    "An element with inherited motion." "(@ open? 0 .92 -.05 :quick panel)")
    (enter-from "Animate from an initial horizontal and vertical displacement to the element's layout position."
     "An element with an entry transition." "(@ 0 48 :move panel)")
    (presence (("key" "visible?" "enter" "exit" "element"))

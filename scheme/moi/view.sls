@@ -10,7 +10,7 @@
           text-area input-mode validation-error direction selection selected-text
           node-input-mode node-error node-multiline? node-direction
           disabled inert selected paint gestures focus-visible? default-paint clip-children
-          at paint-local interaction root-animation presence slide-in slide-out
+          at paint-local interaction root-animation presence slide-in slide-out panel-motion
           transition enter-from slide shared offset animate animated animation-time marquee advance! animating? reduced-motion? set-reduced-motion!
           reduce-motion? transparency?
           themed type-style surface node-theme node-type node-finish
@@ -390,6 +390,22 @@
             (when (and (= mode 2) (zero? (end-dialog)))
               (error 'dialog "could not composite popup")))))))
 
+  (define end-panel (foreign-procedure "moi_panel_end" (double double double double) int))
+  (define (paint-panel opacity scale angle x y thunk)
+    (define mode #f)
+    (unless (zero? opacity)
+      (dynamic-wind
+        (lambda ()
+          (set! mode (begin-dialog (inexact opacity)))
+          (when (zero? mode) (error 'panel-motion "could not restore render target")))
+        (lambda ()
+          (parameterize ([painting-panel? #t])
+            (if (= mode 2) (thunk)
+                (c:with ([opacity opacity] [translate x y] [rotate angle]
+                         [scale scale scale] [translate (- x) (- y)]) (thunk)))))
+        (lambda ()
+          (when (and (= mode 2) (zero? (end-panel (inexact scale) (inexact angle) (inexact x) (inexact y))))
+            (error 'panel-motion "could not composite panel"))))))
   (define (draw tree screen)
     (define items (nodes tree))
     (define background (t:color (node-theme (car items)) 'background))
@@ -426,14 +442,21 @@
             (last (car (last-pair (node-children n)))))))
     (define (render xs stop)
       (unless (eq? xs stop)
-        (let ([n (car xs)])
-          (paint n)
-          (if (fading? n)
+        (let* ([n (car xs)] [state (panel-state n)])
+          (cond
+            [state
+              (let ([after (after-panel xs)])
+                (indicators n)
+                (apply paint-panel (append state
+                  (list (lambda () (paint n) (render (cdr xs) after) (indicators n)))))
+                (render after stop))]
+            [(fading? n)
+              (paint n)
               (let ([after (after-panel xs)])
                 (fade-dialog (backdrop-level n)
                   (lambda () (render (cdr xs) after) (indicators n)))
-                (render after stop))
-              (render (cdr xs) stop)))))
+                (render after stop))]
+            [else (paint n) (render (cdr xs) stop)]))))
     ;; Never split a popup between backdrop capture and foreground paint.
     (define front
       (and (transparency?) (string=? (c:backend) "gpu")
@@ -445,7 +468,7 @@
                              (let ([b (node-visible-bounds n)])
                                (and (positive? (l:width b)) (positive? (l:height b)))))
                         (or panel xs)
-                        (find (cdr xs) (or panel (and (fading? n) xs)))))))))
+                        (find (cdr xs) (or panel (and (or (panel-state n) (fading? n)) xs)))))))))
     (if front
         (begin (c:backdrop background (lambda () (render items front)))
                (render front '()))

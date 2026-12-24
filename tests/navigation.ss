@@ -291,6 +291,33 @@
   (list #f (m:tween 0)))
 (display "PASS dialog fade, interruption, fixed geometry, immediate themes and focus restore\n")
 
+(let ()
+  (define (show open?)
+    (modal v:dialog
+      (u:panel-motion open? .1 .6 .45 'move
+        (u:size 220 160 (u:surface 'moving 'solid 10 (u:button 'back "Back" '(return)))))))
+  (define (box) (u:node-visible-bounds (find-key 'back)))
+  (show #t)
+  (u:advance! tree .04)
+  (let* ([start (box)] [x (+ (l:x start) (/ (l:width start) 2))]
+         [y (+ (l:y start) (/ (l:height start) 2))])
+    (expect (equal? (u:semantics tree) (list (find-key 'back))))
+    (send (list 'down x y 1))
+    (expect (send (list 'up x y 1.1)) => '(return))
+    (show #f)
+    (expect (= (l:width (box)) (l:width start)))
+    (u:advance! tree .02)
+    (let ([mid (box)])
+      (show #t)
+      (expect (= (l:x (box)) (l:x mid)))
+      (expect (eq? (u:focused tree) (find-key 'back))))
+    (u:set-reduced-motion! tree #t)
+    (expect (not (u:panel-state (find-key 'moving))))
+    (expect (= 200 (l:width (box))))
+    (modal v:dialog #f)
+    (u:set-reduced-motion! tree #f)))
+(display "PASS panel transform, Back control hit, focus, interruption and reduced motion\n")
+
 ;; Use awkward physical dimensions and project logical rectangles back onto
 ;; device pixels. Check the last moving sample as well as a fresh layout.
 (define (check-scale scale)
