@@ -132,17 +132,25 @@
       (run "ditto" "-c" "-k" "--norsrc" "--keepParent" bundle (path d "app.zip"))
       (commit-file (path d "app.zip") archive)
       (printf "Built ~a\n" archive)))))
-(define (build-desktop)
+(define (stage-desktop dest)
   (build-phase 'native (desktop-compile))
   (let* ([boot-files '("app.boot" "petite.boot" "NOTICES.txt")]
-         [files (append boot-files (content! native) (stage-runtime))]
+         [content (content! dest)]
+         [runtime (stage-runtime)])
+    (for-each (lambda (n) (copy (path assets n) (path dest n))) boot-files)
+    (unless (equal? dest native)
+      (if windows? (copy (path native "moi.exe") (path dest "moi.exe"))
+          (run "cp" (path native "moi") (path dest "moi")))
+      (for-each (lambda (n) (copy (under native n) (under dest n)))
+        (append runtime (if windows? '("SDL3.dll" "csv1041.dll") '()))))
+    (append boot-files content runtime)))
+(define (build-desktop)
+  (let* ([files (stage-desktop native)]
          [title (if release? (cfg "executable" (car (last-pair (split (cfg "id") ".")))) "moi")])
-    (for-each (lambda (n) (copy (path assets n) (path native n))) boot-files)
     (unless development?
       (verify-release-boot (path native "app.boot"))
       (executable! title)
-      (cond [(option 'screenshots) (void)]
-            [windows? (build-phase 'package (windows-zip title files))] [(and release? mac?) (mac-bundle title files)]
+      (cond [windows? (build-phase 'package (windows-zip title files))] [(and release? mac?) (mac-bundle title files)]
             [release? (linux-tar title files)])
       (unless release?
         (printf "Built ~a\n" (exe (path native "moi")))

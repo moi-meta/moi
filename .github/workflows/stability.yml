@@ -58,6 +58,8 @@ jobs:
         run: ./moi.cmd setup
       - name: Check the toolchain
         run: ./moi.cmd doctor
+      - name: Compare repeated offscreen renders in isolated working directories
+        run: ./moi.cmd test --suite screenshots
       - name: Exercise Windows UI Automation against a release fixture
         run: ./moi.cmd test --suite automation --background
       - name: Check Scheme tooling, cache, editor and performance regressions
@@ -98,7 +100,7 @@ jobs:
         run: ./moi.cmd test --suite production --target windows --runs 3
       - name: Check release recovery and window resource usage
         run: |
-          foreach ($case in 'diagnostics','locations','screenshots','renderers','resilience') {
+          foreach ($case in 'diagnostics','locations','renderers','resilience') {
             ./moi.cmd test --suite $case
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }

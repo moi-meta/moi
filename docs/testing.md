@@ -69,7 +69,7 @@ Chez scripts can import `(moi test)` and `(prefix (moi test screen) screen/)`. I
 
 ### Screenshot tests
 
-Put a separate suite in `tests/screenshots/main.moi`. This keeps ordinary `moi test .` runs independent of the desktop toolchain. Import your project's views as usual. Here is a complete example.
+Put a separate suite in `tests/screenshots/main.moi`. This keeps ordinary `moi test .` runs independent of the desktop toolchain. Each invocation runs in a fresh directory with the project's staged assets. Only the compiled host is reused between runs. Import your project's views as usual. Here is a complete example.
 
 ```scheme
 (import

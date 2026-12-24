@@ -33,7 +33,6 @@
       (when (option 'update-baselines) (mkdirs baselines))
       (putenv "MOI_SCREEN_ROOT" project)
       (scratch work compile-project)
-      (build-desktop)
       (putenv "MOI_SCREEN_BASE" baselines)
       (putenv "MOI_SCREEN_RESULTS" results)
       (putenv "MOI_SCREEN_FILTER" (option 'filter ""))
@@ -42,7 +41,12 @@
       (putenv "SDL_RENDER_DRIVER" "software")
       (putenv "MOI_RENDERER" "software")
       (printf "Screenshot results ~a\n" results)
-      (in-dir native (lambda () (run (exe (path native "moi"))))))))
+      ;; Reuse the compiled host, never its working directory. Windows can
+      ;; keep a font pending deletion after the previous test process exits.
+      (scratch work
+        (lambda (runtime)
+          (stage-desktop runtime)
+          (in-dir runtime (lambda () (run (exe (path runtime "moi"))))))))))
 (define (test-framework)
   (run scheme "--libdirs" "scheme" "--script" "tests/foreign.ss")
   (for-each (lambda (name)
