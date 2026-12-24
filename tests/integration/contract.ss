@@ -1,11 +1,20 @@
 ;; Compare whole snapshots, independently of the docs-only api export.
-(define baseline "api/2.0.0.scm")
+(define baseline "api/2.2.0.scm")
 (define copy (tmp "candidate.scm"))
 (define original (replace (text baseline) "\r" ""))
 (define (compare) (moi "tools" "api-manifest" "--source" copy))
 (has (moi "tools" "api-manifest") "public contract rows")
 (moi "tools" "api-manifest" "--output" copy)
 (expect (text copy) => original)
+;; A 2.x extension must retain every previously exported call shape.
+(let ([rows (make-hashtable string-hash string=?)])
+  (for-each (lambda (line) (hashtable-set! rows line #t)) (lines baseline))
+  (for-each (lambda (line)
+              (when (starts? line "(export ")
+                (ensure (hashtable-contains? rows line) "Changed 2.0 export ~a" line)))
+            (lines "api/2.0.0.scm")))
+(has original "\"lazy-row\"" "\"lazy-grid\"" "\"scroll-to-item\"" "\"panel-motion\""
+     "\"check-screenshot\"" "update-baselines")
 (unchanged copy (lambda () (bad "Already exists" "tools" "api-manifest" "--output" copy)))
 (has (compare) "Verified")
 (has original "(library \"moi/view\" stable" "(library \"moi/diagnostics\" experimental"
