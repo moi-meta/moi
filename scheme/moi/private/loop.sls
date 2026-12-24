@@ -1,7 +1,7 @@
 (library (moi private loop)
   (export run run-ui failure? failure-phase failure-event failure-condition)
   (import (chezscheme) (prefix (moi private trace) trace:) (moi private diagnostics) (moi private native) (moi private permissions)
-          (prefix (moi private media-events) media:)
+          (prefix (moi private media-events) media:) (only (moi private locations) with-locations)
           (only (moi private preferences) preferences-changed?)
           (moi private timers) (only (moi private workers) with-workers poll-workers! workers-pending? closing?
                                      delivery-owner discard-deliveries!)
@@ -226,6 +226,7 @@
              (set! stopped? #t)
              (close-sensor)
              (fail! (make-failure phase current condition))])
+      (with-locations (lambda ()
       (when (member "--smoke" args) (smoke-check))
       (handle '(start))
       (let loop ()
@@ -259,7 +260,7 @@
                    (set! previous #f))
                  (delay-ms 50)]
                [else (frame code)])
-             (loop)])))))
+             (loop)])))))))
 
   (define (run-ui initial update view on-error input)
     (scheme-start (lambda args (drive args initial update view on-error input))))

@@ -4,6 +4,11 @@
 (include "tools/compile-settings.ss")
 (define unit (let ([s (getenv "MOI_COMPILE_UNIT")]) (and s (not (string=? s "")) s)))
 (define scratch (if unit (path-parent unit) work))
+(when release?
+  (let ([file (string-append scratch "/main.where")] [id (gensym->unique-string (gensym))])
+    (putenv "MOI_LOCATION_BUILD" id)
+    (putenv "MOI_LOCATION_MAP" file)
+    (call-with-output-file file (lambda (p) (write id p) (newline p)) 'replace)))
 (define entry (or unit (application-entry source work)))
 ;; Keep the conventional boot format for cross-compiled Android kernels.
 (define native-boot? (and release? (member (list-ref args 7) '("windows" "linux" "macos"))))

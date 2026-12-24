@@ -64,7 +64,13 @@
           (lambda () (compile-cached stage source assets config cache-profile args))))
     (cond [check? (printf "Checked ~a (~a)\n" source target)]
           [(not (eq? action 'prepare))
-           (when release? (set! expected-boot (hash-file (path assets "app.boot"))))
+           (when release?
+             (set! expected-boot (hash-file (path assets "app.boot")))
+             (let* ([map-file (path stage "private.map")]
+                    [id (call-with-input-file map-file read)]
+                    [dest (under build (path "private" (cat id ".map")))])
+               (publish-bytes dest (bytes map-file))
+               (printf "Private source map (keep offline) ~a\n" dest)))
            (set! modules (lines (path stage "modules.txt")))
            (copy (path stage "modules.txt") (path work "modules.txt"))
            (stage-plugins!)])))

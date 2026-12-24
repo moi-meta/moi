@@ -1,12 +1,13 @@
 ;; Development, live sessions and host tests keep their rich error reports.
 (library (moi private diagnostics)
   (export report! release-info last-failure clear-failure!)
-  (import (chezscheme) (only (moi private native) log-line))
+  (import (chezscheme) (only (moi private native) log-line) (moi private locations))
   (define release-info #f)
   (define (last-failure) #f)
   (define (clear-failure!) (void))
   (define (report! phase event condition)
     (log-line
-      (format "Unhandled Scheme error: ~a [~a ~s]"
+      (format "Unhandled Scheme error: ~a~a [~a ~s]"
+        (if (failure-location) (string-append (failure-location) " ") "")
         (with-output-to-string (lambda () (display-condition condition)))
         phase event))))

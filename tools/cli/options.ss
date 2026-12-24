@@ -64,6 +64,8 @@
     (ensure (and (real? n) (<= lo n hi) (or (not integer?) (fixnum? n))) "~a must be between ~a and ~a" k lo hi)
     n))
 (define (validate-options)
+  (when (and (option 'id) (eq? action 'tools))
+    (ensure (equal? input "resolve-location") "Use --id with new or tools resolve-location."))
   (when (eq? action 'api)
     (let ([allowed (cond [(equal? input "search") '(filter query)]
                          [(and (option 'query) (member input '("list" "show"))) '(query)]
@@ -129,7 +131,7 @@
     (when (option (car rule))
       (ensure (memq action (cdr rule)) "Use --~a with ~a." (car rule) (cdr rule))))
     '((write-lock build) (offline doctor upgrade check deps build run package test)
-      (flavor release doctor upgrade check build run test deps package add update remove) (suite test) (headless emulator) (prepare-only emulator) (check fmt lint) (scheme repl) (dev add) (kind new) (template new) (pin new) (name new) (id new)
+      (flavor release doctor upgrade check build run test deps package add update remove) (suite test) (headless emulator) (prepare-only emulator) (check fmt lint) (scheme repl) (dev add) (kind new) (template new) (pin new) (name new) (id new tools)
       (json history motion inspect search info) (registry upgrade search info add update test) (sha256 add update)
       (previous release) (certificate release) (project api release doctor upgrade add remove update tools) (source api release tools test) (repository tools) (version tools) (publish tools) (checkout tools) (warm-framework tools) (format package) (host-only setup doctor prepare) (release build prepare package)))
   (when (option 'write-lock) (ensure (and input (not desktop?)) "Use --write-lock with an Android project build"))

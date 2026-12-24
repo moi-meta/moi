@@ -27,7 +27,13 @@
                        (pair? (caddr first)) (eq? (caaddr first) 'export))
             (error 'moi (format "~a:1:1: expected a library with export and import" source)))
           `((library ,(cadr first) ,(caddr first) ,@(stage (cadddr first)))))
-        (stage first)))
+        (let ([build (getenv "MOI_LOCATION_BUILD")])
+          (if (and build (not (string=? build "")))
+              (let ([declarations (stage first)])
+                (list (append (car declarations) '((only (moi private locations) install-location-build!)))
+                      `(def ,(string->symbol (string-append "build-" build)) (install-location-build! ,build))
+                      (cadr declarations)))
+              (stage first)))))
   (call-with-output-file path
     (lambda (p) (for-each (lambda (form) (write form p) (newline p)) forms))
     'replace)
@@ -39,7 +45,15 @@
       (if (moi-file? src)
           (begin
             (set! n (+ n 1))
-            (compile (stage-application src (format "~a/library-~a.sls" work n) #t) obj))
+            (let ([prior (getenv "MOI_LOCATION_MAP")]
+                  [path (stage-application src (format "~a/library-~a.sls" work n) #t)])
+              (if (and prior (not (string=? prior "")))
+                  (let ([sidecar (string-append obj ".where")])
+                    (call-with-output-file sidecar (lambda (p) (void)) 'replace)
+                    (dynamic-wind (lambda () (putenv "MOI_LOCATION_MAP" sidecar))
+                      (lambda () (compile path obj))
+                      (lambda () (putenv "MOI_LOCATION_MAP" prior))))
+                  (compile path obj))))
           (compile src obj)))
     (parameterize ([library-extensions (cons '(".moi" . ".so") (library-extensions))]
                    [compile-library-handler build])

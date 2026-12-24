@@ -55,6 +55,13 @@
 (define (compile-cached stage source assets config profile arguments)
   (define cache (under root (path "build/cache" profile)))
   (define args (append (list scheme "--script" "tools/compile.ss") arguments))
+  (define locations (path stage "private.map"))
+  (define (merge-locations)
+    (when release?
+      (save locations
+        (apply cat (text (path stage "main.where"))
+          (map (lambda (f) (text (path stage f)))
+               (filter (lambda (f) (ends? f ".so.where")) (walk stage)))))))
   (define plan (and cache? (build-phase 'plan (plan-imports arguments))))
   (define profile-id (delay
     (hash-strings (append (list "2" machine-name profile machine)
@@ -72,6 +79,7 @@
       (ensure (starts? out (cat stage "/")) "Unexpected compiler output ~a" out)
       (mkdirs (parent out))
       (make-node id s (append (list out (cat (stem out) ".wpo"))
+                             (opt (and release? (equal? (ext s) "moi")) (cat out ".where"))
                              (opt (not (equal? patch "host")) (cat (stem out) "." machine-name)))
                  (array p "deps") sha
                  (hash-strings (list (force profile-id) (cond [local? project-key]
@@ -84,14 +92,14 @@
   (define (reuse n)
     (let* ([k (key n)] [h (and k (restore (under cache (path "libs" k)) (node-files n)))])
       (and h (begin (hashtable-set! built (node-id n) (cat k h)) #t))))
-  (if (not plan) (begin (trace "Scheme cache bypassed") (apply run args))
+  (if (not plan) (begin (trace "Scheme cache bypassed") (apply run args) (merge-locations))
       (let* ([nodes (map parse-node plan)]
              [program (under cache (path "programs" (hash-strings (append (list (force profile-id) project-key entry)
                                                                        (map node-input nodes)))))]
              [pair (list (path stage "modules.txt") (path assets "app.boot"))]
              [base (under cache (path "petite" (force profile-id)))]
              [petite (list (path assets "petite.boot"))]
-             [outputs (if release? pair (append pair petite))]
+             [outputs (if release? (cons locations pair) (append pair petite))]
              [link? (not (memq action '(check prepare)))]
              [cached? (and release? (restore base petite))])
         (when cached?
@@ -103,6 +111,7 @@
               (trace "Scheme libraries reused ~a, compile ~a" (hashtable-size built) (length missing))
               (compiler-workers stage missing args)
               (build-phase 'link (apply run args))
+              (merge-locations)
               (ensure (equal? entry (hash-file source)) "Entry changed during compilation. Retry the build.")
               (for-each (lambda (n) (ensure (equal? (node-sha n) (hash-file (node-source n)))
                                      "Changed during compilation ~a" (node-source n))) nodes)

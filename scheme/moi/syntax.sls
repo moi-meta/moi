@@ -1,7 +1,7 @@
 (library (moi syntax)
   (export def defn fn doc bind if-let when-let -> ->> as->
           defstruct defview defevent match defsignal defcomputed defmemo)
-  (import (chezscheme) (only (moi private instrument) function-source)
+  (import (chezscheme) (only (moi private instrument) function-source) (only (moi private locations) at-source)
           (moi private records) (for (only (moi private ui-properties) ui-shape) expand)
           (only (moi private patterns) match-value match-message)
           (only (moi view tree) define-component memo)
@@ -97,7 +97,7 @@
                                  [body expr])
                      #'(begin
                          (define-component (worker key param ...)
-                           (bind-patterns (binding ...) body))
+                           (at-source (name) (bind-patterns (binding ...) body)))
                          (define-component (name param ...) (worker 'default input ...))
                          (define-property name define-component (cons 'kind #'worker)))))))]
           [(_ name params inputs bindings fallback . rest)
@@ -134,8 +134,8 @@
                      #'(begin
                          (define identity (gensym))
                          (define-component (name param ...)
-                           (memo 'name (list identity input ...) (lambda () render))))
-                     #'(static-view name (param ...) (input ...) (binding ...) render body more ...))))))]
+                           (memo 'name (list identity input ...) (lambda () (at-source (name) render)))))
+                     #'(static-view name (param ...) (input ...) (binding ...) (at-source (name) render) body more ...))))))]
         [_ (syntax-violation 'defview "expected a name, parameters and a view body" form)])))
   (define-syntax defview
     (syntax-rules ()
@@ -155,7 +155,7 @@
       (syntax-case form ()
         [(_ name (state message) clause ...)
          (and (identifier? #'name) (identifier? #'state) (identifier? #'message))
-         #'(define (name state message) (match-message message clause ...))]
+         #'(define (name state message) (at-source (name state) (match-message message clause ...)))]
         [(_ name args clause ...)
          (identifier? #'name)
          (syntax-violation 'defevent "expected two names, such as [state event]" form #'args)]
@@ -276,8 +276,8 @@
                (if rest (set! minimum n) (set! sizes (cons n sizes)))
                (with-syntax ([(tmp ...) (generate-temporaries args)] [(pat ...) args] [tail rest])
                  (if rest
-                     #'[(tmp ... . extras) (bind-patterns ([pat tmp] ... [tail extras]) first more ...)]
-                     #'[(tmp ...) (bind-patterns ([pat tmp] ...) first more ...)]))))]
+                     #'[(tmp ... . extras) (at-source (arg ... first) (bind-patterns ([pat tmp] ... [tail extras]) first more ...))]
+                     #'[(tmp ...) (at-source (arg ... first) (bind-patterns ([pat tmp] ...) first more ...))]))))]
           [(args rest ...)
            (syntax-violation 'fn "expected a parameter list and body. Write [x] for one argument or [] for none." form #'args)]
           [_ (syntax-violation 'fn "expected a parameter list and body" form part)]))

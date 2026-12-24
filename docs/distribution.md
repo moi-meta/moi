@@ -147,6 +147,16 @@ Incomplete settings stop the build. After Gradle finishes, moi signs APKs with `
 
 ## Diagnosing failures
 
+In development, a failing `.moi` handler or painter reports its callback definition with a one-based line and column. The position identifies the callback, which may call other code. Scheme-only callbacks without a source marker still report the phase.
+
+Release builds print the path of a private map in the SDK's `build/private/` folder. Save that file with your private symbols before cleaning the SDK. It contains source paths. Keep it out of application packages and public issue reports. To resolve the opaque `location` in a report on your own machine, run
+
+```sh
+moi tools resolve-location --source FILE.map --id BUILD.SITE
+```
+
+Use the entire ID, including the build prefix. A different boot image's map is rejected even when the version name is identical. Reusing the same cached image also restores its map. Resolution runs offline.
+
 Release builds link the application as a whole program and strip Scheme inspector, source and profiling annotations. Keep a copy of the exact source revision and private symbols for each shipped version.
 
 In `.moi`, import `moi/diagnostics`. In Scheme, import `(prefix (moi diagnostics) diagnostics/)` to offer an error detail screen after a restart. In a project release, `diagnostics/release-info` is an association list with string values under `id`, `version` and `target`. `(diagnostics/last-failure)` returns the most recent uncaught Scheme callback failure as a string, or `#f`. `(diagnostics/clear-failure!)` removes it. In development the release and failure values are `#f` and the normal verbose error log remains available.
