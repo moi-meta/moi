@@ -3,6 +3,17 @@
         (prefix (moi layout) l:) (prefix (moi theme) t:) (prefix (moi canvas) canvas/))
 
 ;; Standalone builds erase both marker expressions, preserving body values.
+(test "Lazy strips and responsive grids accept item jumps"
+  (let ([t (u:make-tree)] [b (l:bounds 0 0 100 80)])
+    (u:set-reduced-motion! t #t)
+    (for-each (lambda (item)
+                (u:reconcile! t item b)
+                (expect (= 100 (u:scroll-position (car (u:nodes t))))))
+      (list (v/lazy-row (iota 20) (item-key values) (render (lambda (i) (v/text "Tile")))
+              (item-width 50) (scroll-to-item 2 'first))
+            (v/lazy-grid (iota 20) (item-key values) (render (lambda (i) (v/text "Tile")))
+              (item-width 50) (row-height 50) (scroll-to-item 4 'first))))))
+
 (expect (call-with-values
   (lambda () (canvas/region (error 'test "key") (error 'test "bounds") (values 3 5))) list) => '(3 5))
 (expect (= 7 (+ 4 (canvas/region 'inline #f 3))))

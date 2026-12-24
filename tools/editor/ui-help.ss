@@ -203,6 +203,12 @@
    (content-padding (("pad" "viewport") ("start" "top" "end" "bottom" "viewport"))
     "Add nonnegative logical padding inside a scroll view or lazy column. Start and end follow layout direction. No spacer items are mounted."
     "A padded viewport element." "(@ 8 0 8 24 (%scroll-view :settings content))")
+   (lazy-row (("key" "items" "key-of" "render" "width")) "Mount a horizontal window of fixed-width items. Keys must be stable and unique. RTL starts at the right."
+    "A horizontal lazy viewport." "(@ :albums albums Album-id tile 120)")
+   (lazy-grid (("key" "items" "key-of" "render" "minimum-width" "height")) "Fit equal columns at the requested minimum width. Render visible rows plus a buffer using stable keys."
+    "A responsive vertical grid." "(@ :gallery photos Photo-id tile 120 96)")
+   (scroll-to-item "Animate to a zero-based index when the token changes. Requires fixed extents. Reduced motion jumps directly."
+    "A viewport with an item request." "(@ 20 revision gallery)")
    (scroll-to "Request an absolute offset in logical units. Change the token for a new request."
     "The scroll element with a pending jump." "(@ 0 revision feed)")
    (scroll-by "Request a relative offset in logical units. Change the token to repeat the request."

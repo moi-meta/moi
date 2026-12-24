@@ -1,5 +1,5 @@
 (library (moi ui)
-  (export card inset row column stack each component scroll-view lazy-column canvas
+  (export card inset row column stack each component scroll-view lazy-column lazy-row lazy-grid canvas
           text spacer checkbox button text-button icon-button field text-area
           switch radio slider progress-bar choice search-field dropdown
           date-picker time-picker dialog bottom-sheet drawer
@@ -97,7 +97,7 @@
   ;; the very same symbol, regardless of compilation order or process.
   (meta define defaults
     (map (lambda (tag) (cons tag (make-vector 256 #f)))
-         '(card inset row column stack scroll-view lazy-column text checkbox icon-button field
+         '(card inset row column stack scroll-view lazy-column lazy-row lazy-grid text checkbox icon-button field
            text-area button text-button switch radio slider progress-bar choice canvas
            search-field dropdown date-picker time-picker dialog bottom-sheet drawer spacer
            wrap segmented chip list-tile selectable-list autocomplete combobox
@@ -178,6 +178,7 @@
       (cons 'on-preview #'u:slider-preview)
       (cons 'scroll-indicators #'u:scroll-indicators)
       (cons 'content-padding #'u:content-padding)
+      (cons 'scroll-to-item #'u:scroll-to-item)
       (cons 'scroll-to #'u:scroll-to)
       (cons 'scroll-by #'u:scroll-by)
       (cons 'accessible-name #'u:accessible-name)
@@ -254,6 +255,10 @@
            #`(u:form #,key #,(car pos) #,(get 'errors #''()) #,(get 'attempt #'#f)
                #,(get 'pending #'#f) #,(get 'on-submit #'#f))]
           [(scroll-view) #`(u:scroll-view #,key #,(get 'axis #''vertical) #,(car pos))]
+          [(lazy-row)
+           #`(u:lazy-row #,key #,(car pos) #,(get 'item-key) #,(get 'render) #,(get 'item-width))]
+          [(lazy-grid)
+           #`(u:lazy-grid #,key #,(car pos) #,(get 'item-key) #,(get 'render) #,(get 'item-width) #,(get 'row-height))]
           [(lazy-column)
            #`(u:lazy-column #,key #,(car pos) #,(get 'item-key) #,(get 'render) #,(get 'row-height #'56))]
           [(checkbox)
@@ -341,6 +346,8 @@
   (define-syntax column (transform 'column))
   (define-syntax stack (transform 'stack))
   (define-syntax scroll-view (transform 'scroll-view))
+  (define-syntax lazy-row (transform 'lazy-row))
+  (define-syntax lazy-grid (transform 'lazy-grid))
   (define-syntax lazy-column (transform 'lazy-column))
   (define-syntax text (transform 'text))
   (define-syntax checkbox (transform 'checkbox))
@@ -370,7 +377,7 @@
   (define-syntax register
     (syntax-rules ()
       [(_ id ...) (begin (define-property id u:define-component 'id) ...)]))
-  (register card inset row column stack scroll-view lazy-column canvas text spacer
+  (register card inset row column stack scroll-view lazy-column lazy-row lazy-grid canvas text spacer
             checkbox button text-button icon-button field text-area switch radio slider
             progress-bar choice search-field dropdown date-picker time-picker dialog bottom-sheet drawer component
             wrap segmented chip list-tile selectable-list autocomplete combobox

@@ -31,7 +31,9 @@
       (inset single (padding) (semantic-group))
       (card single () (padding corner-radius finish semantic-group))
       (scroll-view single () (axis content-padding scroll-indicators scroll-to scroll-by))
-      (lazy-column single (item-key render) (row-height content-padding scroll-indicators scroll-to scroll-by))
+      (lazy-column single (item-key render) (row-height content-padding scroll-indicators scroll-to scroll-by scroll-to-item))
+      (lazy-row single (item-key render item-width) (content-padding scroll-indicators scroll-to scroll-by scroll-to-item))
+      (lazy-grid single (item-key render item-width row-height) (content-padding scroll-indicators scroll-to scroll-by scroll-to-item))
       (text single () (font-size font-weight color type-style decorative live-region))
       (spacer empty () ())
       (canvas single () ())
@@ -77,12 +79,13 @@
   (define (ui-conflicts key)
     (case key
       [(size offset) '(at)] [(at) '(size offset)]
-      [(scroll-by) '(scroll-to)] [(scroll-to) '(scroll-by)]
+      [(scroll-by) '(scroll-to scroll-to-item)] [(scroll-to) '(scroll-by scroll-to-item)]
+      [(scroll-to-item) '(scroll-to scroll-by)]
       [(label) '(name)] [(name) '(label)]
       [else '()]))
   (define (ui-arities key)
     (case key
-      [(size offset scroll-to scroll-by) '(2)]
+      [(size offset scroll-to scroll-by scroll-to-item) '(2)]
       [(at) '(4)]
       [(content-padding) '(1 4)]
       [else '(1)])))

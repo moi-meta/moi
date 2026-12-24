@@ -129,6 +129,12 @@
     "Scroll and clip one child along a single axis. Indicators overlay the contents. Use a lazy column for large collections."
     "A scrollable viewport."
     "(@ (%column (%text \"First\") (%text \"Last\")) (scroll-indicators :auto))")
+   (lazy-row (("items" "(item-key procedure)" "(render procedure)" "(item-width width)" "properties ..."))
+    "Virtualize fixed-width items horizontally in reading order. Supply stable keys and a positive width."
+    "A horizontal lazy viewport." "(@ albums (item-key Album-id) (render tile) (item-width 120))")
+   (lazy-grid (("items" "(item-key procedure)" "(render procedure)" "(item-width minimum)" "(row-height height)" "properties ..."))
+    "Fit equal columns at the requested minimum width and virtualize fixed-height rows. Supply stable keys."
+    "A responsive lazy grid." "(@ photos (item-key Photo-id) (render tile) (item-width 120) (row-height 96))")
    (lazy-column (("items" "(item-key procedure)" "(render procedure)" "properties ..."))
     "Build only visible rows and a small buffer. Supply a stable item-key. A vector avoids copying the input list. The default row height is 56."
     "A virtualized column."

@@ -1,6 +1,6 @@
 (library (moi view)
   (export run run-sized run-viewport system-bars! autofocus on-submit on-back on-wheel
-          scroll-view lazy-column estimated-height content-padding scroll-indicators scroll-to scroll-by scroll-position scroll-limit
+          scroll-view lazy-column lazy-row lazy-grid scroll-to-item estimated-height content-padding scroll-indicators scroll-to scroll-by scroll-position scroll-limit
           scroll-to! scroll-by! node-visible-bounds
           with for define-component memo
           semantic-group accessible-description decorative live-region node-group node-description node-live?

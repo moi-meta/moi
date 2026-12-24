@@ -66,6 +66,18 @@ Give horizontal items an explicit width and constrain nested viewports with `vie
 
 For uniform lists use a fixed-height `lazy-column`. The [10,000-row example](../examples/list.moi) builds a button for each visible row plus up to two rows on either side. Use a vector for indexed access or a list, which moi copies into a vector when creating the description. Treat the data as immutable.
 
+Use the same item renderer and stable keys for a horizontal strip or a grid.
+
+```scheme
+(ui/lazy-row albums (item-key Album-id) (render tile) (item-width 144))
+(ui/lazy-grid albums (item-key Album-id) (render tile)
+  (item-width 144) (row-height 172) (scroll-to-item index revision))
+```
+
+In a grid, `item-width` is the minimum. Columns share the available width equally, with at least one column. When the column count changes the first visible item's key anchors the new row where space permits. Arrow keys move between tiles. Horizontal lists start on the right in RTL. Accessibility page actions follow logical order.
+
+On fixed-size lazy views, `scroll-to-item` takes a zero-based index and a request token. Change the token to repeat a jump. Scrolling animates unless reduced motion is active. The target clamps at the end. Use only one scroll request per viewport.
+
 ```scheme
 (view/lazy-column 'messages messages message-id
   (fn [item]

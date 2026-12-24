@@ -133,7 +133,8 @@
          [(render) (if (eq? tag 'accordion)
                        '("procedure" "Build the body for the expanded key only." "(render topic-view)")
                        '("procedure" "Build one row for an item as it enters the visible buffer. Measured rows may accept available width too." "(render (fn [item] (ui/text item.title)))"))]
-         [(row-height) '("extent" "Use a positive fixed extent (default 56) or view/estimated-height for measured rows." "(row-height 52)")]
+         [(scroll-to-item) '("index revision" "Animate to a zero-based fixed-size item. Change revision to repeat. Reduced motion jumps immediately." "(scroll-to-item 20 query)")]
+         [(row-height) '("extent" "Use a positive fixed height for grids. Columns also accept view/estimated-height and default to 56." "(row-height 52)")]
          [(label) '("text" "Show a checkbox with visible text. Omit name when using label." "(label \"Use sound\")")]
          [(type-style) '("token" "Choose a theme type style for the element." "(type-style :title)")]
          [(group) '("id" "Group related radio buttons for keyboard navigation." "(group :sort)")]
