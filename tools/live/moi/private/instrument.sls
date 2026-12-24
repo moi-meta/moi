@@ -1,7 +1,7 @@
 (library (moi private instrument)
   (export project-clip map-clip define-control mark-control bind-tree! bind-layout! node-sites node-limits
           define-owner with-owner keep-owner preserve-form function-source define-painter painter-site
-          with-paint-node region-sink mark-region note-paint paint-sink)
+          with-paint-node region-sink mark-region note-paint paint-sink draw-count)
   (import (chezscheme))
   ;; The tree owns its private records. Keep dev-only access out of its API.
   (define map-clip (make-parameter values))
@@ -108,7 +108,10 @@
 
   (define paint-node (make-parameter #f))
   (define paint-sink (make-parameter #f))
+  (define draws 0)
+  (define (draw-count) draws)
   (define (note-paint opacity)
+    (set! draws (+ draws 1))
     (when (and (paint-node) (paint-sink) (positive? opacity))
       ((paint-sink) (paint-node))))
   (define region-sink (make-parameter #f))

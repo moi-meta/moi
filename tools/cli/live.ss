@@ -100,7 +100,7 @@
   (cond [(starts? msg "scheme\n") (cat "eval\n" (drop msg 7))]
         [(and (equal? (ext source) "moi") (starts? msg "eval\n")) (cat "application\n" (drop msg 5))]
         [(or (member msg '("restart" "stop" "inspect" "profile" "pick" "selection" "visual" "reset-inspector" "close-preview"))
-             (exists (lambda (k) (starts? msg k)) '("eval\n" "speed\n" "preview\n"))) msg]
+             (exists (lambda (k) (starts? msg k)) '("eval\n" "speed\n" "preview\n" "visual-since\n"))) msg]
         [else (fail "Unknown command")]))
 (define (watch initial)
   ;; A notification only shortens the usual polling interval. The revision

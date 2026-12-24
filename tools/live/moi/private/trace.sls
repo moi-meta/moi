@@ -1,7 +1,7 @@
 (library (moi private trace)
-  (export begin-frame! measure built finish-frame! snapshot timeline trace-update reset-activity!)
+  (export begin-frame! measure built finish-frame! snapshot timeline trace-update reset-activity! frame-number)
   (import (chezscheme) (prefix (moi private changes) changes:) (prefix (moi json) json:)
-          (prefix (moi private history) history:))
+          (prefix (moi private history) history:) (only (moi private instrument) draw-count))
   ;; Retain a fixed window of numeric data. Keep model and input values out.
   (define native (foreign-procedure "moi_trace" (int) unsigned-64))
   (define (clock) (native 0))
@@ -23,6 +23,10 @@
           (history:record! (car event) next)
           (apply values next effects)))))
   (define count 0)
+  (define (frame-number) count)
+  (define uploads (foreign-procedure "moi_texture_uploads" () unsigned-64))
+  (define before-draws 0)
+  (define before-uploads 0)
   (define first #f)
   (define previous 0)
   (define before (statistics))
@@ -31,6 +35,8 @@
   (define views 0)
   (define components 0)
   (define (begin-frame!)
+    (set! before-draws (draw-count))
+    (set! before-uploads (uploads))
     (vector-fill! spans 0)
     (set! views 0)
     (set! components 0)
@@ -58,7 +64,8 @@
                   (vector-ref spans 0) (vector-ref spans 1) (vector-ref spans 2)
                   (vector-ref spans 3) (vector-ref spans 4) views components
                   (- (sstats-gc-count stats) (sstats-gc-count before))
-                  (- (gc-us stats) (gc-us before)) updating)])
+                  (- (gc-us stats) (gc-us before)) updating
+                  (- (draw-count) before-draws) (max 0 (- (uploads) before-uploads)))])
       (unless first (set! first now))
       (vector-set! rows (modulo count (vector-length rows)) row)
       (vector-set! activity (modulo count (vector-length activity)) (changes:take!))
@@ -75,7 +82,7 @@
   (define columns
     '#("frame" "at_us" "frame_us" "interval_us"
        "view_us" "layout_us" "semantics_us" "draw_us" "present_us"
-       "views" "components" "gc_count" "gc_us" "update_us"))
+       "views" "components" "gc_count" "gc_us" "update_us" "draw_calls" "texture_uploads"))
   (define (timeline)
     (json:object (cons "columns" columns) (cons "samples" (recent rows))
                  (cons "changes" (recent activity))))

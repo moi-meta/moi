@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src file: 'self'; base-uri 'none'; form-action 'none'">
 <title>moi · Frame inspector</title>
 <style>
 :root {
@@ -139,6 +139,7 @@ footer {margin-top:18px; color:var(--dim); font-size:13px}
     <b>moi</b> Inspector
   </div>
   <span class="mono" id="meta"></span>
+  <button hidden id="pause">Pause updates</button>
 </header>
 <main>
 <section class="panel" id="timeline" aria-label="Frame timeline">
@@ -197,7 +198,14 @@ function dot(color) {
   d.style.background = color;
   return d;
 }
+const feed = "__MOI_FEED__";
+let retained, paused = false;
 function inspect(data) {
+  const prior = retained?.();
+  $("legend").replaceChildren();
+  $("bars").replaceChildren();
+  $("plot").querySelectorAll(".rule").forEach(el => el.remove());
+  $("status").textContent = "";
   const {graph, nodes, timeline} = data;
   const cells = new Map(graph.map(c => [c.id,c]));
   const frames = timeline.samples.map((row,i) => {
@@ -211,6 +219,13 @@ function inspect(data) {
   let mode = (data.selection || !graph.length) && nodes.length ? "elements" : "dependencies";
   let selected = data.selection || nodes[0]?.id;
   let focus = graph[0]?.id;
+  if (prior) {
+    active = frames.length - 1;
+    mode = prior.mode;
+    if (nodes.some(n => n.id === prior.selected)) selected = prior.selected;
+    if (cells.has(prior.focus)) focus = prior.focus;
+  }
+  retained = () => ({mode, selected, focus});
   const affected = id => frames[active]?.changes.some(e => e.id === id);
   const items = () => mode === "elements" ? nodes : graph;
   const current = () => mode === "elements" ? selected : focus;
@@ -381,6 +396,11 @@ function inspect(data) {
       line.append(title,el("b",ms(f[key])));
       $("costs").append(line);
     }
+    for (const [label,key] of [["Draw calls","draw_calls"],["Texture uploads","texture_uploads"]]) {
+      const line = el("div");
+      line.append(el("span",label),el("b",String(f[key] ?? "—")));
+      $("costs").append(line);
+    }
     $("events").replaceChildren();
     for (const change of f.changes) {
       const [tag,body] = describe(change);
@@ -432,11 +452,41 @@ function inspect(data) {
   if (frames.length) $("range").textContent = "#" + frames[0].frame + " – #" + frames.at(-1).frame;
   $("prev").onclick = () => selectFrame(active-1);
   $("next").onclick = () => selectFrame(active+1);
-  selectFrame(active);
+  selectFrame(active,!prior);
+}
+function follow() {
+  const pause = $("pause");
+  pause.hidden = false;
+  const inbox = document.createElement("iframe");
+  inbox.hidden = true;
+  inbox.setAttribute("sandbox","allow-scripts");
+  document.body.append(inbox);
+  let latest;
+  function refresh() {
+    if (paused || document.hidden) return;
+    const url = new URL(location.href);
+    url.pathname += "." + feed + ".html";
+    url.search = String(Date.now());
+    inbox.src = url.href;
+  }
+  pause.onclick = () => {
+    paused = !paused;
+    pause.textContent = paused ? "Resume updates" : "Pause updates";
+    if (!paused) refresh();
+  };
+  window.addEventListener("message", e => {
+    if (paused || e.source !== inbox.contentWindow || typeof e.data !== "string" ||
+        !e.data.startsWith(feed + ":") || e.data === latest) return;
+    const raw = Uint8Array.from(atob(e.data.slice(feed.length + 1)),c => c.charCodeAt(0));
+    inspect(JSON.parse(new TextDecoder().decode(raw)));
+    latest = e.data;
+  });
+  setInterval(refresh,750);
 }
 try {
   const bytes = Uint8Array.from(atob("__MOI_SNAPSHOT__"),c => c.charCodeAt(0));
   inspect(JSON.parse(new TextDecoder().decode(bytes)));
+  if (feed) follow();
 } catch (error) {
   $("status").textContent = "Could not read the snapshot. Export it again with moi inspect --output report.html.";
   console.error(error);

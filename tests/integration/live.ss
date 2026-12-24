@@ -135,6 +135,9 @@
          [timeline (ref state "timeline")] [changes (array timeline "changes")]
          [events (flat-map vector->list changes)])
     (expect (length (array timeline "samples")) => (length changes))
+    (expect (<= (length changes) 360))
+    (for-each (lambda (name) (expect (member name (array timeline "columns"))))
+              '("draw_calls" "texture_uploads"))
     (ensure (and signal (member signal (array reader "dependencies")) (member "update_us" (array timeline "columns"))
                  (exists (lambda (e) (and (equal? (ref e "kind") "model") (equal? (ref e "event") "increment")
                                           (member "count" (array e "fields")))) events)

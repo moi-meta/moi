@@ -187,9 +187,11 @@ For a named [drawing region](canvas.md#inspect-a-drawing), the default editor ju
 
 ## Trace a rebuild
 
+For a running timeline, start `moi inspect --target windows --live --output timeline.html` in a second terminal and open the file in your browser. The command keeps a sandboxed companion file beside the report and replaces it on new frames. Keep both local. **Pause updates** freezes the displayed timeline for inspection without stopping the app. **Resume updates** returns to the latest frames and keeps the selected node in view while its ID is mounted. Stop the command to end the feed. A browser that blocks local frames can still display the initial snapshot.
+
 Run `moi inspect --target windows --output report.html` and open the file in a browser. Select a frame with the pointer or arrow keys. The detail panel shows timing and activity for that interval. Choose **Dependencies** to follow a signal through its readers or jump to another frame containing the same computation. Choose **Elements** to search the current hierarchy and compare requested constraints with visible bounds.
 
-The report works offline and contains one snapshot. The graph and tree show the moment of capture. Selecting an older frame highlights matching cells still mounted. GC and update totals cover the interval between presentations and can overlap other work or exceed the active frame time. Bars are capped at that frame time. Export again for a fresh snapshot. The command replaces the named HTML file.
+Without `--live` the report works offline and contains one snapshot. The graph and tree show the moment of capture. Selecting an older frame highlights matching cells still mounted. GC and update totals cover the interval between presentations and can overlap other work or exceed the active frame time. Bars are capped at that frame time. Export again for a fresh snapshot. The command replaces the named HTML file.
 
 `moi inspect --json` includes the currently mounted `graph` and a `timeline` with the last 360 presentations. Each entry in `timeline.changes` corresponds to the row at the same index in `timeline.samples`. Look up timings by name in `timeline.columns` as in [profiling](profile.md).
 

@@ -14,6 +14,8 @@ By default traces go under `build/profiles/` in the SDK checkout. `--output` sel
 
 ## Understanding the trace
 
+The [live inspector](development.md#trace-a-rebuild) shows these timings beside `draw_calls` (canvas paint submissions before SDL batching) and `texture_uploads` (new uploads to the media texture cache). GPU driver calls and independent native plugin draws are outside these counters. An idle window retains its last frame.
+
 The console reports nearest-rank percentiles. Schema 1 stores a `columns` array and a `samples` array of numeric rows. The last 360 completed frames are kept in chronological order. `frames` counts all frames since startup. No application values, labels or user events are included. Profiling never requests an extra redraw.
 
 | Field | Meaning |

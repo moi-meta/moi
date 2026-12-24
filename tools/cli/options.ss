@@ -10,7 +10,7 @@
   '(service runs app baseline candidate metric percentile max-ratio pattern hertz budget))
 (define flags
   (append history-flags suite-flags '(pin check dry-run cache dev json release host-only pick reset disabled selected offline write-lock no-shrink
-                        restore scheme checkout publish warm-framework prepare-only headless with-examples undo save edits)))
+                        live restore scheme checkout publish warm-framework prepare-only headless with-examples undo save edits)))
 (define values-needed
   (append suite-values '(template previous certificate record rewind exclude suite registry kind project sha256 format target renderer seconds output serial name site flavor filter
                          editor expression replace speed width height theme radius font-size id source repository version)))
@@ -64,6 +64,8 @@
     (ensure (and (real? n) (<= lo n hi) (or (not integer?) (fixnum? n))) "~a must be between ~a and ~a" k lo hi)
     n))
 (define (validate-options)
+  (when (option 'live)
+    (ensure (and (eq? action 'inspect) output) "Use moi inspect --live --output FILE.html."))
   (when (and (option 'id) (eq? action 'tools))
     (ensure (equal? input "resolve-location") "Use --id with new or tools resolve-location."))
   (when (eq? action 'api)

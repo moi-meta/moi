@@ -82,6 +82,11 @@
                   [(equal? command "profile") (reply (trace:snapshot))]
                   [(equal? command "inspect") (reply (inspect-tree))]
                   [(equal? command "visual") (reply (visual-snapshot))]
+                  [(equal? command "visual-since")
+                   ;; Read completed frames only. Never accept a model,
+                   ;; invalidate a cell or schedule another frame here.
+                   (reply (if (equal? (get-line input) (number->string (trace:frame-number)))
+                              "unchanged" (visual-snapshot)))]
                   [(equal? command "selection") (reply (selected-source))]
                   [(equal? command "pick")
                    (pick!) (accept model) (reply "Pick a control in the running app.")]

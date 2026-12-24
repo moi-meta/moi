@@ -141,6 +141,36 @@
         (cons (if (eq? k 'font-size) "fontSize" (symbol->string k))
               (case k [(width height radius font-size) (string->number (option k))]
                     [(theme) (string-downcase (option k))] [else (option k)]))) options))))))
+(define (visual-report output)
+  (define live? (option 'live))
+  (define token (if live? (fresh) ""))
+  (define companion (cat output "." token ".html"))
+  (define initial (control "visual"))
+  (define (last-frame s)
+    (let* ([data (json:parse s)] [rows (ref (ref data "timeline") "samples")] [n (vector-length rows)])
+      (if (= n 0) 0 (vector-ref (vector-ref rows (- n 1)) 0))))
+  (define (publish-frame s)
+    ;; Only base64 data enters the sandbox. Never evaluate a model or
+    ;; project-provided string as HTML or JavaScript in the report.
+    (publish-message companion
+      (cat "<!doctype html><script>parent.postMessage('" token ":" (base64 (string->utf8 s)) "','*')</script>")))
+  (when live? (publish-frame initial))
+  (save output
+    (replace (replace (replace (text "tools/live/inspector.html") "__MOI_TARGET__" target)
+                      "__MOI_FEED__" token)
+             "__MOI_SNAPSHOT__" (base64 (string->utf8 initial))))
+  (printf "Inspector report ~a\n" output)
+  (flush-output-port)
+  (when live?
+    (dynamic-wind void
+      (lambda ()
+        (let loop ([frame (last-frame initial)])
+          (pause 500)
+          (when (and (file? output) (file? (path mailbox "ready")))
+            (let ([response (control (cat "visual-since\n" (number->string frame)))])
+              (if (equal? response "unchanged") (loop frame)
+                  (begin (publish-frame response) (loop (last-frame response))))))))
+      (lambda () (remove-file companion)))))
 (define (inspect-command)
   (define (send s) (printf "~a\n" (control s)))
   (cond [(eq? action 'repl) (repl!)]
@@ -158,9 +188,7 @@
          (if output
              (begin
                (ensure (string-ci=? (ext output) "html") "Choose an .html file for the inspector report.")
-               (save output (replace (replace (text "tools/live/inspector.html") "__MOI_TARGET__" target)
-                                     "__MOI_SNAPSHOT__" (base64 (string->utf8 (control "visual")))))
-               (printf "Inspector report ~a\n" output))
+               (visual-report output))
              (send "visual"))]
         [(option 'speed) (send (cat "speed\n" (json:stringify (string->number (option 'speed)))))]
         [(option 'reset) (send "reset-inspector")]

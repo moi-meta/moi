@@ -57,7 +57,7 @@ moi • Chez Scheme and SDL3
   moi dev [project|entry.moi|entry.ss] [--target ...] [--renderer ...] [--serial DEVICE_ID]
   moi profile [project|entry.moi|entry.ss] [--target ...] [--seconds 5] [--output trace.json]
   moi restart|stop [--target ...]
-  moi inspect [--target ...] [--pick [--editor code|zed] [--site call|definition|painter] | --json | --output report.html | --speed 0.25 | --reset]
+  moi inspect [--target ...] [--pick [--editor code|zed] [--site call|definition|painter] | --json | --output report.html [--live] | --speed 0.25 | --reset]
   moi preview [--target ...] [--expression FORM] [--width N --height N --theme day|night|high-contrast]
                     [--radius N --font-size N --disabled --selected | --restore | --reset]
   moi repl [--target ...] [--expression '(+ 1 2)'] [--scheme]
