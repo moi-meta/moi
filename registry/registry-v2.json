@@ -3124,6 +3124,109 @@
         "android-x86_64"
       ],
       "requires": {}
+    },
+    {
+      "name": "moi-google-billing",
+      "version": "0.5.0",
+      "summary": "One-time Google Play purchases, restoration and explicit acknowledgement for moi Android apps.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-google-billing",
+      "documentation": "https://github.com/moi-meta/moi-google-billing/blob/v0.5.0/README.md",
+      "source": "https://github.com/moi-meta/moi-google-billing/releases/download/v0.5.0/moi-google-billing-0.5.0.zip",
+      "sha256": "c5b8fd07e6f92a6a9c8e0215b608cafb9a2c504b443a214ea7e2f3c70c3b0217",
+      "sdk": {
+        "min": "2.3.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
+    },
+    {
+      "name": "moi-myket-billing",
+      "version": "0.5.0",
+      "summary": "One-time Myket purchases and inventory restoration for moi Android apps.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-myket-billing",
+      "documentation": "https://github.com/moi-meta/moi-myket-billing/blob/v0.5.0/README.md",
+      "source": "https://github.com/moi-meta/moi-myket-billing/releases/download/v0.5.0/moi-myket-billing-0.5.0.zip",
+      "sha256": "0e4b1b3f8fc5c27fb92041e489f63857ae80522d90667011799c87c10e2538ef",
+      "sdk": {
+        "min": "2.3.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
+    },
+    {
+      "name": "moi-cafebazaar-billing",
+      "version": "0.4.0",
+      "summary": "One-time Café Bazaar purchases, localized prices and inventory restoration with Poolakey.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-cafebazaar-billing",
+      "documentation": "https://github.com/moi-meta/moi-cafebazaar-billing/blob/v0.4.0/README.md",
+      "source": "https://github.com/moi-meta/moi-cafebazaar-billing/releases/download/v0.4.0/moi-cafebazaar-billing-0.4.0.zip",
+      "sha256": "feb21a138e6091bb71148659072f73fa3bd1085aa044348f72038666ddabd99a",
+      "sdk": {
+        "min": "2.3.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
+    },
+    {
+      "name": "moi-charts",
+      "version": "0.1.0",
+      "summary": "Explore signed trends, stacked bars and animated goals with touch, keyboard and screen-reader support. Includes compact sparklines and gradient fills.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-charts",
+      "documentation": "https://github.com/moi-meta/moi-charts/blob/v0.1.0/README.md",
+      "source": "https://github.com/moi-meta/moi-charts/releases/download/v0.1.0/moi-charts-0.1.0.zip",
+      "sha256": "3d45bc5f8810e01ac5ff55130d5a43e2b4fcf7aed77ed6825912c780c81a69f7",
+      "sdk": {
+        "min": "2.4.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
+    },
+    {
+      "name": "moi-charts",
+      "version": "0.2.0",
+      "summary": "Switch between smooth trends and zero-based columns, compare stacked bars and track goals with touch, keyboard and screen-reader support.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-charts",
+      "documentation": "https://github.com/moi-meta/moi-charts/blob/v0.2.0/README.md",
+      "source": "https://github.com/moi-meta/moi-charts/releases/download/v0.2.0/moi-charts-0.2.0.zip",
+      "sha256": "91b5f08ec8c23b2cc774bdc23bca911d3783085c3abe0ed5d0f022c0ceeb1533",
+      "sdk": {
+        "min": "2.4.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
     }
   ]
 }
