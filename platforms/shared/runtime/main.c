@@ -332,6 +332,7 @@ static int moi_next(void) {
             moi_ui_suspend();
             return 3;
         }
+        moi_ui_restore_rate();
         return 4;
     }
 #ifdef MOI_LINUX
@@ -439,6 +440,7 @@ static int moi_next(void) {
         case SDL_EVENT_WINDOW_DISPLAY_CHANGED:
         case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
         case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+            moi_ui_restore_rate();
             moi_canvas_resize();
             return 5;
         }

@@ -280,3 +280,7 @@ moi test --suite native-services --service files --target x86_64 --serial DEVICE
 All four suites passed on Windows x64, Android 15 x86_64 and Android 15 ARM64 via the emulator's translation layer. The Android emulator used 16 KiB pages. The Windows camera and gamepad tests used synthetic input. The Android camera used emulated devices. Controller tests used SDL virtual hardware. The accelerometer, gyroscope and battery tests checked emulator readings. The haptic check exercises the callback only. Physical camera quality, controller rumble and vibration still need hardware to evaluate.
 
 `tests/distribution.ss` checks the mascot demo for test-only native functions, development services, the optional SQLite engine and the Android camera permission. Use a directory containing the Windows demo ZIP and both Android APKs.
+
+### Preferred refresh rate
+
+`(display/prefer-refresh-rate! 90)` requests a rate on the primary Android surface. Pass whole Hz or `#f` for system policy. The host reapplies the preference after resume and surface changes. The boolean result reports acceptance of a hint. Desktops and unsupported surfaces return false. Check `display/refresh-rate` separately. The app's update timer stays unchanged.

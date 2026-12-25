@@ -4,6 +4,7 @@
 #include "accessibility/access.h"
 #include <scheme.h>
 #ifdef __ANDROID__
+#include <dlfcn.h>
 #include "preedit.h"
 #include "android_window.h"
 #endif
@@ -11,6 +12,47 @@
 static SDL_Window *window;
 static SDL_Renderer *renderer;
 static bool enabled;
+static SDL_Cursor *pointers[6];
+static int preferred_rate = -1;
+
+static void moi_ui_cursor(int shape) {
+#ifndef __ANDROID__
+    static const SDL_SystemCursor kinds[] = {
+        SDL_SYSTEM_CURSOR_DEFAULT, SDL_SYSTEM_CURSOR_POINTER, SDL_SYSTEM_CURSOR_TEXT,
+        SDL_SYSTEM_CURSOR_WAIT, SDL_SYSTEM_CURSOR_MOVE, SDL_SYSTEM_CURSOR_NOT_ALLOWED
+    };
+    if (shape < 0 || shape >= (int)SDL_arraysize(kinds) || SDL_GetMouseFocus() != window) shape = 0;
+    if (shape && !pointers[shape]) pointers[shape] = SDL_CreateSystemCursor(kinds[shape]);
+    SDL_Cursor *next = pointers[shape] ? pointers[shape] : SDL_GetDefaultCursor();
+    if (next && next != SDL_GetCursor()) SDL_SetCursor(next);
+#else
+    (void)shape;
+#endif
+}
+
+static int moi_prefer_rate(int hz) {
+#ifdef __ANDROID__
+    // Android 11+. Resolve lazily so older targets can still load the app.
+    // The Surface may be replaced even when width and height stay constant.
+    void *lib = dlopen("libandroid.so", RTLD_NOW);
+    if (!lib) return 0;
+    typedef int32_t (*SetRate)(void *, float, int8_t);
+    SetRate apply = (SetRate)dlsym(lib, "ANativeWindow_setFrameRate");
+    void *surface = SDL_GetPointerProperty(SDL_GetWindowProperties(window),
+                                            SDL_PROP_WINDOW_ANDROID_WINDOW_POINTER, NULL);
+    if (apply) preferred_rate = hz;
+    int accepted = apply && surface && apply(surface, (float)hz, 0) == 0;
+    dlclose(lib);
+    return accepted;
+#else
+    (void)hz;
+    return 0;
+#endif
+}
+
+void moi_ui_restore_rate(void) {
+    if (preferred_rate >= 0) moi_prefer_rate(preferred_rate);
+}
 static bool keyboard_requested;
 enum { BACK_SYSTEM, BACK_DISPATCH, BACK_BLOCK };
 static int handle_back;
@@ -239,6 +281,12 @@ void moi_ui_suspend(void) {
 
 void moi_ui_destroy(void) {
     moi_ui_suspend();
+    preferred_rate = -1;
+    moi_ui_cursor(0);
+    for (unsigned i = 0; i < SDL_arraysize(pointers); ++i) {
+        if (pointers[i]) SDL_DestroyCursor(pointers[i]);
+        pointers[i] = NULL;
+    }
     moi_ui_back(BACK_SYSTEM);
 #ifdef __ANDROID__
     moi_android_watch_insets(0);
@@ -535,7 +583,8 @@ static void moi_ui_latest_drag(void) {
     while (n < count) {
         const SDL_Event *e = &batch[n];
         if (capture == FINGER && e->type == SDL_EVENT_FINGER_MOTION &&
-            e->tfinger.touchID == touch && e->tfinger.fingerID == finger) ++n;
+            e->tfinger.touchID == touch && e->tfinger.fingerID == finger &&
+            e->tfinger.windowID == SDL_GetWindowID(window)) ++n;
         else if (capture == MOUSE && e->type == SDL_EVENT_MOUSE_MOTION &&
                  e->motion.which != SDL_TOUCH_MOUSEID && e->motion.windowID == SDL_GetWindowID(window)) ++n;
         else break;
@@ -549,6 +598,7 @@ static void moi_ui_latest_drag(void) {
 
 void moi_ui_register(void) {
 #define BIND(name) Sforeign_symbol(#name, (void *)name)
+    BIND(moi_ui_cursor); BIND(moi_prefer_rate);
     BIND(moi_ui_back);
     BIND(moi_ui_bars);
     BIND(moi_ui_reduced); BIND(moi_ui_interval);

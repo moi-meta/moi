@@ -9,7 +9,7 @@
           field-content field-text-bounds focus-within?
           text-area input-mode validation-error direction selection selected-text
           node-input-mode node-error node-multiline? node-direction
-          disabled inert selected paint gestures focus-visible? default-paint clip-children
+          pointer-style pointer-shape pointer-theme! disabled inert selected paint gestures focus-visible? default-paint clip-children
           at paint-local interaction root-animation presence slide-in slide-out panel-motion draw-frame!
           transition enter-from slide shared offset animate animated animation-time marquee advance! animating? reduced-motion? set-reduced-motion!
           reduce-motion? transparency?
@@ -49,6 +49,18 @@
     (unless (and (boolean? dark-status?) (boolean? dark-navigation?))
       (error 'system-bars! "expected two boolean icon settings"))
     (bars (+ (if dark-status? 1 0) (if dark-navigation? 2 0))))
+  (define native-cursor! (foreign-procedure "moi_ui_cursor" (int) void))
+  (define theme-cursor #f)
+  (define (pointer-theme! callback)
+    (unless (or (not callback) (procedure? callback))
+      (error 'pointer-theme! "expected a cursor callback or #f"))
+    (when theme-cursor (theme-cursor #f #f #t))
+    (set! theme-cursor callback)
+    (native-cursor! 0))
+  (define (sync-pointer! tree)
+    (let ([shape (pointer-shape tree)])
+      (unless (and theme-cursor (theme-cursor shape (and (pressed tree) #t) (reduced-motion? tree)))
+        (native-cursor! (case shape [(hand) 1] [(text) 2] [(wait) 3] [(grab) 4] [(unavailable) 5] [else 0])))))
   (define system-reduced (foreign-procedure "moi_ui_reduced" () int))
   (define reduce-motion? (make-parameter #f
     (lambda (flag)
@@ -595,7 +607,8 @@
               (set! published-revision (tree-revision tree))
               (set! published-focus focus)
               (set! published-selection sel)))
-          (sync-keyboard tree))
+          (sync-keyboard tree)
+          (sync-pointer! tree))
         (let ([continuous?
                 (trace:measure 'draw
                   (session:paint! paint-frame now (reduced-motion? tree) draw tree screen))])
@@ -671,6 +684,7 @@
                                 (not (memq (car event) '(compose text))))
                        (clear-composition!))
                      result))]))])
+        (sync-pointer! tree)
         (values (or (= code 2) message (not (equal? before (interaction)))) message)))
     (c:responsive!)
     (enable!)

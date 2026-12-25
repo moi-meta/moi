@@ -68,6 +68,7 @@
    (paint-local (("[tree node width height]" "element" "body ..."))
     "Paint from the top left of a mounted element. The body runs at draw time and the underlying control handles input."
     "The element with a local painter." "(@ [tree node w h] control (draw tree node w h))")
+   (pointer-theme! "Install a desktop callback receiving shape or #f, pressed? and reduced-motion?. Return true when handled. Pass #f to restore system cursors." "Unspecified." "(@ #f)")
    (draw-frame! "Paint a mounted tree to the current renderer with a fixed animation clock in seconds. Use screen/screenshot in tests."
     "Whether a painter requested continuing frames." "(@ tree bounds 0)")
    (default-paint (("tree" "node")) "Call the standard renderer from a custom painter with the current tree and node. Draw your overlay afterward."
@@ -149,6 +150,8 @@
     "The styled element." "(@ 18 :medium :primary (%label :price \"$42\"))")
    (corner-radius "Set a nonnegative radius in logical units or use a theme token such as `:panel` or `:pill`."
     "The element with rounded corners." "(@ :pill (%button :go \"Go\" '(go)))")
+   (pointer-style "Override a control or background cursor with pointer, hand, text, wait, grab or unavailable. Disabled controls remain unavailable." "The decorated element." "(@ :grab card)")
+   (pointer-shape "Resolve the current mouse cursor, honoring capture and control state. Touch and focus loss clear the pointer." "A shape symbol or #f." "(@ tree)")
    (disabled "Pass `#t` to dim an element and block interaction."
     "The element with its disabled state set." "(@ saving? save-button)")
    (clip-children "Restrict descendant painting and pointer hits to this element's current bounds, including during transitions. This adds no scrolling or layout constraints."

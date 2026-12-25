@@ -75,6 +75,7 @@
     "A positive number or #f if unavailable." "(@ monitor)")
    (orientation "Read the current hardware orientation of a display."
     "One of landscape, portrait, landscape-flipped, portrait-flipped, unknown or #f after disconnect." "(@ monitor)")
+   (prefer-refresh-rate! "Request whole Hz for the main Android surface, or #f to restore system policy. Reapplied on resume. Does not change update timers or guarantee the actual display mode." "True if the surface accepted the hint, false when unsupported." "(@ 120)")
    (refresh-rate "Read the current display mode’s nominal refresh rate."
     "Hertz or #f when unknown." "(@ monitor)")))
 

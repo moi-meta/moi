@@ -1,5 +1,5 @@
 (library (moi display)
-  (export all primary name bounds usable-bounds scale orientation refresh-rate)
+  (export all primary name bounds usable-bounds scale orientation refresh-rate prefer-refresh-rate!)
   (import (chezscheme) (prefix (moi layout) layout/))
   (define query-displays (foreign-procedure "moi_displays" (u8* int) int))
   (define main-display (foreign-procedure "moi_display_primary" () unsigned-32))
@@ -23,4 +23,8 @@
       (case (exact (m 9))
         [(1) 'landscape] [(2) 'landscape-flipped] [(3) 'portrait] [(4) 'portrait-flipped]
         [else 'unknown]))))
+  (define (prefer-refresh-rate! hz)
+    (unless (or (not hz) (and (fixnum? hz) (<= 1 hz 1000)))
+      (error 'prefer-refresh-rate! "expected whole Hz from 1 to 1000 or #f" hz))
+    (positive? ((foreign-procedure "moi_prefer_rate" (int) int) (or hz 0))))
   (define (refresh-rate id) (observe-display id (lambda (m) (and (positive? (m 10)) (m 10))))))

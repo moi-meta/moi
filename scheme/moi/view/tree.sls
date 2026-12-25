@@ -13,7 +13,7 @@
           themed type-style surface node-theme node-type node-finish
           keyed typography corner-radius checkmark icon-button
           node-font-size node-font-weight node-text-color node-radius node-icon
-          disabled inert selected paint gestures focus-visible? at interaction root-animation clip-children
+          pointer-style pointer-shape disabled inert selected paint gestures focus-visible? at interaction root-animation clip-children
           presence slide-in slide-out panel-motion panel-state painting-panel?
           make-tree reconcile! nodes semantics semantic-items focused hovered pressed composition cursor
           semantic-group accessible-description decorative live-region
@@ -113,6 +113,10 @@
     (unless (or (string? key) (symbol? key) (and (integer? key) (exact? key)))
       (error 'keyed "expected a string, symbol or exact integer" key))
     (make-element key (element-kind el) (element-options el) (element-children el)))
+  (define (pointer-style name el)
+    (unless (memq name '(pointer hand text wait grab unavailable))
+      (error 'pointer-style "unknown cursor" name))
+    (with el 'pointer-style name))
   (define (disabled flag el) (with el 'disabled flag))
   (define (inert flag el) (with el 'inert (and flag #t)))
   (define (clip-children el) (with el 'clip-children #t))
@@ -642,8 +646,8 @@
             editor (mutable pointer)
             (mutable moving) (mutable reduced?) (mutable keyboard?)
             (mutable area) (mutable scrolls) (mutable revision) (mutable dragging)
-            (mutable components) (mutable epoch) (mutable edge) (mutable thumb)))
-  (define (make-tree) (new-tree #f '() 0 #f #f #f (e:make-editor) #f '() #f #f #f '() 0 #f #f -1 #f #f))
+            (mutable components) (mutable epoch) (mutable edge) (mutable thumb) (mutable mouse)))
+  (define (make-tree) (new-tree #f '() 0 #f #f #f (e:make-editor) #f '() #f #f #f '() 0 #f #f -1 #f #f #f))
   (define (forget-components! tree)
     (tree-components-set! tree #f)
     (tree-epoch-set! tree -1))
@@ -702,12 +706,33 @@
   (define (pressed tree)
     (let ([p (tree-capture tree)])
       (and p (not (cadddr p)) (find-id tree (car p)))))
+  (define (pointer-shape tree)
+    (define point (tree-mouse tree))
+    (define p (tree-capture tree))
+    (define (shape n)
+      (and (not (node-inert? n)) (not (departing? n))
+           (cond [(not (node-enabled? n)) 'unavailable]
+                 [(option (node-el n) 'pointer-style #f)]
+                 [(eq? (node-role n) 'field) 'text]
+                 [(eq? (node-role n) 'slider) 'grab]
+                 [(control? n) 'hand]
+                 [else #f])))
+    (and point (>= (car point) 0) (>= (cadr point) 0)
+         (or (and (tree-thumb tree) 'grab)
+             (and p (let ([n (find-id tree (car p))]) (and n (or (shape n) 'pointer))))
+             (fold-left
+               (lambda (hit n)
+                 (if (and (or (control? n) (option (node-el n) 'pointer-style #f))
+                          (apply inside-node? n point))
+                     (or (shape n) hit) hit))
+               'pointer (nodes tree)))))
   (define (tracking-position? tree)
     (or (tree-dragging tree)
         (let ([p (tree-capture tree)])
           (and p (cadddr p)
                (let ([n (find-id tree (car p))])
-                 (and n (option (node-el n) 'preview #f)))))))
+                 (and n (not (option (node-el n) 'gestures #f))
+                      (or (option (node-el n) 'preview #f) (eq? (node-role n) 'button))))))))
   (define (active-tooltip tree)
     (let ([n (or (pressed tree) (and (focus-visible? tree) (focused tree)) (hovered tree))])
       (and (available? n) (visible? n) (node-hint n) (cons n (node-hint n)))))
@@ -1945,7 +1970,10 @@
        (and p
          (let* ([n (find-id tree (car p))]
                 [dx (- x (cadr p))] [dy (- y (caddr p))]
-                [drag? (or (cadddr p) (> (+ (* dx dx) (* dy dy)) 64))]
+                [drag? (or (cadddr p) (> (+ (* dx dx) (* dy dy)) 64)
+                           ;; A press near the boundary can leave the button
+                           ;; without ever crossing the general drag threshold.
+                           (and n (eq? (node-role n) 'button) (not (eq? n hit))))]
                 [held? (>= (- time (list-ref p 4)) .5)]
                 [x? (> (abs dx) (abs dy))]
                 [selection-start (and (pair? (list-tail p 5)) (list-ref p 5))]
@@ -1996,6 +2024,7 @@
     (define p (tree-capture tree))
     (case kind
       [(touch-down)
+       (tree-mouse-set! tree #f)
        (tree-pointer-set! tree #f)
        (refresh-hover! tree)
        (tree-keyboard?-set! tree #f)]
@@ -2003,8 +2032,12 @@
       [(key) (tree-keyboard?-set! tree #t)])
     (case kind
       [(touch-down) (apply pointer! tree 'down (cdr event))]
-      [(down move up) (apply pointer! tree kind (cdr event))]
+      [(down move up)
+       (when (or (eq? kind 'down) (tree-mouse tree))
+         (tree-mouse-set! tree (list (cadr event) (caddr event))))
+       (apply pointer! tree kind (cdr event))]
       [(hover)
+       (tree-mouse-set! tree (cdr event))
        (tree-pointer-set! tree (cdr event))
        (refresh-hover! tree) #f]
       [(wheel)
@@ -2014,6 +2047,7 @@
       [(cancel blur)
        (tree-thumb-set! tree #f)
        (tree-edge-set! tree #f)
+       (tree-mouse-set! tree #f)
        (tree-pointer-set! tree #f)
        (for-each (lambda (n) (s:settle! (node-lane n))) (tree-scrolls tree))
        (tree-dragging-set! tree #f)

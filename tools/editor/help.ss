@@ -161,6 +161,7 @@
          [(font-weight) '("weight" "Choose :normal, :medium, :semibold or :bold." "(font-weight :medium)")]
          [(color) '("color" "Use a theme color, :primary for the accent or an RGB integer." "(color :primary)")]
          [(name) '("label" "Give the control a nonempty accessible string." "(name \"Favorite task\")")]
+         [(pointer-style) '("shape" "Choose pointer, hand, text, wait, grab or unavailable for mouse input." "(pointer-style :grab)")]
          [(disabled) '("flag" "Use #t to disable interaction and dim the control." "(disabled saving?)")]
          [(selected) '("flag" "Use a boolean from the model to show selection." "(selected favorite?)")]
          [(corner-radius) '("radius" "Use a nonnegative radius or a theme radius token." "(corner-radius :pill)")]

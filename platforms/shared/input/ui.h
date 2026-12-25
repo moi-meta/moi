@@ -7,6 +7,7 @@ enum { MOI_DENSITY_DPI = 18, MOI_INSET_COUNT = 19 };
 void moi_ui_init(SDL_Window *window, SDL_Renderer *renderer);
 void moi_ui_rebind(SDL_Renderer *renderer);
 void moi_ui_register(void);
+void moi_ui_restore_rate(void);
 void moi_ui_suspend(void);
 int moi_ui_visible_bottom(void);
 const int *moi_ui_insets(void);

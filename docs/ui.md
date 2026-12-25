@@ -301,3 +301,11 @@ Wrap a field in `(view/on-submit '(save) field)` to submit with Enter. `(view/au
 On the root, `(view/on-back '(close) root)` handles Escape and [Android Back](navigation.md#android-back) while the editor is open. Remove that modifier to restore normal platform behavior. The input method has the first opportunity to hide. In the view tree, Escape or Back cancels active composition, closes the field selection menu or dismisses the focused group before reaching the page action. Each press handles one layer. Keeping a text field focused after the keyboard hides does not by itself trap Android Back at the app root.
 
 A root `(view/on-wheel handler root)` receives a vertical scroll delta, positive for up, and returns a message or #f. A handler that requires three arguments receives `(dy x y)` in viewport coordinates when the pointer location is available.
+
+## Mouse pointers
+
+Use `(pointer-style :grab)` on a UI control or `(view/pointer-style :wait page)` on a background. Shapes are `:pointer`, `:hand`, `:text`, `:grab`, `:wait` and `:unavailable`. Grab uses the platform move cursor. Enabled controls over a waiting background keep their own shape. Styling never blocks a click. Disable an action explicitly to show unavailable. Mouse capture holds its shape. Touch and focus loss clear it.
+
+`view/pointer-shape` reads a mounted tree. A desktop theme may install `(view/pointer-theme! callback)`. It receives a shape or `#f`, a pressed flag and a reduced-motion flag. Return true when handled and false to use the system shape. Pass `#f` to uninstall. Keep cursor work independent of scene rendering.
+
+Motion samples stay intact during drawing gestures and until a button press is cancelled. Leaving the button cancels it even within the eight-unit drag threshold. Scrolls, slider previews and already cancelled buttons may consume the latest consecutive motion for the captured pointer.

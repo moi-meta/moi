@@ -170,6 +170,7 @@
       (cons 'type-style #'u:type-style)
       (cons 'corner-radius #'u:corner-radius)
       (cons 'selected #'u:selected)
+      (cons 'pointer-style #'u:pointer-style)
       (cons 'disabled #'u:disabled)
       (cons 'inert #'u:inert)
       (cons 'input-mode #'u:input-mode)
