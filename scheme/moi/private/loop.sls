@@ -49,6 +49,7 @@
   (define (drive* args initial update view fail! input)
     (define model initial)
     (define dirty? #t)
+    (define smoke? (member "--smoke" args))
     (define last-change (epoch))
     (define phase 'start)
     (define current '(start))
@@ -200,7 +201,9 @@
           (set! last-change (epoch))
           (set! dirty? #t))
         (cond
-          [(or dirty? (= code 5) (>= now redraw))
+          ;; The smoke driver advances on presentation. A synthetic tap on a
+          ;; static screen must produce a capture even if the app ignores it.
+          [(or dirty? (= code 5) (and smoke? (= code 2)) (>= now redraw))
            (set! phase 'view)
            (cond
              [input
@@ -227,7 +230,7 @@
              (close-sensor)
              (fail! (make-failure phase current condition))])
       (with-locations (lambda ()
-      (when (member "--smoke" args) (smoke-check))
+      (when smoke? (smoke-check))
       (handle '(start))
       (let loop ()
         (set! phase 'poll)

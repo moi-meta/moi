@@ -101,6 +101,18 @@
 (expect (reverse views) => '(0 0 1 1))
 (display "PASS UI invalidation and message delivery\n")
 
+;; Captures advance on ignored synthetic taps, while production stays idle.
+(for-each
+ (lambda (args count)
+   (set! views '())
+   (set! input '((0 0) (.01 2) (.02 2) (.03 1)))
+   (moi:run 0 (lambda (state event) state)
+     (lambda (state) (set! views (cons state views))))
+   (expect (zero? (apply (scheme-start) args)))
+   (expect (length views) => count))
+ '(() ("--smoke")) '(1 3))
+(display "PASS static smoke captures and idle production taps\n")
+
 ;; A view can request more frames without updating the model. Pause must
 ;; not consume time, and the final frame cancels all further redraws.
 (set! views '())
