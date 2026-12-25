@@ -390,7 +390,7 @@
             (when (and (= mode 2) (zero? (end-dialog)))
               (error 'dialog "could not composite popup")))))))
 
-  (define end-panel (foreign-procedure "moi_panel_end" (double double double double) int))
+  (define end-panel (foreign-procedure "moi_panel_end" (double double double double double double double double) int))
   (define (paint-panel n state thunk)
     (define outer (node-ancestor-clip n))
     (define parent (panel-projection))
@@ -402,19 +402,24 @@
                           (let ([b (panel-box state box)]) (if parent (parent b) b)))])
           (c:with ([opacity opacity] [translate x y] [rotate angle]
                    [scale scale scale] [translate (- x) (- y)]) (thunk))))
+      (define (composite)
+        (end-panel (inexact scale) (inexact angle) (inexact x) (inexact y)
+                   (if outer (inexact (l:x outer)) 0.0) (if outer (inexact (l:y outer)) 0.0)
+                   (if outer (inexact (+ (l:x outer) (l:width outer))) -1.0)
+                   (if outer (inexact (+ (l:y outer) (l:height outer))) -1.0)))
+      (define (fallback) (if outer (c:clip outer direct) (direct)))
       (parameterize ([painting-panel? #t] [panel-boundary n])
         (cond
-          [outer (when (and (positive? (l:width outer)) (positive? (l:height outer)))
-                   (c:clip outer direct))]
-          [(or parent (let ([b (node-bounds n)]) (not (eq? b (project-clip b))))) (direct)]
+          [(and outer (or (zero? (l:width outer)) (zero? (l:height outer)))) (void)]
+          [(or parent (let ([b (node-bounds n)]) (not (eq? b (project-clip b))))) (fallback)]
           [else
             (dynamic-wind
               (lambda ()
                 (set! mode (begin-dialog (inexact opacity)))
                 (when (zero? mode) (error 'panel-motion "could not restore render target")))
-              (lambda () (if (= mode 2) (thunk) (direct)))
+              (lambda () (if (= mode 2) (thunk) (fallback)))
               (lambda ()
-                (when (and (= mode 2) (zero? (end-panel (inexact scale) (inexact angle) (inexact x) (inexact y))))
+                (when (and (= mode 2) (zero? (composite)))
                   (error 'panel-motion "could not composite panel"))))])))
     (unless (zero? (car state)) (apply paint state)))
   (define (draw tree screen)

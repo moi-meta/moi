@@ -651,6 +651,7 @@ int main(int argc, char **argv) {
     moi_windows_shutdown();
     moi_ui_destroy();
     moi_media_clear();
+    moi_media_forget();
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     SDL_Quit();

@@ -61,3 +61,7 @@ A new text string used to initialize the Windows text and bitmap factories again
 | Daybreak | Peak working set | 99.2 MiB | 98.6 MiB |
 
 [All twelve runs](profile-windows.csv) used three-second captures in fresh, hidden Windows development processes with the default renderer. Daybreak used an isolated data directory. Each cell reports the median of three runs. Both builds used the development host from `2d86a89` to isolate the text change. The small memory difference is inconclusive. Use a release build for user-facing startup measurements.
+
+## In-app measurements
+
+`(canvas/sample-frames! 120)` starts a fresh rolling window of 1–240 intervals on the current renderer. Zero disables it. It adds no timers or redraws. Read `(canvas/frame-statistics)` for an association list, or `#f` while disabled. `intervals-ms` runs oldest to newest. `app-fps`, `p50-ms`, `p95-ms` and `p99-ms` need consecutive successful presents. A long idle interval counts. Restart sampling around each active scenario. `renderer` names the backend. `uploads` and `evictions` count cache activity since sampling began. `texture-bytes` estimates current RGBA pixels including `retained-bytes`, excluding targets, driver padding and external textures. `presentation-fps` and `missed-deadlines` are explicitly `#f`. Use a platform trace for those figures.

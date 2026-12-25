@@ -47,7 +47,14 @@ struct MoiMedia {
     // At most one deferred decode between image-size and fitted-image.
     SDL_Surface *measured;
     char *measured_name;
-    Uint64 uploads;
+    // Retention reservations survive device loss, textures do not.
+    Entry retained[32];
+    int reserved, resident;
+    Uint64 uploads, evictions;
+    struct {
+        Uint64 last, uploads, evictions, intervals[240];
+        unsigned limit, index, count;
+    } frames;
     SDL_Renderer *renderer;
     SDL_GPUDevice *device;
     SDL_GPUShader *filter;
@@ -76,6 +83,36 @@ MoiMedia *moi_media_create(SDL_Renderer *ren) {
 }
 
 static Uint64 moi_texture_uploads(void) { return media->uploads; }
+
+static void moi_frame_sampling(unsigned limit) {
+    SDL_zero(media->frames);
+    media->frames.limit = SDL_min(limit, SDL_arraysize(media->frames.intervals));
+    media->frames.uploads = media->uploads;
+    media->frames.evictions = media->evictions;
+}
+
+void moi_media_presented(void) {
+    if (!media->frames.limit) return;
+    Uint64 now = SDL_GetTicksNS();
+    if (media->frames.last) {
+        media->frames.intervals[media->frames.index] = now - media->frames.last;
+        media->frames.index = (media->frames.index + 1) % media->frames.limit;
+        if (media->frames.count < media->frames.limit) ++media->frames.count;
+    }
+    media->frames.last = now;
+}
+
+static int moi_frame_stats(Uint64 *out) {
+    if (!media->frames.limit) return -1;
+    out[0] = media->uploads - media->frames.uploads;
+    out[1] = media->evictions - media->frames.evictions;
+    out[2] = 4 * (media->total + media->resident);
+    out[3] = 4 * media->resident;
+    unsigned start = media->frames.count == media->frames.limit ? media->frames.index : 0;
+    for (unsigned i = 0; i < media->frames.count; ++i)
+        out[4 + i] = media->frames.intervals[(start + i) % media->frames.limit];
+    return (int)media->frames.count;
+}
 
 #ifdef MOI_RENDER_BENCHMARK
 // Only the synthetic renderer probe pays for timestamps and counters.
@@ -110,7 +147,7 @@ static void release(Entry *entry) {
     while (*slot != entry) slot = &(*slot)->next;
     *slot = entry->next;
     unlink_age(entry);
-    SDL_DestroyTexture(entry->texture);
+    if (entry->texture) SDL_DestroyTexture(entry->texture);
     SDL_free(entry->key);
     media->total -= entry->pixels;
     SDL_zerop(entry);
@@ -132,6 +169,13 @@ static void clear_renderer(void) {
     moi_effects_clear();
     discard_measurement();
     while (media->oldest) release(media->oldest);
+    for (unsigned i = 0; i < SDL_arraysize(media->retained); ++i) {
+        Entry *e = &media->retained[i];
+        if (e->texture) SDL_DestroyTexture(e->texture);
+        e->texture = NULL;
+    }
+    media->resident = 0;
+    media->frames.last = 0;
     media->pressured_pngs = 0;
     SDL_memset(media->sizes, 0, sizeof(media->sizes));
     for (int i = 0; i < 2; ++i) {
@@ -143,9 +187,20 @@ static void clear_renderer(void) {
     media->tried_filter = false;
 }
 
+void moi_media_forget(void) {
+    for (unsigned i = 0; i < SDL_arraysize(media->retained); ++i) {
+        Entry *e = &media->retained[i];
+        if (e->texture) SDL_DestroyTexture(e->texture);
+        SDL_free(e->key);
+        SDL_zerop(e);
+    }
+    media->reserved = media->resident = 0;
+}
+
 void moi_media_destroy(MoiMedia *state) {
     moi_media_select(state);
     clear_renderer();
+    moi_media_forget();
     moi_media_select(NULL);
     SDL_free(state->programs);
     SDL_free(state);
@@ -206,10 +261,12 @@ static Entry *put_texture(const char *key, SDL_Surface *surface, int foreground,
                      (++media->pressured_pngs % 8 != 0);
     while (media->total + pixels > MAX_PIXELS) {
         COUNT(PIXEL_EVICT);
+        ++media->evictions;
         release(media->oldest);
     }
     if (!media->free_entries && media->used == SLOTS) {
         COUNT(SLOT_EVICT);
+        ++media->evictions;
         release(media->oldest);
     }
     SDL_Texture *texture = SDL_CreateTextureFromSurface(media->renderer, surface);
@@ -310,8 +367,31 @@ static SDL_Surface *load_png(const char *name) {
     return src;
 }
 
+static Entry *reservation(const char *name) {
+    if (!media->reserved) return NULL;
+    for (unsigned i = 0; i < SDL_arraysize(media->retained); ++i) {
+        Entry *e = &media->retained[i];
+        if (e->key && !SDL_strcmp(name, e->key)) return e;
+    }
+    return NULL;
+}
+
+static Entry *restore(Entry *e) {
+    if (e->texture) return e;
+    SDL_Surface *surface = load_png(e->key);
+    if (!surface) return NULL;
+    if (surface->w == e->source_w && surface->h == e->source_h)
+        e->texture = SDL_CreateTextureFromSurface(media->renderer, surface);
+    SDL_DestroySurface(surface);
+    if (!e->texture) return NULL;
+    ++media->uploads;
+    media->resident += e->pixels;
+    return e;
+}
+
 static int moi_image_size(const char *name, double *out) {
-    Entry *entry = find_texture(name, -1);
+    Entry *entry = reservation(name);
+    if (!entry) entry = find_texture(name, -1);
     if (entry) {
         out[0] = entry->source_w;
         out[1] = entry->source_h;
@@ -351,7 +431,53 @@ static bool draw_size(const MoiPaint *p, const double *box, double *w, double *h
     return *w > 0 && *h > 0;
 }
 
+static int moi_retain_image(const char *name, int retain) {
+    Entry *e = reservation(name);
+    if (e) {
+        if (retain) return restore(e) != NULL;
+        if (e->texture) {
+            SDL_DestroyTexture(e->texture);
+            media->resident -= e->pixels;
+        }
+        media->reserved -= e->pixels;
+        SDL_free(e->key);
+        SDL_zerop(e);
+        return 1;
+    }
+    if (!retain) return 0;
+    for (unsigned i = 0; i < SDL_arraysize(media->retained); ++i) {
+        if (!media->retained[i].key) { e = &media->retained[i]; break; }
+    }
+    double size[2];
+    if (!e || !moi_image_size(name, size) || size[0] * size[1] > MAX_PIXELS - media->reserved) return 0;
+    e->key = SDL_strdup(name);
+    if (!e->key) return 0;
+    e->source_w = (int)size[0];
+    e->source_h = (int)size[1];
+    e->pixels = e->source_w * e->source_h;
+    Entry *old = find_texture(name, -1);
+    if (old && old->texture->w == e->source_w && old->texture->h == e->source_h) {
+        e->texture = old->texture;
+        old->texture = NULL;
+    } else if (media->measured_name && !SDL_strcmp(media->measured_name, name)) {
+        e->texture = SDL_CreateTextureFromSurface(media->renderer, media->measured);
+        discard_measurement();
+        if (e->texture) ++media->uploads;
+    }
+    if (e->texture) media->resident += e->pixels;
+    else if (!restore(e)) {
+        SDL_free(e->key);
+        SDL_zerop(e);
+        return 0;
+    }
+    if (old) release(old);
+    media->reserved += e->pixels;
+    return 1;
+}
+
 static Entry *image(const char *name, const MoiPaint *p, const double *box, const double *src) {
+    Entry *pin = reservation(name);
+    if (pin) return restore(pin);
     Entry *entry = find_texture(name, -1);
     if (entry && entry->texture->w == entry->source_w) return entry;
     double w = 0, h = 0;
@@ -806,7 +932,8 @@ void moi_media_init(SDL_Renderer *ren) {
 void moi_media_register(void) {
 #define BIND(name) Sforeign_symbol(#name, (void *)name)
     BIND(moi_label); BIND(moi_measure); BIND(moi_carets);
-    BIND(moi_texture_uploads);
+    BIND(moi_texture_uploads); BIND(moi_retain_image);
+    BIND(moi_frame_sampling); BIND(moi_frame_stats);
 #ifdef MOI_RENDER_BENCHMARK
     BIND(moi_cache_stat);
 #endif

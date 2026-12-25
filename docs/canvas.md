@@ -154,9 +154,9 @@ Both formats accept up to 8 MiB per file. An SVG raster fits the two-megapixel t
 (canvas/label 56 136 22 #x201730 "Good morning")
 ```
 
-`backdrop` clears the frame and calls the drawing procedure once. Use it at the start of the frame. Nested captures raise an error. On the responsive SDL GPU canvas it retains the background in one reusable RGBA texture, up to 4,194,304 pixels (16 MiB of pixel data). Larger windows, unavailable shaders and other renderers draw straight to the window. No pixels travel back to the CPU.
+`backdrop` clears the frame and calls the drawing procedure once. Use it at the start of the frame. Nested captures raise an error. On the responsive SDL GPU canvas it retains the background in one reusable RGBA texture, up to 4,194,304 pixels (16 MiB of pixel data). Larger windows draw straight to the window. Without a panel shader, only the keyed form attempts capture. No pixels travel back to the CPU.
 
-For static artwork, use `(canvas/backdrop color key draw)`. Supply an immutable key covering every drawing input, such as `(list 'cover album-id width height)`. The GPU can replay the last successful capture without calling `draw` when the key compares equal and the color, canvas state, scale and output size still match. Keep side effects and moving content outside this callback. A new key, missing texture, failed draw, `#f` key or fallback renderer causes a fresh draw. The two-argument form always draws.
+For static artwork, use `(canvas/backdrop color key draw)`. Supply an immutable key covering every drawing input, such as `(list 'cover album-id width height)`. Any responsive SDL renderer with a compatible target can replay the last successful capture without calling `draw` when the key compares equal and the color, canvas state, scale and output size still match. Keep side effects and moving content outside this callback. A new key, missing texture, failed draw, `#f` key or unavailable target causes a fresh draw. The result reports shader availability. A `:fallback` renderer can still reuse the artwork. The two-argument form always draws.
 
 When the GPU reuses a keyed backdrop, it can cache one blur radius of at least 16 physical pixels on both axes. It filters at a quarter of the width and height, then samples that layer as panels move. This costs about 0.60 MiB for a 1080 × 2340 surface. Fine detail behind the glass may look slightly softer. Panel edges, controls and text remain at full resolution. Other radii use direct sampling. Recapturing the background invalidates the filtered layer.
 
@@ -199,3 +199,20 @@ and draw with the same size, font and weight.
 On Windows the renderer places unscaled, axis-aligned labels on physical pixel boundaries after translation. DirectWrite supplies grayscale coverage without additional screen contrast enhancement. This keeps small labels consistent at fractional display scales. Text metrics can shift slightly with display scaling, so measure labels with the same size and font used for drawing.
 
 Shaping and font fallback use DirectWrite on Windows. Android uses `BoringLayout` metrics for simple labels and `StaticLayout` for complex text and cursor positions. It keeps up to 24 paint styles and eight short complex measurements per activity. Metrics and available glyphs vary by device. Supply a TTF or OTF asset for a specific typeface. Use one face per file. Color emoji keep their native colors when the system has a matching color font. In a label such as `(canvas/label 16 104 22 #x203047 "Hello 👋")` the tint applies to ordinary text. A device without a matching font can show monochrome glyphs or missing characters. These operations target short labels. They do not provide paragraph editing or configurable wrapping. Labels and measurements accept up to 8192 Unicode characters and reject embedded NULs. The maximum raster font size of 1024 pixels and the texture budget apply. Ordinary text reuses a single cached mask across tints and positions. Lines containing color glyphs cache a separate texture for each foreground color at the current pixel scale.
+
+## Shared layout and retained images
+
+Calculate in logical units relative to a start-aligned stack. Pass the same named bounds to your painter and to `view/at`. Use the safe area once. An RTL row puts its first item on the right.
+
+```scheme
+(def bar (layout/anchored-row (layout/inset area 12) 420 56 :center :end direction 8 :center
+           (layout/item :score #f 24)
+           (layout/item :action 112 48)
+           (layout/item :status #f 24)))
+(def button-box (layout/bounds-of bar :action))
+(view/at button-box (ui/button "Play" (on-click '(play))))
+```
+
+`layout/anchor` takes the first six arguments and returns a single rectangle. Width or height can be `#f` for all available space. Use `layout/hit-test` with coordinates in the same space.
+
+Call `(canvas/retain-image! "table.png")` at scene entry for a PNG that keeps getting evicted. It reserves full resolution once per renderer and returns a boolean. Repeated calls share the reservation. A separate pool permits up to 32 assets totaling 2,097,152 pixels (8 MiB RGBA) alongside the ordinary cache. If unavailable, continue drawing normally. Device resets reload reserved assets on demand. Call `(canvas/release-image! "table.png")` on scene exit. It returns true if the reservation existed. Avoid retaining every thumbnail in a scrolling list.

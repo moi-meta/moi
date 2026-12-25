@@ -20,13 +20,14 @@ bool moi_program_bind(MoiProgram *program, const float *values, int count);
 bool moi_program_end(void);
 bool moi_custom_bind(const char *name, const double *values);
 
-int moi_backdrop_begin(int rgb);
-int moi_backdrop_reuse(void);
+int moi_backdrop_begin(int rgb, Uint64 id);
+int moi_backdrop_reuse(Uint64 id);
 int moi_backdrop_end(void);
 int moi_overlay_begin(int replay, int show);
 int moi_overlay_end(int show);
 int moi_dialog_begin(double opacity);
 int moi_dialog_end(void);
-int moi_panel_end(double scale, double radians, double x, double y);
+int moi_panel_end(double scale, double radians, double x, double y,
+                  double left, double top, double right, double bottom);
 int moi_panel(const MoiPaint *paint, const double *box, int tint);
 void moi_effects_end_frame(bool presented);

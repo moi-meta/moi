@@ -171,3 +171,7 @@ Call `view/marquee` inside a painter. Supply a stable identity and the amount by
 The title holds at each end for 1.45 seconds and travels at up to 43 logical units per second. `(view/marquee key overflow speed hold)` sets a positive speed and nonnegative pause in seconds. A new key, distance or timing restarts the motion. Fitting or reduced titles request no frames. Use `(motion/marquee-offset overflow seconds)` or `(motion/marquee-offset overflow seconds speed hold)` from `(moi motion)` to sample the same trajectory without a UI clock. Nonpositive distances sample as zero.
 
 [Sona’s title painter](../examples/sona/sona/transport.moi) handles the font, clipping, edge fades and ellipsis locally.
+
+### Nested panel opacity
+
+Panels composite each subtree once, including its own clips. A stationary ancestor clips the transformed result. The renderer reuses up to four full-resolution RGBA layers within 32 MiB total. If allocation, premultiplied blending or target setup fails, or the next layer exceeds that budget, the subtree uses direct drawing. Its opacity then applies to individual commands, so overlapping translucent artwork may differ. Keep deep transitions shallow or precompose artwork when that difference matters.

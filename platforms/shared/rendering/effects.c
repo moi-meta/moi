@@ -21,8 +21,9 @@ struct MoiEffects {
     SDL_Texture *frost;
     SDL_Texture *overlay;
     bool overlay_valid;
-    SDL_Texture *dialog;
-    bool dialog_used;
+    SDL_Texture *layers[4], *parents[4];
+    int depth, peak;
+    Uint64 capture_id;
     float frost_x, frost_y;
     bool reused;
     float captured_sx, captured_sy;
@@ -62,14 +63,16 @@ void moi_program_clear(MoiProgram *program) {
     SDL_zerop(program);
 }
 
-static void discard_dialog(void) {
-    if (fx->dialog) SDL_DestroyTexture(fx->dialog);
-    fx->dialog = NULL;
-    fx->dialog_used = false;
+static void trim_layers(int keep) {
+    for (int i = keep; i < (int)SDL_arraysize(fx->layers); ++i) {
+        if (fx->layers[i]) SDL_DestroyTexture(fx->layers[i]);
+        fx->layers[i] = NULL;
+    }
 }
 
 void moi_effects_clear(void) {
-    discard_dialog();
+    trim_layers(0);
+    fx->depth = fx->peak = 0;
     discard_backdrop();
     for (int i = 0; i < SDL_arraysize(fx->extra_panels); ++i) {
         if (fx->extra_panels[i]) SDL_DestroyGPURenderState(fx->extra_panels[i]);
@@ -190,11 +193,11 @@ static bool have_panel(void) {
     return false;
 }
 
-static bool capture_target(void) {
+static bool capture_target(bool keyed) {
     SDL_RendererLogicalPresentation mode;
     int w, h;
     float sx, sy;
-    if (!have_panel() || SDL_GetRenderTarget(fx->renderer) ||
+    if ((!keyed && !have_panel()) || SDL_GetRenderTarget(fx->renderer) ||
         !SDL_GetRenderLogicalPresentation(fx->renderer, NULL, NULL, &mode) ||
         mode != SDL_LOGICAL_PRESENTATION_DISABLED ||
         !SDL_GetRenderOutputSize(fx->renderer, &w, &h) || w <= 0 || h <= 0 ||
@@ -220,19 +223,20 @@ static bool capture_target(void) {
 
 // Draw the background once, without reading any pixels back to the CPU.
 // The fallback path renders the very same commands directly to the window.
-int moi_backdrop_begin(int rgb) {
+int moi_backdrop_begin(int rgb, Uint64 id) {
     fx->overlay_valid = false;
     fx->frost_x = fx->frost_y = 0;
     fx->reused = false;
     fx->ready = false;
-    fx->capturing = capture_target();
+    fx->capture_id = id;
+    fx->capturing = capture_target(id != 0);
     if (!SDL_SetRenderDrawColor(fx->renderer, (rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, 255) ||
         !SDL_RenderClear(fx->renderer)) {
         if (fx->capturing) SDL_SetRenderTarget(fx->renderer, NULL);
         fx->capturing = false;
         return 0;
     }
-    return fx->capturing ? 2 : 1;
+    return fx->capturing ? (have_panel() ? 2 : 3) : 1;
 }
 
 int moi_backdrop_end(void) {
@@ -242,7 +246,8 @@ int moi_backdrop_end(void) {
     return fx->ready;
 }
 
-int moi_backdrop_reuse(void) {
+int moi_backdrop_reuse(Uint64 id) {
+    if (!id || id != fx->capture_id) return 0;
     int w, h;
     float sx, sy;
     SDL_RendererLogicalPresentation mode;
@@ -253,68 +258,91 @@ int moi_backdrop_reuse(void) {
         !SDL_GetRenderScale(fx->renderer, &sx, &sy) || sx != fx->captured_sx || sy != fx->captured_sy) return 0;
     fx->ready = SDL_RenderTexture(fx->renderer, fx->backdrop, NULL, NULL);
     fx->reused = fx->ready;
-    return fx->ready;
+    return fx->ready ? (have_panel() ? 2 : 3) : 0;
 }
 
 void moi_effects_end_frame(bool presented) {
-    if (presented) fx->panel_count = 0;
-    if (!fx->dialog_used && fx->dialog) discard_dialog();
-    fx->dialog_used = false;
+    if (presented) {
+        fx->panel_count = 0;
+        moi_media_presented();
+    }
+    trim_layers(fx->peak);
+    fx->peak = 0;
     if (!fx->ready && fx->backdrop && !fx->capturing) discard_backdrop();
     fx->ready = false;
 }
 
-// Composite the whole popup once so overlapping labels, fills and borders
-// don't darken one another during a fade. Keep a single 1:1 scratch target
-// only across consecutive transition frames. Fall back to canvas alpha for
-// nested layers, unsupported blend modes or a target larger than 32 MiB.
+// Each group stores premultiplied color and coverage. Limit the whole
+// stack to 32 MiB and trim unused levels after one idle frame.
 int moi_dialog_begin(double opacity) {
     SDL_Renderer *r = fx->renderer;
     SDL_RendererLogicalPresentation mode;
-    int w, h;
+    int w, h, i = fx->depth;
     float sx, sy;
-    if (SDL_GetRenderTarget(r) || !SDL_GetRenderLogicalPresentation(r, NULL, NULL, &mode) ||
+    if (i >= (int)SDL_arraysize(fx->layers) ||
+        !SDL_GetRenderLogicalPresentation(r, NULL, NULL, &mode) ||
         mode != SDL_LOGICAL_PRESENTATION_DISABLED ||
-        !SDL_GetRenderOutputSize(r, &w, &h) || w <= 0 || h <= 0 || w > (8 * 1024 * 1024) / h ||
-        !SDL_GetRenderScale(r, &sx, &sy)) return 1;
-
-    if (fx->dialog && (fx->dialog->w != w || fx->dialog->h != h)) discard_dialog();
-    if (!fx->dialog) {
-        fx->dialog = SDL_CreateTexture(r, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, w, h);
-        if (!fx->dialog) return 1;
+        !SDL_GetRenderOutputSize(r, &w, &h) || w <= 0 || h <= 0 ||
+        w > (8 * 1024 * 1024) / h / (i + 1) || !SDL_GetRenderScale(r, &sx, &sy)) return 1;
+    SDL_Texture *t = fx->layers[i];
+    if (t && (t->w != w || t->h != h)) {
+        trim_layers(i);
+        t = NULL;
     }
-    fx->dialog_used = true;
-    // Both color and coverage are premultiplied by the transition opacity.
+    if (!t) t = fx->layers[i] = SDL_CreateTexture(r, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, w, h);
+    fx->parents[i] = SDL_GetRenderTarget(r);
     Uint8 a = (Uint8)(opacity * 255.0 + 0.5);
-    if (!SDL_SetTextureBlendMode(fx->dialog, SDL_BLENDMODE_BLEND_PREMULTIPLIED) ||
-        !SDL_SetTextureColorMod(fx->dialog, a, a, a) || !SDL_SetTextureAlphaMod(fx->dialog, a) ||
-        !SDL_SetRenderTarget(r, fx->dialog)) return 1;
-    if (SDL_SetRenderScale(r, sx, sy) && SDL_SetRenderDrawColor(r, 0, 0, 0, 0) &&
-        SDL_RenderClear(r)) return 2;
-    return SDL_SetRenderTarget(r, NULL) ? 1 : 0;
+    if (!t || !SDL_SetTextureBlendMode(t, SDL_BLENDMODE_BLEND_PREMULTIPLIED) ||
+        !SDL_SetTextureColorMod(t, a, a, a) || !SDL_SetTextureAlphaMod(t, a) ||
+        !SDL_SetRenderTarget(r, t)) return 1;
+    if (!SDL_SetRenderScale(r, sx, sy) || !SDL_SetRenderDrawColor(r, 0, 0, 0, 0) || !SDL_RenderClear(r))
+        return SDL_SetRenderTarget(r, fx->parents[i]) ? 1 : 0;
+    ++fx->depth;
+    fx->peak = SDL_max(fx->peak, fx->depth);
+    return 2;
+}
+
+static SDL_Texture *pop_layer(void) {
+    if (!fx->depth) return NULL;
+    int i = --fx->depth;
+    return SDL_SetRenderTarget(fx->renderer, fx->parents[i]) ? fx->layers[i] : NULL;
 }
 
 int moi_dialog_end(void) {
-    return SDL_SetRenderTarget(fx->renderer, NULL) && SDL_RenderTexture(fx->renderer, fx->dialog, NULL, NULL);
+    SDL_Texture *layer = pop_layer();
+    return layer && SDL_RenderTexture(fx->renderer, layer, NULL, NULL);
 }
 
-// Draw a fully clipped subtree around its logical layout center. SDL uses
-// a pivot relative to the destination and an angle in clockwise degrees.
-int moi_panel_end(double scale, double radians, double x, double y) {
+// Clip in the parent's coordinate space, after projecting the child.
+int moi_panel_end(double scale, double radians, double x, double y,
+                  double left, double top, double right, double bottom) {
     SDL_Renderer *r = fx->renderer;
+    SDL_Texture *layer = pop_layer();
     float sx, sy;
-    if (!SDL_SetRenderTarget(r, NULL) || !SDL_GetRenderScale(r, &sx, &sy) || sx <= 0 || sy <= 0) return 0;
+    if (!layer || !SDL_GetRenderScale(r, &sx, &sy) || sx <= 0 || sy <= 0) return 0;
+    bool clipped = right >= left, previous = SDL_RenderClipEnabled(r);
+    SDL_Rect old;
+    if (clipped) {
+        SDL_Rect rect = {(int)SDL_floor(left), (int)SDL_floor(top), 0, 0};
+        rect.w = (int)SDL_ceil(right) - rect.x;
+        rect.h = (int)SDL_ceil(bottom) - rect.y;
+        if (previous) {
+            if (!SDL_GetRenderClipRect(r, &old)) return 0;
+            if (!SDL_GetRectIntersection(&old, &rect, &rect)) return 1;
+        }
+        if (!SDL_SetRenderClipRect(r, &rect)) return 0;
+    }
     SDL_FPoint pivot = {(float)(x * scale), (float)(y * scale)};
     SDL_FRect dst = {(float)x - pivot.x, (float)y - pivot.y,
-                     (float)(fx->dialog->w * scale / sx), (float)(fx->dialog->h * scale / sy)};
-    return SDL_RenderTextureRotated(r, fx->dialog, NULL, &dst, radians * 57.29577951308232, &pivot, SDL_FLIP_NONE);
+                     (float)(layer->w * scale / sx), (float)(layer->h * scale / sy)};
+    bool ok = SDL_RenderTextureRotated(r, layer, NULL, &dst, radians * 57.29577951308232, &pivot, SDL_FLIP_NONE);
+    return (!clipped || SDL_SetRenderClipRect(r, previous ? &old : NULL)) && ok;
 }
 
-// An overlay contains the source-over result on transparent black. Its
 // RGB is already multiplied by alpha, including at rounded panel edges.
 // 1 draws directly, 2 captures, 3 replayed an existing layer.
 int moi_overlay_begin(int replay, int show) {
-    if (!fx->ready || !fx->backdrop || SDL_GetRenderTarget(fx->renderer)) return 1;
+    if (!fx->ready || !fx->backdrop || !have_panel() || SDL_GetRenderTarget(fx->renderer)) return 1;
     if (replay && fx->overlay_valid && (!show || SDL_RenderTexture(fx->renderer, fx->overlay, NULL, NULL))) return 3;
     fx->overlay_valid = false;
     if (!fx->overlay) {

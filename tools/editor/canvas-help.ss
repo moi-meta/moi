@@ -32,7 +32,7 @@
     "The function's result." "(@ area (fn [] (draw-list)))")
    (composite "Set the blend mode for a zero-argument drawing function. Use `:over`, `:add`, `:multiply` or `:copy`."
     "The function's result." "(@ :add (fn [] (draw-glow)))")
-   (backdrop "Clear the frame with an RGB color and call a drawing function once. Draw glass or blur after the capture. Captures cannot nest."
+   (backdrop "Clear with RGB and draw. Pass an immutable key before the callback to reuse a static layer on SDL targets. The return value describes shader support. Draw glass or blur after the capture. Captures cannot nest."
     "`:gpu` or `:fallback`." "(@ #x141326 (fn [] (draw-background)))")
    (backdrop-layer "Cache one transparent layer over a keyed backdrop. Include every changing input in the key. Use 'prepare before the callback to warm the layer without showing it."
     "`:gpu` for a capture or replay, `:fallback` for direct drawing or skipped preparation." "(@ (list 'panel width height) (fn [] (draw-glass)))")
@@ -61,6 +61,10 @@
    (bitmap? (("value")) "Test for an in-memory bitmap." "A boolean." "(@ cover)")
    (image "Stretch a packaged image or bitmap to fill a layout rectangle. Small whole-image PNG draws can reuse a filtered thumbnail. The first draw still decodes the source."
     "No useful value. Draws an image." "(@ \"art/cover.png\" box)")
+   (retain-image! "Keep a packaged PNG at full resolution across frames. Per renderer, up to 32 assets and 2,097,152 pixels. Repeated calls are idempotent." "True on success, false on failure." "(@ \"art/cover.png\")")
+   (release-image! "Drop the PNG reservation for this renderer. Future draws use the normal cache." "True if reserved." "(@ \"art/cover.png\")")
+   (sample-frames! "Reset the application frame sampler with room for 1 to 240 intervals. Zero disables it. Does not schedule frames." "Unspecified." "(@ 120)")
+   (frame-statistics "Read application intervals, percentiles, renderer and texture counters. Display FPS and missed deadlines are unavailable." "An association list, or #f when disabled." "(@)")
    (image-size "Read the original pixel dimensions of a packaged image or bitmap, even when drawn as a thumbnail." "Pixel bounds at the origin." "(@ \"art/cover.png\")")
    (image-region "Draw a source rectangle in image pixels into a destination rectangle. Supply an optional RGB tint."
     "No useful value. Draws the selected region." "(@ \"atlas.png\" source box #xffffff)")
