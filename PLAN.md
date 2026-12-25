@@ -38,13 +38,41 @@ Motion needs to distinguish a two-finger pinch from a scrub without each chart, 
 
 [Motion 0.5.0](https://github.com/moi-meta/moi-charts/tree/v0.5.0/gallery) shares one selected instant across two windows. The [release stream benchmark](https://github.com/moi-meta/moi-charts/tree/v0.5.0/tests/stream) retained 256 readings at 60 requested updates per second. Across 180 intervals on Windows x64, the 95th percentile between paint callbacks was 18.11 ms on Direct3D 11 and 29.29 ms on SDL GPU with Direct3D 12. On the Android x86_64 emulator with OpenGL ES, the median and 95th percentile were 21.65 and 38.23 ms. These are emulator results. Investigate GPU pacing separately from data reduction.
 
-### moi-charts 0.6.0 · Chart diversity
+### moi-charts 0.6.0 · Declarative charts and shared interactions
 
-- [ ] Add pie, doughnut, radar, polar, scatter, bubble and mixed plots. Share legend, theme, tooltip and accessible navigation behavior across chart types.
+Compose a chart from series, axes and interaction options. Keep application state in the reducer and the chart implementation in the package. Existing timeline and painter users can adopt composition one chart at a time.
 
-### moi-charts 0.7.0 · Extensibility
+- [ ] Add pie, doughnut, radar, polar area, scatter, bubble, mixed line and bar plots. Support grouped, horizontal and signed bars.
+- [ ] Share themes, tooltips, keyboard and touch inspection, accessible legends and interruptible visibility transitions. Verify reduced motion, narrow layouts and both editors.
+- [ ] Expand Motion with nutrition, fitness, performance, recovery and training zones. Test hit accuracy, invalid input and visual regressions. Benchmark chart preparation and rendering separately.
 
-- [ ] Open custom scales, renderers and interaction strategies through documented extension points. Add export and large-data benchmarks with representative applications.
+### moi-charts 0.7.0 · Scales and customization
+
+Reduce the calculations applications repeat when switching units, time spans and screen sizes.
+
+- [ ] Choose attractive tick intervals and automatic bounds across linear, logarithmic, categorical and calendar-aware time scales. Support explicit overrides.
+- [ ] Configure gridlines, ticks, labels, point shapes, dashed strokes, gradient fills and per-dataset styles. Avoid collisions with large type, RTL and localized labels.
+- [ ] Accept custom tooltip views, animation duration and easing. Keep keyboard alternatives and reduced motion.
+
+### moi-charts 0.8.0 · Extensions and export
+
+Let packages and applications add domain-specific visualizations without copying the interaction or layout engine.
+
+- [ ] Document custom scales, renderers, interaction strategies, drawing hooks, data labels, overlays and richer annotations. Expose programmatic inspection and selection.
+- [ ] Export PNG, SVG and CSV. Test dimensions, clipping, fonts, escaping and accurate raw values independently of visual reduction.
+
+### moi-charts 0.9.0 · Advanced visualization and performance
+
+Use representative financial, statistical and monitoring workloads to identify where large datasets need different algorithms.
+
+- [ ] Add candlestick and OHLC plots, heatmaps, histograms, box-and-whisker and waterfall charts.
+- [ ] Exercise million-point datasets, incremental streaming geometry and linked dashboards with shared zoom and selection.
+- [ ] Measure allocations, input latency and frame pacing across renderers, including the SDL GPU regression recorded above.
+
+### moi-charts 1.0.0 · Stable public API
+
+- [ ] Freeze the documented API after migration trials. Publish compatibility rules, examples, interactive guides and complete editor reference entries.
+- [ ] Require accessibility checks with assistive technology, cross-platform visual regressions and repeatable performance budgets on release builds.
 
 ## moi 2.5
 
