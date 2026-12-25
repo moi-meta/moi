@@ -47,6 +47,10 @@
     "A packed RGBA8 bytevector." "(@ page 320 480 2 0 #f)")
    (check-screenshot "Compare a named PNG with a fixed frame. Last arguments are seconds, font asset or #f, and channel tolerance. Only --update-baselines writes baselines."
     "Unspecified on success. Raises on differences and writes comparison images." "(@ \"settings\" page 320 480 2 0 #f 2)")
+   (input-recorder "Create a test recorder. Call it with absolute seconds and an input list such as '(down 16 24). Call with no arguments to read the sequence."
+    "A recorder procedure." "(def record (@))")
+   (check-replay "Replay ordered (seconds event arguments ...) steps on one tree, comparing a named PNG per step. Use a pure reducer. The first mismatch reports time, event and frame."
+    "Final application state." "(@ \"popup\" initial update view '((0 frame) (.1 tap open) (.2 frame)) 320 480 1 #f 0)")
    (pixel-differences "Count different pixels in packed RGBA8 frames. Each channel has an inclusive tolerance of 0–255. Supply decoded pixels."
     "The number of pixels with at least one channel outside tolerance." "(@ expected actual 400 800 2)")))
 

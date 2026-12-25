@@ -1,7 +1,7 @@
 (library (moi test screen)
   (export mount render! mount-at render-at! node
           focused? accessible-name role send! tap!
-          text advance! pixel-differences screenshot check-screenshot)
+          text advance! pixel-differences screenshot check-screenshot input-recorder check-replay)
   (import (chezscheme) (prefix (moi view tree) u:) (prefix (moi layout) l:)
           (only (moi private paint-state) frame-font frame-renderer with-fresh-paint))
   (define (render-at! tree component bounds)
@@ -90,6 +90,59 @@
                (save (string-append prefix "-difference.png") difference)
                (error 'check-screenshot (if (= status 1) "pixels outside tolerance" "wrong size or unreadable PNG")
                       name count))))])))
+  ;; Store absolute seconds. Pointer times are injected on playback, so
+  ;; gesture thresholds and animation deltas share the same clock.
+  (define (validate-step previous seconds event)
+    (unless (and (real? seconds) (finite? seconds) (>= seconds previous)
+                 (list? event) (pair? event)
+                 (case (car event)
+                   [(frame cancel blur) (= 1 (length event))]
+                   [(tap) (= 2 (length event))]
+                   [(down touch-down move up hover) (and (= 3 (length event))
+                     (for-all (lambda (v) (and (real? v) (finite? v))) (cdr event)))]
+                   [else #f]))
+      (error 'check-replay "expected nondecreasing seconds and a frame, tap, pointer or cancellation" seconds event)))
+  (define (input-recorder)
+    (let ([steps '()] [previous 0])
+      (case-lambda
+        [() (reverse steps)]
+        [(seconds event)
+         (validate-step previous seconds event)
+         (set! steps (cons (cons seconds (list-copy event)) steps))
+         (set! previous seconds)])))
+  (define (check-replay name initial update view steps width height scale font tolerance)
+    (define tree (u:make-tree))
+    (define state initial)
+    (define (deliver event area)
+      (let ([message (send! tree event)])
+        (when message
+          (set! state (update state message))
+          (render-at! tree (view state) area))))
+    (unless (and (pair? steps) (list? steps)) (error 'check-replay "expected recorded frames"))
+    (let loop ([i 0] [previous 0] [rest steps])
+      (unless (null? rest)
+        (let ([seconds (caar rest)] [event (cdar rest)])
+          (define (step area)
+            (when (zero? i) (render-at! tree (view state) area))
+            (advance! tree (- seconds previous))
+            (case (car event)
+              [(frame) (void)]
+              [(tap)
+               (let* ([b (u:node-bounds (node tree (cadr event)))]
+                      [x (+ (l:x b) (/ (l:width b) 2))] [y (+ (l:y b) (/ (l:height b) 2))])
+                 (deliver (list 'down x y seconds) area)
+                 (deliver (list 'up x y seconds) area))]
+              [(down touch-down up move) (deliver (append event (list seconds)) area)]
+              [else (deliver event area)])
+            tree)
+          (validate-step previous seconds event)
+          (guard (e [else (error 'check-replay
+                            (format "frame ~a at ~as after ~s: ~a" i seconds event
+                              (if (message-condition? e) (condition-message e) "render failed"))
+                            (if (irritants-condition? e) (condition-irritants e) '()))])
+            (check-screenshot (format "~a-~a" name i) step width height scale seconds font tolerance))
+          (loop (+ i 1) seconds (cdr rest)))))
+    state)
   (define (different? expected actual i tolerance)
     (let channel ([j i])
       (and (< j (+ i 4))

@@ -69,6 +69,25 @@ Chez scripts can import `(moi test)` and `(prefix (moi test screen) screen/)`. I
 
 ### Screenshot tests
 
+### Replaying input
+
+Use a pure reducer and a view of one argument. Each step compares the next named baseline on one mounted tree. Times are nondecreasing absolute seconds from zero. The test clock advances before dispatch. A tap emits down and up at the key’s center at the same instant. Use separate pointer steps to test hold duration. Effects and external clocks stay outside the replay.
+
+```scheme
+(def record (screen/input-recorder))
+(record 0 '(frame))
+(record .01 '(tap open))
+(record .06 '(down 54 32))
+(record .08 '(move 80 37))
+(record .09 '(cancel))
+(record .14 '(frame))
+(screen/check-replay "dialog" initial update view (record) 320 480 2 "fixed.ttf" 1)
+```
+
+You can also pass a list such as `'((0 frame) (.05 touch-down 40 20) (.10 up 40 20) (.2 blur))`. The first mismatch stops the sequence with its zero-based index, seconds and input. For example, frame 2 uses `dialog-2.png` and the usual expected, actual and difference files. The return value on success is the final model.
+
+### Single frames
+
 Put a separate suite in `tests/screenshots/main.moi`. This keeps ordinary `moi test .` runs independent of the desktop toolchain. Each invocation runs in a fresh directory with the project's staged assets. Only the compiled host is reused between runs. Import your project's views as usual. Here is a complete example.
 
 ```scheme
