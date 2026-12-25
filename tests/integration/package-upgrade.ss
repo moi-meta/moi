@@ -36,15 +36,16 @@
 (define (names-of pins) (sorted (map (lambda (p) (ref p "name")) pins)))
 (expect (names-of next) => (names-of prior))
 (expect (length (unique (names-of next))) => 24)
-;; A stale rendered page could otherwise make a retired package look current
-;; in the CLI and both editors despite a correct resolver selection.
+;; The migration fixture stays frozen. The CLI and editors need a page for
+;; every compatible pin, including multiple releases of the same package.
+(define compatible-pins
+  (filter (lambda (p) (compatible? (ref p "sdk"))) historical))
 (define current-pages
   (filter (lambda (p) (ref p "current")) (vector->list (read-json "registry/reference.json"))))
-(expect (names-of current-pages) => (names-of next))
+(expect (sorted (map coordinate current-pages)) => (sorted (map coordinate compatible-pins)))
 (for-each
   (lambda (pin)
-    (let ([page (find (lambda (p) (equal? (ref p "name") (ref pin "name"))) current-pages)])
-      (expect (coordinate page) => (coordinate pin))
+    (let ([page (find (lambda (p) (equal? (coordinate p) (coordinate pin))) current-pages)])
       (expect (ref page "sha256") => (ref pin "sha256"))
       (expect (ref page "strict"))
       (expect (pair? (array page "entries")))
@@ -52,7 +53,7 @@
                   (expect (nonempty? (ref entry "signature")))
                   (expect (nonempty? (ref entry "documentation"))))
                 (array page "entries"))))
-  next)
+  compatible-pins)
 (for-each
   (lambda (pin)
     (let* ([entry (select-release historical (coordinate pin))]
