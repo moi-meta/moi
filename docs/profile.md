@@ -48,6 +48,21 @@ moi test --suite profile-compare --baseline before --candidate after --pattern '
 
 The comparison takes the median of at least three runs per side. By default it checks each run’s 95th percentile and fails above 1.25 times the baseline. Change `--percentile` or `--max-ratio` to set a different test budget. `--metric first_frame_us` and `--metric process_peak_kib` compare the whole-run readings directly. The script assumes comparable workloads. Use a single case per pattern.
 
+### Riviera on Windows with 2.3.0
+
+Two pairs of Windows x64 release builds ran the same scripted menu, table, deal, dialog and language changes on a Xeon E-2176M and Quadro P3200. The SDL renderer was Direct3D 11 at 1440 × 800, scale 1.25, on a 60 Hz desktop with dummy audio. Both executables used Riviera 0.10.1 assets, the same workload and the original local plugins. Each run warmed up for one lap and measured the next three. The first pair shared the host with other development work. For the repeat we stopped the emulator and Android builds and reversed the order.
+
+| Run order | SDK | Callbacks/s | Median interval | p95 interval | p95 drawing | Intervals over 50 ms | Texture uploads |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First | 2.2.0 | 59.0 | 16.68 ms | 28.85 ms | 2.72 ms | 2 | 1,920 |
+| Second | 2.3.0 | 49.8 | 16.73 ms | 47.60 ms | 3.91 ms | 103 | 1,945 |
+| Repeat first | 2.3.0 | 59.2 | 16.69 ms | 27.61 ms | 3.37 ms | 7 | 1,983 |
+| Repeat second | 2.2.0 | 59.3 | 16.68 ms | 28.54 ms | 3.18 ms | 4 | 1,927 |
+
+The repeat shows similar callback rates, with slightly higher draw cost and more uploads on 2.3.0. The first pair shows how much the result varied under load. These measurements do not establish presentation rate, a speedup or parity on a phone. Keep the two local plugins until an equivalent device comparison covers input, Wi-Fi and interruptions.
+
+For a reproducible cache check, run `moi test --suite renderers --require-gpu` on Windows. The [release workload](../tests/viewport.ss) fills the ordinary cache with 530 distinct labels between draws. Redrawing the evicted PNG costs one upload. Repeating with explicit retention costs zero. This isolates eviction from the game's animation and presentation timing.
+
 ### Windows measurements for 0.20.0
 
 A new text string used to initialize the Windows text and bitmap factories again. Reusing these objects on the drawing thread retains the same layouts, grayscale masks and tinting. All three software-rendered theme captures matched byte for byte before and after the change.

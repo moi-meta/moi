@@ -10,7 +10,7 @@
 
 **[moi 2.3.0](docs/sdk-upgrades.md#moving-to-23)** supports Windows x64, Linux x64 and Android. macOS remains in preview on Apple silicon and Intel.
 
-Upgrading a 1.x project? Follow the [migration guide](docs/sdk-upgrades.md#moving-to-20) and [update the package pins together](docs/sdk-upgrades.md#package-migration-table). All 24 packages use the same versions as beta.1 and RC1.
+Upgrading a 1.x project? Follow the [migration guide](docs/sdk-upgrades.md#moving-to-20) and [update the package pins together](docs/sdk-upgrades.md#package-migration-table). The [package guide](docs/libraries.md#optional-packages-for-23) covers the new 2.3 releases and when to use them.
 
 <p align="center">
   <img src="docs/daybreak.png" width="240" alt="Daybreak task list at sunrise with a hot air balloon above the mountains">

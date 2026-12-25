@@ -4,7 +4,7 @@ Use the status of the **import** to choose an interface. In VS Code or Zed, hove
 
 ## Library inventory
 
-The [2.2 contract](../api/2.2.0.scm) covers 42 SDK libraries. The table covers 39 stable interfaces. Three remain experimental. The 2.2 additions retain every exported call shape in the [2.0 contract](../api/2.0.0.scm).
+The [2.3 contract](../api/2.3.0.scm) covers 42 SDK libraries. The table covers 39 stable interfaces. Three remain experimental. The 2.3 additions preserve the exported call shapes in the [2.2](../api/2.2.0.scm) and [2.0](../api/2.0.0.scm) contracts.
 
 | Stable interfaces | Imports |
 | --- | --- |
@@ -43,7 +43,7 @@ Compare the [2.0 contract](../api/2.0.0.scm) against the [1.1 contract](https://
 ```sh
 moi tools api-manifest
 moi tools api-manifest --output build/proposed.scm
-git diff --no-index api/2.2.0.scm build/proposed.scm
+git diff --no-index api/2.3.0.scm build/proposed.scm
 moi test --suite contract
 ```
 

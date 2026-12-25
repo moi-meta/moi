@@ -1,11 +1,13 @@
 # Release notes
 
-## 2.3.0
+## 2.3.0 · Canvas, input and native services
 
 - Composite clipped, nested animations in bounded layers. Share anchored logical bounds across canvas artwork and controls.
 - Replay input at deterministic timestamps and compare each frame. Retain frequently used PNGs, cache static backgrounds on ordinary targets and sample application frame intervals and texture activity.
 - Resolve cursors by control and capture, cancel presses on pointer excursions and restore preferred Android surface rates on resume.
 - Attach keyed Android services to existing elements without creating invisible controls. Keep the 2.x public call shapes and plugin ABI 2.
+- Capture all three desktop smoke frames even if a tap leaves the model unchanged.
+- Add optional packages for UDP and LAN discovery, Android multicast leases and desktop cursor themes. Update rewarded ads and audio focus in independent [package releases](https://github.com/moi-meta/moi/blob/v2.3.0/docs/libraries.md#optional-packages-for-23).
 
 ## 2.2.1 · Ask before changing shell startup
 

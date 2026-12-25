@@ -6,9 +6,11 @@ moi 2.3.0 preserves the 2.x application call shapes and native plugin ABI 2. The
 
 Use [keyed services](native-views.md#services-without-a-view) for providers without visual content. Existing view and dock providers continue to work. A service requires a package that explicitly implements MoiService. Check the [replay guide](testing.md#replaying-input) and [frame measurements](profile.md#in-app-measurements) before comparing rendering changes.
 
+For a pinned project, install 2.3.0 and set `.moi-version` to `2.3.0`. Keep your current package pins or adopt [the new packages](libraries.md#optional-packages-for-23) separately. Update moi-mpv and moi-playback together. Existing Adivery banners work without adding a rewarded placement.
+
 ## Moving to 2.2
 
-**2.2.1 is the stable SDK.** Install it and change a project’s `.moi-version` to `2.2.1` if it is pinned. Projects using 2.0 or 2.1 can keep their package versions, lock files and editor clients. The [2.2 API contract](api-stability.md) preserves the 2.0 call shapes and native plugin ABI 2.
+The last 2.2 patch is 2.2.1. Projects using 2.0 or 2.1 can keep their package versions, lock files and editor clients. The [2.2 API contract](api-stability.md) preserves the 2.0 call shapes and native plugin ABI 2.
 
 The [installation commands](../README.md#installation) ask before changing future sessions. Reinstalling keeps any existing shell hooks. To undo a previous Unix installer's PATH change, remove only its `# moi SDK launcher` marker and the following line that sources `.moi/env` or `.moi/env.fish` from each affected startup file. On Windows, remove only the moi launcher directory from the user PATH.
 
@@ -26,8 +28,8 @@ Projects on beta.1 or RC1 can keep their [24 package versions](#package-migratio
 For an SDK source checkout that still has CMake output from the retired top-level native directory, review `moi clean --dry-run` and clean the affected desktop target with `moi clean --target windows` (substitute `linux` or `macos` as appropriate) before rebuilding. See [cleanup scope](projects.md#clean-build-outputs). Fresh installs need no cleanup.
 
 1. Save your sources, package pins and Android locks. If Charts or Markdown shares a graph with other packages, remove those preview pins using `moi remove NAME` with the old SDK first. Batch updates skip previews and reject mixed SDK ranges. Pin any projects staying on 1.1.0 before running the [installer](../README.md#installation). Clear any prerelease override in `MOI_VERSION`.
-2. If you have a global `MOI_REGISTRY` override, unset it for this project or [select the SDK 2 catalog](libraries.md#sdk-ranges). Run `upgrade --dry-run --project . --target windows` with the installed 2.2 executable, for example `& "$HOME/.moi/sdk/moi/2.2.1/moi.cmd" upgrade --dry-run --project . --target windows` in PowerShell. On Unix use the corresponding `moi` launcher and target. Review the indirect pins for Playback and Spectrum.
-3. Put `2.2.1` in [`.moi-version`](projects.md#pin-a-project-to-an-sdk), confirm with `moi docs` and apply the source changes below. Use `moi update` for shared packages and `moi update --flavor NAME --target arm64-v8a` for each Android flavor. Restore removed previews with `moi add moi-charts@0.1.0-preview.5` or `moi add moi-markdown@0.1.0-preview.6`, preserving flavor and `--dev` flags. For a single existing preview pin use `moi update NAME@VERSION`.
+2. If you have a global `MOI_REGISTRY` override, unset it for this project or [select the SDK 2 catalog](libraries.md#sdk-ranges). Run `upgrade --dry-run --project . --target windows` with the installed 2.3 executable, for example `& "$HOME/.moi/sdk/moi/2.3.0/moi.cmd" upgrade --dry-run --project . --target windows` in PowerShell. On Unix use the corresponding `moi` launcher and target. Review the indirect pins for Playback and Spectrum.
+3. Put `2.3.0` in [`.moi-version`](projects.md#pin-a-project-to-an-sdk), confirm with `moi docs` and apply the source changes below. Use `moi update` for shared packages and `moi update --flavor NAME --target arm64-v8a` for each Android flavor. Restore removed previews with `moi add moi-charts@0.1.0-preview.5` or `moi add moi-markdown@0.1.0-preview.6`, preserving flavor and `--dev` flags. For a single existing preview pin use `moi update NAME@VERSION`.
 4. Review the pins, run `moi deps .`, restart the editor server, then run `moi check .` and `moi test .`. Repeat restore with `--offline` for each target. Review Android lock changes before shipping. To roll back, restore the saved files and prior SDK pin together.
 
 | Old spelling or behavior | Migration |
