@@ -154,6 +154,14 @@
     "The styled element." "(@ 18 :medium :primary (%label :price \"$42\"))")
    (corner-radius "Set a nonnegative radius in logical units or use a theme token such as `:panel` or `:pill`."
     "The element with rounded corners." "(@ :pill (%button :go \"Go\" '(go)))")
+   (tracked-pointer "Read the raw viewport position of a tracked hover or captured contact for a custom host repaint check. Use local-pointer inside a painter."
+    "An (x y) list or #f without an active tracked target." "(@ tree)")
+   (track-pointer "Opt into repaint when the pointer moves within this element. Use local-pointer in the painter. Touch ends on release or cancellation."
+    "An element that participates in hit testing." "(@ chart)")
+   (local-pointer "Read hover or captured contact relative to the mounted node, including panel transforms. Captured coordinates can lie outside."
+    "An (x y) list or #f when untracked, inactive or scrolling." "(@ tree node)")
+   (on-point "Call handler with node, local x and local y on a successful tap or click. Its event or #f replaces pointer activation. Keyboard actions and slider drags remain separate."
+    "The decorated element." "(@ (fn [node x y] (list :pick x y)) control)")
    (pointer-style "Override a control or background cursor with pointer, hand, text, wait, grab or unavailable. Disabled controls remain unavailable." "The decorated element." "(@ :grab card)")
    (pointer-shape "Resolve the current mouse cursor, honoring capture and control state. Touch and focus loss clear the pointer." "A shape symbol or #f." "(@ tree)")
    (disabled "Pass `#t` to dim an element and block interaction."

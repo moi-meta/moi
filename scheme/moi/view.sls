@@ -11,6 +11,7 @@
           node-input-mode node-error node-multiline? node-direction
           pointer-style pointer-shape pointer-theme! disabled inert selected paint gestures focus-visible? default-paint clip-children
           at paint-local interaction root-animation presence slide-in slide-out panel-motion draw-frame!
+          track-pointer local-pointer on-point
           transition enter-from slide shared offset animate animated animation-time marquee advance! animating? reduced-motion? set-reduced-motion!
           reduce-motion? transparency?
           themed type-style surface node-theme node-type node-finish
@@ -616,7 +617,7 @@
           (and (or continuous? (animating? tree)) (frame-interval)))))
     (define (interaction)
       (list menu-owner menu-press (tree-revision tree) (focused tree) (focus-visible? tree) (hovered tree) (pressed tree)
-            (cursor tree) (selection tree) (composition tree)
+            (tracked-pointer tree) (cursor tree) (selection tree) (composition tree)
             (preedit (tree-editor tree)) (upstream? (tree-editor tree))))
     (define (dispatch event)
       (let ([n (focused tree)])

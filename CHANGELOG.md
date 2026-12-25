@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.5.0 · Vector graphics and local pointer input
+
+- Draw connected lines, outlines, arcs and cubic curves. The shared renderer smooths polygon and stroke boundaries and scales curve detail with the output.
+- Inspect local hover and captured contact positions from custom painters. Route clicks and taps to local coordinates and test points against lines, polygons and arcs. Existing controls keep their normal activation unless explicitly decorated.
+- [See the examples and API contracts](https://github.com/moi-meta/moi/blob/v2.5.0/docs/canvas.md#strokes-and-inspection). VS Code and Zed 0.54.0 share signatures and hover examples.
+
 ## 2.4.0 · Opt-in package features
 
 - Select package features with `moi add NAME --features audio,video`. Updates retain the selection unless you replace it or use `--no-features`. The selection lives in `moi.json` beside the existing immutable pin.

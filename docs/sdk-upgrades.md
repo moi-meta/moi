@@ -1,5 +1,9 @@
 # Upgrade moi
 
+## Moving to 2.5
+
+SDK 2.5.0 keeps the 2.4 call shapes and native plugin ABI 2. Review [canvas strokes and inspection](canvas.md#strokes-and-inspection) when replacing segment loops. Review screenshot changes around filled polygon boundaries before updating baselines. Unprefixed Scheme imports that also define names such as `line` can use `prefix` or `except`. Normal slash imports already separate them. Update the SDK, both editor clients and any project version pin together.
+
 ## Moving to 2.4
 
 Existing projects can keep their pins. SDK 2.4.0 adds [opt-in package features](libraries.md#package-features) and retains the 2.3 Scheme API and plugin ABI 2. Update `.moi-version` if your project pins an SDK.

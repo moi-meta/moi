@@ -12,6 +12,36 @@ SDL selects its rendering backend at startup. `(canvas/backend)` returns its nam
 
 Android views report density together with system insets. To test a live change, switch a disposable emulator from 320 to 360 dpi while a responsive view is visible. A 220-unit element should grow from 440 to 495 pixels. Verify taps on both edges and restore the original density.
 
+## Strokes and inspection
+
+Import `moi/canvas`, `moi/layout` and `moi/view`. This button previews its curve under the pointer. A tap emits local coordinates. Keyboard and accessibility activation still send `(open)`.
+
+```scheme
+(defn preview []
+  (view/paint-local [tree node w h]
+    (view/on-point (fn [target x y] (list :pick x y))
+      (view/track-pointer (view/button :curve "Open trace" '(open))))
+    (canvas/bezier (list (list 0 h) (list (/ w 3) 0)
+                         (list (* 2/3 w) h) (list w 0))
+      3 (if (view/local-pointer tree node) #x61debc #x8193ff))))
+```
+
+Only the tracked target requests fresh paint for motion within its bounds. Read `view/local-pointer` in the painter. It returns an `(x y)` list relative to the node or `#f`. It accounts for scrolling and panel transforms. Apply your own inverse if you further transform the drawing. Captured positions can pass the edge of a control. Touch preview ends on release, cancellation or transfer to a scrolling parent. `view/on-point` calls its handler with the node and local x and y on successful pointer activation. Return an application event or `#f`. This replaces the ordinary pointer action. Keep the underlying control's keyboard action meaningful.
+
+| What to draw | Call |
+| --- | --- |
+| Single segment | `(canvas/line 4 8 40 22 2 #xffffff)` |
+| Joined line | `(canvas/polyline points 3 paint)` |
+| Closed outline | `(canvas/stroke-path points 3 paint :butt :miter #t)` |
+| Upper semicircle | `(canvas/arc cx cy radius pi (* 2 pi) 4 paint)` with `pi` bound to `(acos -1)` |
+| Cubic curve | `(canvas/bezier '((0 8) (4 0) (12 16) (16 8)) 2 paint)` |
+
+Use a positive width in logical coordinates and an RGB color or gradient. Supply 2–512 pairs for an open stroke or at least three for a closed one. The short form of `stroke-path` uses round caps and joins like `polyline`. For the long form choose `:butt`, `:square` or `:round` caps, `:bevel`, `:miter` or `:round` joins and a closure flag. Long or cramped miters fall back to bevels. A closed contour ignores caps. Repeated consecutive points add no length. A self-crossing stroke can accumulate opacity at the crossing.
+
+Arc angles are **absolute radians** from the right, increasing clockwise. End below start reverses direction. Equal angles are empty. Sweeps of at least one turn draw one ring. Pass an optional cap after the paint. Cubics take start, two controls and end. The renderer adjusts subdivision to display density and transforms, bounded at 1,024 intervals per curve. Polygon fills and strokes fade the boundary over about one output pixel. Copy blending has hard edges to avoid overwriting the background with transparent pixels. No multisample target is required.
+
+For picking, use `(layout/near-path? points tolerance x y)` on an open line with round ends, `(layout/in-polygon? points x y)` on a closed area or `(layout/in-arc? cx cy radius start end width x y)` on a round-ended arc. All include the boundary. The first takes distance from the centerline, the last takes full width. Increase the pick tolerance independently for touch.
+
 ## Inspect a drawing
 
 Use `canvas/region` inside a view painter to give a part of the drawing its own [picker destination](development.md#pick-a-control). For example, inside `view/paint-local` you can mark a badge in local coordinates.

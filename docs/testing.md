@@ -529,6 +529,18 @@ Run `moi test --suite reports --target windows` to compare a clean baseline with
 
 Run `moi test --suite extensions` for the package metadata and editor checks. The independent [CSV](https://github.com/moi-meta/moi-csv/tree/v0.4.0/tests), [calendar](https://github.com/moi-meta/moi-datetime/tree/v0.4.0/tests) and [PDF](https://github.com/moi-meta/moi-pdf/tree/v0.4.0/tests) tests include strict decoding, transition fixtures, bounded pagination and text extraction. See [measurements and limitations](reports.md#release-footprint).
 
+## Vector regression and benchmark
+
+Run `moi test --suite vectors --require-gpu` on Windows with a working GPU. Omit the strict flag on hosts that need the fallback. The release fixture samples both polygon windings, partial coverage, round and square caps, butt ends, a closed join, reflected geometry, arcs, repeated points and cubic curves. It prints the actual backend, microseconds and Scheme bytes per 32-point trace over 32 submissions after warmup. The comparison draws 31 rotated rounded rectangles, then one connected polyline. These numbers include CPU submission and exclude presentation. Timing is informational on shared runners. The graphics suite also samples strokes on Android.
+
+On 25 December 2026 the Windows x64 release fixture on a Xeon E-2176M reported the following single-run submission costs. Scheme allocation fell from 41,700 to 2,388 bytes per trace on all three paths. The actual renderer is checked in the log.
+
+| Backend | Separate segments | Connected stroke |
+| --- | ---: | ---: |
+| Direct3D 11 | 323 µs | 38 µs |
+| SDL GPU | 125 µs | 24 µs |
+| Software | 499 µs | 140 µs |
+
 ## Release packages
 
 ### SDK release

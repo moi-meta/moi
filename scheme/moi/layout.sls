@@ -1,5 +1,6 @@
 (library (moi layout)
   (export bounds bounds? x y width height inset contains? clamp
+          near-path? in-polygon? in-arc?
           item flex anchor anchored-row row column stack grid wrap wrap-height bounds-of hit-test interpolate)
   (import (chezscheme) (moi private instrument))
 
@@ -9,6 +10,50 @@
   (define (number-in-range? n)
     (and (real? n) (finite? n)))
   (define (length? n) (and (number-in-range? n) (>= n 0)))
+  ;; Hit tests use the same local coordinates and positive clockwise angles as canvas.
+  (define (check-path who points minimum x y)
+    (unless (and (number-in-range? x) (number-in-range? y)
+                 (list? points) (>= (length points) minimum)
+                 (for-all (lambda (p) (and (list? p) (= 2 (length p)) (for-all number-in-range? p))) points))
+      (assertion-violation who "expected finite coordinates and coordinate pairs" points x y)))
+  (define (squared x) (* x x))
+  (define (within? a b px py r2)
+    (let* ([dx (- (car b) (car a))] [dy (- (cadr b) (cadr a))]
+           [x (- px (car a))] [y (- py (cadr a))]
+           [d (+ (squared dx) (squared dy))]
+           [t (if (zero? d) 0 (clamp (/ (+ (* x dx) (* y dy)) d) 0 1))])
+      (<= (+ (squared (- x (* t dx))) (squared (- y (* t dy)))) r2)))
+  (define (near-path? points tolerance px py)
+    (check-path 'near-path? points 2 px py)
+    (unless (length? tolerance) (assertion-violation 'near-path? "invalid tolerance" tolerance))
+    (let loop ([xs points])
+      (and (pair? (cdr xs))
+           (or (within? (car xs) (cadr xs) px py (squared tolerance)) (loop (cdr xs))))))
+  (define (in-polygon? points px py)
+    (check-path 'in-polygon? points 3 px py)
+    (let loop ([a (car (last-pair points))] [xs points] [inside #f])
+      (if (null? xs) inside
+          (let* ([b (car xs)] [ay (cadr a)] [by (cadr b)])
+            (or (within? a b px py 0)
+                (loop b (cdr xs)
+                      (if (and (not (eq? (> ay py) (> by py)))
+                               (< px (+ (car a) (* (- (car b) (car a)) (/ (- py ay) (- by ay))))))
+                          (not inside) inside)))))))
+  (define (in-arc? cx cy radius start end width px py)
+    (unless (and (for-all number-in-range? (list cx cy radius start end width px py))
+                 (> radius 0) (> width 0))
+      (assertion-violation 'in-arc? "expected finite coordinates, positive radius and width"))
+    (let* ([x (- px cx)] [y (- py cy)] [span (- end start)]
+           [turn (* 2 (acos -1))] [half (/ width 2)])
+      (define (cap? angle)
+        (<= (+ (squared (- x (* radius (cos angle)))) (squared (- y (* radius (sin angle)))))
+            (squared half)))
+      (and (not (zero? span))
+           (<= (abs (- (sqrt (+ (squared x) (squared y))) radius)) half)
+           (or (>= (abs span) (- turn 1e-10)) (cap? start) (cap? end)
+               (and (or (not (zero? x)) (not (zero? y)))
+                    (<= (mod (* (if (negative? span) -1 1) (- (atan y x) start)) turn)
+                        (abs span)))))))
   (define (clamp value low high)
     (unless (<= low high) (assertion-violation 'clamp "reversed bounds" low high))
     (max low (min value high)))

@@ -1,5 +1,5 @@
 ;; Compare whole snapshots, independently of the docs-only api export.
-(define baseline "api/2.4.0.scm")
+(define baseline "api/2.5.0.scm")
 (define copy (tmp "candidate.scm"))
 (define original (replace (text baseline) "\r" ""))
 (define (compare) (moi "tools" "api-manifest" "--source" copy))
@@ -20,7 +20,7 @@
               (ensure (or (hashtable-contains? rows line) (hashtable-contains? rows expanded))
                       "Changed ~a export ~a" version line))))
         (lines (cat "api/" version ".scm"))))
-    '("2.0.0" "2.2.0" "2.3.0")))
+    '("2.0.0" "2.2.0" "2.3.0" "2.4.0")))
 (has original "no-features" "features template" "\"package feature\"" "\"feature native\"")
 (has original "\"native-service\"" "\"frame-statistics\"" "\"check-replay\"" "\"pointer-style\"")
 (has original "\"lazy-row\"" "\"lazy-grid\"" "\"scroll-to-item\"" "\"panel-motion\""

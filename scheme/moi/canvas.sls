@@ -3,6 +3,7 @@
           with translate rotate scale opacity clip composite region
           backdrop backdrop-layer backdrop-blur glass shadow
           rectangle rounded-rect linear-gradient radial-gradient sweep-gradient fill-path
+          line polyline stroke-path arc bezier
           asset-bytes make-bitmap bitmap? bitmap-rgba image image-size image-region fitted-image masked-image shader-image image-effect svg animation-info animated-image camera-preview
           retain-image! release-image! sample-frames! frame-statistics
           label measure-text fit-text)
@@ -46,6 +47,7 @@
   (define render-error (foreign-procedure "moi_render_error" () string))
   (define draw-round (foreign-procedure "moi_round" (u8* u8* int int int u8*) int))
   (define draw-path (foreign-procedure "moi_path" (u8* u8* int int int int u8*) int))
+  (define draw-stroke (foreign-procedure "moi_stroke" (u8* u8* int int int int u8*) int))
 
   (define (check who ok)
     (when (zero? ok) (error who (render-error))))
@@ -186,6 +188,39 @@
       (paint-with paint
         (lambda (a b axis stops)
           (check 'fill-path (draw-path (pack-state) data (length points) a b axis stops))))))
+  (define (stroke who kind data count width paint cap join closed?)
+    (unless (and (real? width) (> width 0) (boolean? closed?))
+      (error who "expected positive width and boolean closure" width closed?))
+    (let* ([c (case cap [(round) 0] [(butt) 1] [(square) 2]
+                [else (error who "expected round, butt or square cap" cap)])]
+           [j (case join [(round) 0] [(bevel) 1] [(miter) 2]
+                [else (error who "expected round, bevel or miter join" join)])]
+           [buffer (pack (append (list kind width c j (if closed? 1 0)) data))])
+      (paint-with paint
+        (lambda (a b axis stops)
+          (check who (draw-stroke (pack-state) buffer count a b axis stops))))))
+  (define (stroke-points who points low high)
+    (unless (and (list? points) (<= low (length points) high)
+                 (for-all (lambda (p) (and (list? p) (= 2 (length p)))) points))
+      (error who "expected coordinate pairs" points))
+    (apply append points))
+  (define (line x1 y1 x2 y2 width paint)
+    (stroke 'line 0 (list x1 y1 x2 y2) 2 width paint 'round 'round #f))
+  (define stroke-path
+    (case-lambda
+      [(points width paint) (stroke-path points width paint 'round 'round #f)]
+      [(points width paint cap join closed?)
+       (stroke 'stroke-path 0 (stroke-points 'stroke-path points (if closed? 3 2) 512)
+               (length points) width paint cap join closed?)]))
+  (define (polyline points width paint) (stroke-path points width paint))
+  (define arc
+    (case-lambda
+      [(cx cy radius start end width paint) (arc cx cy radius start end width paint 'round)]
+      [(cx cy radius start end width paint cap)
+       (unless (and (real? radius) (> radius 0)) (error 'arc "expected positive radius" radius))
+       (stroke 'arc 1 (list cx cy radius start end) 5 width paint cap 'miter #f)]))
+  (define (bezier points width paint)
+    (stroke 'bezier 2 (stroke-points 'bezier points 4 4) 4 width paint 'round 'round #f))
 
   (define load-file (foreign-procedure "moi_asset" (string u8* int) int))
   (define png-size (foreign-procedure "moi_image_size" (string u8*) int))

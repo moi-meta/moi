@@ -10,6 +10,7 @@
           scroll-view lazy-column lazy-row lazy-grid scroll-to-item estimated-height content-padding scroll-indicators scroll-to scroll-by scroll-position scroll-limit
           scroll-to! scroll-by! node-visible-bounds node-ancestor-clip
           tree-revision tree-dragging tracking-position?
+          track-pointer local-pointer on-point tracked-pointer
           themed type-style surface node-theme node-type node-finish
           keyed typography corner-radius checkmark icon-button
           node-font-size node-font-weight node-text-color node-radius node-icon
@@ -123,6 +124,10 @@
   (define (selected flag el) (with el 'selected flag))
   (define-painter (paint painter el) painter #f (with el 'paint painter))
   (define (gestures handler el) (with el 'gestures handler))
+  (define (track-pointer el) (with el 'track-pointer #t))
+  (define (on-point handler el)
+    (unless (procedure? handler) (error 'on-point "expected a callback" handler))
+    (with el 'on-point handler))
   (define (autofocus el) (with el 'autofocus #t))
   (define (on-submit message el) (with el 'submit message))
   (define (on-back message el) (with el 'back message))
@@ -654,8 +659,9 @@
             editor (mutable pointer)
             (mutable moving) (mutable reduced?) (mutable keyboard?)
             (mutable area) (mutable scrolls) (mutable revision) (mutable dragging)
-            (mutable components) (mutable epoch) (mutable edge) (mutable thumb) (mutable mouse)))
-  (define (make-tree) (new-tree #f '() 0 #f #f #f (e:make-editor) #f '() #f #f #f '() 0 #f #f -1 #f #f #f))
+            (mutable components) (mutable epoch) (mutable edge) (mutable thumb) (mutable mouse)
+            (mutable contact)))
+  (define (make-tree) (new-tree #f '() 0 #f #f #f (e:make-editor) #f '() #f #f #f '() 0 #f #f -1 #f #f #f #f))
   (define (forget-components! tree)
     (tree-components-set! tree #f)
     (tree-epoch-set! tree -1))
@@ -711,6 +717,23 @@
       (and id (let loop ([part n])
                 (or (= id (node-id part)) (exists loop (node-children part)))))))
   (define (hovered tree) (find-id tree (tree-hover tree)))
+  (define (point-in n x y)
+    (let ([pt (unproject n x y)] [box (layout-box n)])
+      (list (- (car pt) (l:x box)) (- (cdr pt) (l:y box)))))
+  ;; A captured pointer may travel beyond the node. Hover never does.
+  ;; Only opt-in targets add motion to the host's repaint comparison.
+  (define (pointer-owner tree)
+    (and (not (tree-dragging tree)) (not (tree-thumb tree))
+         (let* ([p (tree-capture tree)] [n (if p (find-id tree (car p)) (hovered tree))])
+           (and n (option (node-el n) 'track-pointer #f) (available? n)
+                (not (departing? n)) n))))
+  (define (tracked-pointer tree)
+    (and (pointer-owner tree)
+         (if (tree-capture tree) (tree-contact tree) (tree-pointer tree))))
+  (define (local-pointer tree n)
+    (and n (eq? n (pointer-owner tree))
+         (let ([pt (if (tree-capture tree) (tree-contact tree) (tree-pointer tree))])
+           (and pt (apply point-in n pt)))))
   (define (pressed tree)
     (let ([p (tree-capture tree)])
       (and p (not (cadddr p)) (find-id tree (car p)))))
@@ -1591,7 +1614,8 @@
     ;; A disabled control still blocks hits on controls underneath it.
     (fold-left
       (lambda (hit n)
-        (if (and (or (control? n) (scrollable? n) (option (node-el n) 'gestures #f))
+        (if (and (or (control? n) (scrollable? n) (option (node-el n) 'gestures #f)
+                     (option (node-el n) 'track-pointer #f) (option (node-el n) 'on-point #f))
                  (inside-node? n x y))
             (cond [(departing? n) hit]
                   [(available? n) n]
@@ -1992,6 +2016,12 @@
                                    (pick-axis (chain n) x? (- (if x? dx dy)))))])
            (cond
              [viewport (drag-viewport! tree p n viewport x y time (eq? kind 'up))]
+             [(and (eq? kind 'up) (not drag?) (eq? n hit) (available? n)
+                   (option (node-el n) 'on-point #f))
+              => (lambda (handler)
+                   (tree-capture-set! tree #f)
+                   (parameterize ([painting-panel? #t])
+                     (apply handler n (point-in n x y))))]
              [(and (available? n) (eq? (node-role n) 'slider))
               (cond [(eq? kind 'up) (tree-capture-set! tree #f)]
                     [(and drag? (not (cadddr p)))
@@ -2031,6 +2061,9 @@
     (define n (focused tree))
     (define p (tree-capture tree))
     (case kind
+      [(down touch-down move) (tree-contact-set! tree (list (cadr event) (caddr event)))]
+      [(up blur cancel) (tree-contact-set! tree #f)])
+    (case kind
       [(touch-down)
        (tree-mouse-set! tree #f)
        (tree-pointer-set! tree #f)
@@ -2042,7 +2075,10 @@
       [(touch-down) (apply pointer! tree 'down (cdr event))]
       [(down move up)
        (when (or (eq? kind 'down) (tree-mouse tree))
-         (tree-mouse-set! tree (list (cadr event) (caddr event))))
+         (tree-mouse-set! tree (list (cadr event) (caddr event)))
+         (when (and (eq? kind 'up) (tree-pointer tree) (pointer-owner tree))
+           (tree-pointer-set! tree (tree-mouse tree))
+           (refresh-hover! tree)))
        (apply pointer! tree kind (cdr event))]
       [(hover)
        (tree-mouse-set! tree (cdr event))

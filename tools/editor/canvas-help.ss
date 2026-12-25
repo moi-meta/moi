@@ -51,7 +51,17 @@
     "A gradient paint." "(@ 0.5 0.5 0.6 '((0 #xffffff) (1 #xffffff 0)))")
    (sweep-gradient "Sweep clockwise from an angle in radians. Use a fractional center and increasing color stops from 0 to 1."
     "A gradient paint." "(@ 0.5 0.5 0 '((0 #x00ffaa) (1 #x6644ff)))")
-   (fill-path "Fill a polygon given 3–512 lists of x and y coordinates and an RGB color or gradient."
+   (line "Connect two endpoints with a positive width, round ends and a color or gradient."
+    "No useful value. Draws one segment." "(@ 4 8 40 22 2 #xffffff)")
+   (polyline "Connect 2–512 coordinate pairs in one continuous stroke with round joins and ends."
+    "No useful value. Draws an open stroke." "(@ '((0 8) (12 3) (24 12)) 2 #xffffff)")
+   (stroke-path "Stroke 2–512 pairs. Defaults to round caps, round joins and an open path. Supply all three options together. Caps can also be butt or square. Joins can be bevel or limited miter. Closing needs three points."
+    "No useful value. Draws the outline." "(@ '((4 4) (34 8) (12 22)) 3 #xffffff :butt :bevel #t)")
+   (arc "Draw a circular stroke between absolute angles in radians. Positive sweeps go clockwise from the right. One turn closes the circle. Optional cap is round, butt or square."
+    "No useful value. Equal angles draw nothing." "(@ 48 48 30 0 3.14 4 #xffffff)")
+   (bezier "Draw a cubic stroke through four coordinate pairs in start, first control, second control and end order. Tessellation follows projected size."
+    "No useful value. Draws a curve with round ends." "(@ '((0 20) (8 2) (30 40) (40 10)) 2 #xffffff)")
+   (fill-path "Fill a simple polygon given 3–512 lists of x and y coordinates and an RGB color or gradient. Its outer boundary is antialiased except in copy mode."
     "No useful value. Draws a filled path." "(@ '((0 0) (32 16) (0 32)) #xffffff)")
    (asset-bytes "Read a packaged asset by its relative path." "A bytevector." "(@ \"art/cover.png\")")
    (make-bitmap "Copy a packed RGBA8 bytevector with four bytes per pixel. Use positive integer dimensions and at most 2,097,152 pixels."

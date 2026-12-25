@@ -678,3 +678,35 @@
   (show #f)
   (expect (eq? (find-key 'a) (u:focused tree))))
 (display "PASS keyboard modal entry, disabled skip, reverse traversal, activation and focus return\n")
+
+;; Same-target motion is observable without sending messages or rebuilding.
+(let* ([t (u:make-tree)]
+       [e (u:on-point (lambda (node x y) (list (u:node-key node) x y))
+            (u:track-pointer (u:button 'probe "Inspect" '(keyboard))))]
+       [scene (lambda (el) (u:stack 'root 'start 'start (u:at 20 30 100 50 el)))])
+  (u:reconcile! t (scene e) area)
+  (let* ([node (u:nodes t)] [n (car (last-pair node))]
+         [send (lambda (event) (u:input! t event))]
+         [point (lambda () (u:local-pointer t n))])
+    (send '(hover 23 35))
+    (expect (point) => '(3 5))
+    (send '(hover 26 37))
+    (expect (point) => '(6 7))
+    (send '(hover 130 40))
+    (expect (not (point)))
+    (send '(touch-down 30 40 1))
+    (expect (point) => '(10 10))
+    (expect (send '(up 31 42 1.1)) => '(probe 11 12))
+    (expect (not (point)))
+    (send '(touch-down 30 40 2))
+    (send '(move 150 45 2.1))
+    (expect (point) => '(130 15))
+    (expect (not (send '(up 31 42 2.2))))
+    (send '(touch-down 30 40 3))
+    (send '(cancel))
+    (expect (not (point)))
+    (expect (not (send '(up 30 40 3.1))))
+    (u:reconcile! t (scene a) area)
+    (send '(hover 25 36))
+    (expect (not (point)))
+    (expect (not (u:tracked-pointer t)))))

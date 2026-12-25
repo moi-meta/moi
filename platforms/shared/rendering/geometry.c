@@ -103,14 +103,17 @@ static float cross(SDL_FPoint a, SDL_FPoint b, SDL_FPoint c) {
 }
 
 // Ear clipping for a single simple contour. Accept either winding.
-static int triangulate(SDL_Vertex *v, int n, int *out) {
+static int triangulate(SDL_Vertex *v, int n, int *out, int *next) {
     int ids[512], count = 0;
     double area = 0;
     for (int i = 0; i < n; ++i) {
         SDL_FPoint a = v[i].position, b = v[(i+1)%n].position;
         area += (double)a.x*b.y - (double)a.y*b.x;
     }
-    for (int i = 0; i < n; ++i) ids[i] = area > 0 ? i : n-1-i;
+    for (int i = 0; i < n; ++i) {
+        ids[i] = area > 0 ? i : n-1-i;
+        next[i] = (i+(area>0 ? 1 : n-1))%n;
+    }
     while (n > 2) {
         int i;
         for (i = 0; i < n; ++i) {
@@ -167,19 +170,31 @@ static bool shade(SDL_Vertex *v, int n, int start, int end, int horizontal,
     return true;
 }
 
+void moi_vector_scale(float *sx, float *sy) {
+    SDL_GetRenderScale(renderer,sx,sy);
+}
+
+int moi_vector_finish(const MoiPaint *p, SDL_Vertex *v, int n, const int *next,
+                      int *indices, int count, float width, int a, int b, int axis, const double *stops) {
+    SDL_Texture *texture;
+    if (!shade(v,n,a,b,axis,stops,&texture)) return 0;
+    float sx=1,sy=1;
+    moi_vector_scale(&sx,&sy);
+    int total=moi_fringe(p,v,n,next,indices,count,sx,sy,width);
+    return submit(p,texture,v,total==count ? n : n*2,indices,total);
+}
+
 static int moi_path(const MoiPaint *p, const double *points, int n, int a, int b, int axis, const double *stops) {
     if (n < 3 || n > 512) return SDL_SetError("Expected 3 to 512 points");
-    SDL_Vertex v[512] = {0};
-    int indices[3*512];
+    SDL_Vertex v[2*512] = {0};
+    int indices[9*512], next[512];
     for (int i = 0; i < n; ++i) {
         v[i].position.x = (float)points[2*i];
         v[i].position.y = (float)points[2*i+1];
     }
-    int count = triangulate(v, n, indices);
+    int count = triangulate(v, n, indices, next);
     if (!count) return SDL_SetError("Degenerate or intersecting path");
-    SDL_Texture *texture;
-    if (!shade(v, n, a, b, axis, stops, &texture)) return 0;
-    return submit(p, texture, v, n, indices, count);
+    return moi_vector_finish(p,v,n,next,indices,count,0,a,b,axis,stops);
 }
 
 // A rounded box has at most 24 segments per corner. Its unit normals
@@ -246,5 +261,6 @@ static const char *moi_render_error(void) { return SDL_GetError(); }
 void moi_geometry_register(void) {
     Sforeign_symbol("moi_round", (void *)moi_round);
     Sforeign_symbol("moi_path", (void *)moi_path);
+    Sforeign_symbol("moi_stroke", (void *)moi_stroke);
     Sforeign_symbol("moi_render_error", (void *)moi_render_error);
 }

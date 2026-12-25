@@ -87,3 +87,18 @@
   '(1 3/2 2))
 (expect-raises condition? (l:anchor b 40 20 'start 'end 'invalid))
 (check (l:anchor b 40 20 'start 'end 'rtl) '(70 60 40 20))
+
+(let ([points '((0 0) (10 0) (10 10) (5 5) (0 10))] [pi (acos -1)])
+  (for-each
+    (lambda (path)
+      (expect (l:in-polygon? path 5 5))
+      (expect (l:in-polygon? path 5 4))
+      (expect (not (l:in-polygon? path 5 9))))
+    (list points (reverse points)))
+  (expect (l:near-path? '((2 1) (2 1) (4 1)) 1 5 1))
+  (expect (not (l:near-path? points 1 0 5)))
+  (expect (l:in-arc? 10 10 5 pi (* 2 pi) 2 10 5))
+  (expect (l:in-arc? 10 10 5 0 (- pi) 2 15 11))
+  (expect (not (l:in-arc? 10 10 5 0 (- pi) 2 10 15)))
+  (expect (not (l:in-arc? 10 10 5 pi pi 2 5 10)))
+  (expect (l:in-arc? 10 10 5 0 (* -4 pi) 2 10 15)))

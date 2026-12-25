@@ -2,6 +2,21 @@
 
 [SDK 1.0.0](https://github.com/moi-meta/moi/releases/tag/v1.0.0) starts the 1.x compatibility commitment. See the [API inventory](docs/api-stability.md), [upgrade instructions](docs/sdk-upgrades.md), [validation evidence](docs/testing.md#stable-release-coverage) and [release notes](CHANGELOG.md). Unchecked items are planned work.
 
+## moi 2.5
+
+### 2.5.0 · Vector graphics and local pointer input
+
+The Motion dashboard revealed two gaps. The gauge approximated edge coverage with two solid bands and the chart only knew which column was selected. Put geometry, input and rendering in the SDK so map, drawing and dashboard apps can share them. Keep chart data, tooltips and selection policy in the package.
+
+- [x] Antialias polygon boundaries and draw continuous native strokes with selectable caps and joins. Subdivide arcs and cubic curves according to their projected size.
+- [x] Provide local pointer coordinates, opt-in repaint on motion within one node and coordinate-aware taps. Preserve scroll arbitration, clipping, capture, keyboard activation and accessibility.
+- [x] Add reusable geometry hit tests, a working example, shared VS Code and Zed help, pixel and interaction regressions, and a release benchmark.
+
+### moi-charts 0.3.0 · Interactive inspection
+
+- [ ] Use moi 2.5 strokes, arcs and antialiased fills in place of overlapping segments and the simulated gauge edge.
+- [ ] Preview data without changing selection, inspect individual stack segments, distinguish tap from drag, and support custom tooltip text. Demonstrate linked selection in Motion and check both themes, RTL, keyboard, reduced motion and narrow screens.
+
 ## moi 2.4
 
 ### 2.4.0 · Opt-in package features

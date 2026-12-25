@@ -6,9 +6,11 @@
 
 **Build native apps with Chez Scheme and SDL3.** Describe a screen, send events to an update function and let moi draw the result. Edit a running app, jump from a control to its source, then package the saved program with the same CLI.
 
-[Install](#installation) · [Build from source](#build-from-source) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.4.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
+[Install](#installation) · [Build from source](#build-from-source) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.5.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
 
-**[moi 2.4.0](docs/sdk-upgrades.md#moving-to-24)** supports Windows x64, Linux x64 and Android. macOS remains in preview on Apple silicon and Intel.
+**[moi 2.5.0](docs/sdk-upgrades.md#moving-to-25)** supports Windows x64, Linux x64 and Android. macOS remains in preview on Apple silicon and Intel.
+
+[Draw smooth paths and interactive charts](docs/canvas.md#strokes-and-inspection) with native strokes, arcs, cubic curves and opt-in local pointer tracking.
 
 Upgrading a 1.x project? Follow the [migration guide](docs/sdk-upgrades.md#moving-to-20) and [update the package pins together](docs/sdk-upgrades.md#package-migration-table). [Package features](docs/libraries.md#package-features) let you opt into capabilities such as Android Wi-Fi multicast with `moi add moi-network --features multicast`. Use commas for several features.
 
