@@ -138,3 +138,18 @@
       (fn [] (crypto/wipe! key)))))")
   (moi "check" dir)
   (ok scheme "--libdirs" (cat "tests/mocks" sep "scheme") "--script" "tests/data-editor.ss" dir))
+
+;; Project hovers and API search see only the features restored for this
+;; workspace. A downgrade must never drop the feature without consent.
+(with-project (dir "Receiver")
+  (define cfg (path dir "moi.json"))
+  (define query "moi-network/multicast/listen")
+  (moi "add" "moi-network@0.2.0" "--features" "multicast" "--project" dir)
+  (has (moi "api" "show" query "--project" dir) "--features multicast" "moi-network@0.2.0/multicast")
+  (unchanged cfg (lambda ()
+    (bad "Unknown feature" "update" "moi-network@0.1.0" "--project" dir)))
+  (moi "update" "moi-network@0.2.0" "--project" dir "--no-features")
+  (bad "Unknown API" "api" "show" query "--project" dir)
+  (has (moi "api" "show" "moi-network/udp/open!" "--project" dir) "(udp/open! port shared?)")
+  (moi "update" "moi-network@0.1.0" "--project" dir)
+  (has (moi "api" "show" "moi-network/udp/open!" "--project" dir) "moi-network@0.1.0/udp"))

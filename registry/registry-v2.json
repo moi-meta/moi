@@ -3101,6 +3101,29 @@
         "macos-x64"
       ],
       "requires": {}
+    },
+    {
+      "name": "moi-network",
+      "version": "0.2.0",
+      "summary": "Nonblocking IPv4 datagrams, LAN discovery and an optional Android Wi-Fi multicast receiver lock.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-network",
+      "documentation": "https://github.com/moi-meta/moi-network/blob/v0.2.0/README.md",
+      "source": "https://github.com/moi-meta/moi-network/releases/download/v0.2.0/moi-network-0.2.0.zip",
+      "sha256": "6aa3b41b622c89c7b0f9cd4d4378bc49ac52f5b47bf4835fa0b87680975af57f",
+      "sdk": {
+        "min": "2.4.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
     }
   ]
 }
