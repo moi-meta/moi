@@ -12,7 +12,7 @@
 
 [Choose explicit font weights](docs/canvas.md#font-families) for themed controls and custom text. Small labels now stay aligned to physical pixels at fractional origins.
 
-[Draw smooth paths](docs/canvas.md#strokes-and-inspection) with native strokes, arcs, cubic curves and opt-in local pointer tracking. Explore the [Motion dashboard](https://github.com/moi-meta/moi-charts/tree/v0.3.0/gallery) for linked charts, crosshairs and custom tooltips. The bundled catalog includes moi-charts 0.3.0.
+[Draw smooth paths](docs/canvas.md#strokes-and-inspection) with native strokes, arcs, cubic curves and opt-in local pointer tracking. Open **Run details** in the [Motion dashboard](https://github.com/moi-meta/moi-charts/tree/v0.4.0/gallery) to inspect heart rate and energy at the same time. [Install moi-charts 0.4.0](docs/sdk-upgrades.md#moving-to-26) from the public registry.
 
 Upgrading a 1.x project? Follow the [migration guide](docs/sdk-upgrades.md#moving-to-20) and [update the package pins together](docs/sdk-upgrades.md#package-migration-table). [Package features](docs/libraries.md#package-features) let you opt into capabilities such as Android Wi-Fi multicast with `moi add moi-network --features multicast`. Use commas for several features.
 

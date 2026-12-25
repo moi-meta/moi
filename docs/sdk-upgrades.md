@@ -6,6 +6,12 @@ All 2.5 call shapes and native plugin ABI 2 remain available. A font path still 
 
 Custom sliders can use [pointer mapping](canvas.md#mapping-irregular-stops) to navigate nonuniform data. Existing sliders keep their linear track.
 
+The SDK 2.6.0 archive includes the earlier 0.3.0 chart catalog entry. For [time series and linked inspection](https://moi-meta.github.io/moi/v2.6.0/#moi-charts@0.4.0/timeline), install the separately released package with the public catalog. Use `update` in place of `add` for a project that already depends on moi-charts.
+
+```sh
+moi add moi-charts@0.4.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
+```
+
 ## Moving to 2.5
 
 SDK 2.5.0 keeps the 2.4 call shapes and native plugin ABI 2. Review [canvas strokes and inspection](canvas.md#strokes-and-inspection) when replacing segment loops. Review screenshot changes around filled polygon boundaries before updating baselines. Unprefixed Scheme imports that also define names such as `line` can use `prefix` or `except`. Normal slash imports already separate them. Update the SDK, both editor clients and any project version pin together.

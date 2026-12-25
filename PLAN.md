@@ -14,9 +14,11 @@ Motion exposed fuzzy labels at fractional positions and weight requests made aga
 
 ### moi-charts 0.4.0 · Interactive time series
 
-- [ ] Plot irregular numeric or timestamped XY datasets on configurable axes. Break lines at missing readings and support linear, stepped and monotone interpolation.
-- [ ] Share inspection across plots. Preview on hover, scrub horizontally on touch, pin points, use the keyboard and preserve vertical scrolling. Show legible units, timestamps and density-aware markers.
-- [ ] Give Motion linked heart rate and energy charts with meaningful simulated data, expanded inspection and a dense sampling mode. Test accuracy, responsive presentation, accessibility and performance.
+- [x] Plot irregular numeric or timestamped XY datasets on configurable axes. Break lines at missing readings and support linear, stepped and monotone interpolation.
+- [x] Share inspection across plots. Preview on hover, scrub horizontally on touch, pin points, use the keyboard and preserve vertical scrolling. Show legible units, timestamps and density-aware markers.
+- [x] Give Motion linked heart rate and energy charts with meaningful simulated data, expanded inspection and a dense sampling mode. Test accuracy, responsive presentation, accessibility and performance.
+
+[Motion 0.4.0](https://github.com/moi-meta/moi-charts/tree/v0.4.0/gallery) compares 37 one-minute readings with 433 five-second readings over a simulated 36-minute run. The [lookup benchmark](https://github.com/moi-meta/moi-charts/blob/v0.4.0/tests/benchmark.ss) measures nearest-time selection separately from rendering. On Windows x64 with Chez 10.4.1 and a Xeon E-2176M, two runs at 100,001 timestamps took 148 and 248 ns per query, averaging less than one Scheme byte allocated per query.
 
 ### moi-charts 0.5.0 · Data exploration
 
