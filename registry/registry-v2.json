@@ -3250,6 +3250,29 @@
         "android-x86_64"
       ],
       "requires": {}
+    },
+    {
+      "name": "moi-charts",
+      "version": "0.4.0",
+      "summary": "Plot irregular time series with linked crosshairs, point markers, gaps and custom axes. Explore trends, stacked bars and gauges with touch, keyboard or mouse.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-charts",
+      "documentation": "https://github.com/moi-meta/moi-charts/blob/v0.4.0/README.md",
+      "source": "https://github.com/moi-meta/moi-charts/releases/download/v0.4.0/moi-charts-0.4.0.zip",
+      "sha256": "0d343527468535539526b241e3341426aee35d9949686d71b3f566e91d342044",
+      "sdk": {
+        "min": "2.6.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
     }
   ]
 }
