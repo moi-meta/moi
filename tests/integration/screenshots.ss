@@ -56,6 +56,21 @@
   (must-exist baseline)
   (must-exist (path app "tests/baselines/medal-8.png"))
   (has (moi "test" app "--screenshots") "PASS panel pixels")
+  ;; Reject the first divergent intermediate frame, even when both endpoints
+  ;; match. Swapping in the closed frame also guards against a no-op replay.
+  (let* ([file (path app "tests/baselines/medal-3.png")]
+         [correct (bytes file)]
+         [closed (bytes (path app "tests/baselines/medal-0.png"))]
+         [prefix (path build "screenshots/org.moi.panels" host "medal-3")])
+    (expect (not (equal? correct closed)))
+    (save file closed)
+    (let ([log (bad "frame 3 at 0.07s after (tap toggle)" "test" app "--screenshots")])
+      (has log "pixels outside tolerance")
+      (lacks log "frame 4 at"))
+    (expect (bytes (cat prefix "-expected.png")) => closed)
+    (expect (bytes (cat prefix "-actual.png")) => correct)
+    (must-exist (cat prefix "-difference.png"))
+    (save file correct))
   (render "#x52ba84")
   (unchanged baseline (lambda () (moi "test" app "--screenshots")))
   (render "#xff0011")
