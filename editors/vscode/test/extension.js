@@ -138,6 +138,13 @@ exports.run = async function () {
     await checkHover(report, "dt/format-date", 5, /fa-IR/);
     await checkHover(report, "dt/utc", 4, /scheme\s+dt\/utc\s/);
     await checkHover(report, "pdf/write-report", 8, /512 pages/);
+    if (process.env.MOI_EDITOR_FEATURE_PROJECT) {
+        const sample = await vscode.workspace.openTextDocument(path.join(process.env.MOI_EDITOR_FEATURE_PROJECT, "main.moi"));
+        await vscode.window.showTextDocument(sample);
+        await checkHover(sample, "multicast/listen", 11, /--features multicast[\s\S]*Returns[\s\S]*Example/);
+        const links = await run("vscode.executeDefinitionProvider", sample.uri, at(sample, "multicast/listen", 11));
+        assert.ok(links.some(link => link.uri.path.endsWith("/moi-network/multicast.sls")), "feature definition");
+    }
     if (process.env.MOI_EDITOR_REPORT) {
         require("node:fs").writeFileSync(process.env.MOI_EDITOR_REPORT, "PASS");
     }
