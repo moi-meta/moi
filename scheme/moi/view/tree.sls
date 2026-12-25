@@ -4,7 +4,7 @@
           text-area input-mode validation-error direction selection selected-text
           node-input-mode node-error node-multiline? node-direction
           field-hit field-move tree-editor hidden-source? backdrop modal-layer modal-closing? backdrop-level inherit-actions constrain-like
-          switch radio slider slider-preview progress-bar choice matrix tooltip active-tooltip placeholder node-range slider-track accessible-name node-accessible-name
+          switch radio slider slider-preview slider-mapping progress-bar choice matrix tooltip active-tooltip placeholder node-range slider-track accessible-name node-accessible-name
           row column stack wrap form popover focus-group list-tile node-tile? divider inset size label button text-button node-text-button? checkbox field canvas spacer
           field-content field-text-bounds focus-within?
           scroll-view lazy-column lazy-row lazy-grid scroll-to-item estimated-height content-padding scroll-indicators scroll-to scroll-by scroll-position scroll-limit
@@ -332,6 +332,12 @@
                  (< low high) (<= low value high) (positive? step) (procedure? change))
       (error 'slider "expected a finite value within the range, positive step and change procedure"))
     (with (leaf key 'slider name value change) 'range (list low high step)))
+  ;; A custom-painted track can map irregular stops to accessible,
+  ;; uniform keyboard ticks. Input is local just like on-point.
+  (define (slider-mapping locate el)
+    (unless (and (procedure? locate) (eq? (element-kind el) 'slider))
+      (error 'slider-mapping "expected a locator and a slider"))
+    (with el 'slider-mapping locate))
   (define (slider-preview preview el)
     (unless (and (procedure? preview) (eq? (element-kind el) 'slider))
       (error 'slider-preview "expected a preview callback and a slider"))
@@ -1834,8 +1840,12 @@
            [low (car range)] [high (cadr range)])
       (and (positive? width)
            (let* ([p (/ (- x (l:x track)) width)]
-                  [value (+ low (* (- high low) (if (eq? (node-direction n) 'rtl) (- 1 p) p)))]
+                  [locate (option (node-el n) 'slider-mapping #f)]
+                  [value (if locate (locate n (- x (l:x (node-bounds n))))
+                             (+ low (* (- high low) (if (eq? (node-direction n) 'rtl) (- 1 p) p))))]
                   [preview (option (node-el n) 'preview #f)])
+             (when (and locate (not (finite-real? value)))
+               (error 'slider-mapping "locator must return a finite real value" value))
              ;; Preview may already be reflected in the controlled value.
              ;; The final change must still fire once when the pointer lifts.
              (if (and preview dragged?)

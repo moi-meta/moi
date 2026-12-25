@@ -12,6 +12,8 @@
     (open sona/catalog)
     (open sona/icons))
 
+  (def outfit (theme/font-family regular medium strong #f))
+
   (defview action [d key name message kind primary?]
     (button key name message
       (fn [tree node w h]
@@ -190,7 +192,7 @@
     (let [room (- w 96) end (- w (if d.folder 161 115))]
       (view/stack 'tools 'start 'start
         (at 0 0 room 44
-          (view/themed (theme/derive (if d.day theme/day theme/night) (list 'font 'family regular)
+          (view/themed (theme/derive (if d.day theme/day theme/night) (list 'font 'family outfit)
               '(type control 14) (list 'color 'control (if d.day #xfffcf6 #x243338))
               (list 'color 'outline (if d.day #xc4cec9 #x607579)) (list 'color 'focus (tint d)))
             (ui/field "Search library" (key :query) (value d.query) (on-change (state/event-fn :query))

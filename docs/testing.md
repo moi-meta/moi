@@ -529,6 +529,14 @@ Run `moi test --suite reports --target windows` to compare a clean baseline with
 
 Run `moi test --suite extensions` for the package metadata and editor checks. The independent [CSV](https://github.com/moi-meta/moi-csv/tree/v0.4.0/tests), [calendar](https://github.com/moi-meta/moi-datetime/tree/v0.4.0/tests) and [PDF](https://github.com/moi-meta/moi-pdf/tree/v0.4.0/tests) tests include strict decoding, transition fixtures, bounded pagination and text extraction. See [measurements and limitations](reports.md#release-footprint).
 
+## Typography regression and benchmark
+
+Run `moi test --suite typography` on Windows at 100%, 125%, 150%, 175% or 200% scaling. With a dedicated 720-pixel, 320 dpi emulator run `moi test --suite typography --target x86_64 --serial emulator-5584`. The same suite without a serial builds a release APK for the selected ABI.
+
+The release fixture draws seven pairs of labels from 12 to 16 units, including fractional sizes. Each pair compares an explicit asset with the equivalent face from a family translated by 0.18 units. It checks fitting and measurement, requires visible ink and allows less than 1% mask difference. A test on the Android 15 x86-64 emulator at 2× reproduced the blur before the fix. The Windows software case at 125% also exposed a one-pixel error when translation was applied twice with intermediate float rounding.
+
+On a Xeon E-2176M, Windows x64 at 125%, 240 warmed measure-and-draw submissions averaged 1.94 µs for a single file and 2.03 µs for a family on Direct3D 11. The corresponding SDL GPU figures were 1.79 and 1.53 µs. Both paths allocated 417 Scheme bytes per iteration. Compare repeated runs on the same host. These figures exclude presentation and cold font loading.
+
 ## Vector regression and benchmark
 
 Run `moi test --suite vectors --require-gpu` on Windows with a working GPU. Omit the strict flag on hosts that need the fallback. The release fixture samples both polygon windings, partial coverage, round and square caps, butt ends, a closed join, reflected geometry, arcs, repeated points and cubic curves. It prints the actual backend, microseconds and Scheme bytes per 32-point trace over 32 submissions after warmup. The comparison draws 31 rotated rounded rectangles, then one connected polyline. These numbers include CPU submission and exclude presentation. Timing is informational on shared runners. The graphics suite also samples strokes on Android.

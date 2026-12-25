@@ -710,3 +710,16 @@
     (send '(hover 25 36))
     (expect (not (point)))
     (expect (not (u:tracked-pointer t)))))
+
+(let* ([t (u:make-tree)]
+       [s (u:slider 'rate "Rate" 0 0 3 1 (lambda (x) (list 'rate x)))]
+       [mapped (u:slider-mapping (lambda (n x) (if (< x 50) 1.8 9)) s)])
+  (u:reconcile! t (u:stack 'root 'start 'start (u:at 30 30 200 60 mapped)) area)
+  (u:input! t '(down 66 40 1))
+  (expect (u:input! t '(up 66 40 1.1)) => '(rate 2))
+  (u:input! t '(down 66 40 2))
+  (expect (u:input! t '(move 122 42 2.1)) => '(rate 3))
+  (expect (u:input! t '(up 122 42 2.2)) => '(rate 3))
+  (expect (u:input! t '(key right)) => '(rate 1))
+  (expect-raises condition? (u:slider-mapping #f s))
+  (expect-raises condition? (u:slider-mapping values a)))

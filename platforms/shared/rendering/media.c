@@ -755,12 +755,9 @@ static int font_pixels(double size, double *scale) {
         SDL_SetError("Font exceeds 1024 pixels");
         return 0;
     }
-    *scale = px / size;
-#ifdef _WIN32
-    // DirectWrite already rounded the em to a device pixel size. Keep its
-    // coverage mask at native resolution, including 125% and 150% scaling.
-    if (sy > 0) *scale = sy;
-#endif
+    // The host rasterized a whole-pixel em. A second resize to undo
+    // that rounding filters the glyph mask again, even at a fixed origin.
+    *scale = sy > 0 ? sy : px / size;
     return px;
 }
 
@@ -912,14 +909,17 @@ static int moi_label(const MoiPaint *p, const char *text, const char *font,
     double scale;
     SDL_Texture *t = label(text, font, size, weight, &scale, &tint);
     if (!t) return 0;
-#ifndef __ANDROID__
     // Snap only unscaled, axis-aligned labels, after canvas translation.
     // Linear sampling at half pixels would blur an already antialiased edge.
     if (p->a == 1 && p->d == 1 && p->b == 0 && p->c == 0) {
-        x = SDL_round((x + p->tx) * scale) / scale - p->tx;
-        y = SDL_round((y + p->ty) * scale) / scale - p->ty;
+        // Fold the translation in before narrowing to floats. Subtracting it
+        // here and reapplying it in geometry can truncate a software quad.
+        MoiPaint aligned = *p;
+        aligned.tx = aligned.ty = 0;
+        x = SDL_round((x + p->tx) * scale) / scale;
+        y = SDL_round((y + p->ty) * scale) / scale;
+        return moi_blit(&aligned, t, (float)x, (float)y, (float)(t->w/scale), (float)(t->h/scale), tint);
     }
-#endif
     return moi_blit(p, t, (float)x, (float)y, (float)(t->w/scale), (float)(t->h/scale), tint);
 }
 

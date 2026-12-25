@@ -2,7 +2,7 @@
   (export mount render! mount-at render-at! node
           focused? accessible-name role send! tap!
           text advance! pixel-differences screenshot check-screenshot input-recorder check-replay)
-  (import (chezscheme) (prefix (moi view tree) u:) (prefix (moi layout) l:)
+  (import (chezscheme) (prefix (moi private fonts) f:) (prefix (moi view tree) u:) (prefix (moi layout) l:)
           (only (moi private paint-state) frame-font frame-renderer with-fresh-paint))
   (define (render-at! tree component bounds)
     (u:reconcile! tree component bounds)
@@ -44,8 +44,8 @@
       (error 'screenshot "run moi test PROJECT --screenshots"))
     (unless (and (real? scale) (< 0 scale) (<= scale 8)
                  (real? seconds) (finite? seconds) (>= seconds 0)
-                 (or (not font) (string? font)))
-      (error 'screenshot "expected positive scale up to 8, nonnegative seconds and a font asset or #f"))
+                 (or (not font) (string? font) (f:family? font)))
+      (error 'screenshot "expected positive scale up to 8, nonnegative seconds and a font asset, family or #f"))
     (let* ([w (physical width scale)] [h (physical height scale)]
            [screen (l:bounds 0 0 width height)] [rgba (make-bytevector (* 4 w h))])
       (unless (positive? ((foreign-procedure "moi_test_frame" (int int double) int) w h (inexact scale)))

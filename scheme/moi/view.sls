@@ -4,7 +4,7 @@
           scroll-to! scroll-by! node-visible-bounds
           with for define-component memo
           semantic-group accessible-description decorative live-region node-group node-description node-live?
-          switch radio slider slider-preview progress-bar choice node-range slider-track accessible-name node-accessible-name
+          switch radio slider slider-preview slider-mapping progress-bar choice node-range slider-track accessible-name node-accessible-name
           row column stack inset size label button text-button node-text-button? checkbox field canvas spacer
           field-content field-text-bounds focus-within?
           text-area input-mode validation-error direction selection selected-text

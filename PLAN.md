@@ -2,6 +2,35 @@
 
 [SDK 1.0.0](https://github.com/moi-meta/moi/releases/tag/v1.0.0) starts the 1.x compatibility commitment. See the [API inventory](docs/api-stability.md), [upgrade instructions](docs/sdk-upgrades.md), [validation evidence](docs/testing.md#stable-release-coverage) and [release notes](CHANGELOG.md). Unchecked items are planned work.
 
+## Typography and interactive charts
+
+### moi 2.6.0 · Text clarity and font selection
+
+Motion exposed fuzzy labels at fractional positions and weight requests made against a single regular file. Improve type for every application while keeping chart policy in the package.
+
+- [x] Keep ordinary glyph masks at native resolution. Compare whole and fractional origins on Android and Windows, preserve transformed artwork and benchmark release measurement and drawing.
+- [x] Share explicit font faces across themes, editing, fitting and canvas painting. Keep existing paths and system fonts working. Cover invalid inputs, fallback weights, examples, API contracts and both editors.
+- [x] Map custom slider tracks to irregular stops while preserving ordinary keyboard steps.
+
+### moi-charts 0.4.0 · Interactive time series
+
+- [ ] Plot irregular numeric or timestamped XY datasets on configurable axes. Break lines at missing readings and support linear, stepped and monotone interpolation.
+- [ ] Share inspection across plots. Preview on hover, scrub horizontally on touch, pin points, use the keyboard and preserve vertical scrolling. Show legible units, timestamps and density-aware markers.
+- [ ] Give Motion linked heart rate and energy charts with meaningful simulated data, expanded inspection and a dense sampling mode. Test accuracy, responsive presentation, accessibility and performance.
+
+### moi-charts 0.5.0 · Data exploration
+
+- [ ] Add zoom, pan, pinch, range selection, annotations, reference lines and independent axes. Preserve the selected data coordinate across viewport changes.
+- [ ] Support bounded streaming updates and adaptive reduction with spike preservation. Measure frame pacing and allocations while new data arrives.
+
+### moi-charts 0.6.0 · Chart diversity
+
+- [ ] Add pie, doughnut, radar, polar, scatter, bubble and mixed plots. Share legend, theme, tooltip and accessible navigation behavior across chart types.
+
+### moi-charts 0.7.0 · Extensibility
+
+- [ ] Open custom scales, renderers and interaction strategies through documented extension points. Add export and large-data benchmarks with representative applications.
+
 ## moi 2.5
 
 ### 2.5.0 · Vector graphics and local pointer input

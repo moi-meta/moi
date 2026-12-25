@@ -12,6 +12,37 @@ SDL selects its rendering backend at startup. `(canvas/backend)` returns its nam
 
 Android views report density together with system insets. To test a live change, switch a disposable emulator from 320 to 360 dpi while a responsive view is visible. A 220-unit element should grow from 440 to 495 pixels. Verify taps on both edges and restore the original density.
 
+## Logical units
+
+The view runners enable responsive mode automatically. One unit follows Android density (density DPI divided by 160) or the desktop display scale. A 48-unit control occupies 96 physical pixels at 320 dpi. Keep layout and input in logical units. Use `system/text-scale` with `theme/scale-text` for text preferences independently of density. A custom canvas painter chooses its own text sizes.
+
+## Font families
+
+If your application ships static font files, choose the actual face for each weight once. The paths are relative to the project's assets directory. Here is a fragment using the fonts in Sona.
+
+```scheme
+(import
+  moi/theme
+  moi/canvas)
+
+(def outfit
+  (theme/font-family "fonts/Outfit_400Regular.ttf"
+    "fonts/Outfit_500Medium.ttf" "fonts/Outfit_600SemiBold.ttf" #f))
+(def dashboard (theme/derive theme/night (list :font :family outfit)))
+
+(defn caption [text width]
+  (let [line (canvas/fit-text text 15 outfit width :semibold)]
+    (canvas/label 16 24 15 #xffffff line outfit :semibold)))
+```
+
+Pass the derived theme to `view/themed`. The four slots are normal, medium, semibold and bold. Only normal is required. Pass `#f` for missing files. The closest supplied weight wins, with ties going to the lighter face. Here `(theme/font-face outfit :bold)` returns the semibold path. The constructor snapshots relative paths. Font assets load on use. A single path or `#f` still requests the old single-file or system behavior.
+
+Use the same family, size and weight in `canvas/measure-text`, `canvas/fit-text` and `canvas/label`. Editable text uses the regular face for caret metrics. An ordinary translated label aligns to a physical pixel after translation. Its measured logical size can vary slightly with display density. Prefer fewer ticks over smaller labels on crowded charts.
+
+## Mapping irregular stops
+
+Wrap a custom-painted slider in `(view/slider-mapping locate slider)`. For a pointer tap or drag, `(locate node local-x)` receives the horizontal coordinate relative to the node, including captured positions outside its bounds. Return a finite number in slider units. The usual range clamp, rounding, preview and change callbacks still apply. Account for the node direction in your mapping. Use the same geometry to paint the thumb. Keyboard and accessibility actions continue to step over the slider's logical range.
+
 ## Strokes and inspection
 
 Import `moi/canvas`, `moi/layout` and `moi/view`. This button previews its curve under the pointer. A tap emits local coordinates. Keyboard and accessibility activation still send `(open)`.

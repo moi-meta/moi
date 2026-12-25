@@ -1,5 +1,11 @@
 # Upgrade moi
 
+## Moving to 2.6
+
+All 2.5 call shapes and native plugin ABI 2 remain available. A font path still selects one file. Use [font families](canvas.md#font-families) to select several weights. Glyph metrics now follow whole raster pixels on all hosts. At fractional scale or type sizes, review tight line breaks and screenshot baselines. Only ordinary translated text snaps to the physical pixel grid. Rotation and zoom preserve their transforms.
+
+Custom sliders can use [pointer mapping](canvas.md#mapping-irregular-stops) to navigate nonuniform data. Existing sliders keep their linear track.
+
 ## Moving to 2.5
 
 SDK 2.5.0 keeps the 2.4 call shapes and native plugin ABI 2. Review [canvas strokes and inspection](canvas.md#strokes-and-inspection) when replacing segment loops. Review screenshot changes around filled polygon boundaries before updating baselines. Unprefixed Scheme imports that also define names such as `line` can use `prefix` or `except`. Normal slash imports already separate them. Update the SDK, both editor clients and any project version pin together.

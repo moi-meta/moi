@@ -89,7 +89,11 @@
     "A theme with scaled type sizes (1–1024). A factor of 1 returns the original theme." "(@ %day (system/text-scale))")
    (color "Look up a palette key such as `:background`, `:text` or `:accent`." "An RGB integer." "(@ %night :accent)")
    (type-size "Resolve `:caption`, `:body`, `:control`, `:title` or `:display`." "A font size." "(@ %day :title)")
-   (font "Look up the theme's font family." "An asset path or `#f` for the default font." "(@ %day)")
+   (font "Look up the theme's font family." "A font family, asset path or `#f` for the default font." "(@ %day)")
+   (font-family "Group regular, medium, semibold and bold asset paths for themes and canvas text. Supply #f for a missing weight except regular. Nearest weight wins, preferring lighter on a tie."
+    "An immutable family. Files load when first used." "(@ \"fonts/book.ttf\" #f \"fonts/demi.ttf\" #f)")
+   (font-family? "Test whether a value groups explicit font assets." "A boolean." "(@ (%font palette))")
+   (font-face "Look up :normal, :medium, :semibold or :bold in an explicit family, including its nearest-weight fallback." "The chosen relative asset path." "(@ family :medium)")
    (space "Resolve a spacing token such as `:xs`, `:sm`, `:md`, `:lg` or `:xl`." "A length in logical units." "(@ %day :md)")
    (radius "Resolve a corner token such as `:mark`, `:control`, `:panel` or `:pill`." "A corner radius." "(@ %day :panel)")
    (motion "Look up a theme curve by name. Built-in keys are `:quick`, `:move` and `:bounce`." "An animation curve." "(@ %day :quick)")

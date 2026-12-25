@@ -7,7 +7,7 @@
           asset-bytes make-bitmap bitmap? bitmap-rgba image image-size image-region fitted-image masked-image shader-image image-effect svg animation-info animated-image camera-preview
           retain-image! release-image! sample-frames! frame-statistics
           label measure-text fit-text)
-  (import (chezscheme) (prefix (moi private insets) edge:) (moi private paint-state) (only (moi private instrument) project-clip mark-region note-paint) (prefix (moi layout) l:)
+  (import (chezscheme) (prefix (moi private fonts) f:) (prefix (moi private insets) edge:) (moi private paint-state) (only (moi private instrument) project-clip mark-region note-paint) (prefix (moi layout) l:)
           (only (moi text) grapheme-breaks))
 
   (define enable (foreign-procedure "moi_responsive" () int))
@@ -465,7 +465,11 @@
     (case weight
       [(normal) 400] [(medium) 500] [(semibold) 600] [(bold) 700]
       [else (error 'canvas "expected normal, medium, semibold or bold" weight)]))
-  (define (font-name font) (if (or font (frame-font)) (asset-name (or font (frame-font))) ""))
+  (define (face font weight)
+    (let ([source (or font (frame-font))])
+      (if (f:family? source)
+          (let ([entry (f:resolve source weight)]) (values (car entry) (cdr entry)))
+          (values (if source (asset-name source) "") (font-weight weight)))))
   (define (label-size size text)
     (unless (and (real? size) (< 0 size 1025)
                  (string? text) (<= (string-length text) 8192)
@@ -478,8 +482,9 @@
       [(size text) (measure-text size text #f)]
       [(size text font) (measure-text size text font 'normal)]
       [(size text font weight)
-       (measure 'measure-text
-         (lambda (out) (text-size text (font-name font) (label-size size text) (font-weight weight) out)))]))
+       (let-values ([(name numeric) (face font weight)])
+         (measure 'measure-text
+           (lambda (out) (text-size text name (label-size size text) numeric out))))]))
   (define fit-text
     (case-lambda
       [(text size font width) (fit-text text size font width 'normal)]
@@ -505,5 +510,6 @@
       [(x y size color text) (label x y size color text #f)]
       [(x y size color text font) (label x y size color text font 'normal)]
       [(x y size color text font weight)
-       (check 'label (draw-label (pack-state) text (font-name font) (label-size size text)
-                                 (coordinate x) (coordinate y) (rgb color) (font-weight weight)))])))
+       (let-values ([(name numeric) (face font weight)])
+         (check 'label (draw-label (pack-state) text name (label-size size text)
+                                   (coordinate x) (coordinate y) (rgb color) numeric)))])))

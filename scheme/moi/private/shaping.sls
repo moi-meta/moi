@@ -1,6 +1,6 @@
 (library (moi private shaping)
   (export shape-line width height leading trailing)
-  (import (chezscheme))
+  (import (chezscheme) (prefix (moi private fonts) f:))
 
   ;; DirectWrite and StaticLayout use UTF-16 indices, unlike Chez strings.
   ;; Preserve both edges at run boundaries to place selections correctly.
@@ -21,6 +21,6 @@
       (vector-set! units (+ i 1) (+ (vector-ref units i)
         (if (> (char->integer (string-ref text i)) #xffff) 2 1))))
     (let* ([n (vector-ref units len)] [buf (make-bytevector (* 16 (+ n 1)))])
-      (unless (positive? (native text (or font "") (inexact size) n buf))
+      (unless (positive? (native text (if (f:family? font) (car (f:resolve font 'normal)) (or font "")) (inexact size) n buf))
         (error 'shape-line "native layout failed" size font))
       (make-line (read-at buf 0) (read-at buf 1) buf units))))

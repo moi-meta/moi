@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.6.0 · Clearer text and custom slider mapping
+
+- Keep glyph masks at native resolution on fractional displays. Align translated text on Android and avoid software rounding errors.
+- [Select a font family](https://github.com/moi-meta/moi/blob/v2.6.0/docs/canvas.md#font-families) once for measurement, fitting, editing and painting. Use real packaged weights with predictable fallback.
+- Map pointer positions to irregular slider stops without changing keyboard or accessibility steps. VS Code and Zed 0.55.0 include the shared SDK guidance.
+
 ## 2.5.0 · Vector graphics and local pointer input
 
 - Draw connected lines, outlines, arcs and cubic curves. The shared renderer smooths polygon and stroke boundaries and scales curve detail with the output.

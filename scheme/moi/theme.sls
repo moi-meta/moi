@@ -1,7 +1,7 @@
 (library (moi theme)
-  (export theme? night day high-contrast derive scale-text color type-size font space radius motion
+  (export theme? night day high-contrast derive scale-text color type-size font font-family font-family? font-face space radius motion
           contrast-ratio contrast-issues glass-opacity)
-  (import (chezscheme) (prefix (moi motion) m:))
+  (import (chezscheme) (prefix (moi private fonts) f:) (prefix (moi motion) m:))
 
   ;; Keep the token tables private. Derivation only replaces the affected
   ;; entries, so siblings can share a theme without sharing mutable state.
@@ -20,20 +20,17 @@
 
   (define (rgb? v) (and (fixnum? v) (<= 0 v #xffffff)))
   (define (dimension? v) (and (real? v) (finite? (inexact v)) (>= v 0)))
-  (define (font-path? v)
-    (or (not v)
-        (and (string? v) (> (string-length v) 0)
-             (let loop ([i 0] [first? #t])
-               (if (= i (string-length v)) (not first?)
-                   (let ([ch (string-ref v i)])
-                     (and (not (memv ch '(#\\ #\: #\nul)))
-                          (not (and first? (memv ch '(#\. #\/))))
-                          (loop (+ i 1) (char=? ch #\/)))))))))
+  (define (font-family regular medium semibold bold)
+    (f:family regular medium semibold bold))
+  (define (font-family? value) (f:family? value))
+  (define (font-face family weight)
+    (unless (f:family? family) (error 'font-face "expected a font family"))
+    (car (f:resolve family weight)))
   (define (valid? group key v)
     (case group
       [(color) (rgb? v)]
       [(type) (and (dimension? v) (<= 1 v 1024))]
-      [(font) (font-path? v)]
+      [(font) (or (f:font-path? v) (f:family? v))]
       [(radius) (dimension? v)]
       [(space) (and (dimension? v) (or (not (memq key '(control field))) (>= v 44)))]
       [(motion) (or (not v) (m:curve? v))]

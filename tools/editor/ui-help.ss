@@ -101,6 +101,8 @@
     "A radio button element." "(@ :day \"Day\" day? '(select day) :theme)")
    (slider "Set a value within the inclusive range `low` to `high`. Use a positive step. The change procedure builds an event from the new number."
     "A slider element." "(@ :level \"Volume\" 65 0 100 1\n   (fn [n] (list 'volume n)))")
+   (slider-mapping "Map pointer motion on a custom slider with (locate node local-x). Return a finite number in slider units. Handle RTL using the node direction. Keyboard and accessibility steps remain linear."
+    "The slider with pointer values clamped and rounded to its step." "(@ (fn [node x] (if (< x 80) 0 1)) control)")
    (slider-preview "Send preview events while the thumb moves and a single change event on release."
     "A slider with a separate preview callback." "(@ (fn [x] (list 'preview x)) volume-slider)")
    (progress-bar "Show a named fraction from 0 to 1. Use `0.5` for halfway."
