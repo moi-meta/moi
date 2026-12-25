@@ -125,16 +125,11 @@
   ;;; Draw a line from x and y to a and b with the given thickness and color.
   ;;; **Example**  `(stroke 0 0 32 12 2 (ink n))`
   (defn stroke [x y a b thick color]
-    (let* [dx (- a x) dy (- b y) length (sqrt (+ (* dx dx) (* dy dy)))]
-      (when (> length .001)
-        (canvas/translate x y (fn []
-            (canvas/rotate (atan dy dx)
-              (fn [] (tile (* -.5 thick) (* -.5 thick) (+ length thick) thick (half thick) color))))))))
+    (canvas/line x y a b thick color))
   ;;; Join consecutive coordinate pairs with strokes of the given width.
   ;;; **Example**  `(path '((0 0) (8 4) (16 0)) 2 (ink n))`
   (defn path [points width color]
-    (for-each (fn [p q] (stroke (car p) (cadr p) (car q) (cadr q) width color))
-      (reverse (cdr (reverse points))) (cdr points)))
+    (canvas/polyline points width color))
   ;;; Draw a circular outline with a foreground rim and a background center.
   ;;; **Example**  `(ring 16 16 10 2 (ink n) (paper n))`
   (defn ring [x y r width fg bg]
@@ -142,15 +137,14 @@
   ;;; Draw a check mark centered at x and y, scaled by radius r.
   ;;; **Example**  `(tick 16 16 8 (inverse n))`
   (defn tick [x y r col]
-    (stroke (- x (* r .48)) y (- x (* .12 r)) (+ y (* .36 r)) (* r .20) col)
-    (stroke (- x (* .12 r)) (+ y (* .36 r)) (+ x (* r .52)) (- y (* .34 r)) (* r .20) col))
+    (path (list (list (- x (* r .48)) y) (list (- x (* .12 r)) (+ y (* .36 r)))
+                (list (+ x (* r .52)) (- y (* .34 r)))) (* r .20) col))
   ;;; Draw a navigation arrow rotated by the given angle in radians.
   ;;; **Example**  `(chevron 16 16 pi 5 (ink n))`
   (defn chevron [x y angle r col]
     (canvas/translate x y (fn []
         (canvas/rotate angle (fn []
-            (stroke (- r) (* -.4 r) 0 (* .5 r) 1.65 col)
-            (stroke 0 (* .5 r) r (* -.4 r) 1.65 col))))))
+            (path (list (list (- r) (* -.4 r)) (list 0 (* .5 r)) (list r (* -.4 r))) 1.65 col))))))
   ;;; Draw a star using selection progress p and night progress n. **Example**  `(star 16 16 9 1 n)`
   (defn star [x y r p n]
     (let* [radius (* r (+ 1 (* .27 (sin (* pi (unit p))))))
@@ -159,7 +153,7 @@
               (list (+ x (* d (sin a))) (- y (* d (cos a)))))) (iota 10))
         color (mix (mix #xc6bec5 #x8e849f n) (sun n) p)]
       (when (> p .01) (canvas/opacity (unit p) (fn [] (canvas/fill-path points color))))
-      (path (append points (list (car points))) 1.55 color)))
+      (canvas/stroke-path points 1.55 color :round :round #t)))
   ;;; Draw the calendar glyph using the background color for its interior.
   ;;; **Example**  `(calendar 20 20 (ink n) (paper n))`
   (defn calendar [x y color bg]
