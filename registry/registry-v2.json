@@ -3273,6 +3273,29 @@
         "android-x86_64"
       ],
       "requires": {}
+    },
+    {
+      "name": "moi-charts",
+      "version": "0.5.0",
+      "summary": "Pinch, pan and inspect linked time series with bounded streams, annotations and two Y axes. Draw trends, stacked bars and gauges with keyboard, mouse and touch input.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-charts",
+      "documentation": "https://github.com/moi-meta/moi-charts/blob/v0.5.0/README.md",
+      "source": "https://github.com/moi-meta/moi-charts/releases/download/v0.5.0/moi-charts-0.5.0.zip",
+      "sha256": "ddc146df8c2da99333d641dbfd0368630f67564e9a7f34d50d93d8979efa4521",
+      "sdk": {
+        "min": "2.7.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
     }
   ]
 }

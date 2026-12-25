@@ -11,7 +11,10 @@
   (has current "6 results" "moi-crypto/seal" "moi-crypto/unseal")
   (lacks current "[archived]"))
 ;; The latest chart help includes both signatures. Old pins keep their own surface.
-(has (moi "api" "show" "moi-charts/timeline") "moi-charts@0.4.0" "selected change)" "selected change peers)" "keyboard")
+(has (moi "api" "show" "moi-charts/timeline") "moi-charts@0.5.0" "selected change)" "selected change peers)" "keyboard")
+(has (moi "api" "show" "moi-charts/pinchable") "moi-charts@0.5.0" "change element)" "two-finger")
+(has (moi "api" "show" "moi-charts/scale/pinch") "factor from to)" "billionth")
+(lacks (moi "api" "list" "moi-charts@0.4.0") "pinchable" "viewport")
 (lacks (moi "api" "list" "moi-charts@0.3.0") "timeline")
 ;; A multi-library package exposes distinct UDP and discovery modules.
 (has (moi "api" "show" "moi-network/udp/open!") "moi-network@0.2.0/udp" "(udp/open! port shared?)")

@@ -4,6 +4,14 @@
 
 Rebuild with the SDK to use [multi-touch](ui.md#multi-touch). No project setting, permission or plugin is needed. Ordinary controls still take one primary touch. Use `view/on-pinch` on a plot or image to keep single-finger controls, or `view/on-touch` for independent strokes. Custom hosts dispatching contact events should iterate `view/input-messages` so a single interruption can cancel multiple strokes. The standard view runners already do this.
 
+The 2.7.0 SDK archive contains the previous chart catalog. Install [moi-charts 0.5.0](https://moi-meta.github.io/moi/v2.7.0/#moi-charts@0.5.0/pinchable) from the public catalog to use the new recognizer in an interactive timeline. Substitute `update` for `add` to upgrade an existing dependency.
+
+```sh
+moi add moi-charts@0.5.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
+```
+
+[Motion](https://github.com/moi-meta/moi-charts/tree/v0.5.0/gallery) binds two timelines to one window and one pinned time. It demonstrates keyboard-accessible zoom controls, two-finger pan, interval highlighting, thresholds and a rolling ten-minute history. Earlier SDKs can keep their existing chart pins.
+
 ## Moving to 2.6
 
 All 2.5 call shapes and native plugin ABI 2 remain available. A font path still selects one file. Use [font families](canvas.md#font-families) to select several weights. Glyph metrics now follow whole raster pixels on all hosts. At fractional scale or type sizes, review tight line breaks and screenshot baselines. Only ordinary translated text snaps to the physical pixel grid. Rotation and zoom preserve their transforms.

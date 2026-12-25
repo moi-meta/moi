@@ -27,12 +27,16 @@ Motion needs to distinguish a two-finger pinch from a scrub without each chart, 
 - [x] Track concurrent contacts by device and finger in logical coordinates, bound active state and clear it on cancellation or backgrounding.
 - [x] Offer opt-in local touch streams with independent capture and two-finger pinch gestures with moving centers. Preserve ordinary controls, keyboard access, single-finger scrolling and mouse input.
 - [x] Test transforms, focus loss, stale contacts, reordered or removed targets, finger replacement, scrolling and duplicate input. Add deterministic replay, release probes, performance measurements and help in both editors.
-- [ ] Validate the signed SDK before publishing the chart package. Motion should use the SDK directly without bundling native gesture code.
+- [x] Publish the signed SDK first. Motion uses the SDK directly without bundling native gesture code.
+
+[Release probes](tests/integration/multitouch.ss) injected two SDL contacts sharing the same low 32 bits. Windows x64 and the Android x86_64 emulator recognized the pinch and accepted a fresh tap after cancellation. Over 10,000 synthetic moves, view dispatch averaged 1.22 µs on Windows and 10.81 µs on the emulator, allocating 608 Scheme bytes per move. These figures exclude display latency. Android ARM64 was build-checked. Physical touchscreens and trackpads still need hands-on testing.
 
 ### moi-charts 0.5.0 · Data exploration
 
-- [ ] Add zoom, pan, pinch, range selection, annotations, reference lines and independent axes. Preserve the selected data coordinate across viewport changes.
-- [ ] Support bounded streaming updates and adaptive reduction with spike preservation. Measure frame pacing and allocations while new data arrives.
+- [x] Add zoom, pan, pinch, range selection, annotations, reference lines and independent axes. Preserve the selected data coordinate across viewport changes.
+- [x] Support bounded streaming updates and adaptive reduction with spike preservation. Measure frame pacing and allocations while new data arrives.
+
+[Motion 0.5.0](https://github.com/moi-meta/moi-charts/tree/v0.5.0/gallery) shares one selected instant across two windows. The [release stream benchmark](https://github.com/moi-meta/moi-charts/tree/v0.5.0/tests/stream) retained 256 readings at 60 requested updates per second. Across 180 intervals on Windows x64, the 95th percentile between paint callbacks was 18.11 ms on Direct3D 11 and 29.29 ms on SDL GPU with Direct3D 12. On the Android x86_64 emulator with OpenGL ES, the median and 95th percentile were 21.65 and 38.23 ms. These are emulator results. Investigate GPU pacing separately from data reduction.
 
 ### moi-charts 0.6.0 · Chart diversity
 
