@@ -54,6 +54,12 @@ async function test(browser){
   assert.match(await page.locator('article').innerText(),/--features multicast/)
   assert.match(await page.getByText('View source ↗').getAttribute('href'),/moi-network\/blob\/v0\.2\.0\/src\/moi-network\/multicast.sls#L/)
   await check('multicast')
+  await page.goto(url+'#moi-charts@0.6.0/chart')
+  await page.waitForSelector('article details[open]')
+  assert.match(await page.locator('article').innerText(),/key clauses \.\.\./)
+  assert.match(await page.locator('article').innerText(),/chart-select/)
+  assert.match(await page.getByText('View source ↗').getAttribute('href'),/moi-charts\/blob\/v0\.6\.0\/src\/moi-charts.sls#L/)
+  await check('declarative chart')
   assert.deepEqual(errors,[])
   console.log('PASS reference navigation, search, versions, narrow layouts and axe')
 }

@@ -1,5 +1,7 @@
 # moi for Zed
 
+**moi-charts 0.6.0** · Open [Motion Insights](https://github.com/moi-meta/moi-charts/blob/v0.6.0/gallery/activity/dashboard.moi) and hover over `charts/chart`, `charts/legend` or `charts/selection` to see the series and event contracts. Restore the package with `moi deps .` for hover, completion and Go to Definition. Older pins keep their original help.
+
 **2.7** · Hover over `view/on-touch` for contact phases or `view/on-pinch` for local centers and scale. Use `view/input-messages` in custom test loops. [Compare the two modes](https://github.com/moi-meta/moi/blob/v2.7.0/docs/ui.md#multi-touch).
 
 **2.6** · Hover over `theme/font-family` to choose real weight assets, `theme/font-face` to check fallback or `view/slider-mapping` to handle irregular data. [See the type example](https://github.com/moi-meta/moi/blob/v2.7.0/docs/canvas.md#font-families).

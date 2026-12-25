@@ -42,9 +42,13 @@ Motion needs to distinguish a two-finger pinch from a scrub without each chart, 
 
 Compose a chart from series, axes and interaction options. Keep application state in the reducer and the chart implementation in the package. Existing timeline and painter users can adopt composition one chart at a time.
 
-- [ ] Add pie, doughnut, radar, polar area, scatter, bubble, mixed line and bar plots. Support grouped, horizontal and signed bars.
-- [ ] Share themes, tooltips, keyboard and touch inspection, accessible legends and interruptible visibility transitions. Verify reduced motion, narrow layouts and both editors.
-- [ ] Expand Motion with nutrition, fitness, performance, recovery and training zones. Test hit accuracy, invalid input and visual regressions. Benchmark chart preparation and rendering separately.
+- [x] Add pie, doughnut, radar, polar area, scatter, bubble, mixed line and bar plots. Support grouped, horizontal and signed bars.
+- [x] Share themes, tooltips, keyboard and touch inspection, accessible legends and interruptible visibility transitions. Verify reduced motion, narrow layouts and both editors.
+- [x] Expand Motion with nutrition, fitness, performance, recovery and training zones. Test hit accuracy, invalid input and visual regressions. Benchmark chart preparation and rendering separately.
+
+[Motion Insights](https://github.com/moi-meta/moi-charts/tree/v0.6.0/gallery) exercises [declarative composition](https://github.com/moi-meta/moi-charts/blob/v0.6.0/README.md#compose-a-chart) on moi 2.7.0. The Windows x64 release benchmark rebuilt 32 signed bars and a 32-point monotone curve, a second axis, tooltip, selection and legend at 60 requested updates per second. Mean construction took 1.41 ms on Direct3D 11 and 1.23 ms on SDL GPU. Across 180 intervals per renderer the 95th percentiles between paint callbacks were 17.66 and 18.03 ms. Allocation averaged 686 and 716 kB per paint respectively. This workload differs from the 0.5.0 streaming test. Its results leave the streaming performance investigation open.
+
+On the Android 15 x86_64 emulator with SwiftShader, the mixed release benchmark took 7.01 ms on average to construct each chart. The median paint interval was 35.22 ms and the 95th percentile was 77.07 ms. Of 180 intervals, 146 exceeded 25 ms. Allocation averaged 683 kB per paint. Measure on a physical Android device before drawing conclusions about phone performance.
 
 ### moi-charts 0.7.0 · Scales and customization
 

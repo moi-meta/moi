@@ -12,7 +12,7 @@
 
 [Choose explicit font weights](docs/canvas.md#font-families) for themed controls and custom text. Small labels now stay aligned to physical pixels at fractional origins.
 
-[Handle simultaneous touches and pinch gestures](docs/ui.md#multi-touch) in Scheme. [Draw smooth paths](docs/canvas.md#strokes-and-inspection) with native strokes, arcs, cubic curves and opt-in local pointer tracking. Open **Run details** in [Motion](https://github.com/moi-meta/moi-charts/tree/v0.5.0/gallery) to pinch, pan and compare heart rate with energy across a selected interval. [Install moi-charts 0.5.0](docs/sdk-upgrades.md#moving-to-27) from the public registry.
+[Handle simultaneous touches and pinch gestures](docs/ui.md#multi-touch) in Scheme. [Draw smooth paths](docs/canvas.md#strokes-and-inspection) with native strokes, arcs, cubic curves and opt-in local pointer tracking. [Install moi-charts 0.6.0](docs/sdk-upgrades.md#moving-to-27) to compose radial and mixed charts with interactive legends. Explore five reports in [Motion Insights](https://github.com/moi-meta/moi-charts/tree/v0.6.0/gallery), or pinch and pan the linked time series under **Run details**.
 
 Upgrading a 1.x project? Follow the [migration guide](docs/sdk-upgrades.md#moving-to-20) and [update the package pins together](docs/sdk-upgrades.md#package-migration-table). [Package features](docs/libraries.md#package-features) let you opt into capabilities such as Android Wi-Fi multicast with `moi add moi-network --features multicast`. Use commas for several features.
 

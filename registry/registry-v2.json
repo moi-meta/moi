@@ -3296,6 +3296,29 @@
         "android-x86_64"
       ],
       "requires": {}
+    },
+    {
+      "name": "moi-charts",
+      "version": "0.6.0",
+      "summary": "Compose mixed, scatter, bubble, radar, pie, doughnut and polar area charts with interactive legends. Explore signed bars and linked time series using mouse, keyboard or touch.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-charts",
+      "documentation": "https://github.com/moi-meta/moi-charts/blob/v0.6.0/README.md",
+      "source": "https://github.com/moi-meta/moi-charts/releases/download/v0.6.0/moi-charts-0.6.0.zip",
+      "sha256": "32ded647a2ba8ad8dc48d947f097c8f1bbc298b39783f36d2f5eb48125a25904",
+      "sdk": {
+        "min": "2.7.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
     }
   ]
 }
