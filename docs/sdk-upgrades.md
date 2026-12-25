@@ -2,7 +2,9 @@
 
 ## Moving to 2.2
 
-**2.2.0 is the stable SDK.** Install it and change a project’s `.moi-version` to `2.2.0` if it is pinned. Projects using 2.0 or 2.1 can keep their package versions, lock files and editor clients. The [2.2 API contract](api-stability.md) preserves the 2.0 call shapes and native plugin ABI 2.
+**2.2.1 is the stable SDK.** Install it and change a project’s `.moi-version` to `2.2.1` if it is pinned. Projects using 2.0 or 2.1 can keep their package versions, lock files and editor clients. The [2.2 API contract](api-stability.md) preserves the 2.0 call shapes and native plugin ABI 2.
+
+The [installation commands](../README.md#installation) ask before changing future sessions. Reinstalling keeps any existing shell hooks. To undo a previous Unix installer's PATH change, remove only its `# moi SDK launcher` marker and the following line that sources `.moi/env` or `.moi/env.fish` from each affected startup file. On Windows, remove only the moi launcher directory from the user PATH.
 
 - Try [panel motion](motion.md#sliding-a-panel), [lazy rows and grids](ui.md#scrolling-and-virtualized-lists), [screenshot tests](testing.md#screenshot-tests) and the [live timeline](development.md#trace-a-rebuild) independently.
 - Archive each release’s [private source map](distribution.md#diagnosing-failures) with its symbols. Existing apps gain location IDs after recompilation with 2.2.
@@ -18,8 +20,8 @@ Projects on beta.1 or RC1 can keep their [24 package versions](#package-migratio
 For an SDK source checkout that still has CMake output from the retired top-level native directory, review `moi clean --dry-run` and clean the affected desktop target with `moi clean --target windows` (substitute `linux` or `macos` as appropriate) before rebuilding. See [cleanup scope](projects.md#clean-build-outputs). Fresh installs need no cleanup.
 
 1. Save your sources, package pins and Android locks. If Charts or Markdown shares a graph with other packages, remove those preview pins using `moi remove NAME` with the old SDK first. Batch updates skip previews and reject mixed SDK ranges. Pin any projects staying on 1.1.0 before running the [installer](../README.md#installation). Clear any prerelease override in `MOI_VERSION`.
-2. If you have a global `MOI_REGISTRY` override, unset it for this project or [select the SDK 2 catalog](libraries.md#sdk-ranges). Run `upgrade --dry-run --project . --target windows` with the installed 2.2 executable, for example `& "$HOME/.moi/sdk/moi/2.2.0/moi.cmd" upgrade --dry-run --project . --target windows` in PowerShell. On Unix use the corresponding `moi` launcher and target. Review the indirect pins for Playback and Spectrum.
-3. Put `2.2.0` in [`.moi-version`](projects.md#pin-a-project-to-an-sdk), confirm with `moi docs` and apply the source changes below. Use `moi update` for shared packages and `moi update --flavor NAME --target arm64-v8a` for each Android flavor. Restore removed previews with `moi add moi-charts@0.1.0-preview.5` or `moi add moi-markdown@0.1.0-preview.6`, preserving flavor and `--dev` flags. For a single existing preview pin use `moi update NAME@VERSION`.
+2. If you have a global `MOI_REGISTRY` override, unset it for this project or [select the SDK 2 catalog](libraries.md#sdk-ranges). Run `upgrade --dry-run --project . --target windows` with the installed 2.2 executable, for example `& "$HOME/.moi/sdk/moi/2.2.1/moi.cmd" upgrade --dry-run --project . --target windows` in PowerShell. On Unix use the corresponding `moi` launcher and target. Review the indirect pins for Playback and Spectrum.
+3. Put `2.2.1` in [`.moi-version`](projects.md#pin-a-project-to-an-sdk), confirm with `moi docs` and apply the source changes below. Use `moi update` for shared packages and `moi update --flavor NAME --target arm64-v8a` for each Android flavor. Restore removed previews with `moi add moi-charts@0.1.0-preview.5` or `moi add moi-markdown@0.1.0-preview.6`, preserving flavor and `--dev` flags. For a single existing preview pin use `moi update NAME@VERSION`.
 4. Review the pins, run `moi deps .`, restart the editor server, then run `moi check .` and `moi test .`. Repeat restore with `--offline` for each target. Review Android lock changes before shipping. To roll back, restore the saved files and prior SDK pin together.
 
 | Old spelling or behavior | Migration |

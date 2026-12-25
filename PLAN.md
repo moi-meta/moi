@@ -12,6 +12,10 @@
 
 ## moi 2.2
 
+### 2.2.1 · Installer consent
+
+- [x] Ask before changing one shell startup file or the Windows user PATH. Keep [session activation](docs/projects.md#sdk-locations) independent of that choice. Test piped installs, repeat installs and [Nix and Guix development shells](docs/linux.md#nix-and-guix).
+
 ### 2.2.0 · Motion, virtual layouts and developer tools
 
 - [x] **Animate a panel and its controls together.** Extend [inherited layout motion](docs/motion.md#sliding-a-panel) with opacity, scale and rotation for a whole view subtree, including [custom painters](docs/canvas.md#scoped-drawing). Keep clipping, hit testing, focus and accessibility bounds aligned. Test a dialog whose Back button enters with the panel, including interrupted entry and reduced motion.

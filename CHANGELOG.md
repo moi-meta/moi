@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.2.1 · Ask before changing shell startup
+
+- The [installers](https://github.com/moi-meta/moi/blob/v2.2.1/docs/projects.md#sdk-locations) now ask before changing a shell startup file or the persistent Windows user PATH. Press Enter to decline. The one-line commands still activate moi in the current terminal.
+- Unix offers one file for the selected shell. The installer skips linked profiles, unattended sessions and [Nix and Guix environments](https://github.com/moi-meta/moi/blob/v2.2.1/docs/linux.md#nix-and-guix). Existing startup entries stay in place. Set `MOI_NO_PATH=1` to manage activation yourself.
+- No application, package, editor or plugin ABI migration is required.
+
 ## 2.2.0 · Motion, virtual layouts and developer tools
 
 - Animate a panel, its controls and custom painters around one pivot with [`view/panel-motion`](https://github.com/moi-meta/moi/blob/v2.2.0/docs/motion.md#sliding-a-panel). Pointer input, focus and accessibility follow the transition.
