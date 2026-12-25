@@ -8,7 +8,7 @@ Explore the [API reference](https://moi-meta.github.io/moi/v2.4.0/) before insta
 
 Hover over an SDK import such as `moi/ui` to check whether the library is stable or experimental. Hover over `ui/text` for its signature, example and declaring interface. Retired imports and declarations produce diagnostics pointing to replacements. Package and local declarations keep their own help. See the [stability guide](https://github.com/moi-meta/moi/blob/v2.4.0/docs/api-stability.md).
 
-Open the project root as a single workspace folder. With the installed moi launcher, the server follows the exact SDK in [`.moi-version`](https://github.com/moi-meta/moi/blob/v2.4.0/docs/projects.md#pin-a-project-to-an-sdk). Set the pin to `2.0.0` for 2.0 packages or `1.1.0` for a project that uses the 1.x package catalog. Run `moi docs` in that directory to confirm which SDK is active. Reload the window after changing the pin.
+Open the project root as a single workspace folder. With the installed moi launcher, the server follows the exact SDK in [`.moi-version`](https://github.com/moi-meta/moi/blob/v2.4.0/docs/projects.md#pin-a-project-to-an-sdk). Use `2.4.0` for package features. Projects using older releases can keep their existing SDK pin. Run `moi docs` in that directory to confirm which SDK is active. Reload the window after changing the pin.
 
 With 2.4, run `moi deps .` to restore [package-defined forms](https://github.com/moi-meta/moi/blob/v2.4.0/docs/extensions.md). Hover over `forms/validate-fields` for an example, complete `receive` inside `channels/select` or jump from a received value to its binding. Format Document and diagnostics use the pinned rules without running package macros.
 

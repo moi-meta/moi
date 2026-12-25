@@ -18,7 +18,7 @@ Hover over `screen/mount-at`, `screen/render-at!`, `screen/focused?`, `screen/ro
 
 Starting with moi 0.60.0, both clients use the same hover entries for `moi/build` settings and [native view elements](native-views.md). For a [distribution](distribution.md#distribution-flavors), run `moi deps . --flavor ocean`, set `MOI_EDITOR_FLAVOR=ocean` in the editor environment and restart the language server. Set `MOI_EDITOR_MODE=release` for release pins. The default is debug. Omit the flavor for shared pins only.
 
-Install the [moi SDK](../README.md#installation) and run `moi help` in a new terminal. Download `moi-language-0.53.1.vsix` for VS Code or `moi-zed-0.53.1.zip` for Zed from the [SDK 2.4.0 release](https://github.com/moi-meta/moi/releases/tag/v2.3.0). Editor clients have their own version. Both use the installed SDK’s local language server. An Android device is optional.
+Install the [moi SDK](../README.md#installation) and run `moi help` in a new terminal. Download `moi-language-0.53.1.vsix` for VS Code or `moi-zed-0.53.1.zip` for Zed from the [SDK 2.4.0 release](https://github.com/moi-meta/moi/releases/tag/v2.4.0). Editor clients have their own version. Both use the installed SDK’s local language server. An Android device is optional.
 
 ### Use the project SDK
 
