@@ -12,11 +12,11 @@
 (define (current) (c:polyline samples 4 #xffffff))
 (define (measure name draw)
   (define n 32)
-  (define before (bytes-allocated))
+  (define before (sstats-bytes (statistics)))
   (define start (current-time 'time-monotonic))
   (do ([i 0 (+ i 1)]) ((= i n)) (draw))
   (let* ([elapsed (time-difference (current-time 'time-monotonic) start)]
-         [bytes (quotient (- (bytes-allocated) before) n)])
+         [bytes (quotient (- (sstats-bytes (statistics)) before) n)])
     (m:log-line (format "VECTOR ~a ~a us ~a bytes"
                         name (quotient (+ (* 1000000000 (time-second elapsed)) (time-nanosecond elapsed)) (* 1000 n)) bytes))))
 (define first? #t)

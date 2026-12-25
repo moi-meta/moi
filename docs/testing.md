@@ -533,13 +533,13 @@ Run `moi test --suite extensions` for the package metadata and editor checks. Th
 
 Run `moi test --suite vectors --require-gpu` on Windows with a working GPU. Omit the strict flag on hosts that need the fallback. The release fixture samples both polygon windings, partial coverage, round and square caps, butt ends, a closed join, reflected geometry, arcs, repeated points and cubic curves. It prints the actual backend, microseconds and Scheme bytes per 32-point trace over 32 submissions after warmup. The comparison draws 31 rotated rounded rectangles, then one connected polyline. These numbers include CPU submission and exclude presentation. Timing is informational on shared runners. The graphics suite also samples strokes on Android.
 
-On 25 December 2026 the Windows x64 release fixture on a Xeon E-2176M reported the following single-run submission costs. Scheme allocation fell from 41,700 to 2,388 bytes per trace on all three paths. The actual renderer is checked in the log.
+On 25 December 2026 the Windows x64 release fixture on a Xeon E-2176M reported the following single-run submission costs. Scheme allocation fell from 41,705 to 2,393 bytes per trace on all three paths. The actual renderer is checked in the log.
 
 | Backend | Separate segments | Connected stroke |
 | --- | ---: | ---: |
-| Direct3D 11 | 323 µs | 38 µs |
-| SDL GPU | 125 µs | 24 µs |
-| Software | 499 µs | 140 µs |
+| Direct3D 11 | 391 µs | 52 µs |
+| SDL GPU | 127 µs | 21 µs |
+| Software | 490 µs | 124 µs |
 
 ## Release packages
 
