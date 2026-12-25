@@ -219,7 +219,10 @@
       (error 'shared "expected a string, symbol or integer identity" key))
     (with el 'shared key))
   (define (offset dx dy el) (with el 'offset (cons dx dy)))
-  (define (at x y width height el) (offset x y (size width height el)))
+  (define at
+    (case-lambda
+      [(box el) (at (l:x box) (l:y box) (l:width box) (l:height box) el)]
+      [(x y width height el) (offset x y (size width height el))]))
   ;; A single progress track preserves the pivot, relative placement and
   ;; phase of all children, even when a transition is reversed mid-frame.
   (define panel-track (gensym "panel"))

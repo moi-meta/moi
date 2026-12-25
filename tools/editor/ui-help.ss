@@ -157,7 +157,7 @@
     "The element with interaction suspended or restored." "(@ dialog-open? page)")
    (selected "Show a selected appearance according to a boolean in your model."
     "The element with selection styling." "(@ active? tab)")
-   (at "Size an element and offset it relative to its layout position. Use a start-aligned stack for absolute coordinates."
+   (at (("bounds" "element") ("x" "y" "width" "height" "element")) "Size an element and offset it relative to its layout position. Use a start-aligned stack for absolute coordinates."
     "A positioned element." "(@ 16 24 96 44 control)")
    (interaction (("tree" "node")) "Read the dominant interaction state for a mounted node. Keyboard focus takes precedence over hover."
     "One of disabled, pressed, focus, hover or idle." "(@ tree node)")

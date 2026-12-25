@@ -17,7 +17,8 @@
   (view/paint paint (view/label 'codes codes)))
 
 (defview view [page area]
-  (let* [width (layout/width area) w (layout/clamp (- width 32) 1 460)
+  (let* [width (layout/width area) input (layout/anchor (layout/inset area 16) 460 160 :center :start :ltr)
+      w (layout/width input)
       top (max 8 (* .3 (- (layout/height area) 280)))]
     (view/stack 'root 'center 'start
       (view/offset 0 top

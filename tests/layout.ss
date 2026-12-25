@@ -68,3 +68,22 @@
         (apply l:stack b 'start 'start (cons (l:item "title" 1 1) children)))))
   '(16 17 3200))
 (display "PASS indexed placement and interpolation preserve key equality and hit order\n")
+
+(for-each
+  (lambda (scale)
+    (for-each
+      (lambda (w)
+        (let* ([safe (l:inset (l:bounds 0 0 (/ w scale) 520) 12 16 24 32)]
+               [bar (lambda (dir)
+                      (l:anchored-row safe 400 52 'center 'end dir 8 'center
+                        (l:item 'score #f 16) (l:item 'play 60 48) (l:item 'chips #f 16)))]
+               [left (bar 'ltr)] [right (bar 'rtl)] [play (l:bounds-of left 'play)])
+          (expect (= 438 (l:y play)))
+          (expect (= (l:x (l:bounds-of left 'score)) (l:x (l:bounds-of right 'chips))))
+          (expect (= (l:x play) (l:x (l:bounds-of right 'play))))
+          (expect (eq? 'play (l:hit-test right (+ 1 (l:x play)) 440)))
+          (expect (not (l:hit-test left (- (l:x play) 1) 460)))))
+      '(360 900 2340)))
+  '(1 3/2 2))
+(expect-raises condition? (l:anchor b 40 20 'start 'end 'invalid))
+(check (l:anchor b 40 20 'start 'end 'rtl) '(70 60 40 20))

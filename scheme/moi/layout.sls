@@ -1,6 +1,6 @@
 (library (moi layout)
   (export bounds bounds? x y width height inset contains? clamp
-          item flex row column stack grid wrap wrap-height bounds-of hit-test interpolate)
+          item flex anchor anchored-row row column stack grid wrap wrap-height bounds-of hit-test interpolate)
   (import (chezscheme) (moi private instrument))
 
   (define-record-type (region make-bounds bounds?)
@@ -124,6 +124,18 @@
                           (bounds (+ (x b) pos) (+ (y b) shift) size across)
                           (bounds (+ (x b) shift) (+ (y b) pos) across size))
                       (loop (cdr items) (cdr sizes) (+ pos size spacing)))))))))
+  ;; Use logical start/end horizontally. Work in the same logical space as
+  ;; hit testing, leaving the renderer to apply the output's display scale.
+  (define (anchor area w h horizontal vertical direction)
+    (unless (memq direction '(ltr rtl)) (error 'anchor "expected ltr or rtl" direction))
+    (let* ([child (item 'anchor w h)]
+           [dx (if (eq? direction 'rtl)
+                   (case horizontal [(start) 'end] [(end) 'start] [else horizontal])
+                   horizontal)])
+      (bounds-of (stack area dx vertical child) 'anchor)))
+  (define (anchored-row area w h horizontal vertical direction gap align . children)
+    (let ([box (anchor area w h horizontal vertical direction)])
+      (linear #t box gap align (if (eq? direction 'rtl) (reverse children) children))))
   (define (row b gap align . children) (linear #t b gap align children))
   (define (column b gap align . children) (linear #f b gap align children))
   (define (stack b horizontal vertical . children)

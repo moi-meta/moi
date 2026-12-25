@@ -27,6 +27,10 @@
    (height (("bounds")) "Read the rectangle's vertical extent." "A nonnegative length." "(@ area)")
    (inset (("bounds" "padding") ("bounds" "left" "top" "right" "bottom")) "Shrink a rectangle by one padding value or by left, top, right and bottom amounts. All amounts must be nonnegative."
     "The remaining rectangle, clamped to zero size if needed." "(@ area 16 8 16 8)")
+   (anchor "Fit width and height in bounds with horizontal and vertical start, center or end alignment. Use #f for full extent and ltr or rtl for direction."
+    "Logical bounds." "(@ area 320 48 :center :end :ltr)")
+   (anchored-row "Anchor a row, then lay out named items with a gap and cross-axis alignment. The first item is on the right in RTL. Use bounds-of for painting and placement."
+    "A named layout." "(@ area #f 48 :center :end :rtl 8 :center left action right)")
    (contains? (("bounds" "x" "y")) "Test a point against a rectangle. The left and top edges count as inside. The right and bottom edges are excluded."
     "A boolean." "(@ area pointer-x pointer-y)")
    (item (("key" "width" "height")) "Give a layout child a unique key. For each dimension use a length, a flex constraint or `#f` to share space equally."
