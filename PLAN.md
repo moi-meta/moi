@@ -4,11 +4,49 @@
 
 ## moi 2.3
 
-### 2.3.0 · Compositing, canvas layout and animation testing
+### 2.3.0 · Canvas, input and native services
+
+Riviera 0.10.1 runs on moi 2.2.0 with two app plugins, `riviera-device` and `riviera-lan`. They handle interruptions, rendering, input and local networking that other apps also need. Use Riviera as the first integration test. Give each capability an independent test and a clear [owner](docs/architecture.md#platform-and-package-boundaries). Core owns window, input, rendering and lifecycle contracts. Packages own optional platform features and vendor SDKs. The app keeps its rules, artwork and product decisions.
+
+#### Canvas and interaction testing
+
+Riviera's achievement dialog briefly flashed orange during a nested fade, and its Back button could appear before the panel. A screenshot taken after the animation misses both defects. Use this sequence to check compositing, shared geometry and replay together.
 
 - [ ] **Composite nested animations predictably.** Apply [panel opacity](docs/motion.md#sliding-a-panel) once to the finished group, including nested panels and clipped content. Test a dark dialog with a gold border and a moving button throughout entry, reversal and exit. Check for color bleed on accelerated and software renderers and document fallback behavior when a layer exceeds the memory budget.
 - [ ] **Simplify responsive canvas layout.** Let [canvas painters](docs/canvas.md) and controls share named bounds derived from anchors, insets, gaps and alignment. Test a bottom action bar flanked by status labels across window sizes, display scales, safe areas and right-to-left layouts. Keep hit targets aligned with the artwork as the layout changes.
 - [ ] **Record and replay interactions frame by frame.** Extend [screenshot tests](docs/testing.md#screenshot-tests) with timed input sequences and a deterministic clock. Support stepping through taps, drags, cancellations and interrupted animations. Report the first divergent frame with its input event, timestamp and expected, actual and difference images.
+- [ ] **Reuse a settled canvas layer without requiring a panel shader.** Riviera redraws a moving dialog over a static table. Its Android plugin caches that table because [backdrop capture](platforms/shared/rendering/effects.c) currently depends on panel shader support. Allow keyed reuse on ordinary SDL render targets. Invalidate on key, size, scale or renderer changes. Bound memory, avoid CPU readback and verify identical direct drawing when capture is unavailable.
+- [ ] **Keep frequently drawn images resident within a budget.** Riviera's felt, panorama and card atlas total 1,649,568 pixels, about 79% of the [shared texture budget](platforms/shared/rendering/media.c) before text or portraits. The game loads the felt separately to avoid repeated uploads. Add explicit image retention and release, account for memory, recover after renderer reset and measure uploads under cache pressure.
+
+#### Window, input and diagnostics
+
+- [ ] **Coordinate movement sampling in the input router.** Riviera filters SDL motion before [moi samples scrolls and slider drags](platforms/shared/input/ui.c). Preserve enough movement to cancel a held button even when the pointer leaves and returns within one frame. Keep full paths for drawing. Replay rapid sliders, multiple fingers, focus loss and a cancelled press followed immediately by another tap.
+- [ ] **Resolve standard cursors from the active control.** Support pointer, hand, text, wait, grab and unavailable states with per-control overrides. Respect disabled controls, capture, window focus and touch input. Applications decide when a task is busy. A working button should remain clickable over a waiting screen.
+- [ ] **Let a window request a preferred refresh rate.** [Display queries](scheme/moi/display.sls) report a rate, but Riviera has to reapply its Android surface preference on resume. Handle surface replacement, unsupported requests and restoration of the system default. Test 60, 90 and 120 Hz requests independently of the app's update timer.
+- [ ] **Expose bounded, opt-in frame statistics.** Riviera counts draw callbacks before presentation. Offer frame intervals, percentiles, renderer identity, texture uploads, evictions and memory use without keeping an idle app awake. Distinguish application FPS from measured display presentation and missed deadlines. Report unavailable measurements explicitly. Reuse [profiling](docs/profile.md#understanding-the-trace) counters without shipping the live inspector.
+
+#### Native services and existing packages
+
+- [ ] **Support keyed native services without a visual node.** Riviera mounts three invisible 1 × 1 [Android views](docs/native-views.md) for music, rewarded ads and a Wi-Fi multicast lock. The Bazaar, Myket and Google billing packages use the same workaround. Reuse channel identity and event delivery for configuration, pause, resume, replacement and disposal without layout, focus or accessibility bounds. Preserve plugin ABI 2. Test cancellation, late callbacks and activity recreation. Repainting must never repeat an external action.
+- [ ] **Extend `moi-adivery` with rewarded video.** Version 0.5.0 supports banners only. Riviera's `ClubReward` uses the same Adivery SDK 4.10.0, currently present in all six Android dependency locks. Share configuration and support explicit, individually identified requests, preparation, presentation, timeouts and cleanup. Simulate earned, skipped, failed, cancelled and duplicate replies. Deliver at most one terminal result per request. Keep chip amounts, profile eligibility and reward animation in the app. Verify that only the selected [distribution flavor](docs/distribution.md#distribution-flavors) includes the ad SDK.
+- [ ] **Extend `moi-playback` with configurable audio focus.** Version 0.6.0 abandons focus on temporary loss, so a notification can silence music until the next manual restart. Transfer the behavior of Riviera's `GameMusic` into an opt-in [playback policy](docs/services.md#audio-and-video). Support game and media usage, delayed focus, ducking and resuming at the same position. Verify that mute, explicit pause, permanent loss, backgrounding and disposal prevent an unintended restart. Share the playlist controller across platforms and keep short effects in `moi-sound`. Evaluate reusable queues, shuffle and repeat separately.
+- [ ] **Reuse `moi-crypto` for operating-system randomness.** Its `random-bytes` already covers the native entropy code in `riviera-lan`. Keep token formatting and bounded random selection in the application. Test range limits and random-source failure independently of socket availability.
+
+#### New packages
+
+- [ ] **Create `moi-cursors` for custom desktop themes.** Riviera's native cursors follow the pointer independently of table rendering. Build on core cursor semantics with configurable image sheets, hotspots, frame timing, press, release and busy animations. Test reduced motion, scale changes, focus recovery, cleanup and system cursor fallback. Keep the artwork and game-specific timing in Riviera.
+- [ ] **Create `moi-network` 0.1.0 for local multiplayer and other LAN applications.** Use one package with separate libraries so file sharing and device controllers can reuse sockets without adopting a lobby protocol. Riviera's plugin has one global IPv4 socket, a fixed port and an implicit last sender. Give each socket its own lifetime and return the sender with each datagram so a later receive cannot redirect a reply. Keep the existing `moi/http` and `moi/websocket` APIs in core.
+  - `moi-network/udp` provides nonblocking socket handles, configurable ports, bounded bytevectors, text helpers, explicit destinations, broadcast, multicast and structured errors.
+  - `moi-network/interfaces` reports local interfaces and addresses as data so applications can offer manual connection when discovery is unavailable.
+  - `moi-network/discovery` advertises and finds services in independent, cancellable sessions with timeouts. Hold the Android Wi-Fi multicast lock only while needed. Test two hosts, concurrent clients, loopback, filtered broadcasts and pause/resume.
+  - Check [package isolation](docs/testing.md#packages-and-plugins) in release artifacts. A UDP-only app should include the required socket permissions and omit discovery code and multicast permissions. Use an optional companion plugin if the resolver selects native contributions only at package scope.
+
+The broader package name leaves room for TCP, DNS, mDNS, connectivity monitoring and TLS through established libraries when applications need them. These are outside 0.1.0. Riviera retains the Igropyr room protocol, invitations, password checks, retry policy and private player snapshots.
+
+#### Adoption and verification
+
+- [ ] **Migrate in independently testable steps.** Start with randomness, rewarded video event tests and audio focus. Define service lifetimes before moving rewarded ads and discovery, and cursor semantics before custom themes. Follow the [independent package workflow](docs/plugins.md#publishing-independently) with new versions, preserved pins, API help, examples and supported-target documentation. Verify builds with and without each optional provider.
+- [ ] **Retire the two Riviera plugins only after parity checks.** Compare [release builds](docs/profile.md#comparing-builds) on Windows and a physical Galaxy A34. Record renderer, display mode, frame times and texture uploads for the same deals, dialogs and gestures. Check notification recovery, ad cancellation, animated cursors and two-client LAN play with discovery and manual join. Exercise Linux and macOS support in separate package probes and identify untested targets.
 
 ## moi 2.2
 
