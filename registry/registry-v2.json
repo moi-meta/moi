@@ -3227,6 +3227,29 @@
         "android-x86_64"
       ],
       "requires": {}
+    },
+    {
+      "name": "moi-charts",
+      "version": "0.3.0",
+      "summary": "Explore smooth trends, columns, stacked bars and goal gauges with crosshairs, custom tooltips, segment selection, touch and keyboard input.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-charts",
+      "documentation": "https://github.com/moi-meta/moi-charts/blob/v0.3.0/README.md",
+      "source": "https://github.com/moi-meta/moi-charts/releases/download/v0.3.0/moi-charts-0.3.0.zip",
+      "sha256": "d619a606f523dfae469bffbe6b2d5aa74477db93e0308958e74c86faa11da842",
+      "sdk": {
+        "min": "2.5.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
     }
   ]
 }
