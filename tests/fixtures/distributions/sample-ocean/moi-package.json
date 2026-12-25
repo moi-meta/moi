@@ -11,18 +11,20 @@
       "android-arm64-v8a": {
         "sources": [
           "android/java/demo/ocean/Tile.java",
+          "android/java/demo/ocean/Monitor.java",
           "android/res/raw/sample_ocean_label.txt"
         ]
       },
       "android-x86_64": {
         "sources": [
           "android/java/demo/ocean/Tile.java",
+          "android/java/demo/ocean/Monitor.java",
           "android/res/raw/sample_ocean_label.txt"
         ]
       }
     },
     "android": {
-      "views": {"tile": "demo.ocean.Tile"},
+      "views": {"tile": "demo.ocean.Tile", "monitor": "demo.ocean.Monitor"},
       "maven": [
         "androidx.startup:startup-runtime:1.2.0"
       ],

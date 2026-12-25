@@ -27,6 +27,8 @@
          (Page-update page {.night (not page.night)})))
   (on :edit [text]
     => (Page-update page {.text text}))
+  (on :native-service [:monitor kind data]
+    => (begin (moi/log-line (string-append "monitor " kind " " data)) page))
   (on :native-view [key kind data width height]
     => (begin
          (when (equal? kind "loaded")
@@ -45,7 +47,10 @@
         (view/stack :screen :center :start
           (view/inset :page 12
             (view/column :controls 8 :center
-              (view/label :heading (or (build/flavor) "Base app"))
+              (let [heading (view/label :heading (or (build/flavor) "Base app"))]
+                (if (and page.visible (view/native-views?) (equal? (build/flavor) "ocean"))
+                  (view/native-service :monitor "monitor" settings heading)
+                  heading))
               (view/label :message page.caption)
               (if (view/native-views?)
                 (view/size 220 50 (view/native-view :inline "tile" settings))

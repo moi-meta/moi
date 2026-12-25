@@ -18,7 +18,7 @@
           node-font-size node-font-weight node-text-color node-radius node-icon
           make-tree reconcile! nodes semantics focused hovered pressed composition cursor input!
           node-id node-key node-role node-name node-value node-bounds
-          node-enabled? node-selected? node-painter native-view native-dock native-views?)
+          node-enabled? node-selected? node-painter native-view native-dock native-service native-views?)
   (import (chezscheme) (only (moi private control-metrics) measure-width)
           (only (moi private element) root-viewport)
           (prefix (moi private insets) edge:) (moi view tree) (only (moi private preferences) glass-allowed?) (only (moi private instrument) with-paint-node project-clip) (only (moi private loop) run-ui)

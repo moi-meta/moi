@@ -2,6 +2,14 @@
 
 Use a native view when an installed SDK owns a real Android control. For ordinary labels, fields, animation and scrolling, [moi views](ui.md) keep the same rendering and input behavior across platforms. The Android adapter is experimental. It is absent unless a selected package declares providers. Windows, Linux and macOS have no embedded view backend.
 
+## Services without a view
+
+For billing, music or a Wi-Fi multicast lease, attach a provider to an existing owner with `(view/native-service :music "soundtrack" settings page)`. The modifier creates no layout, hit-test, focus or accessibility node. Use one distinct service key per scene. Keep the owner keyed and mounted while the work is active. The reducer receives `(native-service key kind data)`.
+
+Register the class through the same Android `views` factory. Implement [MoiService](../platforms/android/app/src/views/java/org/moi/scheme/MoiService.java) with `attach(Activity, Channel)` instead of returning a child. Configuration, pause, resume, configuration changes and disposal follow the provider lifecycle below. Skip `ready` and size notifications. Up to 64 combined providers share the scene limit. Removing the owner, changing provider or recreating the host invalidates old channels.
+
+Android coalesces scene snapshots. Treat settings as the latest desired state. Include a request ID for external actions, ignore duplicates and await a terminal reply before advancing the command. Do not start a purchase, ad or other effect from a painter. A provider should cancel pending callbacks in `close` and gate replies on its channel. See the [service fixture](../tests/fixtures/distributions/sample-ocean/native/android/java/demo/ocean/Monitor.java).
+
 ## Choose a placement
 
 | Need | Use | Layout owner |

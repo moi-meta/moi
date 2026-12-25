@@ -1,6 +1,8 @@
 (document! "view/tree"
  '((native-view (("key" "provider" "settings")) "Mount a keyed Android child above its SDL rectangle. Supply a registered string name and public settings string. Size it with view/size or view/at."
     "An element. Events are (native-view key name data width height)." "(@ :preview \"tile\" \"day\")")
+   (native-service "Attach an Android provider to an existing element without a layout node. Use a scene-wide key, provider and public settings. Changes update the same channel until replacement or removal."
+    "The owner element. Receives (native-service key kind data)." "(@ :audio \"soundtrack\" settings page)")
    (native-dock (("key" "provider" "settings")) "Request the single bottom slot from an Android provider. Place it in a stack. The host reserves space only when ready, visible and fitting."
     "A zero-size marker. Check view/native-views? for a desktop fallback." "(@ :footer \"tile\" \"night\")")
    (native-visible? (("tree" "node")) "Check whether a mounted native node is enabled and outside inert or retiring modal content."

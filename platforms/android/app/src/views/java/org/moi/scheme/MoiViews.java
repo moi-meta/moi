@@ -95,7 +95,7 @@ final class MoiViews implements MoiActivity.Host {
 
     private final class Slot {
         final Ticket channel;
-        final FrameLayout frame = new FrameLayout(owner);
+        final FrameLayout frame;
         final Rect bounds = new Rect(), clip = new Rect();
         final boolean dock;
         MoiView provider;
@@ -104,13 +104,19 @@ final class MoiViews implements MoiActivity.Host {
         String config;
         int lastWidth = -1, lastHeight = -1;
 
-        Slot(long id, String type, boolean dock) {
+        Slot(long id, String type, boolean dock, boolean service) {
             this.dock = dock;
             channel = new Ticket(id, this);
-            frame.setVisibility(View.GONE);
+            frame = service ? null : new FrameLayout(owner);
             try {
                 provider = factory.apply(type);
-                if (provider == null) throw new IllegalArgumentException();
+                if (provider == null || service != (provider instanceof MoiService))
+                    throw new IllegalArgumentException();
+                if (service) {
+                    ((MoiService)provider).attach(owner, channel);
+                    return;
+                }
+                frame.setVisibility(View.GONE);
                 child = provider.mount(owner, channel);
                 frame.addView(child);
                 root.addView(frame, new FrameLayout.LayoutParams(0, 0, Gravity.TOP | Gravity.LEFT));
@@ -128,6 +134,17 @@ final class MoiViews implements MoiActivity.Host {
             if (provider == null) return;
             String value = item.getString(2);
             boolean right = item.getBoolean(4);
+            if (frame == null) {
+                try {
+                    if (!value.equals(config) || rtl != right) {
+                        config = value;
+                        rtl = right;
+                        provider.update(value, rtl);
+                    }
+                    lifecycle();
+                } catch (RuntimeException bad) { failed(); }
+                return;
+            }
             enabled = item.getBoolean(5);
             bounds.set(item.getInt(6), item.getInt(7), item.getInt(8), item.getInt(9));
             clip.set(item.getInt(10), item.getInt(11), item.getInt(12), item.getInt(13));
@@ -150,8 +167,10 @@ final class MoiViews implements MoiActivity.Host {
         }
         void dispose() {
             channel.cancel();
-            root.removeView(frame);
-            frame.removeAllViews();
+            if (frame != null) {
+                root.removeView(frame);
+                frame.removeAllViews();
+            }
             if (provider != null) {
                 if (resumed) try { provider.pause(); } catch (RuntimeException ignored) {}
                 try { provider.close(); } catch (RuntimeException ignored) {}
@@ -206,12 +225,12 @@ final class MoiViews implements MoiActivity.Host {
                 long id = item.getLong(0);
                 Slot slot = slots.get(id);
                 if (slot == null) {
-                    slot = new Slot(id, item.getString(1), item.getBoolean(3));
+                    slot = new Slot(id, item.getString(1), item.getBoolean(3), item.length() == 5);
                     slots.put(id, slot);
                 }
                 slot.sync(item);
             }
-            if (reordered) for (Slot slot : slots.values()) slot.frame.bringToFront();
+            if (reordered) for (Slot slot : slots.values()) if (slot.frame != null) slot.frame.bringToFront();
         } catch (JSONException malformed) {
             throw new IllegalStateException("Invalid moi view scene", malformed);
         }
@@ -254,6 +273,7 @@ final class MoiViews implements MoiActivity.Host {
         boolean visible = available();
         int reserve = 0;
         for (Slot slot : slots.values()) {
+            if (slot.frame == null) continue;
             if (!visible || !slot.enabled || !slot.ready || slot.child == null || (slot.dock && keyboard)) {
                 slot.frame.setVisibility(View.GONE);
                 continue;

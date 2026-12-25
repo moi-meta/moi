@@ -19,7 +19,7 @@
           semantic-group accessible-description decorative live-region
           node-group node-description node-live? horizontal?
           node-id node-key node-role node-name node-value node-bounds
-          node-enabled? node-selected? node-painter node-children native-view native-dock native-visible?
+          node-enabled? node-selected? node-painter node-children native-view native-dock native-service node-services native-visible?
           transition enter-from slide shared offset animate animated animation-time marquee make-frame-painter advance! animating? reduced-motion? set-reduced-motion!
           autofocus on-submit on-back on-wheel back-message input!)
   (import (chezscheme) (moi private element) (moi private control-metrics) (moi private instrument) (prefix (moi private trace) trace:) (prefix (moi private reactive) r:) (prefix (moi private editor) e:) (prefix (moi text) txt:)
@@ -266,6 +266,14 @@
                  (<= (string-length provider) 128) (<= (string-length settings) 8192))
       (error 'native-view "expected provider and settings strings" key))
     (keyed key (make-element key 'native-view (list (cons 'value (list provider settings dock?))) '())))
+  ;; A service is metadata on an existing owner, never a layout child.
+  (define (native-service key provider settings owner)
+    (unless (and (or (string? key) (symbol? key) (and (integer? key) (exact? key)))
+                 (string? provider) (<= 1 (string-length provider) 128)
+                 (string? settings) (<= (string-length settings) 8192))
+      (error 'native-service "expected a key, provider and settings" key))
+    (with owner 'services (cons (list key provider settings) (option owner 'services '()))))
+  (define (node-services n) (option (node-el n) 'services '()))
   (define-control (native-view key provider settings)
     (platform-element key provider settings #f))
   (define-control (native-dock key provider settings)
