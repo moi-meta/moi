@@ -9,9 +9,9 @@ on:
         default: false
   push:
     branches: [main, codex/macos-desktop]
-    paths: ['moi', 'platforms/**', 'registry/**', 'docs/capabilities.md', 'tests/services/**', 'tools/**', 'tests/desktop-probes.ss', 'tests/desktop-release.ss', 'tests/integration.ss', 'tests/integration/macos*.ss', 'tests/integration/capabilities.ss', 'tests/probe-release.ss', 'tests/device.ss', 'scheme/**', 'tests/macos*', 'tests/macos/**', 'tests/shaders/**', '.github/workflows/macos-desktop.yml']
+    paths: ['moi', 'install.sh', 'tests/install.sh', 'platforms/**', 'registry/**', 'docs/capabilities.md', 'tests/services/**', 'tools/**', 'tests/desktop-probes.ss', 'tests/desktop-release.ss', 'tests/integration.ss', 'tests/integration/macos*.ss', 'tests/integration/capabilities.ss', 'tests/probe-release.ss', 'tests/device.ss', 'scheme/**', 'tests/macos*', 'tests/macos/**', 'tests/shaders/**', '.github/workflows/macos-desktop.yml']
   pull_request:
-    paths: ['moi', 'platforms/**', 'registry/**', 'docs/capabilities.md', 'tests/services/**', 'tools/**', 'tests/desktop-probes.ss', 'tests/desktop-release.ss', 'tests/integration.ss', 'tests/integration/macos*.ss', 'tests/integration/capabilities.ss', 'tests/probe-release.ss', 'tests/device.ss', 'scheme/**', 'tests/macos*', 'tests/macos/**', 'tests/shaders/**', '.github/workflows/macos-desktop.yml']
+    paths: ['moi', 'install.sh', 'tests/install.sh', 'platforms/**', 'registry/**', 'docs/capabilities.md', 'tests/services/**', 'tools/**', 'tests/desktop-probes.ss', 'tests/desktop-release.ss', 'tests/integration.ss', 'tests/integration/macos*.ss', 'tests/integration/capabilities.ss', 'tests/probe-release.ss', 'tests/device.ss', 'scheme/**', 'tests/macos*', 'tests/macos/**', 'tests/shaders/**', '.github/workflows/macos-desktop.yml']
 
 permissions:
   contents: read
@@ -53,6 +53,7 @@ jobs:
         run: |
           ./moi setup --target macos
           ./moi prepare --host-only
+          MOI_SDK="$HOME/.moi/sdk" sh tests/install.sh
           ./moi tools test-cli
           ./moi test --suite runner
           ./moi test --suite docs

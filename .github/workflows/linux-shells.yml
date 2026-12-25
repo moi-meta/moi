@@ -3,12 +3,24 @@ name: Linux development shells
 on:
   workflow_dispatch:
   push:
-    paths: ['flake.nix', 'flake.lock', 'manifest.scm', 'moi', 'tools/bootstrap.sh', 'tools/cli/host.c', 'tools/cli/desktop.ss', 'platforms/linux/host.cmake', 'tests/integration/linux-shell.ss', '.github/workflows/linux-shells.yml']
+    paths: ['flake.nix', 'flake.lock', 'manifest.scm', 'moi', 'install.sh', 'tests/install.sh', 'tests/shells.sh', 'tools/bootstrap.sh', 'tools/cli/host.c', 'tools/cli/desktop.ss', 'platforms/linux/host.cmake', 'tests/integration/linux-shell.ss', '.github/workflows/linux-shells.yml']
 
 permissions:
   contents: read
 
 jobs:
+  profiles:
+    name: Shell startup consent
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fish zsh
+          MOI_SDK="$HOME/.moi/sdk" sh tests/install.sh --shells
+
   desktop:
     name: ${{ matrix.shell }} desktop
     runs-on: ubuntu-24.04
@@ -30,7 +42,9 @@ jobs:
       - name: Test the Nix shell
         if: matrix.shell == 'Nix'
         run: |
-          xvfb-run -a nix develop --no-update-lock-file --command env MOI_TEST_STORE=/nix/store/ ./moi test --suite linux-shell
+          xvfb-run -a nix develop --no-update-lock-file --command env MOI_TEST_STORE=/nix/store/ sh -ec '
+            MOI_SDK="$HOME/.moi/sdk" sh tests/install.sh
+            ./moi test --suite linux-shell'
       - name: Start Guix on the disposable runner
         if: matrix.shell == 'Guix'
         run: |
@@ -50,4 +64,6 @@ jobs:
       - name: Test the Guix shell
         if: matrix.shell == 'Guix'
         run: |
-          xvfb-run -a guix shell --pure --preserve='^(DISPLAY|XAUTHORITY|CMAKE_BUILD_PARALLEL_LEVEL|SDL_VIDEO_DRIVER)$' -m manifest.scm -- env MOI_TEST_STORE=/gnu/store/ ./moi test --suite linux-shell
+          xvfb-run -a guix shell --pure --preserve='^(DISPLAY|XAUTHORITY|CMAKE_BUILD_PARALLEL_LEVEL|SDL_VIDEO_DRIVER)$' -m manifest.scm -- env MOI_TEST_STORE=/gnu/store/ sh -ec '
+            MOI_SDK="$HOME/.moi/sdk" sh tests/install.sh
+            ./moi test --suite linux-shell'

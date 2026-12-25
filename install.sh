@@ -82,21 +82,84 @@ install_moi() (
     } > "$tmp/moi"
     chmod +x "$tmp/moi"
     mv "$tmp/moi" "$bin/moi"
-    startup() {
-        mkdir -p "$(dirname "$1")"
-        if ! grep -q '^# moi SDK launcher$' "$1" 2>/dev/null; then
-            printf '\n# moi SDK launcher\n%s\n' "$2" >> "$1"
+    echo "Installed moi $version at $dest"
+    [ -z "${MOI_NO_PATH:-}" ] || exit 0
+
+    # These two helpers belong to moi. The one-liner sources one of them
+    # in the current shell whether or not a startup file is updated.
+    helper() {
+        if [ ! -e "$1" ] && [ ! -L "$1" ]; then
+            printf '# moi SDK launcher\n%s\n' "$2" > "$1"
         fi
     }
-    if [ -z "${MOI_NO_PATH:-}" ]; then
-        startup "$HOME/.moi/env" 'case ":$PATH:" in *":$HOME/.moi/bin:"*) ;; *) export PATH="$HOME/.moi/bin:$PATH" ;; esac'
-        startup "$HOME/.moi/env.fish" 'contains -- "$HOME/.moi/bin" $PATH; or set -gx PATH "$HOME/.moi/bin" $PATH'
-        for profile in .bash_profile .bash_login .profile; do [ ! -f "$HOME/$profile" ] || break; done
-        for file in "$HOME/.bashrc" "$HOME/$profile" "${ZDOTDIR:-$HOME}/.zshrc"; do
-            startup "$file" '[ ! -r "$HOME/.moi/env" ] || . "$HOME/.moi/env"'
-        done
-        startup "${XDG_CONFIG_HOME:-$HOME/.config}/fish/conf.d/moi.fish" 'test -r "$HOME/.moi/env.fish"; and source "$HOME/.moi/env.fish"'
+    helper "$HOME/.moi/env" 'case ":$PATH:" in *":$HOME/.moi/bin:"*) ;; *) export PATH="$HOME/.moi/bin:$PATH" ;; esac'
+    helper "$HOME/.moi/env.fish" 'contains -- "$HOME/.moi/bin" $PATH; or set -gx PATH "$HOME/.moi/bin" $PATH'
+
+    shell=${SHELL:-}
+    shell=${shell##*/}
+    hook='[ ! -r "$HOME/.moi/env" ] || . "$HOME/.moi/env"'
+    case $shell in
+        bash)
+            file="$HOME/.bashrc"
+            if [ "$(uname -s)" = Darwin ]; then
+                file="$HOME/.bash_profile"
+                for login in .bash_profile .bash_login .profile; do
+                    if [ -f "$HOME/$login" ]; then file="$HOME/$login"; break; fi
+                done
+            fi ;;
+        zsh) file="${ZDOTDIR:-$HOME}/.zshrc" ;;
+        fish)
+            file="${XDG_CONFIG_HOME:-$HOME/.config}/fish/conf.d/moi.fish"
+            hook='test -r "$HOME/.moi/env.fish"; and source "$HOME/.moi/env.fish"' ;;
+        sh|dash) file="$HOME/.profile" ;;
+        *) file= ;;
+    esac
+    if [ "$shell" = fish ]; then
+        echo 'Activate in Fish with: source "$HOME/.moi/env.fish"'
+    else
+        echo 'Activate in a POSIX shell with: . "$HOME/.moi/env"'
     fi
-    echo "Installed moi $version at $dest"
+    # A store-backed development shell is temporary. Do not persist a
+    # launcher in the host's profiles, even on a foreign distribution.
+    managed=${IN_NIX_SHELL:-}${GUIX_ENVIRONMENT:-}
+    case "${NIX_CC:-}:$(command -v sh)" in
+        /nix/store/*|*:/nix/store/*|*:/gnu/store/*) managed=yes ;;
+    esac
+    if [ -n "$managed" ] || [ -f /etc/NIXOS ] ||
+       grep -Eq '^ID="?(nixos|guix)"?$' /etc/os-release 2>/dev/null; then
+        echo 'Nix or Guix environment detected. Leaving shell profiles unchanged.'
+        exit 0
+    fi
+    [ -n "$file" ] && [ -z "${CI:-}" ] && [ -t 1 ] && [ -t 2 ] || exit 0
+    # Avoid links into managed dotfiles, including linked configuration directories.
+    editable() {
+        case $file in /*) ;; *) return 1 ;; esac
+        parent=${file%/*}
+        while [ -n "$parent" ]; do
+            [ ! -L "$parent" ] || return 1
+            parent=${parent%/*}
+        done
+        [ ! -L "$file" ] && { [ ! -e "$file" ] || { [ -f "$file" ] && [ -r "$file" ] && [ -w "$file" ]; }; }
+    }
+    editable || exit 0
+    if [ -f "$file" ] && { [ "$shell" = fish ] || grep -Fq -e '# moi SDK launcher' -e '.moi/env' -e '.moi/bin' "$file"; }; then
+        exit 0
+    fi
+    # stdin contains this script when invoked via curl | sh. Read the
+    # controlling terminal separately and treat EOF or no terminal as No.
+    if {
+        printf 'Add moi to PATH for future %s sessions by updating %s? [y/N] ' "$shell" "$file"
+        IFS= read -r answer
+    } 2>/dev/null </dev/tty >/dev/tty; then
+        case $answer in
+            [yY]|[yY][eE][sS])
+                if editable && mkdir -p "${file%/*}" &&
+                   printf '\n# moi SDK launcher\n%s\n' "$hook" >> "$file"; then
+                    echo "Updated $file"
+                else
+                    echo "Could not update $file. Use the activation command above." >&2
+                fi ;;
+        esac
+    fi
 )
 install_moi

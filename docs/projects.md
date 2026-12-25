@@ -200,7 +200,20 @@ The [Windows installer](../install.ps1) or [Unix installer](../install.sh) reads
 | `$HOME/.moi/sdk` | The default toolchain and download cache. Set `MOI_SDK` before installation to use another directory. |
 | `<SDK>/moi/<version>` | The installed framework, examples and build outputs for that version. |
 
-Rerun the [installation command](../README.md#installation) to upgrade the launcher. Each launcher uses the SDK location selected during installation. Set `MOI_NO_PATH=1` before installing to manage PATH yourself. On Unix, omit the final `&& . …` or `&& source …` in that case.
+Rerun the [installation command](../README.md#installation) to upgrade the launcher. Each launcher uses the SDK location selected during installation. The commands activate moi in the current terminal. Future sessions change only if you answer `y` or `yes`. Pressing Enter, closing the prompt or running without a terminal leaves persistent settings alone. Existing entries from earlier installers stay in place.
+
+| Environment | Optional change for future sessions |
+| --- | --- |
+| Bash on Linux | Append a line to `~/.bashrc`. |
+| Bash on macOS | Use the first existing `.bash_profile`, `.bash_login` or `.profile`, defaulting to `.bash_profile`. |
+| Zsh | Use `.zshrc` in `ZDOTDIR` or the home directory. |
+| Fish | Create `fish/conf.d/moi.fish` under `XDG_CONFIG_HOME` or `~/.config`. |
+| sh or dash | Use `~/.profile`. |
+| Windows | Add the launcher directory to the user PATH. PowerShell profiles stay untouched. |
+
+Unix uses `$SHELL` to choose one file and reads the answer from the terminal even when the script is piped into `sh`. It skips unrecognized shells, linked profiles and [Nix and Guix environments](linux.md#nix-and-guix). For manual activation after declining, run `. "$HOME/.moi/env"` in Bash or Zsh, `source "$HOME/.moi/env.fish"` in Fish or `$env:Path = "$HOME\.moi\bin;$env:Path"` in PowerShell.
+
+For automation, set `MOI_NO_PATH=1` on the installer process to skip all PATH setup, including generation of the Unix activation helpers. Omit the final source command and invoke the launcher directly. For example, use `curl -fsSL https://raw.githubusercontent.com/moi-meta/moi/main/install.sh | MOI_NO_PATH=1 sh`, then `"$HOME/.moi/bin/moi" doctor --host-only`.
 
 The installer defaults to GitHub’s latest stable release. To choose another published SDK, set `MOI_VERSION` before installation to its exact SemVer without `v`. A candidate such as `2.0.0-rc.1` requires explicit selection. Include any build metadata. The installer checks the extracted [VERSION](../VERSION) against that identity. [Candidate installs](sdk-upgrades.md#moving-to-20) leave an existing launcher unchanged. Install both versions under the same SDK root so a project pin can select either. On a clean machine, the first installed version becomes the default.
 

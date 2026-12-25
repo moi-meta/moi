@@ -13,4 +13,6 @@ function Invoke-WebRequest([switch]$UseBasicParsing, $Uri, $OutFile) {
         $Uri -cne "https://github.com/moi-meta/moi/releases/download/v$env:MOI_TEST_RELEASE/$file") { throw "Unexpected URL $Uri" }
     Copy-Item -LiteralPath "$env:MOI_TEST_HOME/release/$file" -Destination $OutFile
 }
+$initialPath = $env:PATH
 Invoke-Expression (Get-Content -Raw -LiteralPath "$PSScriptRoot/../install.ps1")
+if ($initialPath -cne $env:PATH) { throw 'MOI_NO_PATH changed the session PATH.' }

@@ -128,14 +128,23 @@
         'exit /b %errorlevel%'
     )
     [IO.File]::WriteAllLines($launcher, [string[]]$lines, [Text.Encoding]::ASCII)
+    Write-Host "Installed moi $version at $dest"
     if (!$env:MOI_NO_PATH) {
+        if ($bin -notin ($env:PATH -split ';')) { $env:PATH = "$bin;$env:PATH" }
         $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-        if ($bin -notin ($userPath -split ';')) {
-            [Environment]::SetEnvironmentVariable('Path', "$bin;$userPath", 'User')
+        if ($bin -notin ($userPath -split ';') -and !$env:CI -and
+            [Environment]::UserInteractive -and ![Console]::IsInputRedirected -and ![Console]::IsOutputRedirected) {
+            # Some hosts have a console but prohibit prompts (e.g. -NonInteractive).
+            try { $answer = Read-Host "Add $bin to your user PATH for future sessions? [y/N]" }
+            catch { $answer = $null }
+            if ($answer -match '\A(y|yes)\z') {
+                $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+                if ($bin -notin ($userPath -split ';')) {
+                    [Environment]::SetEnvironmentVariable('Path', "$bin;$userPath", 'User')
+                    Write-Host 'Updated your user PATH.'
+                }
+            }
         }
     }
-    $sep = [IO.Path]::PathSeparator
-    if (!$env:MOI_NO_PATH -and $bin -cnotin ($env:PATH -split $sep)) { $env:PATH = "$bin$sep$env:PATH" }
-    Write-Host "Installed moi $version at $dest"
     Write-Host "Try $launcher new Counter"
 }

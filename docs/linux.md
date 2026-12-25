@@ -40,6 +40,8 @@ If flakes are disabled, use `nix --extra-experimental-features 'nix-command flak
 
 Run the [first app commands](#build-a-first-app) starting at `./moi setup` inside the shell. The first run needs network access for the package store and moi’s verified sources. The shell supplies system dependencies while moi builds its own pinned Chez and SDL3. Keep the shell open when you run the CLI or start an editor that uses it.
 
+The checkout launcher `./moi` needs no PATH setup. If you use the [installer](../README.md#installation) inside `nix develop`, `nix-shell` or `guix shell`, it skips the startup file prompt. Use `. "$HOME/.moi/env"` in a new development shell to activate the installed launcher for that session. For persistent activation, manage `$HOME/.moi/bin` through your own shell configuration, Home Manager or Guix Home. Adding the launcher to PATH does not supply the development libraries. Set `MOI_NO_PATH=1` on the installer to [manage all activation yourself](projects.md#sdk-locations).
+
 Use separate writable toolchains and checkouts if you switch between distributions or package stores. For instance, set `export MOI_SDK="$HOME/.moi/sdk-nix"` before the first Nix build. The compiler, CMake files and release executables can refer to absolute store paths. Keep the referenced dependencies available. An extracted tarball alone cannot recreate another machine’s store.
 
 These environments target Linux desktop development. Android’s prebuilt host tools and downloaded plugin binaries can have additional loader and library requirements. The desktop setup does not install an FHS compatibility layer. For an optional native service, add its development packages to the chosen environment before building.

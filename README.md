@@ -41,7 +41,9 @@ curl -fsSL https://raw.githubusercontent.com/moi-meta/moi/main/install.sh | sh &
 curl -fsSL https://raw.githubusercontent.com/moi-meta/moi/main/install.sh | sh && source "$HOME/.moi/env.fish"
 ```
 
-Review the [Windows](install.ps1) or [Unix](install.sh) installer before running it. The launcher lives in `$HOME/.moi/bin`. Set `MOI_SDK` before installing to change the default toolchain directory, `$HOME/.moi/sdk`. The default is the latest stable release. For a reproducible build, [pin an exact SDK](docs/projects.md#pin-a-project-to-an-sdk) alongside `moi.json`. The CLI, VS Code and Zed can use that installation. See [upgrading pinned packages](docs/libraries.md#upgrade-a-pinned-project).
+These commands activate moi in the current terminal. **Press Enter to leave future sessions unchanged.** The installer asks before editing the displayed shell startup file or the Windows user PATH. Without an interactive terminal it skips that step. [Nix and Guix users](docs/linux.md#nix-and-guix) can work from a checkout without a global install.
+
+Review the [Windows](install.ps1) or [Unix](install.sh) installer before running it. The launcher lives in `$HOME/.moi/bin`. See [manual activation and automation](docs/projects.md#sdk-locations) to manage PATH yourself or change the toolchain directory. The default is the latest stable release. For a reproducible build, [pin an exact SDK](docs/projects.md#pin-a-project-to-an-sdk) alongside `moi.json`. The CLI, VS Code and Zed can use that installation. See [upgrading pinned packages](docs/libraries.md#upgrade-a-pinned-project).
 
 | Build host | Desktop target | What to have ready |
 | --- | --- | --- |

@@ -40,7 +40,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends fish zsh
-          MOI_SDK="$HOME/.moi/sdk" bash tests/shells.sh
+          MOI_SDK="$HOME/.moi/sdk" sh tests/install.sh --shells
       - name: Package the Android projects
         if: inputs.examples
         run: |
