@@ -1,6 +1,8 @@
 (document! "view/tree"
  '((native-view (("key" "provider" "settings")) "Mount a keyed Android child above its SDL rectangle. Supply a registered string name and public settings string. Size it with view/size or view/at."
     "An element. Events are (native-view key name data width height)." "(@ :preview \"tile\" \"day\")")
+   (node-services "Inspect attached service descriptors on this owner. Use native-service to configure a provider."
+    "A list of key, provider and settings triples." "(@ node)")
    (native-service "Attach an Android provider to an existing element without a layout node. Use a scene-wide key, provider and public settings. Changes update the same channel until replacement or removal."
     "The owner element. Receives (native-service key kind data)." "(@ :audio \"soundtrack\" settings page)")
    (native-dock (("key" "provider" "settings")) "Request the single bottom slot from an Android provider. Place it in a stack. The host reserves space only when ready, visible and fitting."
@@ -162,7 +164,7 @@
     "The element with interaction suspended or restored." "(@ dialog-open? page)")
    (selected "Show a selected appearance according to a boolean in your model."
     "The element with selection styling." "(@ active? tab)")
-   (at (("bounds" "element") ("x" "y" "width" "height" "element")) "Size an element and offset it relative to its layout position. Use a start-aligned stack for absolute coordinates."
+   (at (("bounds" "el") ("x" "y" "width" "height" "el")) "Size an element and offset it relative to its layout position. Use a start-aligned stack for absolute coordinates."
     "A positioned element." "(@ 16 24 96 44 control)")
    (interaction (("tree" "node")) "Read the dominant interaction state for a mounted node. Keyboard focus takes precedence over hover."
     "One of disabled, pressed, focus, hover or idle." "(@ tree node)")

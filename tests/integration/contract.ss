@@ -1,5 +1,5 @@
 ;; Compare whole snapshots, independently of the docs-only api export.
-(define baseline "api/2.2.0.scm")
+(define baseline "api/2.3.0.scm")
 (define copy (tmp "candidate.scm"))
 (define original (replace (text baseline) "\r" ""))
 (define (compare) (moi "tools" "api-manifest" "--source" copy))
@@ -9,10 +9,19 @@
 ;; A 2.x extension must retain every previously exported call shape.
 (let ([rows (make-hashtable string-hash string=?)])
   (for-each (lambda (line) (hashtable-set! rows line #t)) (lines baseline))
-  (for-each (lambda (line)
-              (when (starts? line "(export ")
-                (ensure (hashtable-contains? rows line) "Changed 2.0 export ~a" line)))
-            (lines "api/2.0.0.scm")))
+  ;; The two-argument view/at is additive. Check both the old and new
+  ;; signatures rather than treating an extra overload as a removal.
+  (for-each
+    (lambda (version)
+      (for-each
+        (lambda (line)
+          (when (starts? line "(export ")
+            (let ([expanded (replace line "\"at\" procedure (5) ((" "\"at\" procedure (2 5) ((\"bounds\" \"el\") (")])
+              (ensure (or (hashtable-contains? rows line) (hashtable-contains? rows expanded))
+                      "Changed ~a export ~a" version line))))
+        (lines (cat "api/" version ".scm"))))
+    '("2.0.0" "2.2.0")))
+(has original "\"native-service\"" "\"frame-statistics\"" "\"check-replay\"" "\"pointer-style\"")
 (has original "\"lazy-row\"" "\"lazy-grid\"" "\"scroll-to-item\"" "\"panel-motion\""
      "\"check-screenshot\"" "update-baselines")
 (unchanged copy (lambda () (bad "Already exists" "tools" "api-manifest" "--output" copy)))

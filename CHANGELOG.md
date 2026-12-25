@@ -1,5 +1,12 @@
 # Release notes
 
+## 2.3.0
+
+- Composite clipped, nested animations in bounded layers. Share anchored logical bounds across canvas artwork and controls.
+- Replay input at deterministic timestamps and compare each frame. Retain frequently used PNGs, cache static backgrounds on ordinary targets and sample application frame intervals and texture activity.
+- Resolve cursors by control and capture, cancel presses on pointer excursions and restore preferred Android surface rates on resume.
+- Attach keyed Android services to existing elements without creating invisible controls. Keep the 2.x public call shapes and plugin ABI 2.
+
 ## 2.2.1 · Ask before changing shell startup
 
 - The [installers](https://github.com/moi-meta/moi/blob/v2.2.1/docs/projects.md#sdk-locations) now ask before changing a shell startup file or the persistent Windows user PATH. Press Enter to decline. The one-line commands still activate moi in the current terminal.

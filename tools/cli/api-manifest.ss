@@ -1,5 +1,5 @@
 ;; Freeze the public contract independently of prose, machine paths or caches.
-(define baseline "api/2.2.0.scm")
+(define baseline "api/2.3.0.scm")
 (define (generate-contract)
   (define out (open-output-string))
   (define (emit . row) (write row out) (newline out))
@@ -29,7 +29,7 @@
       (let ([s (trim line)])
         (unless (or (starts? s "//") (equal? s "")) (emit 'native file s))))
       (lines (path "platforms/shared/include" file))))
-  (emit 'manifest 1 'baseline "2.2.0")
+  (emit 'manifest 1 'baseline "2.3.0")
   (display (replace (capture scheme "--libdirs" "scheme" "--script" "tools/editor.ss" "manifest") "\r" "") out)
   (for-each validators
     '("tools/cli/project.ss" "tools/cli/flavors.ss" "tools/cli/libraries.ss"
@@ -57,6 +57,7 @@
       (grammar match "(pattern => body ...)" "(on :tag [pattern ...] => body ...)")
       (grammar constructors "(Type-new {.field value ...})" "(Type-update record {.field value ...})")
       (grammar access "record.field" "@signal")
+      (event service (native-service key kind data))
       (event lifecycle (start) (pause) (resume) (stop))
       (event input (tap x y) (system-changed))
       (event timer (timer key active-seconds))

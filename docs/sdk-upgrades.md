@@ -1,5 +1,11 @@
 # Upgrade moi
 
+## Moving to 2.3
+
+moi 2.3.0 preserves the 2.x application call shapes and native plugin ABI 2. The new two-argument `view/at` accepts a rectangle. Existing five-argument calls still work. Keep keyed `canvas/backdrop` callbacks free of effects on every renderer, since ordinary render targets now reuse them too. A pointer leaving a button cancels activation even near its edge.
+
+Use [keyed services](native-views.md#services-without-a-view) for providers without visual content. Existing view and dock providers continue to work. A service requires a package that explicitly implements MoiService. Check the [replay guide](testing.md#replaying-input) and [frame measurements](profile.md#in-app-measurements) before comparing rendering changes.
+
 ## Moving to 2.2
 
 **2.2.1 is the stable SDK.** Install it and change a project’s `.moi-version` to `2.2.1` if it is pinned. Projects using 2.0 or 2.1 can keep their package versions, lock files and editor clients. The [2.2 API contract](api-stability.md) preserves the 2.0 call shapes and native plugin ABI 2.
