@@ -44,6 +44,11 @@ async function test(browser){
   await page.goto(url+'#moi-forms%400.6.0/dirty%3F')
   await page.waitForSelector('article details[open]')
   assert.match(await page.locator('article').innerText(),/original current/)
+  await page.goto(url+'#moi-network@0.1.0/udp/open!')
+  await page.waitForSelector('article details[open]')
+  assert.match(await page.locator('article').innerText(),/udp\/open! port shared\?/)
+  assert.match(await page.getByText('View source ↗').getAttribute('href'),/moi-network\/blob\/v0.1.0\/src\/moi-network\/udp.sls#L/)
+  await check('udp')
   assert.deepEqual(errors,[])
   console.log('PASS reference navigation, search, versions, narrow layouts and axe')
 }

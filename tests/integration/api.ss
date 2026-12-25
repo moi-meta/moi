@@ -10,6 +10,13 @@
 (let ([current (moi "api" "list" "moi-crypto")])
   (has current "6 results" "moi-crypto/seal" "moi-crypto/unseal")
   (lacks current "[archived]"))
+;; A multi-library package exposes distinct UDP and discovery modules.
+(has (moi "api" "show" "moi-network/udp/open!") "moi-network@0.1.0/udp" "(udp/open! port shared?)")
+(has (moi "api" "show" "moi-network/discovery/search!") "discovery/search!" "**Returns**")
+(has (moi "api" "show" "moi-playback/audio-focus!") "0.7.0" "Android")
+(has (moi "api" "show" "moi-adivery/rewarded") "0.6.0" "serial" "prepared")
+(has (moi "api" "show" "moi-cursors/strip!") "hotspot" "Windows")
+(has (moi "api" "show" "moi-multicast/listen") "Android" "**Example**")
 (has (moi "api" "list" "moi-crypto@0.3.0") "[archived]")
 (has (moi "api" "search" "encryption") "moi-crypto/seal")
 (has (moi "api" "show" "moi-crypto/unseal") "default empty bytevector" "**Errors**")

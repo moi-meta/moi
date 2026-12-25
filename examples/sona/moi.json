@@ -31,24 +31,21 @@
       }
     },
     "moi-mpv": {
-      "version": "6.0.0",
-      "source": "https://github.com/moi-meta/moi-mpv/releases/download/v6.0.0/moi-mpv-6.0.0.zip",
-      "sha256": "f31d8eb9467d422eb68f0c53f7cd301bb985d8f6e7353eedce10e1d1502ed32b",
+      "version": "6.1.0",
+      "source": "https://github.com/moi-meta/moi-mpv/releases/download/v6.1.0/moi-mpv-6.1.0.zip",
+      "sha256": "37565e01618b5436cb24deef089fd7df335225950667631d48fb714d08fcfc70",
       "constraints": {
         "sdk": {
-          "min": "2.0.0-beta.1",
-          "before": "3.0.0",
-          "candidates": [
-            "2.0.0-rc.1"
-          ]
+          "min": "2.3.0",
+          "before": "3.0.0"
         },
         "targets": [
           "windows-x64",
-          "linux-x64",
+          "android-arm64-v8a",
+          "android-x86_64",
           "macos-arm64",
           "macos-x64",
-          "android-arm64-v8a",
-          "android-x86_64"
+          "linux-x64"
         ]
       }
     },
@@ -97,22 +94,19 @@
       }
     },
     "moi-playback": {
-      "version": "0.6.0",
-      "source": "https://github.com/moi-meta/moi-playback/releases/download/v0.6.0/moi-playback-0.6.0.zip",
-      "sha256": "adfac8ee97516cb33fa62910b92560fe62205cdc56183b4aafb8a0aa88d059b0",
+      "version": "0.7.0",
+      "source": "https://github.com/moi-meta/moi-playback/releases/download/v0.7.0/moi-playback-0.7.0.zip",
+      "sha256": "24d4841bb2d8979a1b8721e6301c00b788d5ae8a5045e29410c172bf96630198",
       "constraints": {
         "sdk": {
-          "min": "2.0.0-beta.1",
-          "before": "3.0.0",
-          "candidates": [
-            "2.0.0-rc.1"
-          ]
+          "min": "2.3.0",
+          "before": "3.0.0"
         },
         "targets": [
           "windows-x64",
-          "linux-x64",
           "macos-arm64",
           "macos-x64",
+          "linux-x64",
           "android-arm64-v8a",
           "android-x86_64"
         ]

@@ -2971,6 +2971,136 @@
         "android-x86_64"
       ],
       "requires": {}
+    },
+    {
+      "name": "moi-adivery",
+      "version": "0.6.0",
+      "summary": "Android banners and rewarded video with explicit request IDs, cancellation and terminal events.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-adivery",
+      "documentation": "https://github.com/moi-meta/moi-adivery/blob/v0.6.0/README.md",
+      "source": "https://github.com/moi-meta/moi-adivery/releases/download/v0.6.0/moi-adivery-0.6.0.zip",
+      "sha256": "8c215a62d4178007246536ca5783c9835486ae0b876b4f9f6133006361890bcf",
+      "sdk": {
+        "min": "2.3.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
+    },
+    {
+      "name": "moi-playback",
+      "version": "0.7.0",
+      "summary": "Platform playback, ordered playlists and configurable Android audio focus. Linux and macOS require moi-mpv.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-playback",
+      "documentation": "https://github.com/moi-meta/moi-playback/blob/v0.7.0/README.md",
+      "source": "https://github.com/moi-meta/moi-playback/releases/download/v0.7.0/moi-playback-0.7.0.zip",
+      "sha256": "24d4841bb2d8979a1b8721e6301c00b788d5ae8a5045e29410c172bf96630198",
+      "sdk": {
+        "min": "2.3.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "macos-arm64",
+        "macos-x64",
+        "linux-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
+    },
+    {
+      "name": "moi-mpv",
+      "version": "6.1.0",
+      "summary": "libmpv 0.41.0 for local media, tracks and subtitles with moi-playback 0.7.0.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-mpv",
+      "documentation": "https://github.com/moi-meta/moi-mpv/blob/v6.1.0/README.md",
+      "source": "https://github.com/moi-meta/moi-mpv/releases/download/v6.1.0/moi-mpv-6.1.0.zip",
+      "sha256": "37565e01618b5436cb24deef089fd7df335225950667631d48fb714d08fcfc70",
+      "sdk": {
+        "min": "2.3.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "android-arm64-v8a",
+        "android-x86_64",
+        "macos-arm64",
+        "macos-x64",
+        "linux-x64"
+      ],
+      "requires": {
+        "moi-playback": "0.7.0"
+      }
+    },
+    {
+      "name": "moi-network",
+      "version": "0.1.0",
+      "summary": "Nonblocking IPv4 datagrams with explicit peers, interface enumeration and cancellable LAN discovery.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-network",
+      "documentation": "https://github.com/moi-meta/moi-network/blob/v0.1.0/README.md",
+      "source": "https://github.com/moi-meta/moi-network/releases/download/v0.1.0/moi-network-0.1.0.zip",
+      "sha256": "460d36cc4c10b0cda01a8786da2b5cb36ef636557a91ef8157db1e42481e699a",
+      "sdk": {
+        "min": "2.3.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
+    },
+    {
+      "name": "moi-multicast",
+      "version": "0.1.0",
+      "summary": "Android Wi-Fi multicast leases scoped to a mounted service and the foreground lifecycle.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-multicast",
+      "documentation": "https://github.com/moi-meta/moi-multicast/blob/v0.1.0/README.md",
+      "source": "https://github.com/moi-meta/moi-multicast/releases/download/v0.1.0/moi-multicast-0.1.0.zip",
+      "sha256": "5ddf494bec9fd6b21d2ea2cb9ec72703ddbb3560f7a48a8a45be4de1d719236e",
+      "sdk": {
+        "min": "2.3.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
+    },
+    {
+      "name": "moi-cursors",
+      "version": "0.1.0",
+      "summary": "Desktop cursor themes with animated PNG strips, hotspots, scaling and system fallback.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-cursors",
+      "documentation": "https://github.com/moi-meta/moi-cursors/blob/v0.1.0/README.md",
+      "source": "https://github.com/moi-meta/moi-cursors/releases/download/v0.1.0/moi-cursors-0.1.0.zip",
+      "sha256": "43a486536df354c3e45a9354baa3750576a2570445a4c862d8b026990800711f",
+      "sdk": {
+        "min": "2.3.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64"
+      ],
+      "requires": {}
     }
   ]
 }

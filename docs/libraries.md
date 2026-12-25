@@ -51,6 +51,33 @@ If a flavor needs another version of a shared dependency, select a release that 
 
 This example admits beta.1, the named rc.1 and stable 2.x versions. It excludes the alpha, beta.2, rc.2 and 3.0.0. Candidate opt-in lets release validation run against the same immutable archives. Verify the SDK before recommending it for deployment. A registry entry may narrow a native manifest’s range and targets. It cannot expand either.
 
+## Optional packages for 2.3
+
+The [catalog](https://moi-meta.github.io/moi-registry/) now lists 27 packages. The following releases require moi 2.3.0 or a newer 2.x SDK. Earlier projects can continue using their existing pins.
+
+| Need | Add | Usage |
+| --- | --- | --- |
+| IPv4 datagrams or LAN discovery | [moi-network 0.1.0](https://github.com/moi-meta/moi-network) | Import `moi-network/udp`, `moi-network/interfaces` or `moi-network/discovery` independently. Poll without blocking and reply to the address returned with each packet. Validate peers and messages in your app. |
+| Android Wi-Fi multicast reception | [moi-multicast 0.1.0](https://github.com/moi-meta/moi-multicast) | Mount `multicast/listen` only during reception. It releases the Wi-Fi lease on pause or disposal. Leave it out of unicast apps. |
+| Animated desktop pointers | [moi-cursors 0.1.0](https://github.com/moi-meta/moi-cursors) | Load PNG strips for semantic pointer shapes. Keep [system pointers](ui.md) as the fallback. |
+| Android rewarded video | [moi-adivery 0.6.0](https://github.com/moi-meta/moi-adivery) | Mount `ads/rewarded` on an existing owner. Match a terminal event to the active serial before updating the app. A prepared event grants no reward. |
+| Android audio interruptions or ordered tracks | [moi-playback 0.7.0](https://github.com/moi-meta/moi-playback) | Choose `playback/audio-focus!` before loading the Android platform player. Use the playlist controller for ordered transitions. |
+| libmpv decoding | [moi-mpv 6.1.0](https://github.com/moi-meta/moi-mpv) | Pairs with playback 0.7.0. The optional Android focus policy applies to the system player. The decoder remains mpv 0.41.0. |
+
+For a UDP listener, run `moi add moi-network`. A socket owns its port until closed. Read one packet per poll or bound the number you drain per frame. A return value of `#f` means the receive queue is empty.
+
+```scheme
+(import moi-network/udp)
+
+(defn poll-echo [socket]
+  (let [packet (udp/receive! socket)]
+    (when (and packet (not (udp/socket-error? packet)))
+      (udp/send! socket (vector-ref packet 0)
+        (vector-ref packet 1) (vector-ref packet 2)))))
+```
+
+See the [two-sender test](https://github.com/moi-meta/moi-network/blob/v0.1.0/tests/probe/main.moi) for opening, polling and closing sockets and cancelling a discovery session. Prefer manual connection when networks filter discovery.
+
 ## Create a library
 
 A [package-defined form](extensions.md) is a regular exported Chez macro. Place optional `moi-editor.json` beside `moi-package.json` to supply signatures, examples and editing rules. Set an SDK minimum of 0.71.0 or higher for archives containing this file. Older versions stay available through their existing pins.
@@ -198,7 +225,7 @@ The [live catalog](https://moi-meta.github.io/moi-registry/) offers six optional
 | [AdMob](https://github.com/moi-meta/moi-google-ads/tree/v0.4.0/example) | `moi add moi-google-ads@0.4.0 --flavor play` | `moi-google-ads:ads` | Fixed-size banners and Google UMP privacy options |
 | [Café Bazaar](https://github.com/moi-meta/moi-cafebazaar-billing/tree/v0.3.0/example) | `moi add moi-cafebazaar-billing@0.3.0 --flavor bazaar` | `moi-cafebazaar-billing:billing` | One-time purchases and inventory restoration |
 | [Myket Billing](https://github.com/moi-meta/moi-myket-billing/tree/v0.4.0/example) | `moi add moi-myket-billing@0.4.0 --flavor myket` | `moi-myket-billing:billing` | One-time purchases and inventory restoration |
-| [Adivery](https://github.com/moi-meta/moi-adivery/tree/v0.5.0/example) | `moi add moi-adivery@0.5.0 --flavor myket` | `moi-adivery:ads` | Inline and docked banners with separate application and placement IDs |
+| [Adivery](https://github.com/moi-meta/moi-adivery/tree/v0.6.0/example) | `moi add moi-adivery@0.6.0 --flavor myket` | `moi-adivery:ads` | Inline and docked banners or rewarded video with separate application and placement IDs |
 | [Tapsell](https://github.com/moi-meta/moi-tapsell/tree/v0.4.0/example) | `moi add moi-tapsell@0.4.0 --flavor myket` | `moi-tapsell:ads` | Inline and docked mediation banners |
 
 On moi 0.64.0, keep the 0.1.0 Adivery pin. When upgrading to 0.65.0, select 0.2.0 for its two optional MBridge declarations. The underlying Adivery SDK stays at 4.10.0.
@@ -230,7 +257,7 @@ From SDK 0.73.0, all native packages must use [plugin ABI 2](plugins.md#migratin
 
 - For Swatches, run `moi update moi-swatches`. Swatches 7.0.0 brings in Spectrum 5.0.0 automatically.
 - For Spectrum alone, run `moi update moi-spectrum`. If both packages are direct pins, run `moi update` to upgrade both together.
-- For mpv, run `moi update moi-mpv`. Version 6.0.0 pins moi-playback 0.6.0. If both are direct registry dependencies, use `moi update` to upgrade them together. Projects using playback alone can run `moi update moi-playback`.
+- For mpv, run `moi update moi-mpv`. Version 6.1.0 pins moi-playback 0.7.0. If both are direct registry dependencies, use `moi update` to upgrade them together. Projects using playback alone can run `moi update moi-playback`.
 
 Run `moi deps .`, review the new pins, then restart the development host. No Scheme API changes are needed for these upgrades from SDK 0.72.0. The [previous catalog](https://github.com/moi-meta/moi/blob/v0.72.0/registry/registry-v1.json) and published archives remain available.
 
@@ -253,9 +280,9 @@ Since SDK 0.46.0, playback and metadata are independent packages. The SDK includ
 
 For Scheme libraries, use `(prefix (moi-playback) playback/)` and `(prefix (moi-metadata) metadata/)`. Change the prefix on `display-name`, `directory-entries`, `media-tags`, `cover-art` and `cover-rgba` to `metadata/`. Keep file and folder selection, playback and video calls under `playback/`. Keep playlist and subtitle policy in the application. See [Sona](../examples/sona).
 
-Add explicit dependencies for `moi-playback` and `moi-metadata` as needed. Linux and macOS also require a playback provider. [Sona](../examples/sona/moi.json) pairs moi-mpv 6.0.0 with moi-playback 0.6.0. See the [package migration table](sdk-upgrades.md#package-migration-table) for both SDK lines.
+Add explicit dependencies for `moi-playback` and `moi-metadata` as needed. Linux and macOS also require a playback provider. [Sona](../examples/sona/moi.json) pairs moi-mpv 6.1.0 with moi-playback 0.7.0. See the [package migration table](sdk-upgrades.md#package-migration-table) for both SDK lines.
 
-Use `moi add moi-mpv@6.0.0` for the [moi-mpv package](https://github.com/moi-meta/moi-mpv) with 2.0. Use 5.0.0 on moi 1.1 and 4.0.0 on moi 0.85 and 1.0. Keep 3.2.2 on SDKs 0.71–0.84 and moi-mpv 3.2.0 on SDKs 0.54–0.70. Use moi-mpv 3.0.0 on SDKs 0.46–0.53. It depends on moi-playback and works without moi-metadata. Restart the development host after changing native packages.
+Use `moi add moi-mpv@6.1.0` for the [moi-mpv package](https://github.com/moi-meta/moi-mpv) with 2.3. Use 6.0.0 for SDKs 2.0–2.2. Use 5.0.0 on moi 1.1 and 4.0.0 on moi 0.85 and 1.0. Keep 3.2.2 on SDKs 0.71–0.84 and moi-mpv 3.2.0 on SDKs 0.54–0.70. Use moi-mpv 3.0.0 on SDKs 0.46–0.53. It depends on moi-playback and works without moi-metadata. Restart the development host after changing native packages.
 
 Starting with moi 0.61.0, the registry lists only the current package names. Before upgrading, use your previous SDK to remove old direct pins for `mpv`, `swatches`, `spectrum` and `moi-test`. If you already upgraded, remove those entries and their unused indirect pins from `moi.json` together. Review flavor-specific dependencies too. The CLI no longer resolves `sdk:` sources.
 
