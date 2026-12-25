@@ -11,7 +11,7 @@
           node-input-mode node-error node-multiline? node-direction
           pointer-style pointer-shape pointer-theme! disabled inert selected paint gestures focus-visible? default-paint clip-children
           at paint-local interaction root-animation presence slide-in slide-out panel-motion draw-frame!
-          track-pointer local-pointer on-point
+          track-pointer local-pointer on-point on-touch on-pinch input-messages
           transition enter-from slide shared offset animate animated animation-time marquee advance! animating? reduced-motion? set-reduced-motion!
           reduce-motion? transparency?
           themed type-style surface node-theme node-type node-finish
@@ -83,6 +83,8 @@
   (define wheel-x (foreign-procedure "moi_ui_wheel_x" () double))
   (define wheel-y (foreign-procedure "moi_ui_wheel_y" () double))
   (define input-seconds (foreign-procedure "moi_ui_input_seconds" () double))
+  (define contact-id (foreign-procedure "moi_ui_contact_id" () unsigned-32))
+  (define touch-device (foreign-procedure "moi_ui_touch_device" () unsigned-64))
   (define latest-drag! (foreign-procedure "moi_ui_latest_drag" () void))
   (define keyboard (foreign-procedure "moi_ui_keyboard" (double double double double double int int) void))
   (define shifted (foreign-procedure "moi_ui_shift" () int))
@@ -135,6 +137,10 @@
         [(up-arrow down-arrow left right home end document-start document-end)
          (let ([key (case tag [(up-arrow) 'up] [(down-arrow) 'down] [else tag])])
            (if (positive? (shifted)) (list 'key key 'shift) (list 'key key)))]
+        [(contact-down contact-move contact-up contact-cancel)
+         (when (and tracking? (eq? tag 'contact-move)) (latest-drag!))
+         (list tag (contact-id) (px) (py) (input-seconds) (touch-device))]
+        [(pinch) (list tag (px) (py) (wheel-y))]
         [(down touch-down move up)
          ;; Dispatch may trail the finger by several presented frames.
          (when (and tracking? (eq? tag 'move)) (latest-drag!))
@@ -634,6 +640,8 @@
         (and menu-owner (eqv? menu-owner (field-id))
              (f:action tree (cadr event) (caddr event))))
       (case (car event)
+        [(contact-down contact-move contact-up contact-cancel)
+         (contact-input! tree event pointer-action)]
         [(down touch-down)
          (cond [(hit-action) => (lambda (item) (set! menu-press item) #f)]
                [else

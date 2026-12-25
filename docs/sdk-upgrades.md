@@ -1,5 +1,9 @@
 # Upgrade moi
 
+## Moving to 2.7
+
+Rebuild with the SDK to use [multi-touch](ui.md#multi-touch). No project setting, permission or plugin is needed. Ordinary controls still take one primary touch. Use `view/on-pinch` on a plot or image to keep single-finger controls, or `view/on-touch` for independent strokes. Custom hosts dispatching contact events should iterate `view/input-messages` so a single interruption can cancel multiple strokes. The standard view runners already do this.
+
 ## Moving to 2.6
 
 All 2.5 call shapes and native plugin ABI 2 remain available. A font path still selects one file. Use [font families](canvas.md#font-families) to select several weights. Glyph metrics now follow whole raster pixels on all hosts. At fractional scale or type sizes, review tight line breaks and screenshot baselines. Only ordinary translated text snaps to the physical pixel grid. Rotation and zoom preserve their transforms.

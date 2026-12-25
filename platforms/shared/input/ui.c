@@ -59,6 +59,16 @@ static int handle_back;
 static enum { NONE, MOUSE, FINGER } capture;
 static SDL_FingerID finger;
 static SDL_TouchID touch;
+typedef struct { SDL_TouchID touch; SDL_FingerID finger; Uint32 id; } Contact;
+static Contact contacts[16];
+static Uint32 sequence, contact_id, contact_count;
+static Uint32 moi_ui_contact_id(void) { return contact_id; }
+static Uint64 moi_ui_touch_device(void) { return touch; }
+static void clear_contacts(void) {
+    SDL_zero(contacts);
+    contact_count = 0;
+    capture = NONE;
+}
 static const char *kind;
 static char *text;
 static int edit_start, edit_length;
@@ -269,12 +279,12 @@ void moi_ui_init(SDL_Window *win, SDL_Renderer *ren) {
     visible_bottom = 0;
     SDL_memset(insets, 0, sizeof(insets));
     ++inset_revision;
-    capture = NONE;
+    clear_contacts();
 }
 
 void moi_ui_suspend(void) {
     clear_edits();
-    capture = NONE;
+    clear_contacts();
     keyboard_requested = false;
     if (enabled && SDL_TextInputActive(window)) SDL_StopTextInput(window);
 }
@@ -386,7 +396,7 @@ static void request_keyboard(void) {
 
 static int press(void) {
     request_keyboard();
-    return emit(capture == FINGER ? "touch-down" : "down");
+    return emit("down");
 }
 
 static int key(const SDL_KeyboardEvent *e) {
@@ -498,7 +508,7 @@ int moi_ui_event(SDL_Event *event) {
     }
     switch (event->type) {
     case SDL_EVENT_WINDOW_FOCUS_LOST:
-        capture = NONE;
+        clear_contacts();
         return emit("blur");
     case SDL_EVENT_WINDOW_MOUSE_LEAVE:
         px = py = -1;
@@ -547,27 +557,60 @@ int moi_ui_event(SDL_Event *event) {
     case SDL_EVENT_FINGER_UP:
     case SDL_EVENT_FINGER_CANCELED:
     case SDL_EVENT_FINGER_MOTION: {
-        SDL_TouchFingerEvent *f = &event->tfinger;
+        const SDL_TouchFingerEvent *f = &event->tfinger;
+        if (capture == MOUSE || f->touchID == SDL_MOUSE_TOUCHID ||
+            (f->windowID && f->windowID != SDL_GetWindowID(window))) return 0;
         bool down = event->type == SDL_EVENT_FINGER_DOWN;
-        if (f->touchID == SDL_MOUSE_TOUCHID || (down ? capture != NONE :
-            capture != FINGER || finger != f->fingerID || touch != f->touchID)) return 0;
-        if (event->type == SDL_EVENT_FINGER_CANCELED) {
-            capture = NONE;
-            return emit("cancel");
+        bool cancel = event->type == SDL_EVENT_FINGER_CANCELED;
+        Contact *found = NULL, *empty = NULL;
+        for (size_t i = 0; i < SDL_arraysize(contacts); ++i) {
+            Contact *c = &contacts[i];
+            if (!c->id) { if (!empty) empty = c; }
+            else if (c->touch == f->touchID && c->finger == f->fingerID) { found = c; break; }
         }
+        if (down ? (found || !empty) : !found) return 0;
         int w, h;
-        if (!SDL_GetWindowSize(window, &w, &h) ||
-            !SDL_RenderCoordinatesFromWindow(renderer, f->x*w, f->y*h, &px, &py)) return 0;
-        if (down) {
-            capture = FINGER;
-            finger = f->fingerID;
-            touch = f->touchID;
-            return press();
+        if (!cancel && !(SDL_GetWindowSize(window, &w, &h) &&
+            SDL_RenderCoordinatesFromWindow(renderer, f->x*w, f->y*h, &px, &py))) {
+            if (down) return 0;
+            cancel = true;
         }
-        if (event->type == SDL_EVENT_FINGER_MOTION) return emit("move");
-        capture = NONE;
-        return emit("up");
+        if (down) {
+            do {
+                ++sequence;
+                if (!sequence) ++sequence;
+                bool taken = false;
+                for (size_t i = 0; i < SDL_arraysize(contacts); ++i)
+                    if (contacts[i].id == sequence) taken = true;
+                if (!taken) break;
+            } while (true);
+            found = empty;
+            *found = (Contact){f->touchID, f->fingerID, sequence};
+            if (!contact_count++) request_keyboard();
+            capture = FINGER;
+        }
+        contact_id = found->id;
+        touch = f->touchID;
+        finger = f->fingerID;
+        if (down) return emit("contact-down");
+        if (!cancel && event->type == SDL_EVENT_FINGER_MOTION) return emit("contact-move");
+        found->id = 0;
+        if (!--contact_count) capture = NONE;
+        return emit(cancel ? "contact-cancel" : "contact-up");
     }
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+    case SDL_EVENT_PINCH_UPDATE: {
+        // Indirect trackpads supply a relative factor without a center.
+        // Direct touchscreens already have two contacts. Never zoom twice.
+        if (capture != NONE || event->pinch.scale <= 0 ||
+            event->pinch.windowID != SDL_GetWindowID(window)) return 0;
+        float x, y;
+        SDL_GetMouseState(&x, &y);
+        if (!SDL_RenderCoordinatesFromWindow(renderer, x, y, &px, &py)) return 0;
+        wheel_y = event->pinch.scale;
+        return emit("pinch");
+    }
+#endif
     default: return -1;
     }
 }
@@ -582,7 +625,7 @@ static void moi_ui_latest_drag(void) {
     int n = 0;
     while (n < count) {
         const SDL_Event *e = &batch[n];
-        if (capture == FINGER && e->type == SDL_EVENT_FINGER_MOTION &&
+        if (capture == FINGER && contact_count == 1 && e->type == SDL_EVENT_FINGER_MOTION &&
             e->tfinger.touchID == touch && e->tfinger.fingerID == finger &&
             e->tfinger.windowID == SDL_GetWindowID(window)) ++n;
         else if (capture == MOUSE && e->type == SDL_EVENT_MOUSE_MOTION &&
@@ -604,6 +647,7 @@ void moi_ui_register(void) {
     BIND(moi_ui_reduced); BIND(moi_ui_interval);
     BIND(moi_ui_progress); BIND(moi_ui_target); BIND(moi_ui_item); BIND(moi_ui_publish);
     BIND(moi_inset_revision);
+    BIND(moi_ui_contact_id); BIND(moi_ui_touch_device);
     BIND(moi_ui_enable); BIND(moi_ui_kind); BIND(moi_ui_text);
     BIND(moi_ui_edit_start); BIND(moi_ui_edit_length); BIND(moi_ui_clear_composition);
     BIND(moi_ui_wheel_x); BIND(moi_ui_wheel_y);

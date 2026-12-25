@@ -212,6 +212,35 @@ Use [`defevent`](runtime.md#matching-messages) to name the coordinates. For exam
 
 In tests, `(view/input! tree event)` returns a message or `#f`. Pass `(down x y time)`, `(move x y time)`, `(up x y time)` with seconds, `(hover x y)`, `(cancel)`, `(key tab)`, `(key backtab)`, `(text "…")`, `(compose "…")`, `(focus id)` or `(activate id)`. Inspect `focused`, `hovered`, `pressed`, `composition` and `cursor` on the same tree. Reconcile again after applying a message to the model.
 
+## Multi-touch
+
+Wrap the element that receives the hit. A button or slider inside a panel can be the target itself. A wrapper on its ancestor does not intercept that hit. Choose one mode per element.
+
+**Pinch with one-finger controls.** Use this on an interactive chart, a map or an image. Keep keyboard-accessible zoom and reset controls available too.
+
+```scheme
+(defn zoomable [plot]
+  (view/on-pinch
+    (fn [factor old-x old-y x y]
+      (list :zoom factor old-x old-y x y))
+    plot))
+```
+
+The first finger can tap, scrub or scroll as usual. A second finger on the same target and input device cancels that interaction. Each move gives the distance ratio since the last sample (2 doubles the scale) and the old and new midpoints in local logical units. Keep the point under the old midpoint under the new one. With a one-dimensional plot, use the two X coordinates relative to the plot's data area. Ignore the Y coordinates. When a pair ends, lift both fingers before starting another drag. A trackpad that sends SDL pinch updates uses the mouse position for both centers.
+
+**Independent contacts.** Use this for a drawing surface or several simultaneous controls. A raw handler replaces the element's usual touch action. Mouse and keyboard behavior stay separate.
+
+```scheme
+(defn drawable [pad]
+  (view/on-touch
+    (fn [phase id x y] (list :stroke phase id x y))
+    pad))
+```
+
+Return an application message or `#f`. Store strokes by opaque contact ID from `:down` through `:move` to `:up` or `:cancel`. Capture follows a stable view identity outside the original bounds. Local coordinates can become negative. Focus loss or suspension cancels active contacts. Clear any application-owned strokes when removing or disabling their view, since a removed handler cannot receive further events. The shared host tracks up to 16 active contacts and ignores excess fingers until a fresh down.
+
+The view runners and screenshot replay deliver all cancellation messages. In custom loops, pass the result from `view/input!` or `screen/send!` through `view/input-messages` to get an ordered list. A list-shaped application message stays one message.
+
 ## Running a view
 
 Import `moi/view` and use `(view/run initial update view)`. An optional fourth procedure receives the same failure record as `moi/run`. Input processing can report the phase `input`. The [form example](../examples/form.moi) runs with `.\moi.cmd run examples/form.moi --target windows`. The UI uses the responsive canvas and fits the root into the safe area.

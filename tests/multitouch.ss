@@ -1,0 +1,35 @@
+(import (chezscheme) (prefix (moi) m:) (prefix (moi view) v:)
+        (prefix (moi layout) l:) (contacts))
+(define (surface state)
+  (v:on-pinch (lambda (k x y nx ny) (list 'zoom k x y nx ny))
+    (v:button 'pad "Pinch or tap" '(tap))))
+(define (bench)
+  (define tree (v:make-tree))
+  (define steps 10000)
+  (define left '(contact-move 2 140 40 .2))
+  (define right '(contact-move 2 150 40 .3))
+  (v:reconcile! tree (surface 0) (l:bounds 0 0 320 480))
+  (v:input! tree '(contact-down 1 40 20 0))
+  (v:input! tree '(contact-down 2 100 20 0))
+  (unless (v:input! tree right) (error 'pinch "No movement"))
+  (let ([start (current-time 'time-monotonic)] [bytes (sstats-bytes (statistics))])
+    (do ([i 0 (+ 1 i)]) ((= i steps)) (v:input! tree (if (odd? i) left right)))
+    (let ([dt (time-difference (current-time 'time-monotonic) start)])
+      (m:log-line (format "CONTACT ~a ns ~a bytes per move"
+        (quotient (+ (* 1000000000 (time-second dt)) (time-nanosecond dt)) steps)
+        (quotient (- (sstats-bytes (statistics)) bytes) steps))))))
+(define (update state event)
+  (case (car event)
+    [(start) (m:with-effects 0 (m:after 'inject .15) (m:after 'finish 2.0))]
+    [(timer)
+     (case (cadr event)
+       [(inject) (bench) (unless (= 1 (inject!)) (error 'inject "SDL queue full"))]
+       [(finish)
+        (if (= state 2) (m:log-line "PASS contacts") (m:log-line "FAIL contacts"))
+        (m:request-quit!)])
+     state]
+    [(zoom) (if (and (= state 0) (< (abs (- (cadr event) 2)) .01)
+                     (< (caddr event) (list-ref event 4))) 1 -1)]
+    [(tap) (if (= state 1) 2 -1)]
+    [else state]))
+(v:run 0 update surface)

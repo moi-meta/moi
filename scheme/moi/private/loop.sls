@@ -1,6 +1,6 @@
 (library (moi private loop)
   (export run run-ui failure? failure-phase failure-event failure-condition)
-  (import (chezscheme) (prefix (moi private trace) trace:) (moi private diagnostics) (moi private native) (moi private permissions)
+  (import (chezscheme) (moi private input-batch) (prefix (moi private trace) trace:) (moi private diagnostics) (moi private native) (moi private permissions)
           (prefix (moi private media-events) media:) (only (moi private locations) with-locations)
           (only (moi private preferences) preferences-changed?)
           (moi private timers) (only (moi private workers) with-workers poll-workers! workers-pending? closing?
@@ -152,7 +152,8 @@
       (set! phase 'input)
       (let-values ([(changed? event) (input code now)])
         (when changed? (set! dirty? #t))
-        (when event (handle event))))
+        (when event
+          (if (input-batch? event) (for-each handle (input-batch-events event)) (handle event)))))
 
     (define (host-message code)
       (if (memv code '(7 11))

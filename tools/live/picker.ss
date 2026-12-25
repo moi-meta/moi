@@ -40,6 +40,10 @@
       (pick-pointer! event)))
 (define (pick-pointer! event)
   (case (car event)
+    [(contact-down contact-move contact-up)
+     (pick-pointer! (cons (case (car event) [(contact-down) 'touch-down] [(contact-up) 'up] [else 'move])
+                          (cddr event)))]
+    [(contact-cancel) (reset-picker!)]
     [(down touch-down move hover up)
      (let ([hit (find
                   (lambda (n)

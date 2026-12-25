@@ -11,6 +11,7 @@
           scroll-to! scroll-by! node-visible-bounds node-ancestor-clip
           tree-revision tree-dragging tracking-position?
           track-pointer local-pointer on-point tracked-pointer
+          on-touch on-pinch input-messages contact-input!
           themed type-style surface node-theme node-type node-finish
           keyed typography corner-radius checkmark icon-button
           node-font-size node-font-weight node-text-color node-radius node-icon
@@ -23,7 +24,7 @@
           node-enabled? node-selected? node-painter node-children native-view native-dock native-service node-services native-visible?
           transition enter-from slide shared offset animate animated animation-time marquee make-frame-painter advance! animating? reduced-motion? set-reduced-motion!
           autofocus on-submit on-back on-wheel back-message input!)
-  (import (chezscheme) (moi private element) (moi private control-metrics) (moi private instrument) (prefix (moi private trace) trace:) (prefix (moi private reactive) r:) (prefix (moi private editor) e:) (prefix (moi text) txt:)
+  (import (chezscheme) (moi private input-batch) (moi private element) (moi private control-metrics) (moi private instrument) (prefix (moi private trace) trace:) (prefix (moi private reactive) r:) (prefix (moi private editor) e:) (prefix (moi text) txt:)
           (prefix (moi layout) l:) (prefix (moi motion) m:) (only (moi private paint-state) frame-origin panel-boundary panel-point panel-box)
           (prefix (moi theme) t:) (prefix (moi private scroll) s:) (prefix (moi private heights) h:)
           (prefix (moi private motion-lab) lab:))
@@ -124,6 +125,13 @@
   (define (selected flag el) (with el 'selected flag))
   (define-painter (paint painter el) painter #f (with el 'paint painter))
   (define (gestures handler el) (with el 'gestures handler))
+  (define (contact-handler kind other arity handler el)
+    (unless (and (procedure? handler) (logbit? arity (procedure-arity-mask handler))
+                 (not (option el other #f)))
+      (error kind "expected a compatible handler and a single touch mode" arity))
+    (with el kind handler))
+  (define (on-touch handler el) (contact-handler 'on-touch 'on-pinch 4 handler el))
+  (define (on-pinch handler el) (contact-handler 'on-pinch 'on-touch 5 handler el))
   (define (track-pointer el) (with el 'track-pointer #t))
   (define (on-point handler el)
     (unless (procedure? handler) (error 'on-point "expected a callback" handler))
@@ -666,8 +674,8 @@
             (mutable moving) (mutable reduced?) (mutable keyboard?)
             (mutable area) (mutable scrolls) (mutable revision) (mutable dragging)
             (mutable components) (mutable epoch) (mutable edge) (mutable thumb) (mutable mouse)
-            (mutable contact)))
-  (define (make-tree) (new-tree #f '() 0 #f #f #f (e:make-editor) #f '() #f #f #f '() 0 #f #f -1 #f #f #f #f))
+            (mutable contact) (mutable fingers)))
+  (define (make-tree) (new-tree #f '() 0 #f #f #f (e:make-editor) #f '() #f #f #f '() 0 #f #f -1 #f #f #f #f '()))
   (define (forget-components! tree)
     (tree-components-set! tree #f)
     (tree-epoch-set! tree -1))
@@ -1580,6 +1588,17 @@
                                   (option (node-el n) 'autofocus #f)))
                            (nodes tree))])
           (when first (focus! tree first)))))
+    ;; A new handler on a re-enabled or replacement view never inherits an
+    ;; old stroke. Keep the suppressed ids until their physical releases.
+    (for-each
+      (lambda (f)
+        (let ([n (owner tree f)])
+          (when (case (finger-mode f)
+                  [(raw) (not (touch-handler n 'on-touch))]
+                  [(pair waiting) (not (touch-handler n 'on-pinch))]
+                  [else #f])
+            (finger-mode-set! f 'ignore))))
+      (tree-fingers tree))
     (when restore
       (let ([target (find-id tree restore)])
         (when (and (available? target) (visible? target)) (focus! tree target))))
@@ -1621,6 +1640,7 @@
     (fold-left
       (lambda (hit n)
         (if (and (or (control? n) (scrollable? n) (option (node-el n) 'gestures #f)
+                     (option (node-el n) 'on-touch #f) (option (node-el n) 'on-pinch #f)
                      (option (node-el n) 'track-pointer #f) (option (node-el n) 'on-point #f))
                  (inside-node? n x y))
             (cond [(departing? n) hit]
@@ -2064,15 +2084,128 @@
                     [else (or (activate n) (gesture n (list 'tap x y)))])])))]
       [else #f])]))
 
+  ;; The host allocates IDs for active device/finger pairs. Each owner is
+  ;; a stable node id. Never retain a view, user closure or old model here.
+  (define-record-type finger
+    (fields id device owner (mutable mode) (mutable x) (mutable y) (mutable peer)))
+  (define (owner tree f)
+    (let ([n (and (finger-owner f) (find-id tree (finger-owner f)))])
+      (and (available? n) (not (departing? n)) n)))
+  (define (touch-handler n key)
+    (and n (option (node-el n) key #f)))
+  (define (raw-touch tree f phase)
+    (let* ([n (owner tree f)] [handler (touch-handler n 'on-touch)])
+      (and handler (apply handler phase (finger-id f) (point-in n (finger-x f) (finger-y f))))))
+  (define (contact-by-id tree id)
+    (find (lambda (f) (= id (finger-id f))) (tree-fingers tree)))
+  (define (pinch-change tree f other x y)
+    (let* ([n (owner tree f)] [handler (touch-handler n 'on-pinch)])
+      (and handler
+        (let* ([a (point-in n (finger-x f) (finger-y f))]
+               [b (point-in n (finger-x other) (finger-y other))]
+               [c (point-in n x y)]
+               [before (distance a b)] [after (distance c b)])
+          ;; Ignore degenerate distances. Each movement rebases both centers
+          ;; in the current transform, even if a panel moved between samples.
+          (and (>= before 2) (>= after 2)
+               (handler (/ after before)
+                 (* .5 (+ (car a) (car b))) (* .5 (+ (cadr a) (cadr b)))
+                 (* .5 (+ (car c) (car b))) (* .5 (+ (cadr c) (cadr b)))))))))
+  (define (distance a b)
+    (let ([x (- (car a) (car b))] [y (- (cadr a) (cadr b))])
+      (sqrt (+ (* x x) (* y y)))))
+  (define (begin-contact tree id device x y time fallback)
+    (let* ([active (tree-fingers tree)] [n (target tree x y)]
+           [raw (touch-handler n 'on-touch)]
+           [pinch? (touch-handler n 'on-pinch)]
+           [prior (and pinch?
+                    (find (lambda (p)
+                            (and (= device (finger-device p))
+                                 (eqv? (node-id n) (finger-owner p))
+                                 (memq (finger-mode p) '(single waiting pair)))) active))]
+           [mate (and prior (not (eq? (finger-mode prior) 'pair)) prior)]
+           [mode (cond [raw 'raw] [mate 'pair] [(null? active) 'single]
+                       [(and pinch? (not prior)) 'waiting] [else 'ignore])]
+           [f (make-finger id device (and n (node-id n)) mode x y #f)])
+      (tree-fingers-set! tree (cons f active))
+      (case mode
+        [(raw) (raw-touch tree f 'down)]
+        [(single) (fallback (list 'touch-down x y time))]
+        [(pair)
+         (let ([cancel? (eq? (finger-mode mate) 'single)])
+           (finger-mode-set! mate 'pair)
+           (finger-peer-set! mate id)
+           (finger-peer-set! f (finger-id mate))
+           ;; Cancel the old scrub/press or settle an ancestor that took a drag.
+           ;; Neither remaining release may activate the one-finger control.
+           (and cancel? (fallback '(cancel-pointer))))]
+        [else #f])))
+  (define (contact-input! tree event fallback)
+    (unless (and (list? event) (memv (length event) '(5 6))
+                 (integer? (cadr event)) (exact? (cadr event)) (>= (cadr event) 0)
+                 (for-all (lambda (v) (and (real? v) (finite? v))) (list-head (cddr event) 3))
+                 (or (= (length event) 5) (and (integer? (list-ref event 5)) (exact? (list-ref event 5)))))
+      (error 'input! "expected a contact id, x, y, seconds and optional device id" event))
+    (let* ([kind (car event)] [id (cadr event)] [x (caddr event)] [y (cadddr event)]
+           [time (list-ref event 4)] [device (if (pair? (list-tail event 5)) (list-ref event 5) 0)]
+           [f (contact-by-id tree id)] [cancel? (eq? kind 'contact-cancel)]
+           [move? (eq? kind 'contact-move)])
+      (cond
+        [(eq? kind 'contact-down)
+         (and (not f) (< (length (tree-fingers tree)) 16)
+              (begin-contact tree id device x y time fallback))]
+        [(or (not f) (not (= device (finger-device f)))) #f]
+        [else
+         (unless move? (tree-fingers-set! tree (remq f (tree-fingers tree))))
+         (case (finger-mode f)
+           [(pair)
+            (let ([other (contact-by-id tree (finger-peer f))])
+              (cond [(not other) #f]
+                    [(not move?) (finger-mode-set! other 'ignore) #f]
+                    [else
+                     (let ([message (pinch-change tree f other x y)])
+                       (finger-x-set! f x) (finger-y-set! f y) message)]))]
+           [else
+            (unless cancel? (finger-x-set! f x) (finger-y-set! f y))
+            (case (finger-mode f)
+              [(raw) (raw-touch tree f (cond [move? 'move] [cancel? 'cancel] [else 'up]))]
+              [(single) (fallback (cond [cancel? '(cancel-pointer)]
+                                   [move? (list 'move x y time)] [else (list 'up x y time)]))]
+              [else #f])])])))
+  (define (input-messages result)
+    (cond [(input-batch? result) (input-batch-events result)]
+          [result (list result)] [else '()]))
+  (define (cancel-all! tree event)
+    (let ([pending (tree-fingers tree)])
+      (tree-fingers-set! tree '())
+      (if (null? pending) (pointer-input! tree event)
+          (let ([out '()])
+            (for-each (lambda (f)
+              (when (eq? (finger-mode f) 'raw)
+                (let ([result (raw-touch tree f 'cancel)])
+                  (when result (set! out (cons result out)))))) pending)
+            (collect-input (cons (pointer-input! tree event) out))))))
+  (define (input! tree event)
+    (case (car event)
+      [(contact-down contact-move contact-up contact-cancel)
+       (contact-input! tree event (lambda (e) (pointer-input! tree e)))]
+      [(pinch)
+       (let* ([x (cadr event)] [y (caddr event)] [factor (cadddr event)]
+              [n (target tree x y)] [handle (touch-handler n 'on-pinch)])
+         (and handle (real? factor) (finite? factor) (> factor 0)
+              (let ([p (point-in n x y)]) (handle factor (car p) (cadr p) (car p) (cadr p)))))]
+      [(blur cancel) (cancel-all! tree event)]
+      [else (pointer-input! tree event)]))
+
   ;; Consume normalized input. Return a single application message or #f.
   ;; The host compares interaction state to decide whether to repaint.
-  (define (input! tree event)
+  (define (pointer-input! tree event)
     (define kind (car event))
     (define n (focused tree))
     (define p (tree-capture tree))
     (case kind
       [(down touch-down move) (tree-contact-set! tree (list (cadr event) (caddr event)))]
-      [(up blur cancel) (tree-contact-set! tree #f)])
+      [(up blur cancel cancel-pointer) (tree-contact-set! tree #f)])
     (case kind
       [(touch-down)
        (tree-mouse-set! tree #f)
@@ -2098,7 +2231,7 @@
        (let ([args (cddr event)])
          (wheel! tree (cadr event) (if (null? args) 0 (car args))
                  (if (and (pair? args) (pair? (cdr args))) (cdr args) (tree-pointer tree))))]
-      [(cancel blur)
+      [(cancel blur cancel-pointer)
        (tree-thumb-set! tree #f)
        (tree-edge-set! tree #f)
        (tree-mouse-set! tree #f)

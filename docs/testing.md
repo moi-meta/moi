@@ -1,5 +1,13 @@
 # Testing moi
 
+## Touch input
+
+Run `moi test --suite multitouch` on Windows or append `--target x86_64 --serial emulator-5584` for an Android emulator. With `--target arm64-v8a` alone the suite checks a release build. The [fixture](../tests/multitouch/native/contacts.c) injects two distinct 64-bit SDL finger IDs, expands the distance, cancels one finger and reuses an ID for a tap. It measures 10,000 view-tree moves separately from rendering. Device-generated contacts and trackpad behavior require a hardware check.
+
+In a screen replay use `(seconds contact-down id x y)`, then `contact-move`, `contact-up` or `contact-cancel` with the same fields. Interleave IDs to test pinch. Use `(seconds pinch x y factor)` for an indirect zoom. For direct tree input, seconds comes last, as in `'(contact-down 1 50 80 0.1)`.
+
+## Host regressions
+
 `moi test` runs the [motion inspector regressions](../tests/motion-lab.ss). They load Daybreak’s calendar curve declarations into a headless panel, reverse a spring, compare a copied curve on an independent tree, and verify reduced motion, channel isolation, invalid arguments and unmount cleanup. The `live --application` suite also exercises track selection, scrubbing, curve export and both editors’ shared commands through a running app.
 
 `moi test` covers [development history](development.md#inspect-and-rewind-state), including a headless edit with Folio’s model and a temporary asynchronous file writer. It checks exclusion, copy isolation, bounds, stale selections, one write across rewind and cancellation of old worker results. The live application suite runs the CLI, REPL and editor actions against the same app, verifies the displayed values and checks timer suspension, resumption and cancellation on a branch.

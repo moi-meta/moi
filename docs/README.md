@@ -1,14 +1,14 @@
 # moi documentation
 
-New in 2.6 · [Choose font faces for themes and custom text](canvas.md#font-families). [Draw connected strokes and inspect local pointer coordinates](canvas.md#strokes-and-inspection). Also see [optional package features](libraries.md#package-features).
+New in 2.7 · [Capture multiple fingers or handle pinch gestures](ui.md#multi-touch). [Choose font faces for themes and custom text](canvas.md#font-families). [Draw connected strokes and inspect local pointer coordinates](canvas.md#strokes-and-inspection). Also see [optional package features](libraries.md#package-features).
 
 Build a [first project](../README.md#create-a-project) or [build moi from source](../README.md#build-from-source). The [examples](../examples/README.md) run from a source checkout. The [release notes](../CHANGELOG.md) track changes between SDK versions.
 
 The SDK includes these guides. Run `moi docs` for a topic list or `moi docs index` to read this page offline. For project-specific instructions, see [coding assistants](projects.md#coding-assistants).
 
-[Browse the SDK and package reference](https://moi-meta.github.io/moi/v2.6.0/) for signatures, source, versions and examples. To find an API without an editor, try `moi api search --filter ui/button`. [Export an offline reference or compare signatures across SDKs](projects.md#search-and-compare-apis).
+[Browse the SDK and package reference](https://moi-meta.github.io/moi/v2.7.0/) for signatures, source, versions and examples. To find an API without an editor, try `moi api search --filter ui/button`. [Export an offline reference or compare signatures across SDKs](projects.md#search-and-compare-apis).
 
-See the [library stability policy](api-stability.md) and [checked API manifest](../api/2.6.0.scm) for the [2.6 release](sdk-upgrades.md#moving-to-26). [Upgrade a 1.x application](sdk-upgrades.md#moving-to-20) or review the [package migration table](sdk-upgrades.md#package-migration-table).
+See the [library stability policy](api-stability.md) and [checked API manifest](../api/2.7.0.scm) for the [2.7 release](sdk-upgrades.md#moving-to-27). [Upgrade a 1.x application](sdk-upgrades.md#moving-to-20) or review the [package migration table](sdk-upgrades.md#package-migration-table).
 
 ## From a counter to an application
 

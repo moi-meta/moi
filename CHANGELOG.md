@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.7.0 · Multi-touch input
+
+- Track up to 16 simultaneous contacts through SDL and the view tree. Use [local touch capture or pinch gestures](docs/ui.md#multi-touch) on individual elements.
+- Keep one-finger controls, mouse and keyboard input available on pinchable elements. Suppress stale releases after a gesture takes over.
+- Replay multiple fingers in screen tests. Inspect the new APIs in VS Code and Zed 0.56.0.
+
 ## 2.6.0 · Clearer text and custom slider mapping
 
 - Keep glyph masks at native resolution on fractional displays. Align translated text on Android and avoid software rounding errors.

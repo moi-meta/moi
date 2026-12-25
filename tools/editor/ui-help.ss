@@ -162,6 +162,14 @@
     "An element that participates in hit testing." "(@ chart)")
    (local-pointer "Read hover or captured contact relative to the mounted node, including panel transforms. Captured coordinates can lie outside."
     "An (x y) list or #f when untracked, inactive or scrolling." "(@ tree node)")
+   (on-touch "Capture raw fingers on this element. Handler receives phase (:down, :move, :up or :cancel), opaque ID, local X and Y. Return an app message or #f. Replaces one-finger actions on this target. Mutually exclusive with on-pinch."
+     "An element with independent contact capture." "(@ (fn [phase id x y] (list :stroke phase id x y)) pad)")
+   (on-pinch "On two touches starting on this target, cancel its ordinary drag. Handler receives relative magnification and previous and current local center coordinates. Return a message or #f. A trackpad can supply a stationary center."
+     "An element retaining ordinary one-finger, keyboard and mouse controls." "(@ (fn [scale x y next-x next-y] (list :zoom scale x next-x)) plot)")
+   (contact-input! "Route a normalized contact event in a custom host. The fallback handles ordinary one-finger pointer events, including cancel-pointer. Prefer input! for standard controls."
+     "An input result for input-messages." "(@ tree event (fn [e] (%input! tree e)))")
+   (input-messages "Unpack an input! or screen/send! result in a manual event loop. Blur can cancel several contacts. The built-in view runners already deliver them in order."
+     "A list of zero or more application messages." "(@ (view/input! tree '(blur)))")
    (on-point "Call handler with node, local x and local y on a successful tap or click. Its event or #f replaces pointer activation. Keyboard actions and slider drags remain separate."
     "The decorated element." "(@ (fn [node x y] (list :pick x y)) control)")
    (pointer-style "Override a control or background cursor with pointer, hand, text, wait, grab or unavailable. Disabled controls remain unavailable." "The decorated element." "(@ :grab card)")

@@ -20,6 +20,15 @@ Motion exposed fuzzy labels at fractional positions and weight requests made aga
 
 [Motion 0.4.0](https://github.com/moi-meta/moi-charts/tree/v0.4.0/gallery) compares 37 one-minute readings with 433 five-second readings over a simulated 36-minute run. The [lookup benchmark](https://github.com/moi-meta/moi-charts/blob/v0.4.0/tests/benchmark.ss) measures nearest-time selection separately from rendering. On Windows x64 with Chez 10.4.1 and a Xeon E-2176M, two runs at 100,001 timestamps took 148 and 248 ns per query, averaging less than one Scheme byte allocated per query.
 
+### moi 2.7.0 · Multi-touch input
+
+Motion needs to distinguish a two-finger pinch from a scrub without each chart, map or drawing surface intercepting native events. Keep input in the shared host and view tree. Keep zoom limits and data selection in the application.
+
+- [x] Track concurrent contacts by device and finger in logical coordinates, bound active state and clear it on cancellation or backgrounding.
+- [x] Offer opt-in local touch streams with independent capture and two-finger pinch gestures with moving centers. Preserve ordinary controls, keyboard access, single-finger scrolling and mouse input.
+- [x] Test transforms, focus loss, stale contacts, reordered or removed targets, finger replacement, scrolling and duplicate input. Add deterministic replay, release probes, performance measurements and help in both editors.
+- [ ] Validate the signed SDK before publishing the chart package. Motion should use the SDK directly without bundling native gesture code.
+
 ### moi-charts 0.5.0 · Data exploration
 
 - [ ] Add zoom, pan, pinch, range selection, annotations, reference lines and independent axes. Preserve the selected data coordinate across viewport changes.

@@ -98,6 +98,12 @@
                  (case (car event)
                    [(frame cancel blur) (= 1 (length event))]
                    [(tap) (= 2 (length event))]
+                   [(contact-down contact-move contact-up contact-cancel)
+                    (and (= 4 (length event)) (integer? (cadr event)) (exact? (cadr event)) (>= (cadr event) 0)
+                         (for-all (lambda (v) (and (real? v) (finite? v))) (cddr event)))]
+                   [(pinch) (and (= 4 (length event))
+                                 (for-all (lambda (v) (and (real? v) (finite? v))) (cdr event))
+                                 (positive? (cadddr event)))]
                    [(down touch-down move up hover) (and (= 3 (length event))
                      (for-all (lambda (v) (and (real? v) (finite? v))) (cdr event)))]
                    [else #f]))
@@ -116,7 +122,7 @@
     (define (deliver event area)
       (let ([message (send! tree event)])
         (when message
-          (set! state (update state message))
+          (for-each (lambda (m) (set! state (update state m))) (u:input-messages message))
           (render-at! tree (view state) area))))
     (unless (and (pair? steps) (list? steps)) (error 'check-replay "expected recorded frames"))
     (let loop ([i 0] [previous 0] [rest steps])
@@ -132,7 +138,7 @@
                       [x (+ (l:x b) (/ (l:width b) 2))] [y (+ (l:y b) (/ (l:height b) 2))])
                  (deliver (list 'down x y seconds) area)
                  (deliver (list 'up x y seconds) area))]
-              [(down touch-down up move) (deliver (append event (list seconds)) area)]
+              [(down touch-down up move contact-down contact-move contact-up contact-cancel) (deliver (append event (list seconds)) area)]
               [else (deliver event area)])
             tree)
           (validate-step previous seconds event)
