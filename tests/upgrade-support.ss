@@ -16,7 +16,7 @@
   (for-each (lambda (n) (copy-tree (path src n) (path d n)))
             '("scheme" "tools/cli" "tools/editor" "tools/templates" "tools/live"))
   (for-each (lambda (n) (copy (path src n) (path d n)))
-            '("tools/moi.ss" "tools/plan.ss" "tools/compile-settings.ss" "tools/language.ss"
+            '("tools/moi.ss" "tools/package-key.ss" "tools/plan.ss" "tools/compile-settings.ss" "tools/language.ss"
               "tools/editor.ss" "tools/starter/AGENTS.md" "docs/README.md"))
   (save (path d ".source-sha256") (digest (string->utf8 v)))
   (save (path d "VERSION") v))
