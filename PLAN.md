@@ -14,8 +14,10 @@ The Motion dashboard revealed two gaps. The gauge approximated edge coverage wit
 
 ### moi-charts 0.3.0 · Interactive inspection
 
-- [ ] Use moi 2.5 strokes, arcs and antialiased fills in place of overlapping segments and the simulated gauge edge.
-- [ ] Preview data without changing selection, inspect individual stack segments, distinguish tap from drag, and support custom tooltip text. Demonstrate linked selection in Motion and check both themes, RTL, keyboard, reduced motion and narrow screens.
+- [x] Use moi 2.5 strokes, arcs and antialiased fills in place of overlapping segments and the simulated gauge edge.
+- [x] Preview data without changing selection, inspect individual stack segments, distinguish tap from drag, and support custom tooltip text. Demonstrate linked selection in Motion and check both themes, RTL, keyboard, reduced motion and narrow screens.
+
+The [0.3.0 package](https://github.com/moi-meta/moi-charts/releases/tag/v0.3.0) followed the SDK release. [Motion](https://github.com/moi-meta/moi-charts/tree/v0.3.0/gallery) includes replay tests for [point inspection](https://github.com/moi-meta/moi-charts/blob/v0.3.0/gallery/tests/baselines/inspect-0.png) and [stacked layers](https://github.com/moi-meta/moi-charts/blob/v0.3.0/gallery/tests/baselines/inspect-1.png). The [renderer benchmark](docs/testing.md#vector-regression-and-benchmark) measures submission cost independently of the [sample reduction benchmark](https://github.com/moi-meta/moi-charts/blob/v0.3.0/tests/benchmark.ss).
 
 ## moi 2.4
 
