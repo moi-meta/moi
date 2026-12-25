@@ -20,8 +20,8 @@
 (define (package-entry d)
   (let ([path (and d (origin d))])
     (and path (decl-original d) (starts? path archive-prefix)
-         (let* ([i (string-length archive-prefix)] [j (+ i 64)] [n (string-length path)])
-           (and (> n (+ j 5)) (char=? (string-ref path j) #\/)
+         (let* ([i (string-length archive-prefix)] [j (archive-key-end path)] [n (string-length path)])
+           (and (>= (- j i) 64) (> n (+ j 5)) (char=? (string-ref path j) #\/)
                 (equal? (substring path (- n 4) n) ".sls")
                 (let* ([libs (archive-metadata (substring path i j))]
                        [entries (and libs (json:ref libs (substring path (+ j 1) (- n 4))))])

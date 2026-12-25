@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.4.0 · Opt-in package features
+
+- Select package features with `moi add NAME --features audio,video`. Updates retain the selection unless you replace it or use `--no-features`. The selection lives in `moi.json` beside the existing immutable pin.
+- Package authors can group optional libraries, assets and native contributions. The CLI, project API and both editors use the selected libraries. The [authoring guide](https://github.com/moi-meta/moi/blob/v2.4.0/docs/plugins.md#declare-package-features) explains the manifest.
+- Install `moi-network` for ordinary UDP, or run `moi add moi-network --features multicast` to include Android Wi-Fi multicast reception. [Migrate from moi-multicast](https://github.com/moi-meta/moi/blob/v2.4.0/docs/sdk-upgrades.md#moving-to-24) when ready. Earlier pins remain available.
+
 ## 2.3.0 · Canvas, input and native services
 
 - Composite clipped, nested animations in bounded layers. Share anchored logical bounds across canvas artwork and controls.

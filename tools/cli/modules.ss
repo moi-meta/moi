@@ -30,6 +30,7 @@
 (include "tools/cli/test.ss")
 (include "tools/cli/zip.ss")
 (include "tools/cli/registry.ss")
+(include "tools/cli/features.ss")
 (include "tools/cli/libraries.ss")
 (include "tools/cli/resolve.ss")
 (include "tools/cli/plugins.ss")

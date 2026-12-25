@@ -1,0 +1,38 @@
+;; Use an independent package checkout to test production selection. Run
+;; the enabled case first so stale dex, manifests or cached Scheme fail.
+(ensure (option 'source) "Supply --source path/to/moi-network")
+(load "tests/probe-release.ss")
+(ensure mobile? "Choose an Android ABI")
+(unless serial (temporary-android-key!))
+(define checkout (absolute (option 'source)))
+(define archive (built (moi "publish" checkout "--output" temp)))
+(define main (path app "main.moi"))
+(define (binary-text b) (bytevector->string b (make-transcoder (latin-1-codec))))
+(define (exercise enabled?)
+  (define file (built (moi "build" app "--release" "--target" abi)))
+  (define manifest (aapt "xmltree" file "--file" "AndroidManifest.xml"))
+  (define dex (binary-text (entry-bytes file "classes.dex")))
+  (define verify (if enabled? has lacks))
+  (has manifest "android.permission.INTERNET")
+  (verify manifest "android.permission.ACCESS_WIFI_STATE" "android.permission.CHANGE_WIFI_MULTICAST_STATE")
+  (verify dex "moi-network-multicast" "createMulticastLock")
+  (lacks (aapt "badging" file) "application-debuggable")
+  (when serial
+    (with-apk id file (lambda ()
+      (let* ([pid (launch id)] [device-log (lambda () (app-log pid))]
+             [marker "PASS package probe held"])
+        (await-log device-log "moi: first frame" (if enabled? marker "PASS package probe"))
+        (when enabled?
+          (input! "keyevent" "HOME")
+          (await-log device-log "moi: paused")
+          (expect (launch id) => pid)
+          (await-log device-log "moi: resumed")
+          (eventually 10000 "Wi-Fi lock reacquired"
+            (lambda () (>= (length (split (device-log) marker)) 3))))))))
+  (printf "Verified ~a multicast ~a\n" abi (if enabled? "enabled" "disabled")))
+(copy (path checkout "tests/multicast/main.moi") main)
+(moi "add" archive "--project" app "--features" "multicast")
+(exercise #t)
+(moi "update" archive "--project" app "--no-features")
+(copy (path checkout "tests/probe/main.moi") main)
+(exercise #f)

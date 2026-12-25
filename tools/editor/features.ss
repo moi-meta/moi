@@ -213,11 +213,11 @@
 (define (reference-link d)
   (define file (origin d))
   (define (package-path)
-    (let* ([i (string-length archive-prefix)] [j (+ i 64)]
-           [sha (substring file i j)]
+    (let* ([i (string-length archive-prefix)] [j (archive-key-end file)]
+           [sha (substring file i (+ i 64))]
            [pkg (find (lambda (item) (equal? (get item "sha256") sha)) (force published-libraries))]
            [name (get pkg "name")])
-      (and pkg (starts? file (string-append archive-prefix sha "/" name))
+      (and pkg (starts? file (string-append archive-prefix (archive-key file) "/" name))
            (string-append name "@" (get pkg "version")
              (substring file (+ j 1 (string-length name)) (- (string-length file) 4))))))
   (define module

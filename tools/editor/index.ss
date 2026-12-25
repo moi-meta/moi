@@ -42,15 +42,21 @@
          [mode (if (equal? (getenv "MOI_EDITOR_MODE") "release") "release" "debug")]
          [f (and choice (lookup flavors choice))])
     (or (pin (lookup f mode)) (pin f) (pin config))))
+(include "tools/package-key.ss")
 (define archive-prefix (path+ sdk-root "build/editor-packages/"))
+;; Cache variants share a ZIP digest but expose distinct sets of libraries.
+(define (archive-key-end file)
+  (let loop ([i (string-length archive-prefix)])
+    (if (or (= i (string-length file)) (char=? (string-ref file i) #\/)) i (loop (+ i 1)))))
+(define (archive-key file) (substring file (string-length archive-prefix) (archive-key-end file)))
 (define (package-root root key)
   (guard (e [else #f])
     (let* ([manifest (path+ root "moi.json")]
            [pin (and (file-regular? manifest) (editor-pin (json:parse (source-text manifest)) key))]
            [v (and pin (json:ref pin "version"))]
            [sha (and pin (json:ref pin "sha256"))])
-      (and pin (safe-name? v) (safe-name? sha)
-           (string-append archive-prefix (string-downcase sha))))))
+      (and pin (safe-name? v) (safe-name? sha) (= (string-length sha) 64)
+           (string-append archive-prefix (package-cache-key pin))))))
 (define (module-path root name)
   (and (pair? name) (for-all symbol? name)
        (let* ([names (map symbol->string name)] [ns (car names)])

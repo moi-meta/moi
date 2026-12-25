@@ -4,6 +4,23 @@
 
 Use packages to share Chez Scheme libraries, UI components and optional native plugins between projects. A package is a ZIP of source libraries, a manifest and an optional `LICENSE`. The consuming project records the exact versions and hashes. You can keep archives alongside your project or host them at HTTPS URLs.
 
+## Package features
+
+Since moi 2.4, packages can ship optional libraries, assets and native code in one verified ZIP. Features start disabled. Run `moi info moi-network` for descriptions from the bundled reference. From your project, choose one of these commands.
+
+| Intent | Command |
+| --- | --- |
+| Add ordinary networking | `moi add moi-network` |
+| Add networking with Android Wi-Fi multicast reception | `moi add moi-network --features multicast` |
+| Enable it on an existing installation and update | `moi update moi-network --features multicast` |
+| Clear the selection at an exact version | `moi update moi-network@0.2.0 --no-features` |
+
+For several features, pass one comma-separated argument, for example `moi add studio --features audio,video` if a package named `studio` offers both. Entries in `moi.json` contain a sorted `"features": ["audio", "video"]` array alongside the exact version, source and digest. You can edit this array and run `moi deps . --offline` to change the selection without upgrading a version. An empty or omitted array on a pin selects the base package.
+
+`moi update` preserves the selection. With a single package, `--features` replaces its full selection and `--no-features` clears it. Remove imports of disabled libraries. Unknown, empty and duplicate names stop the edit before it changes the project. As with other pins, a flavor may own a distinct selection when the dependency is declared in that flavor. A shared pin applies to every flavor. Flags do not propagate to dependencies.
+
+Read the [migration example](sdk-upgrades.md#moving-to-24) and the [authoring guide](plugins.md#declare-package-features).
+
 ## Install a published package
 
 From a generated project, run the following for the [short sound effects package](https://github.com/moi-meta/moi-sound).
@@ -53,12 +70,12 @@ This example admits beta.1, the named rc.1 and stable 2.x versions. It excludes 
 
 ## Optional packages for 2.3
 
-The [catalog](https://moi-meta.github.io/moi-registry/) now lists 27 packages. The following releases require moi 2.3.0 or a newer 2.x SDK. Earlier projects can continue using their existing pins.
+The [catalog](https://moi-meta.github.io/moi-registry/) now lists 27 packages. These capabilities first shipped in 2.3. On 2.4 or newer, prefer moi-network 0.2.0 with the multicast feature. SDK 2.3 uses moi-network 0.1.0 and the separate moi-multicast 0.1.0 package. Earlier projects can keep their existing pins.
 
 | Need | Add | Usage |
 | --- | --- | --- |
-| IPv4 datagrams or LAN discovery | [moi-network 0.1.0](https://github.com/moi-meta/moi-network) | Import `moi-network/udp`, `moi-network/interfaces` or `moi-network/discovery` independently. Poll without blocking and reply to the address returned with each packet. Validate peers and messages in your app. |
-| Android Wi-Fi multicast reception | [moi-multicast 0.1.0](https://github.com/moi-meta/moi-multicast) | Mount `multicast/listen` only during reception. It releases the Wi-Fi lease on pause or disposal. Leave it out of unicast apps. |
+| IPv4 datagrams or LAN discovery | [moi-network 0.2.0](https://github.com/moi-meta/moi-network) | Import `moi-network/udp`, `moi-network/interfaces` or `moi-network/discovery` independently. Poll without blocking and reply to the address returned with each packet. Validate peers and messages in your app. |
+| Android Wi-Fi multicast reception | [moi-network with multicast](#package-features) | Mount `multicast/listen` only during reception. It releases the Wi-Fi lease on pause or disposal. Leave it out of unicast apps. |
 | Animated desktop pointers | [moi-cursors 0.1.0](https://github.com/moi-meta/moi-cursors) | Load PNG strips for semantic pointer shapes. Keep [system pointers](ui.md) as the fallback. |
 | Android rewarded video | [moi-adivery 0.6.0](https://github.com/moi-meta/moi-adivery) | Mount `ads/rewarded` on an existing owner. Match a terminal event to the active serial before updating the app. A prepared event grants no reward. |
 | Android audio interruptions or ordered tracks | [moi-playback 0.7.0](https://github.com/moi-meta/moi-playback) | Choose `playback/audio-focus!` before loading the Android platform player. Use the playlist controller for ordered transitions. |
@@ -76,7 +93,7 @@ For a UDP listener, run `moi add moi-network`. A socket owns its port until clos
         (vector-ref packet 1) (vector-ref packet 2)))))
 ```
 
-See the [two-sender test](https://github.com/moi-meta/moi-network/blob/v0.1.0/tests/probe/main.moi) for opening, polling and closing sockets and cancelling a discovery session. Prefer manual connection when networks filter discovery.
+See the [two-sender test](https://github.com/moi-meta/moi-network/blob/v0.2.0/tests/probe/main.moi) for opening, polling and closing sockets and cancelling a discovery session. Prefer manual connection when networks filter discovery.
 
 ## Create a library
 

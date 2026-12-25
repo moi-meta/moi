@@ -1,7 +1,7 @@
 ;; Index every version in its own project. A re-export can inherit the
 ;; original guide. Reject missing, orphaned or arity-incompatible guides.
 (define (check-guides! module file exports)
-  (define sha (substring file (string-length archive-prefix) (+ 64 (string-length archive-prefix))))
+  (define sha (archive-key file))
   (define entries (get (archive-metadata sha) module))
   (define (bad reason name) (error 'reference reason module name))
   (when entries
@@ -78,7 +78,7 @@
     (let* ([mod (get e "module")] [key (find (lambda (k) (belongs? k mod)) pins)]
            [dir (and key (package-root project key))]
            [pkg (and dir (find (lambda (p)
-              (and (equal? (get p "name") key) (equal? (path-last dir) (get p "sha256")))) records))])
+              (and (equal? (get p "name") key) (equal? (substring (path-last dir) 0 64) (get p "sha256")))) records))])
       (if pkg (attach pkg e) e)))
   (define seen pins)
   (define (catalog xs)

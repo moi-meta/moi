@@ -2,6 +2,19 @@
 
 [SDK 1.0.0](https://github.com/moi-meta/moi/releases/tag/v1.0.0) starts the 1.x compatibility commitment. See the [API inventory](docs/api-stability.md), [upgrade instructions](docs/sdk-upgrades.md), [validation evidence](docs/testing.md#stable-release-coverage) and [release notes](CHANGELOG.md). Unchecked items are planned work.
 
+## moi 2.4
+
+### 2.4.0 · Opt-in package features
+
+Android apps that use UDP should be able to opt into Wi-Fi multicast reception without installing a second package or requesting extra permissions by default. Keep the archive and SDK compatibility range verifiable independently of each project's selection.
+
+- [x] Record a canonical feature array on each dependency. Accept comma-separated names in `moi add` and `moi update`, keep selections during upgrades, and support explicit reset. Check the entire archive and reject invalid selections before saving the project.
+- [x] Select optional Scheme libraries, assets and native contributions in the resolver. Keep the base package requirements, compatible targets and ABI fixed. Use the same selection for offline restore, compilation, project API lookup, VS Code and Zed.
+- [x] Move the Android Wi-Fi lease to `moi-network/multicast` in moi-network 0.2.0. Preserve the published standalone package for existing pins and document migration.
+- [x] Test changing features in one project. Inspect enabled and disabled ARM64 and x86-64 release APKs for the service and both Wi-Fi permissions. Verify acquisition, pause, reacquisition and ordinary UDP on the Android 15 emulator.
+
+Real multicast traffic, notification recovery and the Galaxy A34 performance comparison still belong to the Riviera verification below. Retain the game's original plugins until those checks pass.
+
 ## moi 2.3
 
 ### 2.3.0 · Canvas, input and native services

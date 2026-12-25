@@ -16,6 +16,32 @@ Each directory has `moi-package.json`, `src/<name>.sls`, `README.md` and a place
 
 All three templates include a [package-specific `AGENTS.md`](../tools/templates/package-agents.md) for coding assistants. It covers Scheme library conventions, public exports, target support and testing a consumer. Run `moi docs package-agents` to view the same guidance for an existing package. Customize the file in your repository. It stays outside the published ZIP.
 
+## Declare package features
+
+Set the minimum SDK to `2.4.0` or later in the registry and any native manifest. Add a `features` map to `moi-package.json`. This example shows a fragment of a hypothetical studio package.
+
+```json
+{
+  "features": {
+    "audio": {
+      "description": "Load the sound tools and bundled tone.",
+      "libraries": ["studio/audio"],
+      "assets": ["tone.wav"]
+    },
+    "video": {
+      "description": "Expose the video tools.",
+      "libraries": ["studio/video"]
+    }
+  }
+}
+```
+
+- Use distinct lowercase names beginning with a letter, followed by letters, digits or hyphens. The limit is 32 names of up to 32 characters each, with 96 characters across names and separators. Give each a description.
+- Keep a base library. A feature owns its listed modules under `src/` (omit `.sls`) and assets under `assets/`. List each file once. Keep imports of optional libraries out of the base. Include all public modules in `moi-editor.json`.
+- For a native package, `sources` lists optional C and header paths relative to `native/`. Add platform files to `features.NAME.native.targets.TARGET.sources` as in the base manifest. Existing targets may gain sources, links and system libraries. A feature can also add provider declarations, Android views, services, permissions and Maven dependencies. Existing repository approval, lock and digest rules still apply. Review new Android dependencies with `--write-lock`.
+- Maps extend existing maps and arrays append in sorted feature order. Scalar settings cannot be overwritten. Base targets, SDK range, ABI and exact package requirements stay fixed. All features must coexist. The full archive is verified before selected files are staged. Keep ZIP size limits in mind even for disabled content.
+- Test the default, each selection and switching back in the same project. Run `moi deps .` after changing pins. See the [network manifest](https://github.com/moi-meta/moi-network/blob/v0.2.0/moi-package.json) and [release isolation test](../tests/integration/network-features.ss).
+
 ## Native interface
 
 Read [moi_plugin.h](../platforms/shared/include/moi_plugin.h) and the [manifest reference](libraries.md). Use ABI 2 for every native plugin, set your minimum and exclusive upper SDK bounds, then list each tested target. Put portable C11 sources in `native/`, Mac files in `native/macos/`, Linux files in `native/linux/`, Windows files in `native/windows/` and Android files in `native/android/`. Use different file names across the selected set. Declare any headers or shared libraries in [archive maps](libraries.md#pinned-native-archives).

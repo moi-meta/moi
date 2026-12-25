@@ -7,7 +7,7 @@
   (define entries '())
   (define (add module symbol name binding)
     (let* ([file (origin binding)] [pkg (and file (starts? file archive-prefix))]
-           [path (cond [pkg (string-append "src/" (substring file (+ 65 (string-length archive-prefix)) (string-length file)))]
+           [path (cond [pkg (string-append "src/" (substring file (+ 1 (archive-key-end file)) (string-length file)))]
                        [(and file (starts? file scheme-root)) (substring file (+ 1 (string-length sdk-root)) (string-length file))]
                        [else #f])]
            [line (and path (decl-token binding)

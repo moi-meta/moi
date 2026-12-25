@@ -26,6 +26,9 @@
             "Registry dependencies differ for ~a" (ref spec "name")))
   (check-native-claims! item spec))
 (define (check-native-claims! item spec)
+  (when (ref spec "features")
+    (ensure (not (version<? (ref (ref item "sdk") "min") "2.4.0"))
+            "Packages with features require moi 2.4.0 or later"))
   (let ([n (ref spec "native")])
     (when n
       (let ([bounds (ref n "sdk")] [advertised (ref item "sdk")])
@@ -65,7 +68,9 @@
       (unless (and (not (eq? action 'remove)) (or named? location (not input)) (not (has? graph n))
                    (not (has? shared n)) (or (not (has? pins n)) (ref (ref pins n) "indirect")))
         (check-requirement! (car chain) n wanted pins))
-      (set! pins (with pins n (with (cdr (pick (cat n "@" wanted))) "indirect" #t))))
+      (let ([prior (pin-features (ref pins n empty))] [fresh (cdr (pick (cat n "@" wanted)))])
+        (set! pins (with pins n (with (if (null? prior) fresh (with fresh "features" (list->vector prior)))
+                                       "indirect" #t)))))
     (unless (has? graph n)
       (ensure (< (+ (length chain) (length (keys graph))) 256) "Dependency graph exceeds 256 packages")
       (let* ([pin (ref pins n)] [spec (check-package (package-entries dir pin n) #f)]
@@ -81,7 +86,11 @@
       (for-each mark (ref graph n))))
   (define (install n pin)
     (ensure (not (has? shared n)) "Edit shared pin ~a without --flavor" n)
-    (let ([old (ref pins n empty)])
+    (let* ([old (ref pins n empty)]
+           [flags (cond [(option 'no-features) '()]
+                        [(option 'features) (feature-names! (map trim (split (option 'features) ",")))]
+                        [else (pin-features old)])]
+           [pin (if (null? flags) pin (with pin "features" (list->vector flags)))])
       (when (equal? (ref old "version") (ref pin "version"))
         (ensure (string-ci=? (ref old "sha256") (ref pin "sha256")) "Immutable release hash changed for ~a" n))
       (set! pins (with pins n (if (or (option 'dev) (and (memq action '(update upgrade)) (ref old "dev")))

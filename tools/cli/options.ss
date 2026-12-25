@@ -9,10 +9,10 @@
 (define suite-values
   '(service runs app baseline candidate metric percentile max-ratio pattern hertz budget))
 (define flags
-  (append history-flags suite-flags '(pin check dry-run cache dev json release host-only pick reset disabled selected offline write-lock no-shrink
+  (append history-flags suite-flags '(no-features pin check dry-run cache dev json release host-only pick reset disabled selected offline write-lock no-shrink
                         screenshots update-baselines live restore scheme checkout publish warm-framework prepare-only headless with-examples undo save edits)))
 (define values-needed
-  (append suite-values '(template previous certificate record rewind exclude suite registry kind project sha256 format target renderer seconds output serial name site flavor filter
+  (append suite-values '(features template previous certificate record rewind exclude suite registry kind project sha256 format target renderer seconds output serial name site flavor filter
                          editor expression replace speed width height theme radius font-size id source repository version)))
 (define (key-name name) (string->symbol name))
 (define opts
@@ -65,6 +65,9 @@
     (ensure (and (real? n) (<= lo n hi) (or (not integer?) (fixnum? n))) "~a must be between ~a and ~a" k lo hi)
     n))
 (define (validate-options)
+  (when (or (option 'features) (option 'no-features))
+    (ensure (and input (memq action '(add update)) (not (and (option 'features) (option 'no-features))))
+            "Use --features name,name or --no-features with a single moi add or moi update."))
   (when (or (option 'screenshots) (option 'update-baselines))
     (ensure (and (option 'screenshots) (eq? action 'test) input (not (option 'suite)) (not requested))
             "Use moi test PROJECT --screenshots [--update-baselines] on the desktop host."))

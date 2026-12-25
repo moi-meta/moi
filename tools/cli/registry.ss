@@ -129,10 +129,26 @@
           (list-sort release-order? (filter (lambda (e) (equal? (ref e "name") n)) index)))
         (fail "No compatible release for ~a with moi ~a~a. Check the SDK range and targets or select a tested prerelease with NAME@VERSION."
               query (sdk-version root) (if requested (cat " on " requested) "")))))
+;; Older SDKs read this same registry. Discover optional features from
+;; the exact indexed archive, without adding new keys to registry schema 2.
+(define (feature-info item)
+  (define source (ref item "source"))
+  (define sha (ref item "sha256"))
+  (define page
+    (and (file? "registry/reference.json")
+         (find (lambda (p)
+                 (for-all (lambda (k) (equal? (ref item k) (ref p k))) '("name" "version" "sha256")))
+               (vector->list (read-json "registry/reference.json")))))
+  (define info
+    (cond [page (ref page "features")]
+          [(and (not (starts? source "https://")) (file? source))
+           (feature-summary (check-package (archive-entries (parent source) (leaf source) sha) #f))]
+          [else #f]))
+  (if (and info (pair? (keys info))) (with item "features" info) item))
 (define (show-registry)
   (define info? (eq? action 'info))
   (define (title e) (format "~a@~a  ~a" (ref e "name") (ref e "version") (ref e "summary")))
-  (define results (if info? (list (select-release (registry) (or input "")))
+  (define results (if info? (list (feature-info (select-release (registry) (or input ""))))
     (list-sort (lambda (a b)
       (if (equal? (ref a "name") (ref b "name")) (release-order? a b) (string<? (ref a "name") (ref b "name"))))
       (filter (lambda (e) (and (supports? e (platform requested))
@@ -145,6 +161,10 @@
               (printf "moi >= ~a and < ~a  |  ~a\nLicense  ~a\nDocs     ~a\nSource   ~a\nPackage  ~a\nSHA-256  ~a\n"
                 (ref range "min") (ref range "before") (join (array e "targets") ", ")
                 (ref e "license") (ref e "documentation") (ref e "repository") (ref e "source") (ref e "sha256"))
+              (for-each (lambda (p)
+                (printf "Feature  ~a (opt-in)  ~a\n  moi add ~a@~a --features ~a\n"
+                        (car p) (ref (cdr p) "description") (ref e "name") (ref e "version") (car p)))
+                (json:members (feature-map e)))
               (when (has? range "candidates")
                 (printf "Candidates  ~a\n" (join (array range "candidates") ", ")))
               (for-each (lambda (r) (printf "Requires ~a@~a\n" (car r) (cdr r))) (json:members (ref e "requires")))))]))

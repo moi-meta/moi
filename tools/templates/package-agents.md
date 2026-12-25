@@ -22,3 +22,7 @@ Run `moi docs plugins` for the authoring guide and `moi docs libraries` for reso
 New Scheme and UI packages include `tests/check.ss`. Run `scheme --libdirs "src;../moi/scheme" --script tests/check.ss` from a package beside an SDK checkout. Use a colon between directories on Unix. The UI starter uses `moi/view/tree` so the test needs no native window.
 
 Native packages include `tests/probe/main.moi`. Run `moi test --suite package-probe --source ../package-name` from the SDK checkout. This builds and runs a temporary release against the package ZIP. Test all advertised targets before publishing.
+
+## Optional package features
+
+With SDK 2.4 or newer, keep optional libraries, assets and native contributions in the manifest's `features` map. Use `moi add NAME --features audio,video` for multiple selections. Document flags and test the default build and enabled build, then disable them and check for stale permissions and code. Run `moi docs plugins` for the authoring rules.

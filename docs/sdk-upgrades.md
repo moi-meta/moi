@@ -1,5 +1,30 @@
 # Upgrade moi
 
+## Moving to 2.4
+
+Existing projects can keep their pins. SDK 2.4.0 adds [opt-in package features](libraries.md#package-features) and retains the 2.3 Scheme API and plugin ABI 2. Update `.moi-version` if your project pins an SDK.
+
+For Android Wi-Fi multicast, replace the standalone `moi-multicast` dependency with the `multicast` feature of `moi-network`. If both packages are installed, run the following in the project directory.
+
+```sh
+moi update moi-network@0.2.0 --features multicast
+moi remove moi-multicast
+moi deps .
+```
+
+If you only had `moi-multicast`, use `moi add` for the first command. Pass `--flavor NAME` for flavor-owned pins. Change the import to `moi-network/multicast`. The existing `multicast/listen` calls and event names stay the same.
+
+```scheme
+(import
+  moi-network/multicast
+  moi/ui)
+
+(defview lobby [searching?]
+  (multicast/listen :lan searching? (ui/text "Local devices")))
+```
+
+The service holds a Wi-Fi multicast lock while active and releases it on pause or removal. It returns the owner unchanged on desktop. Join multicast groups with `udp/join!` separately. Apps using ordinary UDP or directed broadcasts can omit the feature and both additional Android Wi-Fi permissions.
+
 ## Moving to 2.3
 
 moi 2.3.0 preserves the 2.x application call shapes and native plugin ABI 2. The new two-argument `view/at` accepts a rectangle. Existing five-argument calls still work. Keep keyed `canvas/backdrop` callbacks free of effects on every renderer, since ordinary render targets now reuse them too. A pointer leaving a button cancels activation even near its edge.

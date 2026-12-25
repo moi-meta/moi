@@ -36,6 +36,9 @@ moi • Chez Scheme and SDL3
   moi tools release-guide --source DIR --output NOTES [--with-examples]
   moi tools build-speed --target TARGET [--runs 1..15] [--warm-framework]
   moi update [--project MyApp] [--registry file-or-https]
+  moi add NAME --features audio,video   Enable comma-separated features in moi.json
+  moi add moi-network --features multicast   Include Android Wi-Fi multicast reception
+  moi update NAME --features audio,video   Replace the selection. Use --no-features to reset it.
   moi add package[@version] --dev   Pin for tests only
   moi add|update package[@version]|path/to/library.zip|https://... [--project MyApp] [--sha256 HEX] [--registry file-or-https] [--target ...]
   moi remove library [--project MyApp]
