@@ -107,6 +107,26 @@ Run `moi test --suite offscreen` for the desktop, or append `--target x86_64 --s
 
 These are means from a single run. Export stalls while the GPU returns pixels. Keep a bitmap across frames and export on demand. ARM64 passed the release build check. Physical Android timing remains unmeasured.
 
+## Image adjustments
+
+The [moi-imaging 0.2.0 release probe](https://github.com/moi-meta/moi-imaging/blob/v0.2.0/tests/probe/main.moi) checks clipped blur windows against exact Scheme sums. It covers invisible RGB, partially transparent layers, negative offsets, invalid controls and overflow on a white megapixel image. Run `moi test --suite package-probe --source ../moi-imaging` from the SDK checkout.
+
+The [combined benchmark](../tests/fixtures/code-image/main.moi) runs under `moi test --suite code-image --target windows`. For Android use `--target x86_64 --serial emulator-5590` with your emulator serial. Each entry is the median of five calls after one warmup, including the bitmap copies. The input is a four-quadrant RGBA bitmap with opaque, translucent and fully transparent areas. Timing covers CPU work before the first frame and excludes rendering, decoding and file access.
+
+| Operation | Windows 256² | Windows 1024² | Android 256² | Android 1024² | Allocated at 1024² |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Brightness +16 | 0.19 ms | 2.86 ms | 2.66 ms | 19.49 ms | 8.00 MiB |
+| Contrast ×1.25 | 0.21 ms | 2.95 ms | 1.24 ms | 20.15 ms | 8.00 MiB |
+| Swap red and blue | 1.22 ms | 19.65 ms | 2.84 ms | 50.68 ms | 8.00 MiB |
+| Blur, radius 2 | 2.09 ms | 31.49 ms | 4.73 ms | 61.41 ms | 12.02 MiB |
+| Blur, radius 64 | 2.94 ms | 33.70 ms | 7.09 ms | 93.79 ms | 12.02 MiB |
+| Sharpen ×1 | 2.02 ms | 27.19 ms | 5.45 ms | 106.25 ms | 12.02 MiB |
+| Source-over at 60% | 2.03 ms | 21.32 ms | 3.55 ms | 98.92 ms | 12.00 MiB |
+
+These are individual release runs on an Intel Xeon E-2176M, Windows x64 with the default renderer and an Android 15 x86-64 emulator with SwiftShader. ARM64 passed the release build check. Emulator timings cannot predict phone latency.
+
+Chez `bytes-allocated` measures allocation per operation, including the column workspace and returned bitmap. It excludes the pre-existing input and does not measure peak process memory. The test allows three full buffers, 16 bytes per column and 64 KiB of bookkeeping. A wider blur reuses the same column sums. Prefer a cached thumbnail for interactive edits. [Darkroom](../examples/darkroom/) shows how to reuse the original across selections.
+
 ## Image, barcode and Bluetooth packages
 
 From the SDK checkout, run `moi test --suite package-probe --source ../moi-imaging` and repeat with `../moi-barcode`. Each command publishes a disposable ZIP and builds a release app against its digest. For an Android emulator append `--target x86_64 --serial emulator-5590` with the actual serial.

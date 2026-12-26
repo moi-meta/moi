@@ -63,6 +63,8 @@ async function test(browser){
     ['moi-bluetooth','0.2.0','ble/subscribe!',/client configuration descriptor/,'moi-bluetooth/ble.sls'],
     ['moi-bluetooth','0.3.0','ble/connect!',/CoreBluetooth/,'moi-bluetooth/ble.sls'],
     ['moi-imaging','0.1.0','decode',/EXIF/,'moi-imaging.sls'],
+    ['moi-imaging','0.2.0','blur',/alpha-weighted/,'moi-imaging.sls'],
+    ['moi-imaging','0.2.0','composite',/negative offsets/,'moi-imaging.sls'],
     ['moi-barcode','0.1.0','read-frame',/stride/,'moi-barcode.sls']
   ]) {
     await page.goto(url+'#'+pkg+'@'+version+'/'+route)

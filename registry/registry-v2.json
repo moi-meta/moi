@@ -3586,6 +3586,29 @@
       "requires": {}
     },
     {
+      "name": "moi-imaging",
+      "version": "0.2.0",
+      "summary": "Decode, adjust and export PNG, JPEG and WebP. Tune brightness and contrast, transform RGBA, blur, sharpen and composite transparent layers.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-imaging",
+      "documentation": "https://github.com/moi-meta/moi-imaging/blob/v0.2.0/README.md",
+      "source": "https://github.com/moi-meta/moi-imaging/releases/download/v0.2.0/moi-imaging-0.2.0.zip",
+      "sha256": "b61527cf5769f3913d722ee9a30a48fed5616a9ca5eb7c4e6a0b6e25647d50e4",
+      "sdk": {
+        "min": "2.9.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
+    },
+    {
       "name": "moi-bluetooth",
       "version": "0.3.0",
       "summary": "Use paired Classic devices and secure RFCOMM on Windows, Linux, macOS and Android. Add discovery or BLE for scanning, GATT and subscriptions.",

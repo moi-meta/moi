@@ -1,5 +1,6 @@
 (import
   moi
+  moi/canvas
   (open moi/test)
   moi-barcode:barcode
   moi-imaging:imaging)
@@ -13,6 +14,9 @@
 
 (test "Codes survive PNG transport between the two native packages"
   (expect (round-trip) => (vector :qr message))
+  (expect (barcode/read-code
+      (imaging/contrast (imaging/brightness (imaging/decode (qr-png message)) 12) 1.25))
+    => (vector :qr message))
   (expect (imaging/decode (qr-png message) 1024) => #f))
 
 (def start (current-time :time-monotonic))
@@ -24,4 +28,35 @@
 (moi/log-line
   (format "QR-PNG ~a ns/round-trip"
     (quotient (+ (* 1000000000 (time-second elapsed)) (time-nanosecond elapsed)) 30)))
+
+;; Time the public operations including RGBA copies. Allocation is Chez
+;; allocation per call, including native workspace provided by the wrapper.
+(defn measure [side label run]
+  (defn sample []
+    (def start (current-time :time-monotonic))
+    (def before (bytes-allocated))
+    (def result (run))
+    (def used (- (bytes-allocated) before))
+    (def elapsed (time-difference (current-time :time-monotonic) start))
+    (expect (canvas/bitmap? result))
+    (expect (< used (+ (* 12 side side) (* 16 side) 65536)))
+    (cons (+ (* 1000000000 (time-second elapsed)) (time-nanosecond elapsed)) used))
+  (run)
+  (let [samples (map (fn [i] (sample)) '(1 2 3 4 5))]
+    (moi/log-line (format "RGBA ~a ~a ~a ns ~a bytes (median of 5)"
+        side label (list-ref (sort < (map car samples)) 2) (list-ref (sort < (map cdr samples)) 2)))))
+
+(defn benchmark [side]
+  (def tile (canvas/make-bitmap 2 2 #vu8(67 66 27 255 20 80 255 100 191 23 0 0 115 68 90 200)))
+  (def photo (imaging/resize tile side side))
+  (def swap '#(0 0 1 0 0  0 1 0 0 0  1 0 0 0 0  0 0 0 1 0))
+  (measure side :brightness (fn [] (imaging/brightness photo 16)))
+  (measure side :contrast (fn [] (imaging/contrast photo 1.25)))
+  (measure side :color-matrix (fn [] (imaging/color-matrix photo swap)))
+  (measure side :blur-2 (fn [] (imaging/blur photo 2)))
+  (measure side :blur-64 (fn [] (imaging/blur photo 64)))
+  (measure side :sharpen (fn [] (imaging/sharpen photo)))
+  (measure side :composite (fn [] (imaging/composite photo photo 0 0 0.6))))
+
+(for-each benchmark '(256 1024))
 (moi/run 0 (fn [model event] model) (fn [model] (moi/clear #x202629)))
