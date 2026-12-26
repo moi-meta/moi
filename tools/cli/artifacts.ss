@@ -90,9 +90,12 @@
       (let* ([spec (plugin-spec libs name)] [n (ref spec "native")] [t (ref (ref n "targets") key)]
              [src (path libs ".native" name)] [dir (path plugins name)]
              [files (source-list (walk src) (if desktop? host "android") t)])
-        (set! permissions (append permissions (array n "permissions")))
-        (when (and (not desktop?) (ref n "android"))
-          (write-json (under dir "android.json") (ref n "android")))
+        (set! permissions (append permissions (filter string? (array n "permissions"))))
+        (let ([android (ref n "android" empty)] [scoped (filter json:object? (array n "permissions"))])
+          (when (and (not desktop?) (or (ref n "android") (pair? scoped)))
+            (write-json (under dir "android.json")
+              (if (null? scoped) android
+                  (with android "permissions" (list->vector (append scoped (array android "permissions"))))))))
         (for-each (lambda (s)
           (let ([dest (if (or desktop? (member (ext s) '("c" "h"))) (under dir (leaf s))
                           (under plugins (path ".platform" s)))])

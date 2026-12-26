@@ -2,7 +2,7 @@
 ;; graph, before opening any package or starting child processes.
 (define flavor-fields
   '("name" "id" "idSuffix" "version" "versionCode" "linkScheme" "fileTypes" "renderer" "executable"
-    "windowsIcon" "macosIcon" "androidIcon" "androidReleaseExclude" "androidOptimization"
+    "windowsIcon" "macosIcon" "androidIcon" "androidReleaseExclude" "androidOptimization" "androidNeverForLocation"
     "dependencies" "plugins" "assets" "values" "publicEnv" "signing" "androidRepositories" "androidTargetSdk"))
 (define (validate-flavor! name f)
   (define (layer! layer)

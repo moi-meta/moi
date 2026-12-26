@@ -165,7 +165,10 @@
                               [(equal? (car e) "moi-editor.json") (save (under d (car e)) (cdr e))]))
                       entries)
             (guard (e [(dir? editor) (void)]) (rename-file d editor))))))
-      (when (and (ref spec "native") (pair? (array (ref spec "native") "permissions")))
-        (printf "~a requests ~a\n" n (join (array (ref spec "native") "permissions") ", ")))
+      (let* ([native (ref (enabled-spec spec flags) "native" empty)]
+             [requests (android-permissions (append (array native "permissions")
+                          (array (ref native "android" empty) "permissions")))])
+        (when (pair? requests)
+          (printf "~a requests ~a\n" n (join (map permission-description requests) ", "))))
       (printf "Verified ~a ~a~a\n" n v (if (null? flags) "" (cat "  features: " (join flags ",")))))) (sorted (keys pins)))
   (plugin-set! dest (keys pins) (and (memq action '(add remove update deps doctor upgrade)) (platform requested))))

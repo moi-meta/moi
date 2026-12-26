@@ -215,6 +215,24 @@ Coordinates here are illustrative. See [a real AAR dependency](../tests/fixtures
 
 The [lock procedure](distribution.md#android-dependency-locks) covers explicit version selections for conflicting transitive modules and custom repository approval.
 
+### Scoped permissions
+
+With a native SDK minimum of 2.8.0, both `native.permissions` and `native.android.permissions` accept a mixture of names and objects. Keep custom permission namespaces in the Android block. A feature can contribute only the permissions needed when enabled.
+
+```json
+{
+  "permissions": [
+    {"name": "android.permission.BLUETOOTH", "maxSdkVersion": 30},
+    "android.permission.BLUETOOTH_CONNECT",
+    {"name": "android.permission.BLUETOOTH_SCAN", "usesPermissionFlags": "neverForLocation"}
+  ]
+}
+```
+
+Only claim `neverForLocation` for Bluetooth scanning when the application never derives physical location from the results. The app must explicitly set `"androidNeverForLocation": true` in `moi.json` or the selected flavor. This assertion can filter some beacons. A package cannot opt the app in. See [Android Bluetooth permissions](https://developer.android.com/develop/connectivity/bluetooth/bt-permissions).
+
+Run `moi deps .` to review the selected packages. The build combines matching declarations and rejects conflicting limits or flags, including conflicts with plain names. Manifest entries do not grant runtime access. Check the merged manifest for contributions from third-party Android libraries.
+
 Each `views` key names one [Android view provider](native-views.md) with a public no-argument Java constructor. Two packages cannot own the same key in one build. For an Android Java-only target with an initializer or view and no C API, omit the C descriptor. The SDK generates an empty ABI 2 descriptor. The [Grove package](../tests/fixtures/distributions/sample-grove) demonstrates this path. Application initialization and provider mounts are separate callbacks.
 
 Android [release builds](distribution.md#shrinking-and-crash-reports) honor AAR consumer rules. moi also keeps selected plugin Java bridge classes and their nested classes by source path, plus staged Android resources that a plugin can look up by name. Match the Java filename and package path to the class. Put library rules in the AAR where possible. Starting with moi 0.65.0, two optional arrays under `native.android` cover specific gaps.

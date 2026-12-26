@@ -24,6 +24,7 @@
           "Use a dotted Android application ID such as com.example.counter."))
 ;; Validate partial overrides independently, including unselected store flavors.
 (define (validate-android-optimization! layer)
+  (ensure (boolean? (ref layer "androidNeverForLocation" #f)) "androidNeverForLocation must be a boolean")
   (let ([settings (ref layer "androidOptimization" empty)])
     (validate-keys settings '("minify" "shrinkResources" "obfuscate" "optimize") "androidOptimization")
     (for-each (lambda (k)
@@ -35,7 +36,7 @@
   (let ([file (path dir "moi.json")])
     (validate-keys c '("name" "id" "androidIcon" "windowsIcon" "macosIcon" "renderer" "linkScheme" "fileTypes"
                        "version" "versionCode" "executable" "dependencies" "androidReleaseExclude" "flavors"
-                       "androidRepositories" "androidTargetSdk" "androidOptimization") file)
+                       "androidRepositories" "androidTargetSdk" "androidOptimization" "androidNeverForLocation") file)
     (validate-android-optimization! c)
     (validate-file-types! (ref c "fileTypes" empty))
     (repositories! (ref c "androidRepositories" empty))

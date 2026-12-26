@@ -4,7 +4,7 @@
   "native": {
     "abi": 2,
     "sdk": {
-      "min": "2.0.0",
+      "min": "2.8.0",
       "before": "3.0.0"
     },
     "targets": {
@@ -30,7 +30,9 @@
       ],
       "constraints": ["androidx.annotation:annotation:1.9.1", "org.jetbrains.kotlin:kotlin-stdlib:2.2.21"],
       "permissions": [
-        "demo.ocean.ACCESS"
+        "demo.ocean.ACCESS",
+        {"name":"android.permission.BLUETOOTH","maxSdkVersion":30},
+        {"name":"android.permission.BLUETOOTH_SCAN","usesPermissionFlags":"neverForLocation"}
       ],
       "metadata": {
         "demo.ocean.client": "$client"
