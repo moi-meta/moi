@@ -25,11 +25,11 @@
      (case (cadr event)
        [(inject) (bench) (unless (= 1 (inject!)) (error 'inject "SDL queue full"))]
        [(finish)
-        (if (= state 2) (m:log-line "PASS contacts") (m:log-line "FAIL contacts"))
+        (if (= state 3) (m:log-line "PASS contacts") (m:log-line "FAIL contacts"))
         (m:request-quit!)])
      state]
     [(zoom) (if (and (= state 0) (< (abs (- (cadr event) 2)) .01)
                      (< (caddr event) (list-ref event 4))) 1 -1)]
-    [(tap) (if (= state 1) 2 -1)]
+    [(tap) (if (memv state '(1 2)) (+ state 1) -1)]
     [else state]))
 (v:run 0 update surface)

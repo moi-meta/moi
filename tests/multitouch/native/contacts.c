@@ -13,6 +13,19 @@ static bool finger(Uint32 type, SDL_FingerID id, float x) {
     return SDL_PushEvent(&event);
 }
 
+static bool mouse(Uint32 type, SDL_MouseID which) {
+    SDL_Event event = {0};
+    int w, h;
+    if (!SDL_GetWindowSize(SDL_GetWindowFromID(window_id), &w, &h)) return false;
+    event.button.type = type;
+    event.button.windowID = window_id;
+    event.button.which = which;
+    event.button.button = SDL_BUTTON_LEFT;
+    event.button.x = w * .5f;
+    event.button.y = h * .5f;
+    return SDL_PushEvent(&event);
+}
+
 static int inject(void) {
     // The low 32 bits of these two fingers are identical. Release and
     // reuse the first ID to check normal button activation after a pinch.
@@ -22,7 +35,11 @@ static int inject(void) {
            finger(SDL_EVENT_FINGER_CANCELED, 3, .25f) &&
            finger(SDL_EVENT_FINGER_UP, 0x100000003ULL, .75f) &&
            finger(SDL_EVENT_FINGER_DOWN, 3, .5f) &&
-           finger(SDL_EVENT_FINGER_UP, 3, .5f);
+           finger(SDL_EVENT_FINGER_UP, 3, .5f) &&
+           mouse(SDL_EVENT_MOUSE_BUTTON_DOWN, SDL_TOUCH_MOUSEID) &&
+           mouse(SDL_EVENT_MOUSE_BUTTON_UP, SDL_TOUCH_MOUSEID) &&
+           mouse(SDL_EVENT_MOUSE_BUTTON_DOWN, 42) &&
+           mouse(SDL_EVENT_MOUSE_BUTTON_UP, 42);
 }
 
 static void start(SDL_Window *window) {
