@@ -20,6 +20,13 @@ These are per-operation means on an Intel Xeon E-2176M. The cold loop
 misses moi's paragraph cache but may reuse native glyphs. Timings exclude
 drawing. ARM64 was compile-checked only.
 
+Run `scheme --libdirs scheme --script tests/identity-bench.ss` against
+both SDK library trees to compare the cost of rebuilding 32 single-line
+rows as their width changes. This headless Chez check uses the median
+of seven batches of 1,000 rebuilds. With the subtree flags sharing one
+word, both 2.10.0 and 2.11.0 allocated about 192.35 kB per tree on x64.
+The host timings vary with system load and include no GPU work.
+
 ## Offscreen canvas
 
 Run `moi test --suite offscreen` for the desktop, or append `--target x86_64 --serial emulator-5590` for Android. The [release probe](../tests/offscreen.ss) checks pixels, isolation from window transforms, nested capture, exceptions, typography with Arabic and Latin text, invalid fonts and scope cleanup. It measures 50 ink scans, 200 warm size searches and 20 complete 256 × 128 exports including allocation and synchronous readback.

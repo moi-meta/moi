@@ -20,6 +20,20 @@
   (printf "  ~a: ~,2f us, ~d bytes per iteration~%" name
     (/ (list-ref (sort < times) 3) count 1000.0)
     (round (/ (list-ref (sort < sizes) 3) count))))
+;; Rebuild a plain tree after every resize. Keep this compatible with
+;; older SDKs so paragraph metadata can be measured in isolation.
+(let ([tree (tree/make-tree)] [rows (iota 32)] [frame 0])
+  (define (line i)
+    (tree/row i 6 'start
+      (tree/size 36 28 (tree/spacer 'left))
+      (tree/label 'value "A short title")
+      (tree/size 36 28 (tree/spacer 'right))))
+  (tree/set-reduced-motion! tree #t)
+  (measure "32 single-line rows" 1000
+    (lambda ()
+      (set! frame (+ frame 1))
+      (tree/reconcile! tree (apply tree/column 'list 0 'start (map line rows))
+        (layout/bounds 0 0 (+ 360 (mod frame 3)) 1200)))))
 (define (profile label body)
   (define code `(lambda (s) ,body))
   (define start (now))

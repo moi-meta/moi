@@ -5,17 +5,25 @@
 
   ;; Elements are values. Modifiers return a new description so a shared
   ;; subtree can be used in several places without sharing interaction state.
+  ;; Keep both subtree hints in the same word. Even single-line apps
+  ;; allocate an element for every modifier during reconciliation.
   (define-record-type (element new-element element?)
-    (fields key kind options children dynamic? paragraph?))
+    (fields key kind options children hints))
+  (define memo-bit 1)
+  (define paragraph-bit 2)
+  (define (element-dynamic? el) (not (fxzero? (fxand memo-bit (element-hints el)))))
+  (define (element-paragraph? el) (not (fxzero? (fxand paragraph-bit (element-hints el)))))
   (define (make-element key kind options children)
+    (define nested
+      (let loop ([xs children] [bits 0])
+        (if (or (null? xs) (fx= bits (fxior memo-bit paragraph-bit))) bits
+            (loop (cdr xs) (fxior bits (element-hints (car xs)))))))
     (new-element key kind options children
-      (or (eq? kind 'memo) (exists element-dynamic? children))
-      ;; Propagate width-dependent measurement once. Repeated row layout
-      ;; during scrolling must not walk all descendants to find a label.
       (case kind
-        [(label) (and (assq 'paragraph options) #t)]
-        [(inset surface row column stack) (exists element-paragraph? children)]
-        [else #f])))
+        [(memo) memo-bit]
+        [(label) (if (assq 'paragraph options) paragraph-bit 0)]
+        [(inset surface row column stack) nested]
+        [else (fxand nested memo-bit)])))
 
   (define (option el key default)
     (let ([entry (assq key (element-options el))]) (if entry (cdr entry) default)))

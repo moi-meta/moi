@@ -33,6 +33,23 @@
   (expect (= 0 (u:scroll-limit (node 'scroll))))
   (expect (not (p:layout-truncated? (u:node-text-layout (node 'text))))))
 
+(test "A wrapped subtree and a deferred sibling both survive reconciliation"
+  (define t (u:make-tree))
+  (define count 0)
+  (define body (u:column 'root 0 'start
+                 (u:row 'line 0 'start
+                   (u:paragraph (u:label 'body "wrapped text in the first column"))
+                   (u:memo 'right '() (lambda ()
+                     (set! count (+ 1 count))
+                     (u:label 'title "Title"))))
+                 (u:label 'end "End")))
+  (define (render w)
+    (u:reconcile! t body (l:bounds 0 0 w 500))
+    (l:y (u:node-bounds (find (lambda (n) (eq? (u:node-key n) 'end)) (u:nodes t)))))
+  (let* ([narrow (render 180)] [wide (render 900)])
+    (expect (> narrow wide))
+    (expect (= 1 count))))
+
 (test "Paragraph breaks preserve graphemes, source direction and empty lines"
   (define (layout s w wrap limit overflow)
     (p:prepare s w 10 #f 'normal (p:style wrap limit 1.5 'start overflow)))
