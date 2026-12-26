@@ -57,6 +57,7 @@ async function test(browser){
   for (const [pkg,version,route,description,path] of [
     ['moi-bluetooth','0.1.0','discovery/scan!',/cancel-service-command!/,'moi-bluetooth/discovery.sls'],
     ['moi-bluetooth','0.2.0','ble/subscribe!',/client configuration descriptor/,'moi-bluetooth/ble.sls'],
+    ['moi-bluetooth','0.3.0','ble/connect!',/CoreBluetooth/,'moi-bluetooth/ble.sls'],
     ['moi-imaging','0.1.0','decode',/EXIF/,'moi-imaging.sls'],
     ['moi-barcode','0.1.0','read-frame',/stride/,'moi-barcode.sls']
   ]) {

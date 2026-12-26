@@ -11,8 +11,8 @@
 
 ### moi-bluetooth 0.3.0 · Desktop Bluetooth
 
-- [ ] Bring paired Classic devices, secure RFCOMM streams, optional discovery and optional BLE scanning, GATT and subscriptions to Windows, Linux and macOS. Leave pairing to the OS.
-- [ ] Document platform permissions and device identifiers, verify feature isolation, exercise release probes and distinguish adapter checks from real peripheral tests.
+- [x] Bring paired Classic devices, secure RFCOMM streams, optional discovery and optional BLE scanning, GATT and subscriptions to Windows, Linux and macOS. Leave pairing to the OS.
+- [x] Document platform permissions and device identifiers, verify feature isolation, exercise release probes and distinguish adapter checks from real peripheral tests.
 
 Spool exposed a limit when it sent whole jobs as service settings. Settings can be coalesced, commands need individual outcomes. Keep hardware protocols and codecs optional. Test the framework with independent providers. Printer drivers, label templates and APK installers stay with applications.
 
@@ -49,7 +49,7 @@ Spool exposed a limit when it sent whole jobs as service settings. Settings can 
 
 - [x] Add optional BLE scanning, GATT discovery, characteristic reads and writes and subscriptions. Reject late callbacks after reconnect, handle denied permissions and document hardware checks separately from simulated peripherals.
 
-[Bluetooth on Android](docs/libraries.md#bluetooth-on-android) ships as one package with two optional features. Both ABIs passed the release checks. Serial and GATT behavior was simulated. [Peripheral checks](docs/testing.md#image-barcode-and-bluetooth-packages) remain manual.
+[Bluetooth](docs/libraries.md#bluetooth-on-desktop-and-android) ships as one package with two optional features. Both ABIs passed the release checks. Serial and GATT behavior was simulated. [Peripheral checks](docs/testing.md#image-barcode-and-bluetooth-packages) remain manual.
 
 ## Chart Studio and moi-charts 1.x
 

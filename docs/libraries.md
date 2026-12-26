@@ -15,7 +15,7 @@ Since moi 2.4, packages can ship optional libraries, assets and native code in o
 | Enable it on an existing installation and update | `moi update moi-network --features multicast` |
 | Clear the selection at an exact version | `moi update moi-network@0.2.0 --no-features` |
 
-For several features, pass one comma-separated argument, for example `moi add moi-bluetooth --features ble,discovery` on [Android](#bluetooth-on-android). Entries in `moi.json` contain a sorted `"features": ["ble", "discovery"]` array alongside the exact version, source and digest. You can edit this array and run `moi deps . --offline` to change the selection without upgrading a version. An empty or omitted array on a pin selects the base package.
+For several features, pass one comma-separated argument, for example `moi add moi-bluetooth --features ble,discovery` for [Bluetooth](#bluetooth-on-desktop-and-android). Entries in `moi.json` contain a sorted `"features": ["ble", "discovery"]` array alongside the exact version, source and digest. You can edit this array and run `moi deps . --offline` to change the selection without upgrading a version. An empty or omitted array on a pin selects the base package.
 
 `moi update` preserves the selection. With a single package, `--features` replaces its full selection and `--no-features` clears it. Remove imports of disabled libraries. Unknown, empty and duplicate names stop the edit before it changes the project. As with other pins, a flavor may own a distinct selection when the dependency is declared in that flavor. A shared pin applies to every flavor. Flags do not propagate to dependencies.
 
@@ -92,17 +92,19 @@ Both use immutable [canvas bitmaps](canvas.md#exporting-artwork). A QR code can 
 
 [moi-barcode](https://github.com/moi-meta/moi-barcode/tree/v0.1.0) supports QR, Data Matrix, Code 128, EAN-8, EAN-13, UPC-A and UPC-E. Keep the blank border and scale in whole modules. Use `barcode/read-code` on bitmaps or `barcode/read-frame` on grayscale or RGBA rows with a byte stride. Only live camera use needs camera access. The app owns the camera and decides how often to sample it.
 
-## Bluetooth on Android
+## Bluetooth on desktop and Android
 
-Use [moi-bluetooth](https://github.com/moi-meta/moi-bluetooth/tree/v0.2.0) on moi 2.8 or newer for paired Classic devices and secure RFCOMM. This base install leaves out scanning and location permissions.
+Use [moi-bluetooth 0.3.0](https://github.com/moi-meta/moi-bluetooth/tree/v0.3.0) on moi 2.10 or newer. The base install gives you paired Classic devices and secure RFCOMM. Pair the device in system settings first. SDK 2.8 and 2.9 projects can keep the Android-only 0.2.0 pin.
 
 ```sh
-moi add moi-bluetooth@0.2.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
+moi add moi-bluetooth@0.3.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
 ```
 
-Add `--features discovery` for Classic discovery, `--features ble` for BLE scanning and GATT, or `--features ble,discovery` for both. Both features require the [location assertion](#scoped-permissions). Only set `"androidNeverForLocation": true` when the app never uses scan results to infer physical location. Check runtime permissions separately.
+Add `--features discovery` for Classic discovery, `--features ble` for BLE scanning and GATT, or `--features ble,discovery` for both. On Android each scanning feature requires the [location assertion](#scoped-permissions). Only set `"androidNeverForLocation": true` when the app never uses scan results to infer physical location. Check runtime permissions separately.
 
-Mount each service with a distinct key, wait for its ready event, then check adapter status. Match replies to the [command ID](native-views.md#binary-service-commands). A paused or unmounted owner releases its connection. Rediscover services and restore subscriptions after reconnecting. See the [BLE example](https://github.com/moi-meta/moi-bluetooth/blob/v0.2.0/tests/ble/main.moi).
+Mount each service with a distinct key, wait for its ready event, then check adapter status. Match replies to the [command ID](native-views.md#binary-service-commands). A paused or unmounted owner releases its connection. Rediscover services and restore subscriptions after reconnecting. See the [BLE example](https://github.com/moi-meta/moi-bluetooth/blob/v0.3.0/tests/ble/main.moi).
+
+Windows uses WinRT. Linux requires BlueZ and system bus access. macOS preview uses IOBluetooth and CoreBluetooth. Its BLE scans return opaque UUIDs and the pairing flag is always false. Pass the scan identifier unchanged to `ble/connect!`. Use `bluetooth/status!` on the mounted key to check the adapter. `view/native-views?` describes visual embedding only.
 
 ## Optional packages for 2.3
 

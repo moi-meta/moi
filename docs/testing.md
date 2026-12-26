@@ -23,6 +23,12 @@ Run `moi test --suite code-image --target windows` or `moi test --suite code-ima
 
 For [Bluetooth 0.2.0](https://github.com/moi-meta/moi-bluetooth/tree/v0.2.0/tests), compare the base, `discovery`, `ble` and `ble,discovery` release APKs. Both Android ABIs passed manifest and provider isolation checks. Only the scanning variants declare scan and legacy location permissions. The Android emulator exercised denied access and Home/resume. JVM tests exercise serial I/O and simulated GATT queue behavior. Before deploying to a peripheral, verify pairing, granted access, reconnect, actual packet sizes and notification delivery with that device.
 
+### Desktop Bluetooth
+
+The [0.3.0 regression tests](https://github.com/moi-meta/moi-bluetooth/tree/v0.3.0/tests) exercise command framing and three independent mounts. A Windows x64 release with Direct3D 11 reported Classic and BLE ready and enumerated a paired device. Both scans returned zero nearby devices. The WinRT loopback test exercises binary reads, writes, disconnect and backpressure. Ubuntu runs a private D-Bus service that passes a real socket FD and simulates BlueZ device discovery, GATT values, writes and notifications.
+
+Linux and macOS release probes run the Classic-only and combined packages. Android release APKs built for ARM64 and x86-64. The API 35 x86-64 emulator exercised denied and granted access and Home/resume. These checks do not verify a physical RFCOMM or GATT peripheral. Before deployment, exercise a paired serial echo device, a known read/write characteristic, notification delivery, adapter power loss and reconnect on the intended systems.
+
 ## Touch input
 
 Run `moi test --suite multitouch` on Windows or append `--target x86_64 --serial emulator-5584` for an Android emulator. With `--target arm64-v8a` alone the suite checks a release build. The [fixture](../tests/multitouch/native/contacts.c) injects two distinct 64-bit SDL finger IDs, expands the distance, cancels one finger and reuses an ID for a tap. It measures 10,000 view-tree moves separately from rendering. Device-generated contacts and trackpad behavior require a hardware check.

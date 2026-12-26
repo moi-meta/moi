@@ -3518,6 +3518,29 @@
         "android-x86_64"
       ],
       "requires": {}
+    },
+    {
+      "name": "moi-bluetooth",
+      "version": "0.3.0",
+      "summary": "Use paired Classic devices and secure RFCOMM on Windows, Linux, macOS and Android. Add discovery or BLE for scanning, GATT and subscriptions.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-bluetooth",
+      "documentation": "https://github.com/moi-meta/moi-bluetooth/blob/v0.3.0/README.md",
+      "source": "https://github.com/moi-meta/moi-bluetooth/releases/download/v0.3.0/moi-bluetooth-0.3.0.zip",
+      "sha256": "ab27b47fce426aea780d79649ba81cf568514e5e31e9dffc163a97b11f58936d",
+      "sdk": {
+        "min": "2.10.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
     }
   ]
 }
