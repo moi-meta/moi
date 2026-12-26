@@ -23,6 +23,37 @@ The result is an immutable bitmap with a maximum of 2,097,152 pixels, subject to
 
 To encode an export, import `moi-imaging:imaging` and call `(imaging/encode (export-badge) :png)`. To draw a QR code, use the bitmap from `barcode/make-code` directly. See [images and barcodes](libraries.md#images-and-barcodes) for setup and a combined example.
 
+## Measured paragraphs
+
+Use `canvas/layout-text` to measure at a logical width with the same line
+breaks as [multiline labels](views.md#multiline-text). Draw that layout as
+often as needed. For example, a painter can size a card before drawing it.
+
+```scheme
+(defn draw-note [body width]
+  (let* [layout (canvas/layout-text body (max 0 (- width 32)) 16 #f :normal
+                  '((wrap word) (max-lines 4) (align start) (overflow ellipsis)))
+         height (+ 32 (canvas/text-height layout))]
+    (canvas/rounded-rect (layout/bounds 0 0 width height) 12 #x232838)
+    (canvas/draw-text layout 16 16 #xffffff)))
+```
+
+The three required arguments are text, width and font size. Then come
+the optional font, weight and list of `(name value)` pairs. Use the same
+properties as `ui/text`, including `line-height`, with plain symbols inside
+quoted lists. Repeated and unknown options raise errors.
+
+`canvas/text-lines` returns the visible strings and `canvas/text-truncated?`
+reports loss to a line limit or horizontal overflow. `canvas/draw-text` takes
+a top-left origin, RGB color and optional direction. The default `:auto` uses
+the text's direction. Pass `:rtl` or `:ltr` to match a surrounding view.
+Use a UI label for screen reader support.
+
+Recompute when text, width, scale or font changes. Keep a scoped font active
+through drawing. A thread reuses up to 24 recent layouts of at most 8,192
+characters each. Larger paragraphs bypass the cache, so retain the result
+when drawing the same artwork repeatedly.
+
 ## Runtime typography
 
 `(canvas/with-font bytes (fn [face] ...))` temporarily uses a trusted single-face TTF or OTF of up to 8 MiB as the default canvas font. Pass the face to labels and measurements inside the callback, or use the default. The callback result is returned. The SDK checks the table directory, opens a private temporary file, and closes and removes it on exit, including exceptions. The face expires then. Use packaged fonts for regular UI. Only use fonts from a trusted source. The directory check is not a font sanitizer.

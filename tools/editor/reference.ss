@@ -96,7 +96,7 @@
 
 (document! "ui"
  '((text (("string" "properties ..."))
-    "Display a string as a label. Use a numeric font size or a theme token and a weight such as `:medium` or `:bold`."
+    "Display a single-line label by default. Use a numeric font size or a theme token. Add (wrap :word) for an automatically measured paragraph. Set max-lines, line-height, align and overflow to control truncation and spacing. Accessibility keeps the full label."
     "A text element." "(@ \"Today\" (font-size :title) (font-weight :bold))")
    (button (("label" "(on-click message)" "properties ..."))
     "Show a button with a string label. Activation sends `message` to the update function. Use a quoted event list or construct one with `list`."

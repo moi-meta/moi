@@ -156,6 +156,10 @@
     "A themed element." "(@ theme/day page)")
    (type-style "Select a typography token such as `:title`, `:body` or `:caption` from the current theme."
     "The styled element." "(@ :title (%label :name \"Today\"))")
+   (paragraph "Enable measured text on a label. Defaults to word wrapping, unlimited lines up to 4096, 1.5 times the font size, logical start and ellipsis. Use :grapheme for code or :none for explicit breaks only."
+    "A label element. Explicit heights clip the result." "(@ :word 3 1.5 :start :ellipsis (%label :summary title))")
+   (node-text-layout "Read a paragraph's measured lines at its current width. Use canvas/text-height and canvas/text-lines to inspect the result."
+    "A text layout, or #f on an ordinary single-line label or another control." "(@ node)")
    (typography "Set size, weight and text color. Use `#f` to leave a setting unchanged. A size or color may also be a theme token."
     "The styled element." "(@ 18 :medium :primary (%label :price \"$42\"))")
    (corner-radius "Set a nonnegative radius in logical units or use a theme token such as `:panel` or `:pill`."

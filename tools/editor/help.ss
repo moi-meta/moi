@@ -195,7 +195,13 @@
          [(finish) '("style" "Choose :solid (default) or :glass." "(finish :glass)")]
          [(options) '("properties ..." "Place group properties before the children." "(options (gap :md) (align :start))")]
          [(gap) '("space" "Set spacing between children in logical units or use a token. Defaults to :sm." "(gap 12)")]
-         [(align) '("alignment" "Align children across the layout axis. Use :start, :center or :end." "(align :center)")]
+         [(wrap) '("mode" "Break text at spaces (:word), at any whole grapheme (:grapheme), or only at explicit newlines (:none). Applies to this label." "(wrap :word)")]
+         [(max-lines) '("limit" "Show 1–4096 lines or #f for the 4096-line safety limit. Use overflow to choose how to end the last visible line." "(max-lines 3)")]
+         [(line-height) '("factor" "Multiply font size by a factor from 1 to 8. Paragraphs default to 1.5." "(line-height 1.4)")]
+         [(overflow) '("mode" "Use :ellipsis or :clip when text exceeds max-lines or a line cannot wrap. The complete accessible name stays available." "(overflow :ellipsis)")]
+         [(align) (if (eq? tag 'text)
+                      '("alignment" "Align each line with :start, :center, :end, :left or :right. Logical edges follow direction." "(align :start)")
+                      '("alignment" "Align children across the layout axis. Use :start, :center or :end." "(align :center)"))]
          [else #f])))
 
 ;; Identify a property by its lexical owner, never by its spelling alone.

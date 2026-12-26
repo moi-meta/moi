@@ -137,6 +137,10 @@ Use `(view/make-tree)` for a new independent tree and `(view/reconcile! tree (vi
 
 ## Text boundaries
 
+For read-only content, [multiline labels](views.md#multiline-text) and
+[canvas paragraphs](canvas.md#measured-paragraphs) share grapheme-safe
+wrapping, alignment and truncation. Text fields keep their editing behavior.
+
 Import `(open moi/text)` to work with user-perceived characters. The functions take Scheme string indices. `grapheme-breaks` returns all boundary indices, including zero and the length. `previous-grapheme` and `next-grapheme` return the adjacent boundary and stop at either end. `text-direction` returns `rtl`, `ltr` or `neutral` based on the first strong character.
 
 ```scheme

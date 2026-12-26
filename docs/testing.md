@@ -1,5 +1,25 @@
 # Testing moi
 
+## Paragraph layout
+
+Run `moi test` for the [host cases](../tests/views.ss) covering reflow,
+scroll height, narrow rows, padding, graphemes, mixed direction, overflow,
+cache keys and accessible names. The [offscreen probe](../tests/offscreen.ss)
+also checks pixel bounds, a blank line and right alignment. It measures
+100 layouts cycling through 40 widths, then 1,000 lookups at one width.
+The short sample mixes Arabic and Latin text and an explicit newline.
+
+| 2.11.0 release probe | New layout | Cached layout |
+| --- | ---: | ---: |
+| Windows x64 Direct3D 11 | 42.54 µs | 0.55 µs |
+| Windows x64 software | 44.19 µs | 0.60 µs |
+| Windows x64 SDL GPU | 43.36 µs | 0.54 µs |
+| Android API 35 x86_64 emulator, OpenGL ES | 197.72 µs | 1.31 µs |
+
+These are per-operation means on an Intel Xeon E-2176M. The cold loop
+misses moi's paragraph cache but may reuse native glyphs. Timings exclude
+drawing. ARM64 was compile-checked only.
+
 ## Offscreen canvas
 
 Run `moi test --suite offscreen` for the desktop, or append `--target x86_64 --serial emulator-5590` for Android. The [release probe](../tests/offscreen.ss) checks pixels, isolation from window transforms, nested capture, exceptions, typography with Arabic and Latin text, invalid fonts and scope cleanup. It measures 50 ink scans, 200 warm size searches and 20 complete 256 × 128 exports including allocation and synchronous readback.

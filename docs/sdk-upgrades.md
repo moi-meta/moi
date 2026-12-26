@@ -1,5 +1,13 @@
 # Upgrade moi
 
+## Moving to 2.11
+
+Existing labels keep their single-line layout. Add `(wrap :word)` to
+[read-only text](views.md#multiline-text) and remove fixed heights where
+the parent should grow. Replace character-count estimates in painters with
+[measured paragraphs](canvas.md#measured-paragraphs). Libraries that call
+these APIs require SDK 2.11.0 or later.
+
 ## Moving to 2.10
 
 Existing applications need no changes. Plugins can implement [desktop services](native-views.md#desktop-providers) with the same application commands as Android. Set the plugin SDK minimum to 2.10.0 when adding desktop services or Bluetooth frameworks. Check readiness through provider events. `view/native-views?` still reports whether visual embedding is available.

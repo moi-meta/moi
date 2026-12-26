@@ -1,4 +1,5 @@
 (import
+  moi/ui
   moi/system
   moi/state
   moi/layout
@@ -61,6 +62,8 @@
           (view/scroll-view 'scroll 'vertical
             (view/column 'main 12 'center
               (view/type-style 'display (view/label 'title "Reading log"))
+              (ui/text "Choose pages or minutes, then use the slider to record today's reading."
+                (wrap :word) (align :center) (line-height 1.5) (type-style :caption))
               (view/switch 'theme "Dark theme" night? '(theme))
               (view/switch 'awake "Keep screen awake" @awake? '(awake))
               (view/row 'units 6 'center

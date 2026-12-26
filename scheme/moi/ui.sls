@@ -267,7 +267,12 @@
                #`(u:checkbox #,key #,(get 'label) #,(get 'checked) #,(get 'on-change))
                #`(u:checkmark #,key #,(get 'name #'"Complete task") #,(get 'checked) #,(get 'on-change)))]
           [(text)
-           (let ([label #`(u:label #,key #,(car pos))])
+           (let* ([base #`(u:label #,key #,(car pos))]
+                  [label (if (exists (lambda (k) (assq k props)) '(wrap max-lines line-height align overflow))
+                             #`(u:paragraph #,(get 'wrap #''word) #,(get 'max-lines #'#f)
+                                           #,(get 'line-height #'1.5) #,(get 'align #''start)
+                                           #,(get 'overflow #''ellipsis) #,base)
+                             base)])
              (if (exists (lambda (k) (assq k props)) '(font-size font-weight color))
                  #`(u:typography #,(get 'font-size #'#f) #,(get 'font-weight #'#f)
                                  #,(get 'color #'#f) #,label)

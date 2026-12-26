@@ -6,9 +6,11 @@
           line polyline stroke-path arc bezier
           asset-bytes make-bitmap bitmap? bitmap-rgba image image-size image-region fitted-image masked-image shader-image image-effect svg animation-info animated-image camera-preview
           retain-image! release-image! sample-frames! frame-statistics render-to-bitmap
-          label measure-text fit-text measure-ink fit-text-size with-font)
+          label measure-text fit-text measure-ink fit-text-size with-font
+          layout-text text-lines text-height text-truncated? draw-text)
   (import (chezscheme) (prefix (moi private fonts) f:) (prefix (moi private insets) edge:) (moi private paint-state) (only (moi private instrument) project-clip mark-region note-paint) (prefix (moi layout) l:)
-          (only (moi text) grapheme-breaks) (only (moi storage) preferences-directory))
+          (only (moi text) grapheme-breaks text-direction) (only (moi storage) preferences-directory)
+          (only (moi private control-metrics) measure-width) (prefix (moi private paragraph) p:))
 
   (define enable (foreign-procedure "moi_responsive" () int))
   (define resize-window (foreign-procedure "moi_window_size" (int int) int))
@@ -587,6 +589,61 @@
                   (let* ([mid (div (+ lo hi) 2)]
                          [s (string-append (substring text 0 (vector-ref ends mid)) "…")])
                     (if (fits? s) (search mid hi s) (search lo mid best))))))])]))
+  (define (paragraph-width text size font weight)
+    (l:width (measure-text size text font weight)))
+  (define layout-text
+    (case-lambda
+      [(text width size) (layout-text text width size #f)]
+      [(text width size font) (layout-text text width size font 'normal)]
+      [(text width size font weight) (layout-text text width size font weight '())]
+      [(text width size font weight options)
+       (define (setting name fallback)
+         (cond [(assq name options) => cadr] [else fallback]))
+       (unless (list? options) (error 'layout-text "expected a list of (name value) options"))
+       (let loop ([xs options] [keys '()])
+         (unless (null? xs)
+           (let ([x (car xs)])
+             (unless (and (list? x) (= (length x) 2)
+                          (memq (car x) '(wrap max-lines line-height align overflow))
+                          (not (memq (car x) keys)))
+               (error 'layout-text "invalid or repeated text option" x))
+             (loop (cdr xs) (cons (car x) keys)))))
+       (let-values ([(name numeric) (face font weight)])
+         (parameterize ([measure-width paragraph-width] [p:metric-scale display-scale]
+                        [p:metric-line measure-text])
+           (p:prepare text width size (or font (frame-font)) weight
+             (p:style (setting 'wrap 'word) (setting 'max-lines #f)
+                      (setting 'line-height 1.5) (setting 'align 'start)
+                      (setting 'overflow 'ellipsis)))))]))
+  (define (text-lines layout) (p:lines layout))
+  (define (text-height layout) (p:layout-height layout))
+  (define (text-truncated? layout) (p:layout-truncated? layout))
+  (define draw-text
+    (case-lambda
+      [(layout x y color) (draw-text layout x y color 'auto)]
+      [(layout x y color direction)
+       (unless (memq direction '(auto ltr rtl)) (error 'draw-text "expected auto, ltr or rtl"))
+       (let ([size (p:layout-size layout)] [width (p:layout-width layout)]
+             [font (p:layout-font layout)] [weight (p:layout-weight layout)]
+             [step (p:layout-step layout)] [align (p:layout-align layout)])
+         (clip (l:bounds x y width (text-height layout))
+           (lambda ()
+             ;; Fast path for long, scrolled text. Transformed painters
+             ;; keep the renderer's projected clip instead.
+             (define flat? (and (not (panel-projection)) (equal? (matrix) '(1 0 0 1 0 0))))
+             (define lower (if flat? (cadr (scissor)) -inf.0))
+             (define upper (if flat? (cadddr (scissor)) +inf.0))
+             (let loop ([rows (p:layout-rows layout)] [top y])
+               (unless (or (null? rows) (>= (- top step) upper))
+                 (when (> (+ top step step) lower)
+                   (let* ([row (car rows)] [s (cadr row)] [extra (- width (caddr row))]
+                          [rtl? (eq? 'rtl (if (eq? direction 'auto) (text-direction s) direction))]
+                          [dx (case align [(center) (/ extra 2)] [(left) 0] [(right) extra]
+                                [(start) (if rtl? extra 0)] [else (if rtl? 0 extra)])])
+                     (unless (string=? s "")
+                       (let ([h (or (cadddr row) (l:height (measure-text size s font weight)))])
+                         (label (+ x dx) (+ top (/ (- step h) 2)) size color s font weight)))))
+                 (loop (cdr rows) (+ top step)))))))]))
   (define label
     (case-lambda
       [(x y size color text) (label x y size color text #f)]

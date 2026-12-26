@@ -45,6 +45,42 @@ Keep expressions pure. The expander applies modifiers in a fixed order, so
 reordering properties never changes their precedence. It reports unsupported,
 repeated, missing or conflicting properties and checks the number of arguments.
 
+## Multiline text
+
+Plain `ui/text` keeps its single-line sizing. Set any of the five paragraph
+properties to measure the label at the width its parent gives it. This works
+with flexible rows, insets and vertical scrolling. Leave the height automatic
+to reserve room for the visible lines.
+
+```scheme
+(ui/text "The reading list syncs when you reconnect.\nChanges are saved on this device."
+  (wrap :word) (max-lines 3) (line-height 1.5)
+  (align :start) (overflow :ellipsis))
+```
+
+| Property | Behavior |
+| --- | --- |
+| `wrap` | `:word` prefers whitespace and breaks long tokens at whole graphemes. `:grapheme` fits as many clusters as possible, including indentation. `:none` honors explicit breaks only. |
+| `max-lines` | An integer from 1 through 4096. The default `#f` uses the 4096-line safety limit. |
+| `line-height` | Font size multiplier from 1 through 8, default 1.5. Round each line box up to a whole logical unit. |
+| `align` | `:start` (default) and `:end` follow the view's direction. Use `:left`, `:right` or `:center` for physical positions. |
+| `overflow` | `:ellipsis` (default) reserves room for `…` on a truncated line. `:clip` omits the marker. A fixed height separately clips the painted result. |
+
+Blank lines occupy space. LF, CRLF, CR and Unicode line and paragraph
+separators start new lines. Combining marks, emoji sequences and flags stay
+together. Word wrapping uses whitespace, with no dictionary or hyphenation.
+The label retains its full accessible name, even when only a preview fits.
+Use a field for editable content. For long documents, split the text into
+blocks and use a measured lazy column. Each paragraph accepts up to 65,536
+characters without NUL. The renderer limits each line to 8,192 characters
+including direction and truncation markers.
+
+See the [Reading example](../examples/reading.moi). For existing `view/label`
+code, use `(view/paragraph (view/label :body message))`, pass a wrap mode
+before the label, or pass all five values in table order. Inspect the result
+with `view/node-text-layout` and the [canvas helpers](canvas.md#measured-paragraphs).
+Headless trees estimate widths. Use a rendered test for exact line breaks.
+
 ## Choose a form
 
 | Layout | How to use it |
@@ -61,7 +97,7 @@ repeated, missing or conflicting properties and checks the number of arguments.
 
 | Control | Values and events |
 | --- | --- |
-| `ui/text` | String with optional `font-size`, `font-weight`, `color` and `type-style`. |
+| `ui/text` | String with optional `font-size`, `font-weight`, `color`, `type-style` and [paragraph properties](#multiline-text). |
 | `ui/button`, `ui/text-button` | Label and an `on-click` message. Use `selected` for the active action. |
 | `ui/icon-button` | Built-in symbol or SVG path and an `on-click` message. Give assets a `name`. Include the item title when actions repeat. |
 | `ui/checkbox` | `checked` and an `on-change` message. Use `label` for visible text or `name` for a standalone checkmark. The default name is “Complete task”. |

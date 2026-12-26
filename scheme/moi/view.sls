@@ -15,7 +15,7 @@
           transition enter-from slide shared offset animate animated animation-time marquee advance! animating? reduced-motion? set-reduced-motion!
           reduce-motion? transparency?
           themed type-style surface node-theme node-type node-finish
-          keyed typography corner-radius checkmark icon-button
+          keyed typography paragraph node-text-layout corner-radius checkmark icon-button
           node-font-size node-font-weight node-text-color node-radius node-icon
           make-tree reconcile! nodes semantics focused hovered pressed composition cursor input!
           node-id node-key node-role node-name node-value node-bounds
@@ -23,6 +23,7 @@
           service-command! cancel-service-command!)
   (import (chezscheme) (only (moi private control-metrics) measure-width)
           (only (moi private element) root-viewport)
+          (prefix (moi private paragraph) p:)
           (prefix (moi private insets) edge:) (moi view tree) (only (moi private preferences) glass-allowed?) (only (moi private instrument) with-paint-node project-clip) (only (moi private loop) run-ui)
           (prefix (moi private session) session:) (prefix (moi private trace) trace:)
           (prefix (moi private reactive) r:)
@@ -352,7 +353,12 @@
          (if (node-value n)
              (c:opacity (* .42 (backdrop-level n)) (lambda () (c:rectangle b #x080d18)))
              (c:rectangle b (color 'background)))]
-        [(label) (centered n b (node-text-color n))]
+        [(label)
+         (cond [(node-text-layout n) =>
+                (lambda (layout)
+                  (c:clip b (lambda ()
+                    (c:draw-text layout (l:x b) (l:y b) (node-text-color n) (node-direction n)))))]
+               [else (centered n b (node-text-color n))])]
         [(progress) (paint-range n b)]
         [(button checkbox field switch radio slider choice)
          (let* ([ring (t:space theme 'ring)] [r (node-radius n)]
@@ -515,7 +521,8 @@
     (cond [(active-tooltip tree) => draw-tooltip]))
 
   (define (draw-frame! tree screen seconds)
-    (parameterize ([frame-origin 0])
+    (parameterize ([frame-origin 0] [measure-width host-width]
+                   [p:metric-scale c:display-scale] [p:metric-line c:measure-text])
       ((make-frame-painter) seconds (reduced-motion? tree) (lambda () (draw tree screen)))))
 
   (define (native-views?) (foreign-entry? "moi_view_scene"))
@@ -707,10 +714,12 @@
     ;; callbacks, including input that causes immediate re-layout.
     (run-ui initial update
       (lambda (model wall)
-        (parameterize ([measure-width host-width]) (display-view model wall)))
+        (parameterize ([measure-width host-width] [p:metric-scale c:display-scale]
+                       [p:metric-line c:measure-text]) (display-view model wall)))
       on-error
       (lambda (code now)
-        (parameterize ([measure-width host-width]) (route code now)))
+        (parameterize ([measure-width host-width] [p:metric-scale c:display-scale]
+                       [p:metric-line c:measure-text]) (route code now)))
       (lambda (thunk) (parameterize ([embedded:current-host platform]) (thunk)))))
 
   (define (start initial update view on-error mode)

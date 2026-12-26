@@ -17,6 +17,9 @@
   (define files (directory-list dir))
   (define saved #f)
   (define sample "Café 123 سلام")
+  (define paragraph (string-append sample " Read a little every day.\n" sample))
+  (define serial 0)
+  (define (wrap w) (c:layout-text paragraph w 16 "test.ttf"))
   (define (paint)
     (expect (= 1 (c:display-scale)))
     (expect (= 64 (l:width (c:safe-area))))
@@ -59,6 +62,32 @@
   (expect (throws? (lambda () (c:measure-text 18 sample saved))))
   (expect (throws? (lambda () (c:with-font font (lambda (face) (error 'probe "abort"))))))
   (expect (equal? files (directory-list dir)))
+  (expect (throws? (lambda () (c:layout-text "" 80 16 saved))))
+  (expect (throws? (lambda () (c:layout-text sample 80 16 #f 'normal '((wrap word) (wrap none))))))
+  (expect (throws? (lambda () (c:layout-text sample 80 16 #f 'normal '((unknown 1))))))
+  (expect (> (c:text-height (wrap 80)) (c:text-height (wrap 450))))
+  (let* ([body (c:layout-text paragraph 124 16 "test.ttf" 'normal '((max-lines 2)))]
+         [rows (c:text-lines body)] [last (cadr rows)])
+    (expect (c:text-truncated? body))
+    (expect (= 2 (length rows)))
+    (expect (= 48 (c:text-height body)))
+    (expect (char=? #\x2026 (string-ref last (- (string-length last) 1))))
+    (for-each (lambda (line) (expect (<= (l:width (c:measure-text 16 line "test.ttf")) 124))) rows))
+  ;; Check actual alpha, including the empty center row, both logical
+  ;; origins and clipping at the paragraph edges in the 1x export scope.
+  (let* ([image (c:render-to-bitmap 128 88
+                  (lambda ()
+                    (c:draw-text (c:layout-text "Hi\n\nHi" 96 16 "test.ttf") 16 8 #xffffff 'rtl)))]
+         [pixels (c:bitmap-rgba image)] [top #f] [bottom #f])
+    (do ([i 0 (+ i 1)]) ((= i (* 128 88)))
+      (when (positive? (bytevector-u8-ref pixels (+ (* i 4) 3)))
+        (let ([x (mod i 128)] [y (div i 128)])
+          (expect (<= 80 x 111))
+          (expect (or (<= 8 y 31) (<= 56 y 79)))
+          (if (< y 32) (set! top #t) (set! bottom #t)))))
+    (expect (and top bottom)))
+  (bench "wrap-cold" 100 (lambda () (set! serial (+ 1 serial)) (wrap (+ 140 (mod serial 40)))))
+  (bench "wrap-warm" 1000 (lambda () (wrap 160)))
   (bench "ink" 50 (lambda () (c:measure-ink 18 sample "test.ttf")))
   (bench "fit" 200 (lambda () (c:fit-text-size sample original 8 48 "test.ttf")))
   (bench "256x128" 20 (lambda () (c:render-to-bitmap 256 128

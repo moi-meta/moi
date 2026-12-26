@@ -100,6 +100,12 @@
     "No useful value. Draws the text." "(@ 16 24 20 #xffffff \"Today\" #f :medium)")
    (fit-text "Fit one line to a width using the chosen path or theme/font-family and optional weight. Shorten it at a grapheme boundary and append an ellipsis if needed."
     "The fitted string, or an empty string if even the ellipsis would overflow." "(@ title 16 #f 180)")
+   (layout-text "Measure up to 65536 characters at a logical width and size. Optional font and weight match measure-text. Supply a list of (name value) pairs for wrap, max-lines, line-height, align or overflow. Recreate when width, face or display scale changes."
+    "A reusable text layout. A scoped font must still be active when drawing." "(@ body 280 16 #f :normal '((wrap word) (max-lines 3)))")
+   (text-lines "Inspect visible lines after wrapping and overflow. Blank lines are empty strings." "A list of strings." "(@ layout)")
+   (text-height "Read the total height of the measured lines in logical units." "A number." "(@ layout)")
+   (text-truncated? "Check whether the paragraph lost content to overflow or its line limit." "A boolean." "(@ layout)")
+   (draw-text "Draw a measured paragraph from its top left, clipped to its layout box. Supply an RGB color and optional :ltr, :rtl or :auto for logical alignment." "An unspecified value." "(@ layout 12 20 #x182230)")
    (with-font "Open trusted TTF or OTF bytes up to 8 MiB for a synchronous callback. The scoped face becomes the canvas default and expires when the callback exits."
     "The callback result." "(@ bytes (fn [face] (canvas/measure-text 20 title face)))")
    (measure-ink "Rasterize a shaped label with the optional font and weight. Offsets are relative to the label origin. Use measure-text for line layout."

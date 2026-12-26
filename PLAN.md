@@ -8,8 +8,8 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 ### moi 2.11.0 · Multiline text
 
-- [ ] Give ordinary labels opt-in word and grapheme wrapping, logical alignment, explicit breaks, line spacing, line limits and overflow. Preserve the existing single-line defaults and the complete accessible name.
-- [ ] Share measured paragraphs with canvas drawing. Bound layout work, reuse measurements and check scale changes, mixed scripts, long tokens, emoji, scrolling and resizing. Exercise the public syntax in both editors and a Markdown preview.
+- [x] Give [ordinary labels](docs/views.md#multiline-text) opt-in word and grapheme wrapping, logical alignment, explicit breaks, line spacing, line limits and overflow. Preserve the existing single-line defaults and the complete accessible name.
+- [x] Share [measured paragraphs](docs/canvas.md#measured-paragraphs) with canvas drawing. Bound layout work, reuse measurements and check scale changes, mixed scripts, long tokens, emoji, scrolling and resizing. Exercise the public syntax in both editors and a Markdown preview. [Release measurements](docs/testing.md#paragraph-layout).
 
 ### moi-i18n 0.7.0 · Localized numeric input
 

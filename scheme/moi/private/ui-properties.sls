@@ -34,7 +34,7 @@
       (lazy-column single (item-key render) (row-height content-padding scroll-indicators scroll-to scroll-by scroll-to-item))
       (lazy-row single (item-key render item-width) (content-padding scroll-indicators scroll-to scroll-by scroll-to-item))
       (lazy-grid single (item-key render item-width row-height) (content-padding scroll-indicators scroll-to scroll-by scroll-to-item))
-      (text single () (font-size font-weight color type-style decorative live-region))
+      (text single () (font-size font-weight color type-style decorative live-region wrap max-lines line-height align overflow))
       (spacer empty () ())
       (canvas single () ())
       (checkbox empty (checked on-change) (name label corner-radius))

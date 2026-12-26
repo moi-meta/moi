@@ -1,15 +1,21 @@
 (library (moi private element)
-  (export element? element-key element-kind element-options element-children element-dynamic?
+  (export element? element-key element-kind element-options element-children element-dynamic? element-paragraph?
           make-element option with compact root-viewport)
   (import (chezscheme))
 
   ;; Elements are values. Modifiers return a new description so a shared
   ;; subtree can be used in several places without sharing interaction state.
   (define-record-type (element new-element element?)
-    (fields key kind options children dynamic?))
+    (fields key kind options children dynamic? paragraph?))
   (define (make-element key kind options children)
     (new-element key kind options children
-      (or (eq? kind 'memo) (exists element-dynamic? children))))
+      (or (eq? kind 'memo) (exists element-dynamic? children))
+      ;; Propagate width-dependent measurement once. Repeated row layout
+      ;; during scrolling must not walk all descendants to find a label.
+      (case kind
+        [(label) (and (assq 'paragraph options) #t)]
+        [(inset surface row column stack) (exists element-paragraph? children)]
+        [else #f])))
 
   (define (option el key default)
     (let ([entry (assq key (element-options el))]) (if entry (cdr entry) default)))

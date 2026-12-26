@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.11.0 · Multiline text
+
+- Opt in to [wrapped labels](docs/views.md#multiline-text) with line limits, spacing, logical alignment and selectable overflow. Truncation preserves the complete accessible name. Existing labels keep their single-line layout.
+- [Measure and draw paragraphs](docs/canvas.md#measured-paragraphs) with the same wrapping rules in custom painters. Reuse measured lines across frames.
+- VS Code and Zed 0.60.0 share property help, signatures, examples and limits. Try the [Reading example](examples/reading.moi).
+
 ## 2.10.0 · Desktop services
 
 - Use the same keyed services, binary replies, cancellation and deadlines on Windows, Linux, macOS and Android. Desktop builds include the service host only for selected providers.

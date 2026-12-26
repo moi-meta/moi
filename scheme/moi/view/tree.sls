@@ -13,7 +13,7 @@
           track-pointer local-pointer on-point tracked-pointer
           on-touch on-pinch input-messages contact-input!
           themed type-style surface node-theme node-type node-finish
-          keyed typography corner-radius checkmark icon-button
+          keyed typography paragraph node-text-layout corner-radius checkmark icon-button
           node-font-size node-font-weight node-text-color node-radius node-icon
           pointer-style pointer-shape disabled inert selected paint gestures focus-visible? at interaction root-animation clip-children
           presence slide-in slide-out panel-motion panel-state painting-panel?
@@ -27,7 +27,7 @@
   (import (chezscheme) (moi private input-batch) (moi private element) (moi private control-metrics) (moi private instrument) (prefix (moi private trace) trace:) (prefix (moi private reactive) r:) (prefix (moi private editor) e:) (prefix (moi text) txt:)
           (prefix (moi layout) l:) (prefix (moi motion) m:) (only (moi private paint-state) frame-origin panel-boundary panel-point panel-box)
           (prefix (moi theme) t:) (prefix (moi private scroll) s:) (prefix (moi private heights) h:)
-          (prefix (moi private motion-lab) lab:))
+          (prefix (moi private paragraph) p:) (prefix (moi private motion-lab) lab:))
 
   ;; A deferred component occupies the same slot as the element it returns.
   ;; The cache belongs to one mounted tree and follows keyed sibling moves.
@@ -176,6 +176,13 @@
     (let* ([el (if size (with el 'font-size size) el)]
            [el (if weight (with el 'font-weight weight) el)])
       (if color (with el 'text-color color) el)))
+  (define paragraph
+    (case-lambda
+      [(el) (paragraph 'word el)]
+      [(wrap el) (paragraph wrap #f 1.5 'start 'ellipsis el)]
+      [(wrap max-lines line-height align overflow el)
+       (unless (eq? (element-kind el) 'label) (error 'paragraph "expected a label"))
+       (with el 'paragraph (p:style wrap max-lines line-height align overflow))]))
   (define (corner-radius radius el)
     (if (symbol? radius) (t:radius t:night radius)
         (unless (and (finite-real? radius) (>= radius 0))
@@ -634,6 +641,13 @@
     (let ([v (option el 'font-size (element-type el))])
       (if (symbol? v) (t:type-size theme v) v)))
   (define (node-font-size n) (element-font-size (node-el n) (node-theme n)))
+  (define (label-layout el theme width)
+    (let ([style (option el 'paragraph #f)])
+      (and style
+           (p:prepare (option el 'name "") width (element-font-size el theme)
+                      (t:font theme) (option el 'font-weight 'normal) style))))
+  (define (node-text-layout n)
+    (label-layout (node-el n) (node-theme n) (l:width (node-bounds n))))
   (define (node-font-weight n) (option (node-el n) 'font-weight 'normal))
   (define (node-text-color n)
     (let ([v (option (node-el n) 'text-color (if (eq? (node-type n) 'caption) 'muted 'text))])
@@ -809,7 +823,10 @@
   (define (default-height el theme width)
     (define (line-height) (ceiling (* 1.5 (element-font-size el theme))))
     (case (element-kind el)
-      [(label) (max 32 (line-height))]
+      [(label)
+       (let* ([w (option el 'width #f)]
+              [layout (label-layout el theme (if (length-value? w) (min width w) width))])
+         (if layout (p:layout-height layout) (max 32 (line-height))))]
       [(slider) (max 64 (+ 40 (t:type-size theme 'body)))]
       [(button checkbox field switch radio choice progress)
        (+ (max (t:space theme (if (eq? (element-kind el) 'field) 'field 'control))
@@ -844,6 +861,17 @@
          (element-children el)))
   (define (stack-segments? widths gap width)
     (> (+ (apply + widths) (* gap (- (length widths) 1))) width))
+  ;; A row distributes flexible widths before measuring paragraph heights.
+  ;; Use the same allocation in scroll measurement and final placement.
+  (define (wraps-text? el)
+    (and (element-paragraph? el) (not (length-value? (option el 'height #f)))))
+  (define (text-row el theme width)
+    (and (eq? (element-kind el) 'row)
+         (element-paragraph? el)
+         (apply l:row (l:bounds 0 0 width 0) (spacing theme (car (option el 'args '()))) 'start
+           (map (lambda (e)
+                  (l:item (element-key e) (preferred-width e (option e 'theme theme)) #f))
+                (element-children el)))))
   (define (measure-content el inherited horizontal? width)
     (let* ([theme (option el 'theme inherited)] [kind (element-kind el)]
            [explicit (if horizontal? (preferred-width el theme) (option el 'height #f))]
@@ -857,6 +885,13 @@
             [(and (eq? kind 'wrap) (not horizontal?))
              (apply l:wrap-height width (spacing theme (car args)) (wrap-items el theme width))]
             [(and (not horizontal?) (default-height el theme width)) => values]
+            [(and (not horizontal?) (text-row el theme width))
+             => (lambda (row)
+                  (apply max 0
+                    (map (lambda (child)
+                           (measure-content child theme #f
+                             (l:width (l:bounds-of row (element-key child)))))
+                         (element-children el))))]
             [(and (not horizontal?) (eq? kind 'row) (option el 'segments #f)
                   (stack-segments? (segment-widths el theme) (car args) width))
              (let ([xs (sizes)]) (+ (apply + xs) (* (- (length xs) 1) (car args))))]
@@ -1077,12 +1112,20 @@
         [(left) 'start] [(right) 'end]
         [else (if (eq? dir 'rtl) (case value [(start) 'end] [(end) 'start] [else value]) value)]))
     (define (compact? child) (option child 'compact #f))
+    (define row (text-row el theme (l:width bounds)))
     (define (child-constraint child)
       (let* ([axis (and (pair? parents) (if (horizontal? (car parents)) 'row 'column))]
              [field (if (eq? axis 'row) 'width 'height)])
         (cond
+          [(and row (wraps-text? child))
+           (let ([width (l:width (l:bounds-of row (element-key child)))])
+             (constraint (with child 'height (measure-content child theme #f width)) theme width))]
+          [(and (memq (element-kind el) '(inset surface)) (wraps-text? child))
+           (constraint child theme
+             (max 0 (- (l:width bounds) (* 2 (spacing theme (car (option el 'args '())))))))]
           [(and (not (assq 'height (element-options child)))
                 (or (compact? child)
+                    (and (eq? (element-kind el) 'column) (wraps-text? child))
                     (and (eq? (element-kind child) 'row)
                          (exists compact? (element-children child)))))
            (constraint (with child 'height (measure-content child theme #f (l:width bounds))) theme (l:width bounds))]
