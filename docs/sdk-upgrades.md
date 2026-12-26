@@ -9,6 +9,12 @@ Keep `clip` for an axis-aligned canvas rectangle. Use `clip-rounded` with
 radius zero for a rectangle that follows the current transform.
 Set the SDK minimum to 2.12.0 in packages using these APIs.
 
+Install `moi add moi-charts@1.2.0` or run `moi update moi-charts@1.2.0`
+for the [shared dash geometry](https://moi-meta.github.io/moi/v2.12.0/#moi-charts@1.2.0/line-style).
+`(charts/line-style 2 7 4 -2)` starts two units before the next dash.
+The same cuts appear in SVG and PNG. Existing one- and three-argument
+calls work unchanged. Projects on SDK 2.7–2.11 can keep moi-charts 1.1.0.
+
 ## Moving to 2.11
 
 Existing labels keep their single-line layout. Add `(wrap :word)` to

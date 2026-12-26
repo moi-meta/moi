@@ -5,6 +5,7 @@
 - [Clip artwork](docs/canvas.md#shape-clips-and-dashes) to rounded rectangles and circles with nested transforms. [Sona](examples/sona/) uses the new scopes for covers and its spinning record.
 - Draw dashed paths with continuous phase at corners and closure. Exporters can consume the same visible runs. Fixed a one-pixel seam on software strokes.
 - VS Code and Zed 0.61.0 understand the unprefixed keywords inside `canvas/with`, including through a renamed canvas import.
+- [moi-charts 1.2.0](docs/sdk-upgrades.md#moving-to-212) shares dash geometry between live charts, PNG and SVG. Set the initial phase with the optional fourth argument of `line-style`.
 
 ## 2.11.0 · Multiline text
 
