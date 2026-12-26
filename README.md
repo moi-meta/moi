@@ -6,9 +6,9 @@
 
 **Build native apps with Chez Scheme and SDL3.** Describe a screen, send events to an update function and let moi draw the result. Edit a running app, jump from a control to its source, then package the saved program with the same CLI.
 
-[Install](#installation) · [Build from source](#build-from-source) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.8.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
+[Install](#installation) · [Build from source](#build-from-source) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.9.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
 
-**[moi 2.8.0](docs/sdk-upgrades.md#moving-to-28)** supports Windows x64, Linux x64 and Android. macOS remains in preview on Apple silicon and Intel.
+**[moi 2.9.0](docs/sdk-upgrades.md#moving-to-29)** supports Windows x64, Linux x64 and Android. macOS remains in preview on Apple silicon and Intel.
 
 Send [binary service commands](docs/native-views.md#binary-service-commands) with request IDs, cancellation and timeouts. [Scope Android permissions](docs/libraries.md#scoped-permissions) by SDK version and review the selected package features.
 

@@ -2,6 +2,33 @@
 
 For monitors, fullscreen and secondary canvases, see [windows and displays](windows.md).
 
+## Exporting artwork
+
+Use the same drawing procedure for preview and export. On the render thread, call `canvas/render-to-bitmap` with integer pixel dimensions and a zero-argument procedure. The target starts transparent at scale 1 with fresh transforms, opacity and clipping. The viewport and safe area cover the full bitmap. Exceptions restore the previous canvas. Readback is synchronous, so export once in response to a request and reuse the result.
+
+```scheme
+(import
+  moi/canvas
+  moi/layout)
+
+(defn badge []
+  (canvas/rounded-rect (layout/bounds 0 0 240 64) 16 #x253550)
+  (canvas/label 16 8 24 #xffffff "Ready" #f))
+
+(defn export-badge []
+  (canvas/render-to-bitmap 240 64 badge))
+```
+
+The result is an immutable bitmap with a maximum of 2,097,152 pixels, subject to the backend texture limit. `canvas/bitmap-rgba` returns a copy in top-to-bottom, straight-alpha RGBA8 order. Source-over supports translucent edges. Other blend modes, nested exports and window backdrop effects are unavailable. Native views and the OS window are outside the bitmap.
+
+## Runtime typography
+
+`(canvas/with-font bytes (fn [face] ...))` temporarily uses a trusted single-face TTF or OTF of up to 8 MiB as the default canvas font. Pass the face to labels and measurements inside the callback, or use the default. The callback result is returned. The SDK checks the table directory, opens a private temporary file, and closes and removes it on exit, including exceptions. The face expires then. Use packaged fonts for regular UI. Only use fonts from a trusted source. The directory check is not a font sanitizer.
+
+`(canvas/measure-ink 20 title face :medium)` returns a layout rectangle relative to the label origin, including its left and top offsets. Blank ink is an empty rectangle. It rasterizes text, so cache repeated results for the same scale and face. For layout, use the padded line size from `canvas/measure-text`.
+
+`(canvas/fit-text-size title box 10 32 face :medium)` uses a bounded binary search of whole logical sizes to fit both dimensions of the measured line. It returns an integer or `#f` if no size fits. The maximum is 1024 physical pixels. Font and weight are optional. Use `canvas/fit-text` to shorten a string at a fixed size instead. System fallback and hinting can change metrics across hosts.
+
 In `.moi`, import `moi/canvas` and `moi/layout`. In Scheme, import `(prefix (moi canvas) canvas/)` and `(prefix (moi layout) layout/)`. Call `(canvas/responsive!)` once before `moi/run` to draw in density-independent units across the whole window. The default keeps the 360 × 640 letterboxed canvas. Windows apps that opt in can resize their window.
 
 A desktop app can request an initial size in logical units with `(canvas/window-size! 1024 740)` in its `start` handler. This centers a responsive Windows window and limits it to the usable display. Windows shows the window after the first successful frame, so intermediate startup sizes stay hidden. It returns `#f` on Android or when resizing is unavailable. Continue using the reported viewport as the user resizes the window.

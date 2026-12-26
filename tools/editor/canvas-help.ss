@@ -66,6 +66,8 @@
    (asset-bytes "Read a packaged asset by its relative path." "A bytevector." "(@ \"art/cover.png\")")
    (make-bitmap "Copy a packed RGBA8 bytevector with four bytes per pixel. Use positive integer dimensions and at most 2,097,152 pixels."
     "A bitmap for drawing." "(@ 1 1 #vu8(255 128 0 255))")
+   (render-to-bitmap "On the render thread, call draw with no arguments on a transparent pixel canvas. Supply positive integer dimensions up to 2,097,152 pixels. Readback is synchronous. Nested exports and native child views are unavailable."
+    "An immutable straight RGBA8 bitmap." "(@ 96 48 (fn [] (canvas/rectangle (canvas/viewport) #xfa8072)))")
    (bitmap-rgba "Copy an in-memory bitmap for export or a system media session. Editing the copy leaves the image unchanged."
     "A bytevector of packed RGBA8 pixels in row order." "(@ cover)")
    (bitmap? (("value")) "Test for an in-memory bitmap." "A boolean." "(@ cover)")
@@ -98,5 +100,11 @@
     "No useful value. Draws the text." "(@ 16 24 20 #xffffff \"Today\" #f :medium)")
    (fit-text "Fit one line to a width using the chosen path or theme/font-family and optional weight. Shorten it at a grapheme boundary and append an ellipsis if needed."
     "The fitted string, or an empty string if even the ellipsis would overflow." "(@ title 16 #f 180)")
+   (with-font "Open trusted TTF or OTF bytes up to 8 MiB for a synchronous callback. The scoped face becomes the canvas default and expires when the callback exits."
+    "The callback result." "(@ bytes (fn [face] (canvas/measure-text 20 title face)))")
+   (measure-ink "Rasterize a shaped label with the optional font and weight. Offsets are relative to the label origin. Use measure-text for line layout."
+    "A tight layout rectangle covering nontransparent pixels. Blank text has no ink." "(@ 20 title #f :medium)")
+   (fit-text-size "Search integer sizes from minimum through maximum (1–1024) for a whole label that fits a layout rectangle. Optional font and weight follow measure-text."
+    "An integer size or #f when no size fits." "(@ title box 12 28)")
    (measure-text "Measure a string with the size, optional font path or theme/font-family and weight you will use to draw it."
     "A layout rectangle at the origin." "(@ 20 \"Today\" #f :medium)")))

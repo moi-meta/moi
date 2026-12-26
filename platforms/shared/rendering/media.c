@@ -761,11 +761,51 @@ static int font_pixels(double size, double *scale) {
     return px;
 }
 
+static void moi_clear_faces(void) {
+#ifndef __ANDROID__
+    moi_text_clear();
+#endif
+}
+
+// Only a live scoped face can carry the leading colon. Public asset names
+// exclude that character and cannot request arbitrary filesystem paths.
+static char *font_path(const char *font) {
+    if (*font == ':') return SDL_strdup(font + 1);
+    return *font ? moi_asset_path(font) : SDL_strdup("");
+}
+
+static int moi_ink(const char *text, const char *font, double size, int weight, double *out) {
+    double scale;
+    int px = font_pixels(size, &scale);
+    if (!px) return 0;
+    char *path = font_path(font);
+    SDL_Surface *s = path ? moi_render_text(text, path, px, weight, 0xffffff) : NULL;
+    SDL_free(path);
+    if (!s) return 0;
+    int left = s->w, top = s->h, right = 0, bottom = 0;
+    for (int y = 0; y < s->h; ++y) {
+        const Uint32 *row = (const Uint32 *)((const Uint8 *)s->pixels + y*s->pitch);
+        for (int x = 0; x < s->w; ++x) {
+            if (!(row[x] >> 24)) continue;
+            left = SDL_min(left, x);
+            right = SDL_max(right, x + 1);
+            top = SDL_min(top, y);
+            bottom = y + 1;
+        }
+    }
+    SDL_DestroySurface(s);
+    out[0] = right ? left / scale : 0;
+    out[1] = right ? top / scale : 0;
+    out[2] = right ? (right - left) / scale : 0;
+    out[3] = right ? (bottom - top) / scale : 0;
+    return 1;
+}
+
 static int moi_carets(const char *text, const char *font, double size, int units, double *out) {
     double scale;
     int px = font_pixels(size, &scale);
     if (!px || units < 0 || units > 16384) return 0;
-    char *path = *font ? moi_asset_path(font) : SDL_strdup("");
+    char *path = font_path(font);
     bool ok = path && moi_text_stops(text, path, px, units, out);
     SDL_free(path);
     if (ok) for (int i = 0; i < 2*units + 2; ++i) out[i] /= scale;
@@ -837,7 +877,7 @@ static SDL_Texture *label(const char *text, const char *font, double size, int w
 #ifdef MOI_RENDER_BENCHMARK
         Uint64 start = SDL_GetTicksNS();
 #endif
-        char *path = *font ? moi_asset_path(font) : SDL_strdup("");
+        char *path = font_path(font);
         SDL_Surface *surface = path ? moi_render_text(text, path, px, weight, 0xffffff) : NULL;
         if (surface && !white_mask(surface)) {
             // Only mixed/color lines need the platform to apply the text
@@ -886,7 +926,7 @@ static int moi_measure(const char *text, const char *font, double size, int weig
             }
         }
     }
-    char *path = *font ? moi_asset_path(font) : SDL_strdup("");
+    char *path = font_path(font);
     COUNT(SIZE_MISS);
     bool ok = path && moi_measure_text(text, path, px, weight, out);
     SDL_free(path);
@@ -931,7 +971,7 @@ void moi_media_init(SDL_Renderer *ren) {
 
 void moi_media_register(void) {
 #define BIND(name) Sforeign_symbol(#name, (void *)name)
-    BIND(moi_label); BIND(moi_measure); BIND(moi_carets);
+    BIND(moi_label); BIND(moi_measure); BIND(moi_carets); BIND(moi_ink); BIND(moi_clear_faces);
     BIND(moi_texture_uploads); BIND(moi_retain_image);
     BIND(moi_frame_sampling); BIND(moi_frame_stats);
 #ifdef MOI_RENDER_BENCHMARK

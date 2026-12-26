@@ -1,0 +1,21 @@
+;; Export uses the production render thread, including Android and GPU.
+(load "tests/probe-release.ss")
+(copy "tests/offscreen.ss" (path app "main.ss"))
+(copy "examples/sona/assets/fonts/Outfit_400Regular.ttf" (path app "assets/test.ttf"))
+(define package (built (moi "build" app "--release" "--target" platform-name)))
+(define (report log)
+  (for-each (lambda (s) (when (find-at s "RASTER ") (display s) (newline))) (split log "\n"))
+  (has log "RASTER " "PASS offscreen" "first frame"))
+(cond
+  [(and mobile? serial)
+   (with-apk id package (lambda ()
+     (let ([pid (launch id)])
+       (report (await-log (lambda () (app-log pid)) "PASS offscreen" "moi: first frame")))))]
+  [mobile? (lacks (aapt "badging" package) "application-debuggable")]
+  [windows?
+   (unzip package (tmp "win"))
+   (for-each (lambda (backend)
+     (putenv "MOI_RENDERER" backend)
+     (report (in-dir (tmp "win") (lambda () (ok (tmp "win/Probe.exe") "--smoke")))))
+     '("default" "software" "gpu"))]
+  [else (probe-release package (lambda (bytes) #t) "PASS offscreen")])

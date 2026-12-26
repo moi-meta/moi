@@ -534,7 +534,10 @@ public final class MoiActivity extends SDLActivity {
         String key = pixels + ":" + weight + ":" + font;
         TextPaint cached = paints.get(key);
         if (cached != null) return cached;
-        Typeface face = font.isEmpty() ? Typeface.DEFAULT : Typeface.createFromAsset(getAssets(), font);
+        boolean scoped = font.startsWith("/");
+        Typeface face = scoped ? new Typeface.Builder(font).build()
+                : font.isEmpty() ? Typeface.DEFAULT : Typeface.createFromAsset(getAssets(), font);
+        if (face == null) throw new IllegalArgumentException("Invalid font");
         if (weight != 400) {
             if (Build.VERSION.SDK_INT >= 28) face = Typeface.create(face, weight, false);
             else if (weight == 500 && font.isEmpty()) face = Typeface.create("sans-serif-medium", Typeface.NORMAL);
@@ -544,7 +547,7 @@ public final class MoiActivity extends SDLActivity {
         paint.setColor(0xffffffff);
         paint.setTextSize(pixels);
         paint.setTypeface(face);
-        paints.put(key, paint);
+        if (!scoped) paints.put(key, paint);
         return paint;
     }
 
@@ -584,7 +587,8 @@ public final class MoiActivity extends SDLActivity {
             line = Math.max(1, metrics.width);
             height = metrics.bottom - metrics.top;
         } else {
-            String key = text.length() <= 256 ? pixels + ":" + weight + ":" + font.length() + ":" + font + text : null;
+            String key = text.length() <= 256 && !font.startsWith("/")
+                    ? pixels + ":" + weight + ":" + font.length() + ":" + font + text : null;
             layout = key == null ? null : measuredLines.remove(key);
             if (layout == null) layout = shapeLine(text, paint);
             if (measureOnly && key != null) measuredLines.put(key, layout);

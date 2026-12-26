@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.9.0 · Offscreen canvas and typography
+
+- [Render artwork to a bitmap](docs/canvas.md#exporting-artwork) at an explicit pixel size, including transparent edges, without capturing the window.
+- [Load a font for a callback](docs/canvas.md#runtime-typography), measure visible ink and fit a whole label to a rectangle. Existing text and image interfaces stay available.
+- VS Code and Zed 0.58.0 share the four canvas signatures, examples, lifetime and sizing limits.
+
 ## 2.8.0 · Android service commands and permissions
 
 - Send binary commands to [mounted services](docs/native-views.md#binary-service-commands). Each accepted request reserves a reply slot with cancellation and timeout support. Existing settings remain coalesced.

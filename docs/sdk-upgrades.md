@@ -1,5 +1,9 @@
 # Upgrade moi
 
+## Moving to 2.9
+
+Existing applications can rebuild without manifest changes. Use [offscreen export](canvas.md#exporting-artwork) to share drawing code between previews and saved images. [Runtime typography](canvas.md#runtime-typography) adds scoped fonts, ink bounds and size fitting. Keep the 2.8 service and permission declarations unchanged.
+
 ## Moving to 2.8
 
 Existing providers can keep their settings and notifications. Use [service commands](native-views.md#binary-service-commands) for independent requests, bytevectors, cancellation and terminal replies. Declare a native SDK minimum of 2.8.0 for packages that use commands or [scoped Android permissions](libraries.md#scoped-permissions). Review permission flags in each flavor. ABI 2 and the public 2.7 signatures remain available.

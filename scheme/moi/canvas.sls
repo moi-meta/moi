@@ -5,10 +5,10 @@
           rectangle rounded-rect linear-gradient radial-gradient sweep-gradient fill-path
           line polyline stroke-path arc bezier
           asset-bytes make-bitmap bitmap? bitmap-rgba image image-size image-region fitted-image masked-image shader-image image-effect svg animation-info animated-image camera-preview
-          retain-image! release-image! sample-frames! frame-statistics
-          label measure-text fit-text)
+          retain-image! release-image! sample-frames! frame-statistics render-to-bitmap
+          label measure-text fit-text measure-ink fit-text-size with-font)
   (import (chezscheme) (prefix (moi private fonts) f:) (prefix (moi private insets) edge:) (moi private paint-state) (only (moi private instrument) project-clip mark-region note-paint) (prefix (moi layout) l:)
-          (only (moi text) grapheme-breaks))
+          (only (moi text) grapheme-breaks) (only (moi storage) preferences-directory))
 
   (define enable (foreign-procedure "moi_responsive" () int))
   (define resize-window (foreign-procedure "moi_window_size" (int int) int))
@@ -65,7 +65,10 @@
       (syntax-case form ()
         [(_ key bounds body more ...)
          (mark-region form #'(key bounds (matrix) (scissor) (alpha)) #'(let () body more ...))])))
+  (define exporting? (make-parameter #f))
   (define (composite mode thunk)
+    (when (and (exporting?) (not (eq? mode 'over)))
+      (error 'composite "only source-over preserves export alpha"))
     (let ([v (case mode [(over) 0] [(add) 1] [(multiply) 2] [(copy) 3]
                [else (error 'composite "expected over, add, multiply or copy" mode)])])
       (parameterize ([blend v]) (thunk))))
@@ -299,6 +302,22 @@
   (define reuse-layer (foreign-procedure "moi_backdrop_reuse" (unsigned-64) int))
   (define panel (foreign-procedure "moi_panel" (u8* u8* int) int))
   (define capturing? (make-parameter #f))
+  (define raster-begin (foreign-procedure "moi_raster_begin" (int int) int))
+  (define raster-read (foreign-procedure "moi_raster_read" (u8* int) int))
+  (define raster-end (foreign-procedure "moi_raster_end" () int))
+  (define (render-to-bitmap width height draw)
+    (unless (and (fixnum? width) (positive? width) (fixnum? height) (positive? height)
+                 (<= (* width height) 2097152) (procedure? draw))
+      (error 'render-to-bitmap "expected positive dimensions up to two megapixels and a drawing procedure"))
+    (parameterize ([capturing? #t] [exporting? #t])
+      (dynamic-wind
+        (lambda () (check 'render-to-bitmap (raster-begin width height)))
+        (lambda ()
+          (with-fresh-paint draw)
+          (let ([pixels (make-bytevector (* width height 4))])
+            (check 'render-to-bitmap (raster-read pixels (bytevector-length pixels)))
+            (new-bitmap (string-append ":bitmap:" (gensym->unique-string (gensym))) width height pixels)))
+        (lambda () (check 'render-to-bitmap (raster-end))))))
   (define capture-id 0)
   (define last-layer #f)
   (define last-overlay #f)
@@ -351,6 +370,7 @@
       (when (> result 1) (set! last-layer stamp))
       (if (= result 2) 'gpu 'fallback)))
   (define (draw-panel who b corner blur color)
+    (when (exporting?) (error who "window backdrop unavailable during export"))
     (unless (and (>= corner 0) (< 0 (abs blur) 1000001))
       (error who "expected a nonnegative corner radius and a positive blur"))
     (let ([v (panel (pack-state)
@@ -465,11 +485,17 @@
     (case weight
       [(normal) 400] [(medium) 500] [(semibold) 600] [(bold) 700]
       [else (error 'canvas "expected normal, medium, semibold or bold" weight)]))
+  (define-record-type scoped-font (fields name))
+  (define current-faces (make-parameter '()))
   (define (face font weight)
     (let ([source (or font (frame-font))])
-      (if (f:family? source)
-          (let ([entry (f:resolve source weight)]) (values (car entry) (cdr entry)))
-          (values (if source (asset-name source) "") (font-weight weight)))))
+      (cond
+        [(f:family? source)
+         (let ([entry (f:resolve source weight)]) (values (car entry) (cdr entry)))]
+        [(scoped-font? source)
+         (unless (memq source (current-faces)) (error 'canvas "expired font"))
+         (values (scoped-font-name source) (font-weight weight))]
+        [else (values (if source (asset-name source) "") (font-weight weight))])))
   (define (label-size size text)
     (unless (and (real? size) (< 0 size 1025)
                  (string? text) (<= (string-length text) 8192)
@@ -485,6 +511,62 @@
        (let-values ([(name numeric) (face font weight)])
          (measure 'measure-text
            (lambda (out) (text-size text name (label-size size text) numeric out))))]))
+  ;; Check the sfnt directory before handing a trusted face to the system
+  ;; shaper. Font collections, WOFF and truncated tables are unsupported.
+  (define (font-directory? data)
+    (define (word i) (bytevector-u32-ref data i (endianness big)))
+    (and (bytevector? data) (<= 12 (bytevector-length data) 8388608)
+         (memv (word 0) '(#x10000 #x4f54544f))
+         (let* ([n (bytevector-u16-ref data 4 (endianness big))] [end (+ 12 (* 16 n))])
+           (and (<= 1 n 256) (<= end (bytevector-length data))
+                (let loop ([i 12] [tags '()])
+                  (if (= i end)
+                      (for-all (lambda (k) (memv k tags)) '(#x68656164 #x636d6170 #x6e616d65 #x6d617870))
+                      (let ([tag (word i)] [offset (word (+ i 8))] [length (word (+ i 12))])
+                        (and (not (memv tag tags)) (>= offset end)
+                             (<= (+ offset length) (bytevector-length data))
+                             (loop (+ i 16) (cons tag tags))))))))))
+  (define clear-faces (foreign-procedure "moi_clear_faces" () void))
+  (define (with-font bytes proc)
+    (unless (and (font-directory? bytes) (procedure? proc))
+      (error 'with-font "expected a trusted TTF or OTF up to 8 MiB and a callback"))
+    (let* ([path (format "~aface-~a-~a.ttf" (preferences-directory "scoped-fonts")
+                         (get-process-id) (gensym->unique-string (gensym)))]
+           [font (make-scoped-font (string-append ":" path))])
+      (dynamic-wind
+        (lambda ()
+          (let ([port (open-file-output-port path)])
+            (guard (e [else (delete-file path) (raise e)])
+              (call-with-port port (lambda (p) (put-bytevector p bytes))))))
+        (lambda ()
+          (parameterize ([current-faces (cons font (current-faces))] [frame-font font])
+            (measure-text 12 "M" font)
+            (proc font)))
+        (lambda () (clear-faces) (delete-file path)))))
+  (define ink-size (foreign-procedure "moi_ink" (string string double int u8*) int))
+  (define measure-ink
+    (case-lambda
+      [(size text) (measure-ink size text #f)]
+      [(size text font) (measure-ink size text font 'normal)]
+      [(size text font weight)
+       (define data (make-bytevector 32))
+       (define (get offset) (bytevector-ieee-double-native-ref data offset))
+       (let-values ([(name numeric) (face font weight)])
+         (check 'measure-ink (ink-size text name (label-size size text) numeric data))
+         (l:bounds (get 0) (get 8) (get 16) (get 24)))]))
+  (define fit-text-size
+    (case-lambda
+      [(text box minimum maximum) (fit-text-size text box minimum maximum #f)]
+      [(text box minimum maximum font) (fit-text-size text box minimum maximum font 'normal)]
+      [(text box minimum maximum font weight)
+       (unless (and (fixnum? minimum) (fixnum? maximum) (<= 1 minimum maximum 1024))
+         (error 'fit-text-size "expected integer sizes 1 <= minimum <= maximum <= 1024"))
+       (let loop ([low minimum] [high (min maximum (exact (floor (/ 1024 (display-scale)))))] [best #f])
+         (if (> low high) best
+             (let* ([mid (quotient (+ low high) 2)] [line (measure-text mid text font weight)])
+               (if (and (<= (l:width line) (l:width box)) (<= (l:height line) (l:height box)))
+                   (loop (+ mid 1) high mid)
+                   (loop low (- mid 1) best)))))]))
   (define fit-text
     (case-lambda
       [(text size font width) (fit-text text size font width 'normal)]

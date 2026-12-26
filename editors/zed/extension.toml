@@ -1,6 +1,6 @@
 id = "moi"
 name = "moi"
-version = "0.57.0"
+version = "0.58.0"
 schema_version = 1
 authors = ["Mohammadreza Hajianpour"]
 description = "moi language support with hover help, project SDK selection, local rename, import fixes and diagnostics."

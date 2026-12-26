@@ -1,5 +1,18 @@
 # Testing moi
 
+## Offscreen canvas
+
+Run `moi test --suite offscreen` for the desktop, or append `--target x86_64 --serial emulator-5590` for Android. The [release probe](../tests/offscreen.ss) checks pixels, isolation from window transforms, nested capture, exceptions, typography with Arabic and Latin text, invalid fonts and scope cleanup. It measures 50 ink scans, 200 warm size searches and 20 complete 256 × 128 exports including allocation and synchronous readback.
+
+| 2.9 release probe | Ink | Fit | Export |
+| --- | ---: | ---: | ---: |
+| Windows x64 Direct3D 11 | 1.85 ms | 10 µs | 14.13 ms |
+| Windows x64 software | 1.20 ms | 7 µs | 0.53 ms |
+| Windows x64 SDL GPU | 0.98 ms | 7 µs | 31.63 ms |
+| Android x86_64 emulator OpenGL ES | 0.44 ms | 11 µs | 1.43 ms |
+
+These are means from a single run. Export stalls while the GPU returns pixels. Keep a bitmap across frames and export on demand. ARM64 passed the release build check. Physical Android timing remains unmeasured.
+
 ## Touch input
 
 Run `moi test --suite multitouch` on Windows or append `--target x86_64 --serial emulator-5584` for an Android emulator. With `--target arm64-v8a` alone the suite checks a release build. The [fixture](../tests/multitouch/native/contacts.c) injects two distinct 64-bit SDL finger IDs, expands the distance, cancels one finger and reuses an ID for a tap. It measures 10,000 view-tree moves separately from rendering. Device-generated contacts and trackpad behavior require a hardware check.

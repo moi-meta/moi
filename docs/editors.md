@@ -1,22 +1,24 @@
 # Editing moi applications
 
-**[moi-charts 1.1.0](https://moi-meta.github.io/moi/v2.8.0/#moi-charts@1.1.0)** · Run `moi deps .` to restore completions, hover guides and Go to Definition for the version in `moi.json`. Try `charts/hover-animation`, `charts/bar-indicator` and `charts/slice-gap` in [Chart Studio](https://github.com/moi-meta/moi-charts/blob/main/studio/lab/plot.moi) to see timing, color and width options. In [Motion](https://github.com/moi-meta/moi-charts/blob/v1.0.0/gallery/activity/dashboard.moi), hover `charts/heatmap` and `charts/matrix-labels` or follow `charts/prepare` to its implementation. Import `moi-charts/scale` for `scale/live-trace` and `moi-charts/output` for `output/png`, `output/svg` and `output/csv`. Older pins retain their original help.
+**[moi-charts 1.1.0](https://moi-meta.github.io/moi/v2.9.0/#moi-charts@1.1.0)** · Run `moi deps .` to restore completions, hover guides and Go to Definition for the version in `moi.json`. Try `charts/hover-animation`, `charts/bar-indicator` and `charts/slice-gap` in [Chart Studio](https://github.com/moi-meta/moi-charts/blob/main/studio/lab/plot.moi) to see timing, color and width options. In [Motion](https://github.com/moi-meta/moi-charts/blob/v1.0.0/gallery/activity/dashboard.moi), hover `charts/heatmap` and `charts/matrix-labels` or follow `charts/prepare` to its implementation. Import `moi-charts/scale` for `scale/live-trace` and `moi-charts/output` for `output/png`, `output/svg` and `output/csv`. Older pins retain their original help.
 
-**2.8** · Hover over `view/service-command!` or `view/cancel-service-command!` for payload limits, reply events and cancellation. [Try the Android provider](https://github.com/moi-meta/moi/blob/v2.8.0/docs/native-views.md#binary-service-commands).
+**2.9** · Hover the [offscreen canvas and typography APIs](https://github.com/moi-meta/moi/blob/v2.9.0/docs/canvas.md#exporting-artwork) to see export limits, face lifetime, ink coordinates and fitted sizes.
 
-**2.7** · Hover over `view/on-touch` for contact phases or `view/on-pinch` for local centers and scale. Use `view/input-messages` in custom test loops. [Compare the two modes](https://github.com/moi-meta/moi/blob/v2.8.0/docs/ui.md#multi-touch).
+**2.8** · Hover over `view/service-command!` or `view/cancel-service-command!` for payload limits, reply events and cancellation. [Try the Android provider](https://github.com/moi-meta/moi/blob/v2.9.0/docs/native-views.md#binary-service-commands).
 
-**2.6** · Hover over `theme/font-family` to choose real weight assets, `theme/font-face` to check fallback or `view/slider-mapping` to handle irregular data. [See the type example](https://github.com/moi-meta/moi/blob/v2.8.0/docs/canvas.md#font-families).
+**2.7** · Hover over `view/on-touch` for contact phases or `view/on-pinch` for local centers and scale. Use `view/input-messages` in custom test loops. [Compare the two modes](https://github.com/moi-meta/moi/blob/v2.9.0/docs/ui.md#multi-touch).
+
+**2.6** · Hover over `theme/font-family` to choose real weight assets, `theme/font-face` to check fallback or `view/slider-mapping` to handle irregular data. [See the type example](https://github.com/moi-meta/moi/blob/v2.9.0/docs/canvas.md#font-families).
 
 **2.4** · After editing `moi.json`, run `moi deps .` and restart the language server. Hover, completion and Go to Definition use the exact package version and features selected for the project. The same ZIP can expose different libraries in two workspaces.
 
 Try `moi add moi-network --features multicast`, import `moi-network/multicast` and hover over `multicast/listen` for lifecycle and permission guidance. For a package offering several options, separate their names with commas as in `--features audio,video`. Run `moi info NAME` to see the available flags in the bundled reference. The full catalog includes optional APIs even when your project has disabled them.
 
-Explore the [API reference](https://moi-meta.github.io/moi/v2.8.0/) before installing packages. Hover over a binding to inspect its arguments, defaults, result, failure modes and examples where documented. The **API reference** link opens the matching release for a registered dependency. Run `moi deps .` after changing pins and restart the language server.
+Explore the [API reference](https://moi-meta.github.io/moi/v2.9.0/) before installing packages. Hover over a binding to inspect its arguments, defaults, result, failure modes and examples where documented. The **API reference** link opens the matching release for a registered dependency. Run `moi deps .` after changing pins and restart the language server.
 
 Hover over an SDK import such as `moi/ui` to check whether the library is stable or experimental. Hover over `ui/text` for its signature, example and declaring interface. Retired imports and declarations produce diagnostics pointing to replacements. Package and local declarations keep their own help. See the [stability guide](api-stability.md).
 
-With SDK 2.8.0, VS Code and Zed use the same project pin and local language server. On Windows, [live updates](build-speed.md#installation-and-live-updates) wake on project directory changes, including editor saves that replace a file. Polling remains available if notifications fail. The editor packages are at 0.57.0.
+With SDK 2.9.0, VS Code and Zed use the same project pin and local language server. On Windows, [live updates](build-speed.md#installation-and-live-updates) wake on project directory changes, including editor saves that replace a file. Polling remains available if notifications fail. The editor packages are at 0.58.0.
 
 [Upgrade a project](sdk-upgrades.md#upgrade-a-project) by installing the desired SDK and setting its project pin. Installing the editor update leaves the SDK selection unchanged. Run `moi docs` at the project root and confirm the selected version, then reload the VS Code window or restart the Zed language server. Restore the original pin and restart the server to switch back.
 
@@ -26,13 +28,13 @@ Hover over `screen/mount-at`, `screen/render-at!`, `screen/focused?`, `screen/ro
 
 Starting with moi 0.60.0, both clients use the same hover entries for `moi/build` settings and [native view elements](native-views.md). For a [distribution](distribution.md#distribution-flavors), run `moi deps . --flavor ocean`, set `MOI_EDITOR_FLAVOR=ocean` in the editor environment and restart the language server. Set `MOI_EDITOR_MODE=release` for release pins. The default is debug. Omit the flavor for shared pins only.
 
-Install the [moi SDK](../README.md#installation) and run `moi help` in a new terminal. Download `moi-language-0.57.0.vsix` for VS Code or `moi-zed-0.57.0.zip` for Zed from the [SDK 2.8.0 release](https://github.com/moi-meta/moi/releases/tag/v2.8.0). Editor clients have their own version. Both use the installed SDK’s local language server. An Android device is optional.
+Install the [moi SDK](../README.md#installation) and run `moi help` in a new terminal. Download `moi-language-0.58.0.vsix` for VS Code or `moi-zed-0.58.0.zip` for Zed from the [SDK 2.9.0 release](https://github.com/moi-meta/moi/releases/tag/v2.9.0). Editor clients have their own version. Both use the installed SDK’s local language server. An Android device is optional.
 
 ### Use the project SDK
 
 After `moi deps .`, VS Code and Zed load pinned [package guides](extensions.md). With `moi-settings`, hover `prefs/defsettings` for the declaration and example. Formatting keeps the schema name on the first line. Duplicate fields, missing defaults and surplus validators get diagnostics. The same server supplies signatures and examples for `moi-crypto` and `moi-secure-storage` without loading native code.
 
-Open the folder containing `moi.json` and [`.moi-version`](projects.md#pin-a-project-to-an-sdk) as a single VS Code workspace folder or Zed worktree. Client 0.57.0 passes that directory to the installed launcher. SDK 0.72.0 or later starts the local server from the exact selected SDK, so navigation, diagnostics and package help use the same installation as the CLI. The launcher never runs a project-supplied script to select an SDK.
+Open the folder containing `moi.json` and [`.moi-version`](projects.md#pin-a-project-to-an-sdk) as a single VS Code workspace folder or Zed worktree. Client 0.58.0 passes that directory to the installed launcher. SDK 0.72.0 or later starts the local server from the exact selected SDK, so navigation, diagnostics and package help use the same installation as the CLI. The launcher never runs a project-supplied script to select an SDK.
 
 Run `moi docs` in the project root to see the selected version and directory. If the pin is missing locally, install that version first. With a checkout launcher, use a checkout matching the pin. Restart the language server after changing the pin. Use separate windows for projects on different SDKs. One server cannot switch SDKs per document.
 
@@ -81,7 +83,7 @@ Import `moi/async` to complete `async/flush` and inspect its stop-only contract,
 
 Run `moi deps examples/tally` from the SDK checkout and open [Tally’s export library](../examples/tally/tally/exports.moi). Hover over `csv/write-safe-row!` to see which cells change. At `pdf/write-report` check the row callback and cancellation arguments. Go to Definition on `dt/format-date` opens the pinned library. The [reporting guide](reports.md) explains the different port types.
 
-With SDK 2.8.0 and clients 0.57.0, try this reducer in either editor.
+With SDK 2.9.0 and clients 0.58.0, try this reducer in either editor.
 
 The [interactive painter](canvas.md#strokes-and-inspection) also exercises hover and signature help for the new canvas, layout and view procedures. Use Go to Definition on `canvas/stroke-path` to inspect its optional arguments.
 
@@ -104,17 +106,17 @@ to see how the button caption is calculated.
 
 ## VS Code
 
-Download [moi-language-0.57.0.vsix](https://github.com/moi-meta/moi/releases/download/v2.8.0/moi-language-0.57.0.vsix). Choose **Extensions → … → Install from VSIX…**, or run the following command.
+Download [moi-language-0.58.0.vsix](https://github.com/moi-meta/moi/releases/download/v2.9.0/moi-language-0.58.0.vsix). Choose **Extensions → … → Install from VSIX…**, or run the following command.
 
 ```sh
-code --install-extension moi-language-0.57.0.vsix
+code --install-extension moi-language-0.58.0.vsix
 ```
 
 Open a trusted folder containing a `.moi` file. To inspect generated code, put the cursor on a macro and run **moi: Show Macro Expansion**. VS Code opens it in a second editor. To change the launcher, set the user setting `moi.server.path` to an absolute path to the executable such as `C:/src/moi/moi.cmd` or `/opt/moi/moi`. Restart VS Code after changing PATH or the setting.
 
 ## Zed
 
-Download and extract [moi-zed-0.57.0.zip](https://github.com/moi-meta/moi/releases/download/v2.8.0/moi-zed-0.57.0.zip) into a directory you can keep. Install [Rust via rustup](https://rustup.rs/). In the command palette, run **zed: install dev extension** and select the inner directory containing `extension.toml`. In a checkout, select [editors/zed](../editors/zed) directly.
+Download and extract [moi-zed-0.58.0.zip](https://github.com/moi-meta/moi/releases/download/v2.9.0/moi-zed-0.58.0.zip) into a directory you can keep. Install [Rust via rustup](https://rustup.rs/). In the command palette, run **zed: install dev extension** and select the inner directory containing `extension.toml`. In a checkout, select [editors/zed](../editors/zed) directly.
 
 Zed builds a WebAssembly adapter and the pinned Tree-sitter Scheme grammar. The first build needs internet access. See [Zed's extension setup](https://zed.dev/docs/extensions/developing-extensions) for the Rust target and WASI SDK. Open a trusted project and choose a `.moi` file. The status bar should show **moi**. The extension also recognizes `.sls` dependencies.
 

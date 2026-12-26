@@ -7,6 +7,14 @@ static SDL_Window *window;
 static SDL_Renderer *renderer;
 static bool responsive;
 static float scale, width, height;
+// SDL owns each target's viewport, clip and scale. The draw color and blend
+// mode belong to the renderer, so they need to be restored explicitly.
+static struct {
+    SDL_Texture *texture, *parent;
+    SDL_BlendMode blend;
+    SDL_FColor color;
+    float scale, width, height;
+} raster;
 static struct {
     SDL_Window *window;
     SDL_Renderer *renderer;
@@ -79,6 +87,7 @@ bool moi_canvas_rebind(SDL_Renderer *ren) {
 }
 
 static int moi_responsive(void) {
+    if (raster.texture) return 0;
     if (responsive) return 1;
     if (!SDL_SetRenderLogicalPresentation(renderer, 0, 0, SDL_LOGICAL_PRESENTATION_DISABLED))
         return 0;
@@ -95,6 +104,7 @@ static int moi_responsive(void) {
 }
 
 static int moi_window_size(int width, int height) {
+    if (raster.texture) return 0;
 #ifndef __ANDROID__
     if (!responsive || saved.window) return 0;
     SDL_Rect room;
@@ -137,6 +147,12 @@ static void moi_viewport(float *out) {
     out[0] = width;
     out[1] = height;
     out[2] = scale;
+    if (raster.texture) {
+        out[3] = out[4] = 0;
+        out[5] = width;
+        out[6] = height;
+        return;
+    }
     float x0 = 0, y0 = 0, x1 = width, y1 = height;
     SDL_Rect safe;
     if (SDL_GetWindowSafeArea(window, &safe)) {
@@ -158,7 +174,7 @@ static void moi_viewport(float *out) {
 // letterboxing, so transform both edges instead of dividing by density.
 static int moi_insets(int kind, float *out) {
     SDL_memset(out, 0, 4 * sizeof(*out));
-    if (saved.window || kind < 0 || kind > 3) return 0;
+    if (raster.texture || saved.window || kind < 0 || kind > 3) return 0;
     const int *snapshot = moi_ui_insets();
     const int *p = snapshot + 1 + kind * 4;
     int w, h;
@@ -175,6 +191,60 @@ static int moi_insets(int kind, float *out) {
 }
 
 static const char *moi_backend(void) { return SDL_GetRendererName(renderer); }
+
+static int moi_raster_end(void) {
+    if (!raster.texture) return 0;
+    bool ok = SDL_SetRenderTarget(renderer, raster.parent);
+    SDL_DestroyTexture(raster.texture);
+    raster.texture = NULL;
+    width = raster.width;
+    height = raster.height;
+    scale = raster.scale;
+    return SDL_SetRenderDrawColorFloat(renderer, raster.color.r, raster.color.g, raster.color.b, raster.color.a)
+        && SDL_SetRenderDrawBlendMode(renderer, raster.blend) && ok;
+}
+
+static int moi_raster_begin(int w, int h) {
+    if (raster.texture || w <= 0 || h <= 0 || w > 2097152 / h)
+        return SDL_SetError("Invalid or nested raster");
+    if (!SDL_GetRenderDrawBlendMode(renderer, &raster.blend) ||
+        !SDL_GetRenderDrawColorFloat(renderer, &raster.color.r, &raster.color.g, &raster.color.b, &raster.color.a))
+        return 0;
+    raster.parent = SDL_GetRenderTarget(renderer);
+    raster.width = width;
+    raster.height = height;
+    raster.scale = scale;
+    raster.texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, w, h);
+    if (!raster.texture) return 0;
+    if (!SDL_SetRenderTarget(renderer, raster.texture) ||
+        !SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0) || !SDL_RenderClear(renderer)) {
+        moi_raster_end();
+        return 0;
+    }
+    width = (float)w;
+    height = (float)h;
+    scale = 1;
+    return 1;
+}
+
+static int moi_raster_read(Uint8 *out, int length) {
+    if (!raster.texture || SDL_GetRenderTarget(renderer) != raster.texture ||
+        length != raster.texture->w * raster.texture->h * 4) return SDL_SetError("Invalid raster read");
+    SDL_Surface *s = SDL_RenderReadPixels(renderer, NULL);
+    if (!s) return 0;
+    bool ok = s->w == raster.texture->w && s->h == raster.texture->h &&
+        SDL_ConvertPixels(s->w, s->h, s->format, s->pixels, s->pitch, SDL_PIXELFORMAT_RGBA32, out, s->w * 4);
+    SDL_DestroySurface(s);
+    if (!ok) return 0;
+    // Source-over into transparent black accumulates associated color.
+    // Bitmap uploads and encoders consume straight RGBA.
+    for (int i = 0; i < length; i += 4) {
+        int a = out[i+3];
+        if (a && a < 255)
+            for (int c = i; c < i+3; ++c) out[c] = (Uint8)SDL_min(255, (out[c]*255 + a/2)/a);
+    }
+    return 1;
+}
 static int moi_texture_limit(void) {
     return (int)SDL_GetNumberProperty(SDL_GetRendererProperties(renderer),
                                     SDL_PROP_RENDERER_MAX_TEXTURE_SIZE_NUMBER, 0);
@@ -215,6 +285,7 @@ void moi_canvas_register(void) {
     moi_geometry_register();
 #define BIND(name) Sforeign_symbol(#name, (void *)name)
     BIND(moi_insets);
+    BIND(moi_raster_begin); BIND(moi_raster_read); BIND(moi_raster_end);
 #ifdef MOI_SCREENSHOTS
     BIND(moi_test_frame); BIND(moi_test_pixels);
 #endif

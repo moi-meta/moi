@@ -1,50 +1,52 @@
 # moi for VS Code
 
-**[moi-charts 1.1.0](https://moi-meta.github.io/moi/v2.8.0/#moi-charts@1.1.0)** · Run `moi deps .` to restore completions, hover guides and Go to Definition for the version in `moi.json`. Try `charts/hover-animation`, `charts/bar-indicator` and `charts/slice-gap` in [Chart Studio](https://github.com/moi-meta/moi-charts/blob/main/studio/lab/plot.moi) to see timing, color and width options. In [Motion](https://github.com/moi-meta/moi-charts/blob/v1.0.0/gallery/activity/dashboard.moi), hover `charts/heatmap` and `charts/matrix-labels` or follow `charts/prepare` to its implementation. Import `moi-charts/scale` for `scale/live-trace` and `moi-charts/output` for `output/png`, `output/svg` and `output/csv`. Older pins retain their original help.
+**[moi-charts 1.1.0](https://moi-meta.github.io/moi/v2.9.0/#moi-charts@1.1.0)** · Run `moi deps .` to restore completions, hover guides and Go to Definition for the version in `moi.json`. Try `charts/hover-animation`, `charts/bar-indicator` and `charts/slice-gap` in [Chart Studio](https://github.com/moi-meta/moi-charts/blob/main/studio/lab/plot.moi) to see timing, color and width options. In [Motion](https://github.com/moi-meta/moi-charts/blob/v1.0.0/gallery/activity/dashboard.moi), hover `charts/heatmap` and `charts/matrix-labels` or follow `charts/prepare` to its implementation. Import `moi-charts/scale` for `scale/live-trace` and `moi-charts/output` for `output/png`, `output/svg` and `output/csv`. Older pins retain their original help.
 
-**2.8** · Hover over `view/service-command!` or `view/cancel-service-command!` for payload limits, reply events and cancellation. [Try the Android provider](https://github.com/moi-meta/moi/blob/v2.8.0/docs/native-views.md#binary-service-commands).
+**2.9** · Hover the [offscreen canvas and typography APIs](https://github.com/moi-meta/moi/blob/v2.9.0/docs/canvas.md#exporting-artwork) to see export limits, face lifetime, ink coordinates and fitted sizes.
 
-**2.7** · Hover over `view/on-touch` for contact phases or `view/on-pinch` for local centers and scale. Use `view/input-messages` in custom test loops. [Compare the two modes](https://github.com/moi-meta/moi/blob/v2.8.0/docs/ui.md#multi-touch).
+**2.8** · Hover over `view/service-command!` or `view/cancel-service-command!` for payload limits, reply events and cancellation. [Try the Android provider](https://github.com/moi-meta/moi/blob/v2.9.0/docs/native-views.md#binary-service-commands).
 
-**2.6** · Hover over `theme/font-family` to choose real weight assets, `theme/font-face` to check fallback or `view/slider-mapping` to handle irregular data. [See the type example](https://github.com/moi-meta/moi/blob/v2.8.0/docs/canvas.md#font-families).
+**2.7** · Hover over `view/on-touch` for contact phases or `view/on-pinch` for local centers and scale. Use `view/input-messages` in custom test loops. [Compare the two modes](https://github.com/moi-meta/moi/blob/v2.9.0/docs/ui.md#multi-touch).
 
-**2.5** · Hover over `canvas/arc`, `layout/in-arc?` and `view/local-pointer` to see angle direction, hit widths and touch lifetime. [Try the interactive painter](https://github.com/moi-meta/moi/blob/v2.8.0/docs/canvas.md#strokes-and-inspection).
+**2.6** · Hover over `theme/font-family` to choose real weight assets, `theme/font-face` to check fallback or `view/slider-mapping` to handle irregular data. [See the type example](https://github.com/moi-meta/moi/blob/v2.9.0/docs/canvas.md#font-families).
+
+**2.5** · Hover over `canvas/arc`, `layout/in-arc?` and `view/local-pointer` to see angle direction, hit widths and touch lifetime. [Try the interactive painter](https://github.com/moi-meta/moi/blob/v2.9.0/docs/canvas.md#strokes-and-inspection).
 
 **2.4** · After editing `moi.json`, run `moi deps .` and restart the language server. Hover, completion and Go to Definition use the exact package version and features selected for the project. The same ZIP can expose different libraries in two workspaces.
 
 Try `moi add moi-network --features multicast`, import `moi-network/multicast` and hover over `multicast/listen` for lifecycle and permission guidance. For a package offering several options, separate their names with commas as in `--features audio,video`. Run `moi info NAME` to see the available flags in the bundled reference. The full catalog includes optional APIs even when your project has disabled them.
 
-Explore the [API reference](https://moi-meta.github.io/moi/v2.8.0/) before installing packages. Hover over a binding to inspect its arguments, defaults, result, failure modes and examples where documented. The **API reference** link opens the matching release for a registered dependency. Run `moi deps .` after changing pins and restart the language server.
+Explore the [API reference](https://moi-meta.github.io/moi/v2.9.0/) before installing packages. Hover over a binding to inspect its arguments, defaults, result, failure modes and examples where documented. The **API reference** link opens the matching release for a registered dependency. Run `moi deps .` after changing pins and restart the language server.
 
-Hover over an SDK import such as `moi/ui` to check whether the library is stable or experimental. Hover over `ui/text` for its signature, example and declaring interface. Retired imports and declarations produce diagnostics pointing to replacements. Package and local declarations keep their own help. See the [stability guide](https://github.com/moi-meta/moi/blob/v2.8.0/docs/api-stability.md).
+Hover over an SDK import such as `moi/ui` to check whether the library is stable or experimental. Hover over `ui/text` for its signature, example and declaring interface. Retired imports and declarations produce diagnostics pointing to replacements. Package and local declarations keep their own help. See the [stability guide](https://github.com/moi-meta/moi/blob/v2.9.0/docs/api-stability.md).
 
-Open the project root as a single workspace folder. With the installed moi launcher, the server follows the exact SDK in [`.moi-version`](https://github.com/moi-meta/moi/blob/v2.8.0/docs/projects.md#pin-a-project-to-an-sdk). Use `2.8.0` for package features. Projects using older releases can keep their existing SDK pin. Run `moi docs` in that directory to confirm which SDK is active. Reload the window after changing the pin.
+Open the project root as a single workspace folder. With the installed moi launcher, the server follows the exact SDK in [`.moi-version`](https://github.com/moi-meta/moi/blob/v2.9.0/docs/projects.md#pin-a-project-to-an-sdk). Use `2.9.0` for package features. Projects using older releases can keep their existing SDK pin. Run `moi docs` in that directory to confirm which SDK is active. Reload the window after changing the pin.
 
-With 2.4, run `moi deps .` to restore [package-defined forms](https://github.com/moi-meta/moi/blob/v2.8.0/docs/extensions.md). Hover over `forms/validate-fields` for an example, complete `receive` inside `channels/select` or jump from a received value to its binding. Format Document and diagnostics use the pinned rules without running package macros.
+With 2.4, run `moi deps .` to restore [package-defined forms](https://github.com/moi-meta/moi/blob/v2.9.0/docs/extensions.md). Hover over `forms/validate-fields` for an example, complete `receive` inside `channels/select` or jump from a received value to its binding. Format Document and diagnostics use the pinned rules without running package macros.
 
-For [CSV, dates and PDF](https://github.com/moi-meta/moi/blob/v2.8.0/docs/reports.md), open Tally after `moi deps .`. Hover over `csv/write-safe-row!`, inspect the cancellation argument of `pdf/write-report` or navigate to `dt/format-date` in the pinned source.
+For [CSV, dates and PDF](https://github.com/moi-meta/moi/blob/v2.9.0/docs/reports.md), open Tally after `moi deps .`. Hover over `csv/write-safe-row!`, inspect the cancellation argument of `pdf/write-report` or navigate to `dt/format-date` in the pinned source.
 
 Use **Rename Symbol** on a local parameter or private definition. In a file with `(import)`, place the cursor on `ui/text` and choose **Import moi/ui** in Code Actions. A missing registry package gets a suggested command for review. The editor never installs it. Run `moi api search --filter ui/text` to see the same documentation offline.
 
-Open **Code Actions** in a `defview` or `defmemo` and choose **Inspect live animations**. [Select a track in the REPL](https://github.com/moi-meta/moi/blob/v2.8.0/docs/motion.md#tune-a-running-animation), then use Code Actions to pause, step, resume, replay or reset it.
+Open **Code Actions** in a `defview` or `defmemo` and choose **Inspect live animations**. [Select a track in the REPL](https://github.com/moi-meta/moi/blob/v2.9.0/docs/motion.md#tune-a-running-animation), then use Code Actions to pause, step, resume, replay or reset it.
 
-Run `moi dev` and open **Code Actions** in a `defevent`. Choose **Record model history** for 60 snapshots of all fields. Step back to see the earlier view, then resume from the latest state or branch from the selected ID. For private data, [start with field exclusions](https://github.com/moi-meta/moi/blob/v2.8.0/docs/development.md#what-gets-recorded) in the terminal.
+Run `moi dev` and open **Code Actions** in a `defevent`. Choose **Record model history** for 60 snapshots of all fields. Step back to see the earlier view, then resume from the latest state or branch from the selected ID. For private data, [start with field exclusions](https://github.com/moi-meta/moi/blob/v2.9.0/docs/development.md#what-gets-recorded) in the terminal.
 
 Hover over `screen/mount-at`, `screen/render-at!`, `screen/focused?`, `screen/role` or `screen/accessible-name` in a test importing `moi/test/screen`. Each entry describes its arguments, result and a usage example.
 
-Install the [moi SDK](https://github.com/moi-meta/moi#installation) and download [moi-language-0.57.0.vsix](https://github.com/moi-meta/moi/releases/download/v2.8.0/moi-language-0.57.0.vsix) from SDK 2.8.0. Choose **Extensions → Install from VSIX…** or run `code --install-extension moi-language-0.57.0.vsix`. Open a trusted project with a `.moi` file.
+Install the [moi SDK](https://github.com/moi-meta/moi#installation) and download [moi-language-0.58.0.vsix](https://github.com/moi-meta/moi/releases/download/v2.9.0/moi-language-0.58.0.vsix) from SDK 2.9.0. Choose **Extensions → Install from VSIX…** or run `code --install-extension moi-language-0.58.0.vsix`. Open a trusted project with a `.moi` file.
 
 Import `moi/async` and hover over `async/flush` to see how to wait for a pending write during shutdown. The same language server recognizes moi-mpv 3.1.1.
 
-Run `moi dev` with the same SDK as the editor. Change a function without saving, then open **Code Actions** inside its definition. Choose **moi: Try … in running app** for your target or **moi: Undo last live edit** to restore the previous behavior. [Try a reducer in the starter app](https://github.com/moi-meta/moi/blob/v2.8.0/docs/development.md#try-one-function).
+Run `moi dev` with the same SDK as the editor. Change a function without saving, then open **Code Actions** inside its definition. Choose **moi: Try … in running app** for your target or **moi: Undo last live edit** to restore the previous behavior. [Try a reducer in the starter app](https://github.com/moi-meta/moi/blob/v2.9.0/docs/development.md#try-one-function).
 
-Hover over `ui/column` or `ui/spacer` for automatic keys. Hover over `key` inside `ui/each` to see when item IDs are required. See [UI identity](https://github.com/moi-meta/moi/blob/v2.8.0/docs/views.md#keep-identity-stable).
+Hover over `ui/column` or `ui/spacer` for automatic keys. Hover over `key` inside `ui/each` to see when item IDs are required. See [UI identity](https://github.com/moi-meta/moi/blob/v2.9.0/docs/views.md#keep-identity-stable).
 
 Hover over `async/flush` to check write ordering, `async/watch` for queue pressure and `view/field` for rejected edits. Sona’s exported helpers include hover documentation.
 
-Write named tests with (open moi/test) and import moi/test/screen for headless views. Hover over expect for both forms, or jump from a row argument to its declaration in test-each. See the [testing guide](https://github.com/moi-meta/moi/blob/v2.8.0/docs/testing.md#testing-an-app).
+Write named tests with (open moi/test) and import moi/test/screen for headless views. Hover over expect for both forms, or jump from a row argument to its declaration in test-each. See the [testing guide](https://github.com/moi-meta/moi/blob/v2.9.0/docs/testing.md#testing-an-app).
 
-Use `on`, `when` and `=>` in event handlers. Hover over each marker for help, then use Go to Definition on a payload name in a guard or result. See the [event and matching guide](https://github.com/moi-meta/moi/blob/v2.8.0/docs/language.md#match-a-value).
+Use `on`, `when` and `=>` in event handlers. Hover over each marker for help, then use Go to Definition on a payload name in a guard or result. See the [event and matching guide](https://github.com/moi-meta/moi/blob/v2.9.0/docs/language.md#match-a-value).
 
 Run `moi deps` in the project folder before navigating into a package. Hover over a procedure for its arguments and examples. Ctrl+click a module path in `import` to open its library.
 

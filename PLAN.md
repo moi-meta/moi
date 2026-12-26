@@ -16,8 +16,10 @@ Spool exposed a limit when it sent whole jobs as service settings. Settings can 
 
 ### moi 2.9.0 · Offscreen canvas and typography
 
-- [ ] Render canvas artwork into a bounded immutable bitmap at a requested pixel size. Reuse the same drawing procedure for preview, exports and image processing. Exclude platform child views.
-- [ ] Offer scoped runtime fonts, ink bounds and text fitting. Check Unicode, malformed data, cleanup on exceptions, and parity across desktop and Android. Measure raster and measurement costs.
+- [x] Render canvas artwork into a bounded immutable bitmap at a requested pixel size. Reuse the same drawing procedure for preview, exports and image processing. Exclude platform child views.
+- [x] Offer scoped runtime fonts, ink bounds and text fitting. Check Unicode, malformed data, cleanup on exceptions, and parity across desktop and Android. Measure raster and measurement costs.
+
+[Release probe results](docs/testing.md#offscreen-canvas) cover the rendering backends and the cost of synchronous readback. [Canvas guide](docs/canvas.md#exporting-artwork) explains scope and pixel limits.
 
 ### moi-imaging 0.1.0 · Portable image processing
 
