@@ -373,4 +373,14 @@ See [Write and publish a moi package](plugins.md) for Scheme, UI and native temp
 
 For new applications use `moi/view` and `moi/view/tree`. The editor and `moi lint` flag retired imports in `.moi` code, including aliases and nested import sets. The SDK keeps older Scheme libraries for existing immutable package releases.
 
-Swatches 7.0.0 uses `moi/view` and Markdown 0.1.0-preview.6 uses `moi/view/tree`. Both include editor help for 2.0. Use `moi update moi-swatches` or explicitly select `moi add moi-markdown@0.1.0-preview.6`. Review the changed dependency pins. No existing archive was replaced.
+Swatches 7.0.0 uses `moi/view`. Use `moi update moi-swatches` and review the changed dependency pins.
+
+## Markdown previews
+
+On Windows and Android with SDK 2.11.0 or later, run `moi add moi-markdown@0.1.0-preview.7`.
+Import `moi-markdown:markdown` and put `(markdown/preview :article body)` in a vertical
+scroll view. Headings, paragraphs and lists wrap by word. Fenced code keeps
+indentation and explicit breaks, with [grapheme wrapping](views.md#multiline-text)
+on narrow screens. See the [Report fixture](../tests/ecosystem/main.moi) and
+[package reference](https://moi-meta.github.io/moi/v2.11.0/#moi-markdown@0.1.0-preview.7).
+Existing pins to 0.1.0-preview.6 continue to resolve on earlier 2.x SDKs.

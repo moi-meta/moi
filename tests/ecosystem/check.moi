@@ -1,5 +1,7 @@
 (import
   (open moi/test)
+  moi/layout
+  moi-markdown:markdown
   moi/test/screen
   moi/view/tree)
 
@@ -9,3 +11,13 @@
   (expect (screen/accessible-name page :save) => "Save")
   (expect (screen/text page :save) => "Save")
   (expect (screen/tap! page :save) => '(save)))
+
+(test "Pinned Markdown previews follow the report width"
+  (def note "This weekly report covers all orders received so far.")
+  (def preview (markdown/preview :report note))
+  (def page (screen/mount preview 120 640))
+  (defn height [] (layout/height (tree/node-bounds (screen/node page 0))))
+  (def narrow (height))
+  (expect (screen/accessible-name page 0) => note)
+  (screen/render! page preview 640 640)
+  (expect (> narrow (height))))

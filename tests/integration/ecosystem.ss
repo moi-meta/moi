@@ -1,7 +1,7 @@
 (with-project (app "Reader")
   (define (install name)
     (let* ([v (case (string->symbol name)
-                [(moi-markdown) "0.1.0-preview.6"]
+                [(moi-markdown) "0.1.0-preview.7"]
                 [(moi-charts) "0.1.0-preview.5"]
                 [(moi-forms moi-i18n) "0.6.0"]
                 [else "0.5.0"])]

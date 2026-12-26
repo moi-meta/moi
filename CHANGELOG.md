@@ -5,6 +5,7 @@
 - Opt in to [wrapped labels](docs/views.md#multiline-text) with line limits, spacing, logical alignment and selectable overflow. Truncation preserves the complete accessible name. Existing labels keep their single-line layout.
 - [Measure and draw paragraphs](docs/canvas.md#measured-paragraphs) with the same wrapping rules in custom painters. Reuse measured lines across frames.
 - VS Code and Zed 0.60.0 share property help, signatures, examples and limits. Try the [Reading example](examples/reading.moi).
+- The package catalog includes [moi-markdown 0.1.0-preview.7](docs/libraries.md#markdown-previews) for measured previews of headings, paragraphs, lists and fenced code.
 
 ## 2.10.0 · Desktop services
 
