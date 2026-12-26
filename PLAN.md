@@ -2,6 +2,37 @@
 
 [SDK 1.0.0](https://github.com/moi-meta/moi/releases/tag/v1.0.0) starts the 1.x compatibility commitment. See the [API inventory](docs/api-stability.md), [upgrade instructions](docs/sdk-upgrades.md), [validation evidence](docs/testing.md#stable-release-coverage) and [release notes](CHANGELOG.md). Unchecked items are planned work.
 
+## Native services, graphics and device packages
+
+Spool exposed a limit when it sent whole jobs as service settings. Settings can be coalesced, commands need individual outcomes. Keep hardware protocols and codecs optional. Test the framework with independent providers. Printer drivers, label templates and APK installers stay with applications.
+
+### moi 2.8.0 · Service commands and Android manifests
+
+- [ ] Give a mounted service bounded binary requests and replies, request IDs, backpressure, cancellation and timeouts. Reject stale replies across disposal and reconnection. Keep existing settings and event channels working.
+- [ ] Support versioned Android permissions and explicit location assertions. Diagnose conflicts across SDK modules, selected features and plugins. Show effective requests before packaging.
+- [ ] Exercise queue saturation, large transfers, worker replies and lifecycle on release fixtures. Benchmark commands and input. Recheck synthetic mouse events, simultaneous fingers and keyboard focus without changing global SDL settings in a package.
+
+### moi 2.9.0 · Offscreen canvas and typography
+
+- [ ] Render canvas artwork into a bounded immutable bitmap at a requested pixel size. Reuse the same drawing procedure for preview, exports and image processing. Exclude platform child views.
+- [ ] Offer scoped runtime fonts, ink bounds and text fitting. Check Unicode, malformed data, cleanup on exceptions, and parity across desktop and Android. Measure raster and measurement costs.
+
+### moi-imaging 0.1.0 · Portable image processing
+
+- [ ] Decode and encode PNG, JPEG and WebP with explicit pixel budgets, normalize EXIF orientation, crop, rotate, resize and transform pixel data. Add grayscale, threshold and dithering operations. Test hostile sizes and round trips.
+
+### moi-barcode 0.1.0 · Machine-readable graphics
+
+- [ ] Generate and read QR, Code 128, EAN, UPC and Data Matrix codes. Preserve quiet zones and integer modules. Support colors, size and QR error correction. Test final pixels, Unicode, invalid input and a camera-frame path independent of file picking.
+
+### moi-bluetooth 0.1.0 · Bluetooth Classic
+
+- [ ] Separate paired-device access, optional discovery and secure RFCOMM serial sessions. Bound reads and writes, serialize transmission, cancel pending work on disconnect and report actual platform support. Verify permission isolation in release packages.
+
+### moi-bluetooth 0.2.0 · Bluetooth Low Energy
+
+- [ ] Add optional BLE scanning, GATT discovery, characteristic reads and writes and subscriptions. Reject late callbacks after reconnect, handle denied permissions and document hardware checks separately from simulated peripherals.
+
 ## Chart Studio and moi-charts 1.x
 
 [Chart Studio](https://github.com/moi-meta/moi-charts/tree/main/studio) is a separate playground. Motion remains the fitness example. Both use the signed moi-charts package and have independent app versions and Android identities. Keep both apps available for manual builds. A chart feature should be visible in Studio by name, with working data and a reproducible example.
