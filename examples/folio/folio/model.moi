@@ -5,7 +5,9 @@
     visible notes navigation layer notice
     folders can-save? note-id folder title
     body)
-  (import moi/navigation)
+  (import
+    moi/navigation
+    moi-i18n:i18n)
 
   ;;; Names of the folders available when editing a note. **Example**  `(car folders)`
   (def folders '("Studio" "Travel" "Home"))
@@ -53,7 +55,8 @@
   ;; Both load and commit run on the database worker. Keep the two columns
   ;; separate so a query cannot match across the title/body boundary.
   (defn folded [s]
-    (let [key (string-foldcase s)] (if (string=? s key) s key)))
+    (let [key (string-foldcase s)]
+      (i18n/ascii-digits (if (string=? s key) s key))))
   (defn indexed [m rows]
     (book-update m {.items rows
         .index (map (fn [item] (vector item (folded (title item)) (folded (body item)))) rows)}))
@@ -100,7 +103,7 @@
           (filter (fn [note] (string=? (folder note) value)) m.items)))
       (when (string=? value "") => m.items)
       (else =>
-        (let [query (string-foldcase value)]
+        (let [query (folded value)]
           (fold-right
             (fn [entry matches]
               (if (or (contains? (vector-ref entry 1) query) (contains? (vector-ref entry 2) query))

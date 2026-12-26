@@ -26,7 +26,7 @@ With SDK 2.11.0, VS Code and Zed use the same project pin and local language ser
 
 [Upgrade a project](sdk-upgrades.md#upgrade-a-project) by installing the desired SDK and setting its project pin. Installing the editor update leaves the SDK selection unchanged. Run `moi docs` at the project root and confirm the selected version, then reload the VS Code window or restart the Zed language server. Restore the original pin and restart the server to switch back.
 
-In VS Code and Zed, hover over `theme/scale-text` for an example that applies the system text size. A project with `moi-i18n` 0.6.0 installed also gets hover help for `locale-chain`, `plural-category`, `number-text` and `date-text` under its chosen import prefix.
+In VS Code and Zed, hover over `theme/scale-text` for an example that applies the system text size. Restore [moi-i18n 0.7.0](libraries.md#localized-numeric-input) with `moi deps .` and import `moi-i18n:i18n`. Type `(i18n/parse-number :fa "۱٫۵")` to see parameter help, exact results and input limits. Go to Definition on `i18n/ascii-digits` in [Folio](../examples/folio/folio/model.moi) opens the pinned source. Projects using 0.6.0 retain their formatting and translation help.
 
 Hover over `screen/mount-at`, `screen/render-at!`, `screen/focused?`, `screen/role` or `screen/accessible-name` in a test importing `moi/test/screen`. Each entry describes its arguments, result and a usage example.
 
@@ -249,7 +249,7 @@ npm ci --prefix editors/test
 node editors/test/highlights.cjs editors/zed/grammars/scheme.wasm
 ```
 
-`moi test` exercises the shared reader, formatter, import index and stdio protocol. For the VS Code test, first run `moi deps examples/sona` and `moi deps examples/daybreak`. Then install the extension dependencies with `npm ci --prefix editors/vscode` and run the [extension test host](https://code.visualstudio.com/api/working-with-extensions/testing-extension) with `editors/vscode` as its development path and `editors/vscode/test/extension.js` as its test path. Use a fresh profile with the SDK on PATH. Set `MOI_EDITOR_FEATURE_PROJECT` to a test project containing `main.moi` from the [multicast probe](https://github.com/moi-meta/moi-network/blob/v0.2.0/tests/multicast/main.moi) and run `moi add moi-network --features multicast` there to exercise feature hover and navigation in the VS Code test host. To check Zed's diagnostic updates, open a scratch file and enter the following.
+`moi test` exercises the shared reader, formatter, import index and stdio protocol. For the VS Code test, first run `moi deps examples/sona`, `moi deps examples/daybreak` and `moi deps examples/folio`. Then install the extension dependencies with `npm ci --prefix editors/vscode` and run the [extension test host](https://code.visualstudio.com/api/working-with-extensions/testing-extension) with `editors/vscode` as its development path and `editors/vscode/test/extension.js` as its test path. Use a fresh profile with the SDK on PATH. Set `MOI_EDITOR_FEATURE_PROJECT` to a test project containing `main.moi` from the [multicast probe](https://github.com/moi-meta/moi-network/blob/v0.2.0/tests/multicast/main.moi) and run `moi add moi-network --features multicast` there to exercise feature hover and navigation in the VS Code test host. To check Zed's diagnostic updates, open a scratch file and enter the following.
 
 ```scheme
 (import)

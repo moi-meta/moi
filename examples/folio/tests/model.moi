@@ -4,6 +4,19 @@
   (open folio/messages)
   moi/navigation)
 
+(test "Folio search matches digits across keyboards and preserves the original notes"
+  (def rows '(#(1 "Travel" "Train ۰۴۲" "Seat B١٢") #(2 "Home" "Box 42" "Shelf 34")))
+  (def page (change (loaded rows #f) '(navigation 1 tab search)))
+  (defn results [query]
+    (let [m (change page (list 'search query))] (visible m (current m))))
+  (expect (results "train 042") => (list (car rows)))
+  (expect (results "B1۲") => (list (car rows)))
+  (expect (results "۴٢") => rows)
+  (expect (results "٠٤٢") => (list (car rows)))
+  (expect (results "۳٤") => (list (cadr rows)))
+  (expect (title (car page.items)) => "Train ۰۴۲")
+  (expect (body (car page.items)) => "Seat B١٢"))
+
 (test "Folio editing, localization and navigation"
   (def rows '(#(1 "Studio" "Folding paper" "First draft") #(2 "Travel" "Yazd" "بادگیر")))
   (def home (loaded rows #f))

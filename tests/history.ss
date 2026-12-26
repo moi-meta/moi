@@ -1,4 +1,14 @@
-;; Host-only. Exercise the Folio model without building the example app.
+;; Host-only. Exercise Folio's save path without a package restore. This
+;; process uses only ASCII notes, for which ascii-digits is the identity.
+;; The Folio project tests load the pinned package for mixed-script search.
+(library (moi-i18n)
+  (export ascii-digits)
+  (import (chezscheme))
+  (define (ascii-digits text)
+    (unless (for-all (lambda (c) (< (char->integer c) 128)) (string->list text))
+      (error 'history "non-ASCII fixtures need the real moi-i18n package"))
+    text))
+
 (import (chezscheme) (only (moi test) test expect expect-raises)
         (prefix (moi private history) h:) (prefix (moi private workers) w:)
         (prefix (moi json) json:) (prefix (folio model) folio:))

@@ -13,7 +13,7 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 ### moi-i18n 0.7.0 · Localized numeric input
 
-- [ ] Convert decimal digits between scripts and parse localized signs, decimal points and validated grouping. Test round trips for English, Persian and Arabic. Keep suffixes, allowed ranges and partial edits with the application.
+- [x] [Convert digits and parse complete decimal fields](docs/libraries.md#localized-numeric-input) with exact results and validated grouping. Keep drafts, suffixes and range policy in the app. [Folio](examples/folio/) searches across Latin, Persian and Arabic-Indic digits without changing notes. [Regressions and benchmarks](docs/testing.md#localized-numeric-input) cover the three scripts, 0–12 decimal places, invalid fields and the input limit.
 
 ### moi 2.12.0 · Canvas geometry
 

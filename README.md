@@ -237,6 +237,8 @@ moi repl --target windows
 
 ## Packages
 
+[moi-i18n 0.7.0](docs/libraries.md#localized-numeric-input) parses localized decimal fields and converts Latin, Persian and Arabic-Indic digits. In [Folio](examples/folio/), typing `042` finds `۰۴۲` and `٠٤٢` without changing the saved note.
+
 [Tally](examples/tally/) counts CSV records and exports a dated report. Install [moi-csv](https://github.com/moi-meta/moi-csv), [moi-datetime](https://github.com/moi-meta/moi-datetime) or [moi-pdf](https://github.com/moi-meta/moi-pdf) independently. The [reporting guide](docs/reports.md) shows how to stream measurements into a PDF with Persian text and Jalali dates.
 
 Use [moi-settings](docs/services.md#recoverable-settings) for preferences and [moi-secure-storage](docs/services.md#credentials-and-encrypted-data) for tokens. [moi-crypto](https://github.com/moi-meta/moi-crypto) adds authenticated encryption separately. Each package is optional.

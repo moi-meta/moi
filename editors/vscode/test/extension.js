@@ -94,6 +94,11 @@ exports.run = async function () {
     const props = await run("vscode.executeCompletionItemProvider", collection.uri, at(collection, "item-key", 4));
     assert.ok(props.items.some(x => x.label === "item-key"), "list item identity completion");
     await checkHover(collection, "(at ", 2, /at x y width height el[\s\S]*positioned element/);
+    const folio = await vscode.workspace.openTextDocument(path.resolve(sona, "../../folio/folio/model.moi"));
+    await vscode.window.showTextDocument(folio);
+    await checkHover(folio, "i18n/ascii-digits", 8, /search keys[\s\S]*Returns[\s\S]*Example/);
+    const digits = await run("vscode.executeDefinitionProvider", folio.uri, at(folio, "i18n/ascii-digits", 8));
+    assert.ok(digits.some(link => link.uri.path.endsWith("/moi-i18n.sls")), "pinned digit helper");
     const agenda = await vscode.workspace.openTextDocument(path.resolve(sona, "../../daybreak/day/agenda.moi"));
     await vscode.window.showTextDocument(agenda);
     const regionHelp = /canvas\/region key bounds body[\s\S]*live inspector[\s\S]*Returns[\s\S]*Example[\s\S]*canvas\/rounded-rect/;
