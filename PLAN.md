@@ -2,6 +2,36 @@
 
 [SDK 1.0.0](https://github.com/moi-meta/moi/releases/tag/v1.0.0) starts the 1.x compatibility commitment. See the [API inventory](docs/api-stability.md), [upgrade instructions](docs/sdk-upgrades.md), [validation evidence](docs/testing.md#stable-release-coverage) and [release notes](CHANGELOG.md). Unchecked items are planned work.
 
+## General APIs after the Spool review
+
+These are independent releases. Keep editing tools, printer commands, document formats and update policies in applications. Reuse an existing library whenever it already owns the behavior.
+
+### moi 2.11.0 · Multiline text
+
+- [ ] Give ordinary labels opt-in word and grapheme wrapping, logical alignment, explicit breaks, line spacing, line limits and overflow. Preserve the existing single-line defaults and the complete accessible name.
+- [ ] Share measured paragraphs with canvas drawing. Bound layout work, reuse measurements and check scale changes, mixed scripts, long tokens, emoji, scrolling and resizing. Exercise the public syntax in both editors and a Markdown preview.
+
+### moi-i18n 0.7.0 · Localized numeric input
+
+- [ ] Convert decimal digits between scripts and parse localized signs, decimal points and validated grouping. Test round trips for English, Persian and Arabic. Keep suffixes, allowed ranges and partial edits with the application.
+
+### moi 2.12.0 · Canvas geometry
+
+- [ ] Add rounded and circular clipping to the existing drawing scopes. Verify nested clips, transforms, antialiasing and renderer fallback with Sona artwork. Evaluate arbitrary paths separately.
+- [ ] Share the dash geometry used by moi-charts, including phase across joins and closure. Preserve existing caps, joins, solid strokes and chart export parity.
+
+### moi-imaging 0.2.0 · Image adjustments
+
+- [ ] Define brightness, contrast, blur, sharpening, color transforms and alpha compositing on bitmap inputs. Check transparency and allocation costs before choosing native acceleration.
+
+### moi 2.13.0 · Streaming transfers
+
+- [ ] Support bounded incremental HTTP and document transfers. Reuse async progress and cancellation, clean up partial files and distinguish atomic local replacement from provider writes. Test interruption, slow consumers and large data with bounded memory.
+
+### Android plugin integration · Investigation
+
+- [ ] Exercise an independently authored Android library with resources and components. Document registration, inspect the merged manifest and improve diagnostics. Evaluate any remaining need for source plugin declarations before assigning a milestone. Builds must leave the SDK sources untouched.
+
 ## Native services, graphics and device packages
 
 ### moi 2.10.0 · Desktop services
