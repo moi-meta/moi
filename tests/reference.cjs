@@ -60,6 +60,12 @@ async function test(browser){
   assert.match(await page.locator('article').innerText(),/chart-select/)
   assert.match(await page.getByText('View source ↗').getAttribute('href'),/moi-charts\/blob\/v0\.6\.0\/src\/moi-charts.sls#L/)
   await check('declarative chart')
+  await page.goto(url+'#moi-charts@0.7.0/calendar-scale')
+  await page.waitForSelector('article details[open]')
+  assert.match(await page.locator('article').innerText(),/unit options \.\.\./)
+  assert.match(await page.locator('article').innerText(),/UTC/)
+  assert.match(await page.getByText('View source ↗').getAttribute('href'),/moi-charts\/blob\/v0\.7\.0\/src\/moi-charts.sls#L/)
+  await check('calendar scale')
   assert.deepEqual(errors,[])
   console.log('PASS reference navigation, search, versions, narrow layouts and axe')
 }

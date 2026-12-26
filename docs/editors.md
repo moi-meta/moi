@@ -1,6 +1,6 @@
 # Editing moi applications
 
-**moi-charts 0.6.0** · Open [Motion Insights](https://github.com/moi-meta/moi-charts/blob/v0.6.0/gallery/activity/dashboard.moi) and hover over `charts/chart`, `charts/legend` or `charts/selection` to see the series and event contracts. Restore the package with `moi deps .` for hover, completion and Go to Definition. Older pins keep their original help.
+**moi-charts 0.7.0** · Run `moi deps .` in your project to restore package completions, hover guides and Go to Definition. In [Motion’s Volume report](https://github.com/moi-meta/moi-charts/blob/v0.7.0/gallery/activity/dashboard.moi), try `charts/calendar-scale`, `charts/log-scale`, `charts/line-style` and `charts/tooltip-view`. Hover over `charts/animate` for the duration and easing overload. Older pins retain their original help.
 
 **2.7** · Hover over `view/on-touch` for contact phases or `view/on-pinch` for local centers and scale. Use `view/input-messages` in custom test loops. [Compare the two modes](https://github.com/moi-meta/moi/blob/v2.7.0/docs/ui.md#multi-touch).
 

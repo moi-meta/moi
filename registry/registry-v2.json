@@ -3319,6 +3319,29 @@
         "android-x86_64"
       ],
       "requires": {}
+    },
+    {
+      "name": "moi-charts",
+      "version": "0.7.0",
+      "summary": "Compose interactive mixed and radial charts. Use logarithmic and UTC calendar axes, measured labels, gradients, dashed strokes, custom tooltips and linked time windows.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-charts",
+      "documentation": "https://github.com/moi-meta/moi-charts/blob/v0.7.0/README.md",
+      "source": "https://github.com/moi-meta/moi-charts/releases/download/v0.7.0/moi-charts-0.7.0.zip",
+      "sha256": "dab9ee195004937e30349dc09ee45d71e5d11a67f585ff73e75dbfefc0d9f038",
+      "sdk": {
+        "min": "2.7.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
     }
   ]
 }

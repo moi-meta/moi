@@ -54,9 +54,13 @@ On the Android 15 x86_64 emulator with SwiftShader, the mixed release benchmark 
 
 Reduce the calculations applications repeat when switching units, time spans and screen sizes.
 
-- [ ] Choose attractive tick intervals and automatic bounds across linear, logarithmic, categorical and calendar-aware time scales. Support explicit overrides.
-- [ ] Configure gridlines, ticks, labels, point shapes, dashed strokes, gradient fills and per-dataset styles. Avoid collisions with large type, RTL and localized labels.
-- [ ] Accept custom tooltip views, animation duration and easing. Keep keyboard alternatives and reduced motion.
+- [x] Choose attractive tick intervals and automatic bounds across linear, logarithmic, categorical and calendar-aware time scales. Support explicit overrides.
+- [x] Configure gridlines, ticks, labels, point shapes, dashed strokes, gradient fills and per-dataset styles. Avoid collisions with large type, RTL and localized labels.
+- [x] Accept custom tooltip views, animation duration and easing. Keep keyboard alternatives and reduced motion.
+
+[Motion 0.7.0](https://github.com/moi-meta/moi-charts/tree/v0.7.0/gallery) adds **Insights → Volume**. It compares real UTC months and effort durations on a log axis. The [scale and styling guide](https://github.com/moi-meta/moi-charts/blob/v0.7.0/README.md#scales-and-styling) covers explicit bounds, measured labels, independent axes, gradients, markers, dashed lines and a custom view that follows committed selection. Pointer previews stay local to the plot. Tests cover pre-1970 dates, leap years, RTL hit testing, enlarged Persian labels, manual windows and reduced motion.
+
+[Windows release measurements](https://github.com/moi-meta/moi-charts/blob/v0.7.0/README.md#scale-and-style-benchmarks-in-070) alternate the 0.6.0 and 0.7.0 mixed fixtures with a styled variant. Across three runs, median P95 paint intervals on Direct3D 11 were 17.65, 17.62 and 17.45 ms respectively. SDL GPU measured 30.04, 30.39 and 30.26 ms in the same order. The mixed chart allocated about 3% more per paint. Keep GPU timing and allocation work in 0.9.0. On the Android 15 x86_64 emulator with SwiftShader and OpenGL ES, the styled run measured 37.03 ms P95 across 180 paints and averaged 4.83 ms per chart preparation. Physical Android performance still needs measurement.
 
 ### moi-charts 0.8.0 · Extensions and export
 
