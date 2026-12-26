@@ -34,7 +34,7 @@ static void map_uv(SDL_Vertex *v, int n) {
 // All shapes, images and shaped text share this submission path. Keep the
 // clip fixed in canvas space, independent of subsequent transforms.
 static bool submit(const MoiPaint *p, SDL_Texture *texture, SDL_Vertex *v, int n,
-                   const int *indices, int count, bool stroke) {
+                   const int *indices, int count, bool stroke_quad) {
     if (p->alpha <= 0 && p->blend != 3) return true;
     bool clipped = p->right >= 0;
     bool had_clip = clipped && SDL_RenderClipEnabled(renderer);
@@ -43,8 +43,9 @@ static bool submit(const MoiPaint *p, SDL_Texture *texture, SDL_Vertex *v, int n
     bool interior = clipped && !had_clip;
     // SDL software can coalesce a pair of solid triangles into a rect.
     // It truncates the rect width separately but truncates fringe vertices
-    // by position. Align shared edges first to avoid a missing pixel.
-    bool snap = software && !texture && stroke;
+    // by position. Align only straight flat-ended strokes (four core
+    // vertices). Keep subpixel coordinates on curves, joins and round caps.
+    bool snap = software && !texture && stroke_quad && !p->clip_count;
     float sx = 1, sy = 1;
     if (snap) snap = SDL_GetRenderScale(renderer, &sx, &sy) && sx > 0 && sy > 0;
     for (int i = 0; i < n; ++i) {
@@ -195,7 +196,7 @@ int moi_vector_finish(const MoiPaint *p, SDL_Vertex *v, int n, const int *next,
     float sx=1,sy=1;
     moi_vector_scale(&sx,&sy);
     int total=moi_fringe(p,v,n,next,indices,count,sx,sy,width);
-    return submit(p,texture,v,total==count ? n : n*2,indices,total,width > 0);
+    return submit(p,texture,v,total==count ? n : n*2,indices,total,width > 0 && n == 4);
 }
 
 static int moi_path(const MoiPaint *p, const double *points, int n, int a, int b, int axis, const double *stops) {

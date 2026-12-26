@@ -13,19 +13,23 @@ On an Intel Xeon E-2176M, these are microseconds per operation from one
 2.12.0 release run. Each batch repeats 100 times after warmup. The first
 three columns measure CPU submission inside a 64×64 target, excluding
 final readback. The last measures splitting a 512-point line in Chez.
-The host was also running validation jobs. Use these as observations,
-not frame budgets or comparisons of GPU throughput.
+The host was also running validation jobs. These observations measure
+individual operations. Frame times also depend on GPU and display work.
 
 | Renderer | Plain image | Rounded clip | Dashed stroke | Split 512 |
 | --- | ---: | ---: | ---: | ---: |
-| Windows x64 Direct3D 11 | 1.45 | 25.94 | 28.87 | 95.81 |
-| Windows x64 SDL_GPU | 1.38 | 24.02 | 22.57 | 68.18 |
-| Windows x64 software | 1.11 | 31.96 | 27.67 | 130.25 |
+| Windows x64 Direct3D 11 | 1.82 | 24.49 | 19.18 | 121.08 |
+| Windows x64 SDL_GPU | 0.73 | 12.67 | 17.05 | 61.19 |
+| Windows x64 software | 1.29 | 37.68 | 32.23 | 88.63 |
 | Android x86_64 emulator, OpenGL ES 2 | 3.68 | 65.92 | 37.76 | 251.11 |
 
 All four paths produced intermediate alpha around a radius-24 circle
 with no holes inside radius 21 and no leaks beyond radius 26. The
 Android timing is specific to the emulator. ARM64 has a separate build check.
+
+On Windows also compare the Motion and Chart Studio screenshot suites
+against the previous baselines. Pixel alignment for flat-ended software
+strokes must leave solid curves, grid lines and round caps unchanged.
 
 ## Localized numeric input
 
