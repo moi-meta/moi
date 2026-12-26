@@ -2,6 +2,57 @@
 
 [SDK 1.0.0](https://github.com/moi-meta/moi/releases/tag/v1.0.0) starts the 1.x compatibility commitment. See the [API inventory](docs/api-stability.md), [upgrade instructions](docs/sdk-upgrades.md), [validation evidence](docs/testing.md#stable-release-coverage) and [release notes](CHANGELOG.md). Unchecked items are planned work.
 
+## Chart Studio and moi-charts 1.x
+
+[Chart Studio](https://github.com/moi-meta/moi-charts/tree/main/studio) is a separate playground. Motion remains the fitness example. Both use the signed moi-charts package and have independent app versions and Android identities. Keep both apps available for manual builds. A chart feature should be visible in Studio by name, with working data and a reproducible example.
+
+### Chart Studio 0.1.0 · Explore the current library
+
+- [x] Open on an interactive chart. Expose a searchable gallery on desktop and phone, with an inspector for colors, data, playback and speed.
+- [x] Show the corresponding `.moi` example, support copying and file export, and make the distinction between plotted samples and source data clear.
+- [x] Include simulated sensors and markets plus a worker-driven test of up to a million readings. Report index and window times separately from drawing.
+- [x] Exercise input, keyboard access, reduced motion, narrow screens and appearance changes. Check Windows and Android release builds.
+
+### moi-charts 1.1.0 · Hover and selection
+
+- [x] Make pie and doughnut slices meet. Default to zero gap and outline. Animate the radius and brightness of an inspected slice, and brighten bars without adding a stripe. Support optional widths, colors, intensity, easing and duration. Respect reduced motion.
+- [x] Check interrupted transitions, opt-in decoration, invalid options and seam pixels. Verify the signed package on Windows, Linux, Intel and Apple Silicon macOS and the Android build targets. Update Motion to 1.0.1 and surface the controls in Studio.
+
+### moi-charts 1.2.0 · Animated changes
+
+- [ ] Give marks stable identities through inserts, removals and reordering. Interpolate updates, compatible chart types, axis ranges and ticks, with explicit fallbacks for incompatible geometry.
+- [ ] Add staggered entrances, line tracing, moving tooltips and per-property timing. Replay or reverse a transition from its current values. Verify hit testing, export and reduced motion mid-transition.
+
+### moi-charts 1.3.0 · Data-driven styling
+
+- [ ] Resolve a constant, indexed style or function against sample, segment and interaction state. Cover rising and falling lines, individual bars, corner radii and hover, selection and disabled states.
+- [ ] Add image and vector markers, patterns and multiple gradient stops. Define export fallbacks, test color contrast and measure the extra cost of resolving styles.
+
+### moi-charts 1.4.0 · Inspection and navigation
+
+- [ ] Add pointer-following tooltips with rich view content, edge avoidance, selectable anchors and crosshairs with axis labels. Keep touch, keyboard and screen-reader access equivalent.
+- [ ] Support rectangular selection and drag-to-zoom with reset, gesture arbitration and accessible controls. Add legend placement, wrapping, filtering and ordering.
+
+### moi-charts 1.5.0 · Chart composition
+
+- [ ] Support nested rings, configurable radial axes, floating bars, named stack groups, stacked areas and fills between curves. Include confidence intervals and separate positive and negative baselines.
+- [ ] Bind series to named independent axes. Bring explicit gaps and optional maximum spans to declarative lines. Check hidden groups, raw export, localization and narrow layouts.
+
+### moi-charts 1.6.0 · Chart extensions
+
+- [ ] Define a versioned controller contract for data validation, geometry, drawing, interaction, accessibility, animation and export. Specify lifecycle ordering, cancellation, error isolation and cleanup.
+- [ ] Prove the contract with an independently packaged chart using only public APIs. Keep existing declarations valid and extensions optional.
+
+### moi-charts 1.7.0 · Rendering and frame pacing
+
+- [ ] Compare an empty control with linked and streaming charts on Direct3D, SDL GPU and Android hardware. Separate scheduling, CPU preparation, rendering, presentation and input latency.
+- [ ] Bound allocations, cache unchanged geometry and update only affected ranges. Set device-specific 60 and 120 Hz budgets and test memory over long runs. Record refresh rate and renderer.
+
+### moi-charts 1.8.0 · Specialized visualizations and dashboards
+
+- [ ] Exercise the extension contract with treemaps and Sankey diagrams. Add coordinated filtering, shared cursors, linked zoom and drill-down examples.
+- [ ] Make each addition searchable and editable in Studio. Test large inputs, readable alternatives, phone layouts and export before publishing examples.
+
 ## Typography and interactive charts
 
 ### moi 2.6.0 · Text clarity and font selection

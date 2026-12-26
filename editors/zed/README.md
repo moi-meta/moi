@@ -1,6 +1,6 @@
 # moi for Zed
 
-**[moi-charts 1.0.0](https://moi-meta.github.io/moi/v2.7.0/#moi-charts@1.0.0)** · Run `moi deps .` to restore completions, hover guides and Go to Definition for the version in `moi.json`. In [Motion](https://github.com/moi-meta/moi-charts/blob/v1.0.0/gallery/activity/dashboard.moi), hover `charts/heatmap` and `charts/matrix-labels` or follow `charts/prepare` to its implementation. Import `moi-charts/scale` for `scale/live-trace` and `moi-charts/output` for `output/png`, `output/svg` and `output/csv`. Older pins retain their original help.
+**[moi-charts 1.1.0](https://moi-meta.github.io/moi/v2.7.0/#moi-charts@1.1.0)** · Run `moi deps .` to restore completions, hover guides and Go to Definition for the version in `moi.json`. Try `charts/hover-animation`, `charts/bar-indicator` and `charts/slice-gap` in [Chart Studio](https://github.com/moi-meta/moi-charts/blob/main/studio/lab/plot.moi) to see timing, color and width options. In [Motion](https://github.com/moi-meta/moi-charts/blob/v1.0.0/gallery/activity/dashboard.moi), hover `charts/heatmap` and `charts/matrix-labels` or follow `charts/prepare` to its implementation. Import `moi-charts/scale` for `scale/live-trace` and `moi-charts/output` for `output/png`, `output/svg` and `output/csv`. Older pins retain their original help.
 
 **2.7** · Hover over `view/on-touch` for contact phases or `view/on-pinch` for local centers and scale. Use `view/input-messages` in custom test loops. [Compare the two modes](https://github.com/moi-meta/moi/blob/v2.7.0/docs/ui.md#multi-touch).
 

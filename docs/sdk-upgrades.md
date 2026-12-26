@@ -4,11 +4,15 @@
 
 Rebuild with the SDK to use [multi-touch](ui.md#multi-touch). No project setting, permission or plugin is needed. Ordinary controls still take one primary touch. Use `view/on-pinch` on a plot or image to keep single-finger controls, or `view/on-touch` for independent strokes. Custom hosts dispatching contact events should iterate `view/input-messages` so a single interruption can cancel multiple strokes. The standard view runners already do this.
 
-The 2.7.0 SDK archive contains the previous chart catalog. Install [moi-charts 1.0.0](https://moi-meta.github.io/moi/v2.7.0/#moi-charts@1.0.0/chart) from the public catalog to compose charts from series, axes and interaction options. Substitute `update` for `add` to upgrade an existing dependency.
+The 2.7.0 SDK archive contains the previous chart catalog. Install [moi-charts 1.1.0](https://moi-meta.github.io/moi/v2.7.0/#moi-charts@1.1.0/chart) from the public catalog to compose charts from series, axes and interaction options. Substitute `update` for `add` to upgrade an existing dependency.
 
 ```sh
-moi add moi-charts@1.0.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
+moi add moi-charts@1.1.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
 ```
+
+In 1.1.0, pie and doughnut slices meet by default. A bar brightens without an inset line. Set `(charts/bar-indicator 2 #x4228a8)` to draw one. The highlight takes 160 ms and reverses from its current value. Set `(charts/hover-animation 0)` to snap or `(charts/hover-highlight 0)` to disable the color change. For slices, control spacing, radius and outline separately with `slice-gap`, `slice-expand` and `slice-outline`. Each accepts zero to disable it. Reduced motion skips the transition.
+
+Try these options in [Chart Studio](https://github.com/moi-meta/moi-charts/tree/main/studio). Choose **Bar** or **Pie**, scroll the **Style** inspector to **Hover & selection**, then open **Code** to copy the corresponding declarations.
 
 [Motion](https://github.com/moi-meta/moi-charts/tree/v1.0.0/gallery) has nine interactive **Insights** reports. Try **Guide** in Balance to inspect a heatmap cell, then compare the running total in the waterfall. Use **Run details** to inspect two linked timelines. Earlier SDKs can keep their existing chart pins.
 

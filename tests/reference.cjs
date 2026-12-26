@@ -70,7 +70,9 @@ async function test(browser){
     ['0.8.0','output/png',/frame rasterize/,'moi-charts/output.sls'],
     ['0.9.0','matrix-labels',/columns rows/,'moi-charts.sls'],
     ['1.0.0','scale/live-trace',/single-owner/,'moi-charts/scale.sls'],
-    ['1.0.0','candlesticks',/open-close/,'moi-charts.sls']
+    ['1.0.0','candlesticks',/open-close/,'moi-charts.sls'],
+    ['1.1.0','hover-animation',/reduced motion/,'moi-charts.sls'],
+    ['1.1.0','bar-indicator',/Hidden by default/,'moi-charts.sls']
   ]) {
     await page.goto(url+'#moi-charts@'+version+'/'+route)
     await page.waitForSelector('article details[open]')
