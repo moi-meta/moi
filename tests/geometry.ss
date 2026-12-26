@@ -1,0 +1,33 @@
+(import (chezscheme) (moi private dashes) (only (moi test) test expect expect-raises))
+
+(define (runs points dash gap phase closed?)
+  (let ([out '()])
+    (for-each-dash points (dash-pattern dash gap phase) closed?
+      (lambda (path loop?) (set! out (cons (cons loop? path) out))))
+    (reverse out)))
+(define square '((0 0) (10 0) (10 10) (0 10)))
+(test "Dashes keep joins and phase across repeated vertices and exact cuts"
+  (expect (runs '((0 0) (5 0) (5 0) (5 10)) 8 4 0 #f)
+    => '((#f (0 0) (5 0) (5.0 3.0)) (#f (5.0 7.0) (5 10))))
+  (expect (runs '((0 0) (4 0) (7 0) (11 0)) 4 3 0 #f)
+    => '((#f (0 0) (4 0)) (#f (7 0) (11 0))))
+  (expect (runs '((3 4) (3 4)) 2 3 0 #f) => '())
+  (expect (runs '((0 0) (3 4)) 2.5 2.5 0 #f) => '((#f (0 0) (1.5 2.0))))
+  (expect (runs '((0 0) (5 0)) 3 2 -1 #f) => '((#f (1.0 0.0) (4.0 0.0))))
+  (expect (runs square 3 2 -1 #t) => (runs square 3 2 14 #t)))
+(test "Closing a path merges only runs that meet across its seam"
+  (expect (runs square 50 4 0 #t) => (list (cons #t square)))
+  (expect (runs square 40 4 0 #t) => (list (cons #t square)))
+  (expect (runs (append square '((0 0) (0 0))) 40 4 0 #t) => (list (cons #t square)))
+  (expect (runs square 20 15 0 #t)
+    => '((#f (0.0 5.0) (0 0) (10 0) (10 10))))
+  (expect (runs (append square '((0 0))) 20 15 0 #t) => (runs square 20 15 0 #t))
+  (expect (runs square 3 100 5 #t) => '())
+  (expect (runs square 20 25 0 #t) => '((#f (0 0) (10 0) (10 10)))))
+(test "Dash geometry rejects invalid inputs and bounds split work"
+  (for-each (lambda (x) (expect-raises condition? (dash-pattern x 1)))
+            '(0 -1 +nan.0 +inf.0 1/10000 #f))
+  (expect-raises condition? (dash-pattern 3 4 +nan.0))
+  (expect-raises condition? (runs '((0 0) (1 1)) 3 4 0 #t))
+  (expect-raises condition? (runs '((0 0) (+inf.0 3)) 3 4 0 #f))
+  (expect-raises condition? (for-each-dash '((0 0) (1000 0)) (dash-pattern .001 .001) #f (lambda (path loop?) (void)))))

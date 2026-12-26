@@ -63,6 +63,8 @@ exports.run = async function () {
         assert.ok(links.some(link => link.uri.path.endsWith("/" + name + ".sls")), name);
     }
     await checkHover(app, "suppress-greeting", 3, /startup banner/);
+    const artwork = await vscode.workspace.openTextDocument(path.join(sona, "art.moi"));
+    await checkHover(artwork, "clip-rounded", 4, /clip-rounded bounds radius\)[\s\S]*rounded corners/);
     await checkHover(app, "(on :worker [:save-music", 2, /literal tag/);
     await checkHover(app, "when saved?", 2, /guard once/);
     await checkHover(app, "=> (deck-update", 1, /last expression/);

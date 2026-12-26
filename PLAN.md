@@ -17,8 +17,9 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 ### moi 2.12.0 · Canvas geometry
 
-- [ ] Add rounded and circular clipping to the existing drawing scopes. Verify nested clips, transforms, antialiasing and renderer fallback with Sona artwork. Evaluate arbitrary paths separately.
-- [ ] Share the dash geometry used by moi-charts, including phase across joins and closure. Preserve existing caps, joins, solid strokes and chart export parity.
+- [x] Add [rounded and circular clips](docs/canvas.md#shape-clips-and-dashes) to drawing scopes. Replace the [Sona masks](examples/sona/sona/art.moi) and check nesting, transforms, antialiasing and software fallback in [release probes](docs/testing.md#canvas-geometry).
+- [x] Share continuous dash runs across painters and exporters. Preserve phase around joins and the closing seam, caps, joins and solid path signatures.
+- [ ] Evaluate arbitrary path clips separately when an application needs nonconvex outlines or holes.
 
 ### moi-imaging 0.2.0 · Image adjustments
 

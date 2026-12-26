@@ -1,12 +1,19 @@
 #pragma once
 #include <SDL3/SDL.h>
 
-// Same native-endian doubles as pack-state in (moi canvas). Valid for
+// Same native-endian layout as pack-state in (moi canvas). Valid for
 // the duration of a synchronous FFI call only.
 typedef struct {
     double a, b, c, d, tx, ty, alpha;
-    double left, top, right, bottom, blend;
+    double left, top, right, bottom;
+    Uint32 blend, clip_count; // followed by clip_count MoiClip records
 } MoiPaint;
+typedef struct {
+    double a, b, c, d, tx, ty, x, y, w, h, radius;
+} MoiClip;
+
+bool moi_clip_geometry(SDL_Renderer *, const MoiPaint *, SDL_Texture *,
+                       const SDL_Vertex *, const int *, int);
 
 void moi_geometry_init(SDL_Renderer *renderer);
 void moi_geometry_register(void);

@@ -6,9 +6,9 @@
 
 **Build native apps with Chez Scheme and SDL3.** Describe a screen, send events to an update function and let moi draw the result. Edit a running app, jump from a control to its source, then package the saved program with the same CLI.
 
-[Install](#installation) · [Build from source](#build-from-source) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.11.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
+[Install](#installation) · [Build from source](#build-from-source) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.12.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
 
-**[moi 2.11.0](docs/sdk-upgrades.md#moving-to-211)** supports Windows x64, Linux x64 and Android. macOS remains in preview on Apple silicon and Intel. See [multiline text](docs/views.md#multiline-text) for wrapping, alignment and line limits, or [measure a paragraph](docs/canvas.md#measured-paragraphs) for a custom painter.
+**[moi 2.12.0](docs/sdk-upgrades.md#moving-to-212)** supports Windows x64, Linux x64 and Android. macOS remains in preview on Apple silicon and Intel. [Clip artwork and draw dashed paths](docs/canvas.md#shape-clips-and-dashes) in a custom painter. See how [Sona](examples/sona/sona/art.moi) rounds album covers without mask images.
 
 [Render a canvas to a bitmap](docs/canvas.md#exporting-artwork), measure text and load a font for one drawing operation. Optional [image and barcode packages](docs/libraries.md#images-and-barcodes) handle files, pixels and camera frames. [Bluetooth](docs/libraries.md#bluetooth-on-desktop-and-android) supports paired Classic devices, secure RFCOMM, discovery and BLE on Windows, Linux, macOS and Android.
 

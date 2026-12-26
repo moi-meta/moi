@@ -1,14 +1,16 @@
 (library (moi canvas)
   (export responsive! window-size! viewport safe-area insets display-scale backend accelerated? texture-limit
-          with translate rotate scale opacity clip composite region
+          with translate rotate scale opacity clip clip-rounded clip-circle composite region
           backdrop backdrop-layer backdrop-blur glass shadow
           rectangle rounded-rect linear-gradient radial-gradient sweep-gradient fill-path
           line polyline stroke-path arc bezier
+          dash-pattern for-each-dash dashed-path
           asset-bytes make-bitmap bitmap? bitmap-rgba image image-size image-region fitted-image masked-image shader-image image-effect svg animation-info animated-image camera-preview
           retain-image! release-image! sample-frames! frame-statistics render-to-bitmap
           label measure-text fit-text measure-ink fit-text-size with-font
           layout-text text-lines text-height text-truncated? draw-text)
   (import (chezscheme) (prefix (moi private fonts) f:) (prefix (moi private insets) edge:) (moi private paint-state) (only (moi private instrument) project-clip mark-region note-paint) (prefix (moi layout) l:)
+          (prefix (moi private dashes) d:)
           (only (moi text) grapheme-breaks text-direction) (only (moi storage) preferences-directory)
           (only (moi private control-metrics) measure-width) (prefix (moi private paragraph) p:))
 
@@ -76,10 +78,10 @@
       (parameterize ([blend v]) (thunk))))
   (define (pack-state)
     (note-paint (alpha))
-    ;; Write the same twelve doubles as MoiPaint without constructing
-    ;; an intermediate list for each label, fill and image. Captures keep
-    ;; these bytes for comparison, so each snapshot owns its storage.
-    (let ([data (make-bytevector 96)])
+    ;; Keep the 96-byte header on the ordinary path. Captures compare
+    ;; these snapshots by value, including any frozen clip transforms.
+    (let* ([clips (shape-clips)] [size (if clips (bytevector-length clips) 0)]
+           [data (make-bytevector (+ 96 size))])
       (define (put i x)
         (bytevector-ieee-double-native-set! data i (coordinate x)))
       (do ([xs (matrix) (cdr xs)] [i 0 (+ i 8)]) ((null? xs))
@@ -87,7 +89,9 @@
       (put 48 (alpha))
       (do ([xs (scissor) (cdr xs)] [i 56 (+ i 8)]) ((null? xs))
         (put i (car xs)))
-      (put 88 (blend))
+      (bytevector-u32-native-set! data 88 (blend))
+      (bytevector-u32-native-set! data 92 (div size 88))
+      (when clips (bytevector-copy! clips 0 data 96 size))
       data))
   (define (transform a b c d x y thunk)
     (apply (lambda (aa bb cc dd xx yy)
@@ -115,6 +119,21 @@
                (thunk)))
            (scissor)))
 
+  ;; Unlike the canvas-space rectangular scissor, these shapes are
+  ;; specified in local units. Freeze the matrix when entering the scope.
+  (define (shape-clip who x y w h radius thunk)
+    (let* ([outer (shape-clips)] [size (if outer (bytevector-length outer) 0)])
+      (when (>= size (* 8 88)) (error who "at most eight shape clips"))
+      (when (or (< w 0) (< h 0) (< radius 0)) (error who "negative size or radius"))
+      (let ([data (make-bytevector (+ size 88))])
+        (when outer (bytevector-copy! outer 0 data 0 size))
+        (bytevector-copy! (pack (append (matrix) (list x y w h radius))) 0 data size 88)
+        (parameterize ([shape-clips data]) (thunk)))))
+  (define (clip-rounded bounds radius thunk)
+    (shape-clip 'clip-rounded (l:x bounds) (l:y bounds) (l:width bounds) (l:height bounds) radius thunk))
+  (define (clip-circle cx cy radius thunk)
+    (shape-clip 'clip-circle (- cx radius) (- cy radius) (* 2 radius) (* 2 radius) radius thunk))
+
   ;; The names inside a scope are keywords, even under a prefixed import.
   ;; Resolve them here so a local variable called scale cannot capture one.
   (define-syntax with
@@ -135,6 +154,8 @@
              [(scale) (scope #'scale 2)]
              [(opacity) (scope #'opacity 1)]
              [(clip) (scope #'clip 1)]
+             [(clip-rounded) (scope #'clip-rounded 2)]
+             [(clip-circle) (scope #'clip-circle 3)]
              [(composite) (scope #'composite 1)]
              [else (syntax-violation 'with "unknown canvas scope" form #'op)]))])))
 
@@ -218,6 +239,26 @@
        (stroke 'stroke-path 0 (stroke-points 'stroke-path points (if closed? 3 2) 512)
                (length points) width paint cap join closed?)]))
   (define (polyline points width paint) (stroke-path points width paint))
+  (define dash-pattern
+    (case-lambda
+      [(dash gap) (d:dash-pattern dash gap)]
+      [(dash gap phase) (d:dash-pattern dash gap phase)]))
+  (define (for-each-dash points pattern closed? draw)
+    (d:for-each-dash points pattern closed? draw))
+  (define dashed-path
+    (case-lambda
+      [(points width paint pattern) (dashed-path points width paint pattern 'round 'round #f)]
+      [(points width paint pattern cap join closed?)
+       (unless (and (list? points) (<= (length points) 512)
+                    (real? width) (< 0 width) (<= width 1000000)
+                    (memq cap '(round butt square)) (memq join '(round bevel miter)))
+         (error 'dashed-path "expected up to 512 points and a valid stroke width, cap and join"))
+       (unless (gradient? paint) (rgb paint))
+       (for-each-dash points pattern closed?
+         (lambda (run loop?)
+           ;; A dash spanning the seam can contain every original corner
+           ;; plus its two interpolated ends. Keep both caps and all joins.
+           (stroke 'dashed-path 0 (apply append run) (length run) width paint cap join loop?)))]))
   (define arc
     (case-lambda
       [(cx cy radius start end width paint) (arc cx cy radius start end width paint 'round)]

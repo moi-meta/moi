@@ -87,9 +87,33 @@
              (find (lambda (d) (memq (decl-token d) path)) (map cdr xs))))))
 (include "tools/editor/help.ss")
 (include "tools/editor/stability.ss")
+;; A scope keyword is owned by canvas/with even when the caller uses
+;; a different import prefix or has a local variable with the same name.
+(define canvas-scopes '(translate rotate scale opacity clip clip-rounded clip-circle composite))
+(define (canvas-group? b path)
+  (let* ([scope (nth path 0)] [group (nth path 1)] [owner (nth path 2)]
+         [op (nth (children owner) 0)])
+    (and group (id op) (eq? group (nth (children owner) 1))
+         (memq scope (children group))
+         (let ([d (lookup (at-bindings b (start op)) (id op))])
+           (and d (eq? (decl-original d) 'with)
+                (equal? (origin d) (path+ scheme-root "moi/canvas.sls")))))))
+(define (scope-decl b key)
+  (lookup (exports-for (project-root b) (path+ scheme-root "moi/canvas.sls")) (symbol->string key)))
+(define (canvas-scope b form forms)
+  (and form (memq (head form) canvas-scopes)
+       (canvas-group? b (memq form forms)) (scope-decl b (head form))))
+(define (scope-args d)
+  (let ([args (car (parameters d))]) (list-head args (- (length args) 1))))
+(define (scope-doc d)
+  (string-append (guide-summary (guide-for d))
+    "\n\nThe body of `canvas/with` supplies the drawing function. The scope ends when the body returns."))
 (define (source-target b pos)
   (let* ([forms (ancestors b pos)]
-         [d (help-binding b #f forms (lambda () (target b pos)))])
+         [form (nth forms 1)]
+         [d (or (and (eq? (nth forms 0) (nth (children form) 0)) (not (exists literal? forms))
+                     (canvas-scope b form forms))
+                (help-binding b #f forms (lambda () (target b pos))))])
     (and d (decl-source d) d)))
 (define (definition-at b pos)
   (let ([lib (imported-library b (ancestors b pos))])
@@ -265,15 +289,16 @@
   (let* ([forms (ancestors b pos)]
          [call (find (lambda (a) (and (symbol? (head a)) (< (start a) pos (end a)))) forms)]
          [name (and call (symbol->string (head call)))]
-         [d (and name (not (exists literal? forms))
-                 (help-binding b call forms (lambda () (lookup (at-bindings b pos) name))))]
-         [args (if d (parameters d) '())])
+         [scope (and name (not (exists literal? forms)) (canvas-scope b call forms))]
+         [d (or scope (and name (not (exists literal? forms))
+                           (help-binding b call forms (lambda () (lookup (at-bindings b pos) name)))))]
+         [args (cond [scope (list (scope-args scope))] [d (parameters d)] [else '()])])
     (if (null? args) 'null
         (let* ([n (length (filter (lambda (a) (< (end a) pos)) (cdr (children call))))]
                [active (let loop ([xs args] [i 0])
                          (cond [(or (null? (cdr xs)) (< n (length (car xs))) (variadic? (car xs))) i]
                                [else (loop (cdr xs) (+ i 1))]))]
-               [doc (markdown (documentation name d))])
+               [doc (markdown (if scope (scope-doc scope) (documentation name d)))])
           (obj "signatures"
                (list->vector
                  (map (lambda (params)
@@ -359,6 +384,8 @@
                            (list-head entries (min count 8))) ", ")
                 (if (> count 8) ", …" "")
                 "\n\nUse **Go to Definition** to open the module." (stability-note (buffer-path lib))))))]
+    [(and operator? (canvas-scope b form forms))
+     => (lambda (d) (show (label name (scope-args d)) (string-append (scope-doc d) (reference-link d))))]
     [(property-at b forms)
      => (lambda (info)
           (show (label name (list (car info)))
@@ -395,15 +422,22 @@
                 "textEdit" (obj "range" range "newText" name)))))
   ;; In an empty pair the innermost form is the pair itself. Supply
   ;; the missing head token for the same lookup as a partial property.
-  (define keys
-    (property-completions b
-      (if (and (pair? forms) (null? (raw (car forms)))) (cons #f forms) forms)))
+  (define call-path (if (and (pair? forms) (null? (raw (car forms)))) (cons #f forms) forms))
+  (define keys (property-completions b call-path))
   (define (property-items)
     (filter-map (lambda (p)
       (let ([name (car p)] [info (cdr p)])
         (and info (item name 10 (label name (list (car info))) (markdown (cadr info)))))) keys))
   (cond
     [(exists literal? forms) '#()]
+    [(and (pair? call-path)
+          (eq? (car call-path) (nth (children (nth call-path 1)) 0))
+          (canvas-group? b (cdr call-path)))
+     (list->vector
+       (filter-map (lambda (key)
+                     (let ([name (symbol->string key)] [d (scope-decl b key)])
+                       (item name 14 (label name (scope-args d)) (markdown (scope-doc d)))))
+                   canvas-scopes))]
     [(and (pair? keys) (not (equal? (caar keys) "options")))
      (list->vector (property-items))]
     [(extension-clauses b forms)

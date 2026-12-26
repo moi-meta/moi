@@ -2,6 +2,63 @@
 
 For monitors, fullscreen and secondary canvases, see [windows and displays](windows.md).
 
+## Shape clips and dashes
+
+Use `clip-rounded` for artwork whose corners should follow its current
+size. Use `clip-circle` for an avatar, dial or spinning record. Both work
+with a bitmap, an image asset, text or a group of canvas shapes.
+
+```scheme
+(import
+  moi/canvas
+  moi/layout)
+
+(defn draw-cover [cover angle]
+  (let [box (layout/bounds 0 0 120 120)]
+    (canvas/with ([clip-rounded box 16])
+      (canvas/image cover box))
+    (canvas/with ([translate 160 60] [clip-circle 0 0 32] [rotate angle])
+      (canvas/image cover (layout/bounds -48 -48 96 96)))))
+
+(defn draw-route [phase]
+  (canvas/dashed-path '((8 8) (96 8) (96 48)) 3 #x378ee6
+    (canvas/dash-pattern 10 5 phase) :butt :round #f))
+```
+
+Scopes apply from left to right. A shape uses the local coordinates and
+transform at entry. The rotation above moves only the image. Put a
+rotation before a rounded clip to rotate both. The existing `clip`
+rectangle stays in canvas coordinates. Clips intersect. Up to eight
+shape clips can nest. A new bitmap target begins without outer clips.
+Negative sizes and radii raise an error. A corner radius stops at half the
+shorter side. Zero area hides the drawing and still evaluates the body.
+The procedure forms take a final zero-argument function and return its
+values. All scopes restore state on exceptions.
+
+Edges use a one-pixel alpha transition on the SDL triangle path, including
+software rendering. `:copy` uses a hard edge so it can replace transparent
+pixels. Clipping affects canvas paint only. It leaves hit testing, native
+child views and backdrop capture unchanged. See [Sona](../examples/sona/sona/art.moi)
+for a cover that needs no precomputed mask.
+
+A dash pattern repeats a visible length and a gap in local units before
+scaling. Positive phase advances into the pattern. Negative phase wraps.
+Both lengths must be between 0.001 and 1,000,000 and the absolute phase
+at most 1,000,000. Reuse the pattern for static drawings.
+`dashed-path` takes 2–512 coordinate pairs. Omit the final three arguments
+for round ends, round joins and an open path. Otherwise pass a cap
+(`:butt`, `:round` or `:square`), a join (`:bevel`, `:round` or `:miter`)
+and a closure flag together. Closed paths need at least three points.
+Round and square caps extend past the cut. Gradients restart on each run.
+
+Use `(canvas/for-each-dash points pattern closed? draw)` to export the
+same geometry. The callback receives a continuous list of visible points
+and a boolean indicating an unbroken loop. Repeated vertices consume no
+distance. A run crossing the closing seam comes last, with the original
+corner intact. The iterator accepts up to 65,536 points with coordinates
+within ±1,000,000. Both APIs stop with an error after 65,536 transitions.
+Earlier callbacks may have run by then.
+
 ## Exporting artwork
 
 Use the same drawing procedure for preview and export. On the render thread, call `canvas/render-to-bitmap` with integer pixel dimensions and a zero-argument procedure. The target starts transparent at scale 1 with fresh transforms, opacity and clipping. The viewport and safe area cover the full bitmap. Exceptions restore the previous canvas. Readback is synchronous, so export once in response to a request and reuse the result.

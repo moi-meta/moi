@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.12.0 · Canvas geometry
+
+- [Clip artwork](docs/canvas.md#shape-clips-and-dashes) to rounded rectangles and circles with nested transforms. [Sona](examples/sona/) uses the new scopes for covers and its spinning record.
+- Draw dashed paths with continuous phase at corners and closure. Exporters can consume the same visible runs. Fixed a one-pixel seam on software strokes.
+- VS Code and Zed 0.61.0 understand the unprefixed keywords inside `canvas/with`, including through a renamed canvas import.
+
 ## 2.11.0 · Multiline text
 
 - Opt in to [wrapped labels](docs/views.md#multiline-text) with line limits, spacing, logical alignment and selectable overflow. Truncation preserves the complete accessible name. Existing labels keep their single-line layout.

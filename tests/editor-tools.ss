@@ -136,6 +136,19 @@
         (when (equal? (id a) name) (set! positions (cons (start a) positions)))))
     (reverse positions)))
 (define (hover-text b pos) (get (hover b pos) "contents" "value"))
+(let* ([b (parse (string-append "(import moi/canvas:draw) (defn clip-rounded [local] local) "
+                                "(draw/with ([clip-rounded box 5] [clip-circle 1 2 3]) (clip-rounded box)) "
+                                "(draw/dashed-path ps 2 0 (draw/dash-pattern 4 2)) (draw/for-each-dash ps pat #f draw)"))]
+       [uses (identifier-offsets b "clip-rounded")] [key (cadr uses)])
+  (expect (starts? (hover-text b key) "```scheme\n(clip-rounded bounds radius)"))
+  (expect (origin (source-target b key)) => (path+ scheme-root "moi/canvas.sls"))
+  (expect (starts? (hover-text b (caddr uses)) "```scheme\n(clip-rounded local)"))
+  (expect (get (vector-ref (get (signatures b (+ key 14)) "signatures") 0) "label")
+    => "(clip-rounded bounds radius)")
+  (for-each (lambda (name)
+              (expect (starts? (hover-text b (car (identifier-offsets b name)))
+                               (string-append "```scheme\n(" name " "))))
+            '("clip-circle" "draw/dashed-path" "draw/dash-pattern" "draw/for-each-dash")))
 (let* ([b (get-buffer (path+ sdk-root "examples/daybreak/day/agenda.moi"))]
        [uses (identifier-offsets b "place")]
        [decl (target b (car uses))])

@@ -1,5 +1,5 @@
 (library (moi private paint-state)
-  (export matrix alpha scissor blend with-fresh-paint frame-font frame-renderer frame-origin
+  (export matrix alpha scissor shape-clips blend with-fresh-paint frame-font frame-renderer frame-origin
           panel-boundary panel-projection panel-box panel-point)
   (import (chezscheme) (prefix (moi layout) l:))
   (define panel-boundary (make-parameter #f))
@@ -22,11 +22,12 @@
   (define matrix (make-parameter '(1 0 0 1 0 0)))
   (define alpha (make-parameter 1))
   (define scissor (make-parameter '(0 0 -1 -1)))
+  (define shape-clips (make-parameter #f))
   (define blend (make-parameter 0))
   (define frame-font (make-parameter #f))
   (define frame-origin (make-parameter #f))
   (define frame-renderer (make-parameter #f))
   (define (with-fresh-paint thunk)
     (parameterize ([matrix '(1 0 0 1 0 0)] [alpha 1] [scissor '(0 0 -1 -1)] [blend 0]
-                   [panel-boundary #f] [panel-projection #f])
+                   [shape-clips #f] [panel-boundary #f] [panel-projection #f])
       (thunk))))

@@ -53,7 +53,8 @@
               (def spin (if (view/reduced-motion? tree) 0 (* d.position .7)))
               (canvas/with ([opacity .68])
                 (canvas/shadow (bounds (- disc-x r) (+ (- cy r) 6) (* 2 r) (* 2 r)) r 14 #x050913))
-              (canvas/image "art/disc.png" (bounds (- disc-x r) (- cy r) (* 2 r) (* 2 r)))
+              (canvas/with ([clip-circle disc-x cy r])
+                (canvas/image "art/disc.png" (bounds (- disc-x r) (- cy r) (* 2 r) (* 2 r))))
               (canvas/with ([translate disc-x cy] [rotate spin])
                 (canvas/with ([opacity .6])
                   (for-each

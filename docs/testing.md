@@ -1,5 +1,32 @@
 # Testing moi
 
+## Canvas geometry
+
+Run `moi test` for the dash iterator and editor regressions. Run
+`moi test --suite offscreen --target windows` for the release raster
+probe. On Android use `--target x86_64 --serial SERIAL` with a disposable
+emulator. The probe checks a rotated, reflected and nested clip, restored
+state after exceptions, texture sampling, Sona artwork, a dashed right
+angle and a closed dash that should equal a solid stroke.
+
+On an Intel Xeon E-2176M, these are microseconds per operation from one
+2.12.0 release run. Each batch repeats 100 times after warmup. The first
+three columns measure CPU submission inside a 64×64 target, excluding
+final readback. The last measures splitting a 512-point line in Chez.
+The host was also running validation jobs. Use these as observations,
+not frame budgets or comparisons of GPU throughput.
+
+| Renderer | Plain image | Rounded clip | Dashed stroke | Split 512 |
+| --- | ---: | ---: | ---: | ---: |
+| Windows x64 Direct3D 11 | 1.45 | 25.94 | 28.87 | 95.81 |
+| Windows x64 SDL_GPU | 1.38 | 24.02 | 22.57 | 68.18 |
+| Windows x64 software | 1.11 | 31.96 | 27.67 | 130.25 |
+| Android x86_64 emulator, OpenGL ES 2 | 3.68 | 65.92 | 37.76 | 251.11 |
+
+All four paths produced intermediate alpha around a radius-24 circle
+with no holes inside radius 21 and no leaks beyond radius 26. The
+Android timing is specific to the emulator. ARM64 has a separate build check.
+
 ## Localized numeric input
 
 Run `moi test examples/folio` for saved text, mixed keyboards and queries.

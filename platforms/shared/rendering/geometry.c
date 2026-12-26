@@ -4,9 +4,11 @@
 #include <float.h>
 
 static SDL_Renderer *renderer;
+static bool software;
 
 void moi_geometry_init(SDL_Renderer *ren) {
     renderer = ren;
+    software = SDL_strcmp(SDL_GetRendererName(ren), SDL_SOFTWARE_RENDERER) == 0;
     SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
 }
 
@@ -32,17 +34,27 @@ static void map_uv(SDL_Vertex *v, int n) {
 // All shapes, images and shaped text share this submission path. Keep the
 // clip fixed in canvas space, independent of subsequent transforms.
 static bool submit(const MoiPaint *p, SDL_Texture *texture, SDL_Vertex *v, int n,
-                   const int *indices, int count) {
+                   const int *indices, int count, bool stroke) {
     if (p->alpha <= 0 && p->blend != 3) return true;
     bool clipped = p->right >= 0;
     bool had_clip = clipped && SDL_RenderClipEnabled(renderer);
     // Preserve other renderers' clip state. For interior geometry, avoid
     // a pair of state changes that can split SDL's existing draw batches.
     bool interior = clipped && !had_clip;
+    // SDL software can coalesce a pair of solid triangles into a rect.
+    // It truncates the rect width separately but truncates fringe vertices
+    // by position. Align shared edges first to avoid a missing pixel.
+    bool snap = software && !texture && stroke;
+    float sx = 1, sy = 1;
+    if (snap) snap = SDL_GetRenderScale(renderer, &sx, &sy) && sx > 0 && sy > 0;
     for (int i = 0; i < n; ++i) {
         float x = v[i].position.x, y = v[i].position.y;
         v[i].position.x = (float)(p->a * x + p->c * y + p->tx);
         v[i].position.y = (float)(p->b * x + p->d * y + p->ty);
+        if (snap) {
+            v[i].position.x = SDL_roundf(v[i].position.x*sx)/sx;
+            v[i].position.y = SDL_roundf(v[i].position.y*sy)/sy;
+        }
         if (interior) {
             interior = v[i].position.x >= p->left + 1 && v[i].position.x <= p->right - 1 &&
                        v[i].position.y >= p->top + 1 && v[i].position.y <= p->bottom - 1;
@@ -74,11 +86,13 @@ static bool submit(const MoiPaint *p, SDL_Texture *texture, SDL_Vertex *v, int n
         ok = SDL_GetTextureBlendMode(texture, &old_mode);
         if (ok) {
             ok = SDL_SetTextureBlendMode(texture, mode);
-            if (ok) ok = SDL_RenderGeometry(renderer, texture, v, n, indices, count);
+            if (ok) ok = p->clip_count ? moi_clip_geometry(renderer, p, texture, v, indices, count)
+                                       : SDL_RenderGeometry(renderer, texture, v, n, indices, count);
             ok = SDL_SetTextureBlendMode(texture, old_mode) && ok;
         }
     } else {
-        ok = SDL_RenderGeometry(renderer, texture, v, n, indices, count);
+        ok = p->clip_count ? moi_clip_geometry(renderer, p, texture, v, indices, count)
+                           : SDL_RenderGeometry(renderer, texture, v, n, indices, count);
     }
     if (clipped) SDL_SetRenderClipRect(renderer, had_clip ? &old : NULL);
     return ok;
@@ -95,7 +109,7 @@ bool moi_blit_region(const MoiPaint *p, SDL_Texture *texture, float x, float y, 
     SDL_Vertex v[] = {{{x,y}, ink, {u,top}}, {{x+width,y}, ink, {right,top}},
                       {{x+width,y+height}, ink, {right,bottom}}, {{x,y+height}, ink, {u,bottom}}};
     const int indices[] = {0,1,2, 0,2,3};
-    return submit(p, texture, v, 4, indices, 6);
+    return submit(p, texture, v, 4, indices, 6, false);
 }
 
 static float cross(SDL_FPoint a, SDL_FPoint b, SDL_FPoint c) {
@@ -181,7 +195,7 @@ int moi_vector_finish(const MoiPaint *p, SDL_Vertex *v, int n, const int *next,
     float sx=1,sy=1;
     moi_vector_scale(&sx,&sy);
     int total=moi_fringe(p,v,n,next,indices,count,sx,sy,width);
-    return submit(p,texture,v,total==count ? n : n*2,indices,total);
+    return submit(p,texture,v,total==count ? n : n*2,indices,total,width > 0);
 }
 
 static int moi_path(const MoiPaint *p, const double *points, int n, int a, int b, int axis, const double *stops) {
@@ -254,7 +268,7 @@ static int moi_round(const MoiPaint *p, const double *box, int a, int b, int axi
             indices[count++] = i; indices[count++] = j+n; indices[count++] = i+n;
         }
     }
-    return submit(p, texture, v, r > 0 ? n*2 : n, indices, count);
+    return submit(p, texture, v, r > 0 ? n*2 : n, indices, count, false);
 }
 
 static const char *moi_render_error(void) { return SDL_GetError(); }

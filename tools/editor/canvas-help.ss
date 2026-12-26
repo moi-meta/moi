@@ -18,7 +18,7 @@
     "The values of the last drawing expression. The region adds no input handlers."
     "(let [box (layout/bounds 8 8 64 24)]\n  (@ 'badge box\n    (%rounded-rect box 12 #x92f4cd)))")
    (with (("([scope args ...] ...)" "body ..."))
-    "Apply drawing scopes in order and restore them afterward. Use unprefixed `translate`, `scale`, `rotate`, `opacity`, `clip` or `composite` inside the scope list."
+    "Apply drawing scopes in order and restore them afterward. Use unprefixed `translate`, `scale`, `rotate`, `opacity`, `clip`, `clip-rounded`, `clip-circle` or `composite` inside the scope list."
     "The result of the body." "(@ ([translate 12 20] [opacity 0.8])\n  (%rectangle box #x92f4cd))")
    (translate "Shift the drawing origin by x and y while running a zero-argument function."
     "The function's result." "(@ 20 8 (fn [] (draw-icon)))")
@@ -30,6 +30,10 @@
     "The function's result." "(@ 0.6 (fn [] (draw-icon)))")
    (clip "Intersect the current clipping region with a layout rectangle for the duration of a zero-argument function."
     "The function's result." "(@ area (fn [] (draw-list)))")
+   (clip-rounded "Clip canvas draws to a local rectangle with rounded corners. Radius is clamped to half the short side. The current transform fixes the mask. Nested shapes intersect, up to eight deep."
+    "The thunk's results. Zero area clips all drawing." "(@ box 12 (fn [] (%image cover box)))")
+   (clip-circle "Clip canvas draws to a local circle with center cx, cy and nonnegative radius. Later transforms move only the content. Use up to eight nested shape clips."
+    "The thunk's results. A zero radius clips all drawing." "(@ 32 32 30 (fn [] (draw-avatar)))")
    (composite "Set the blend mode for a zero-argument drawing function. Use `:over`, `:add`, `:multiply` or `:copy`."
     "The function's result." "(@ :add (fn [] (draw-glow)))")
    (backdrop "Clear with RGB and draw. Pass an immutable key before the callback to reuse a static layer on SDL targets. The return value describes shader support. Draw glass or blur after the capture. Captures cannot nest."
@@ -57,6 +61,12 @@
     "No useful value. Draws an open stroke." "(@ '((0 8) (12 3) (24 12)) 2 #xffffff)")
    (stroke-path "Stroke 2–512 pairs. Defaults to round caps, round joins and an open path. Supply all three options together. Caps can also be butt or square. Joins can be bevel or limited miter. Closing needs three points."
     "No useful value. Draws the outline." "(@ '((4 4) (34 8) (12 22)) 3 #xffffff :butt :bevel #t)")
+   (dash-pattern "Set visible and blank lengths in logical units (0.001 to 1000000). Optional phase advances into the repeating cycle and may be negative, up to 1000000 in magnitude."
+    "A reusable dash pattern." "(@ 8 4 2)")
+   (for-each-dash "Visit each continuous visible run of 2–65536 points with (draw run loop?). A closed path needs three points. A dash crossing the seam is emitted last. Limit of 65536 pattern transitions."
+    "No useful value. The callback receives coordinate pairs and a boolean for full closure." "(@ points (%dash-pattern 8 4) #f (fn [run loop?] (save-path run loop?)))")
+   (dashed-path "Stroke 2–512 pairs with a dash pattern. Phase continues around corners and across closure. Set cap, join and closed? together or use round caps and joins on an open path. Gradients restart per run."
+    "No useful value. Draws the visible runs." "(@ points 2 #x2277cc (%dash-pattern 8 4) :butt :round #f)")
    (arc "Draw a circular stroke between absolute angles in radians. Positive sweeps go clockwise from the right. One turn closes the circle. Optional cap is round, butt or square."
     "No useful value. Equal angles draw nothing." "(@ 48 48 30 0 3.14 4 #xffffff)")
    (bezier "Draw a cubic stroke through four coordinate pairs in start, first control, second control and end order. Tessellation follows projected size."

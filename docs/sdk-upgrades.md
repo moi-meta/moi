@@ -1,5 +1,14 @@
 # Upgrade moi
 
+## Moving to 2.12
+
+Existing rectangular scissors and solid paths keep their call shapes.
+Use [shape clips](canvas.md#shape-clips-and-dashes) to replace fixed-size
+image masks. Remove an old mask from assets after checking every use.
+Keep `clip` for an axis-aligned canvas rectangle. Use `clip-rounded` with
+radius zero for a rectangle that follows the current transform.
+Set the SDK minimum to 2.12.0 in packages using these APIs.
+
 ## Moving to 2.11
 
 Existing labels keep their single-line layout. Add `(wrap :word)` to

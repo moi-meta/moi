@@ -2,10 +2,11 @@
 (load "tests/probe-release.ss")
 (copy "tests/offscreen.ss" (path app "main.ss"))
 (copy "examples/sona/assets/fonts/Outfit_400Regular.ttf" (path app "assets/test.ttf"))
+(copy "examples/sona/assets/art/disc.png" (path app "assets/disc.png"))
 (define package (built (moi "build" app "--release" "--target" platform-name)))
 (define (report log)
   (for-each (lambda (s) (when (find-at s "RASTER ") (display s) (newline))) (split log "\n"))
-  (has log "RASTER " "wrap-cold" "wrap-warm" "PASS offscreen" "first frame"))
+  (has log "RASTER " "clip-cover" "dash-512" "dash-stroke" "wrap-cold" "wrap-warm" "PASS offscreen" "first frame"))
 (cond
   [(and mobile? serial)
    (with-apk id package (lambda ()

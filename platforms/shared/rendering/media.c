@@ -954,10 +954,13 @@ static int moi_label(const MoiPaint *p, const char *text, const char *font,
     if (p->a == 1 && p->d == 1 && p->b == 0 && p->c == 0) {
         // Fold the translation in before narrowing to floats. Subtracting it
         // here and reapplying it in geometry can truncate a software quad.
-        MoiPaint aligned = *p;
-        aligned.tx = aligned.ty = 0;
         x = SDL_round((x + p->tx) * scale) / scale;
         y = SDL_round((y + p->ty) * scale) / scale;
+        // The variable-length clip stack belongs to the original snapshot.
+        if (p->clip_count)
+            return moi_blit(p, t, (float)(x-p->tx), (float)(y-p->ty), (float)(t->w/scale), (float)(t->h/scale), tint);
+        MoiPaint aligned = *p;
+        aligned.tx = aligned.ty = 0;
         return moi_blit(&aligned, t, (float)x, (float)y, (float)(t->w/scale), (float)(t->h/scale), tint);
     }
     return moi_blit(p, t, (float)x, (float)y, (float)(t->w/scale), (float)(t->h/scale), tint);

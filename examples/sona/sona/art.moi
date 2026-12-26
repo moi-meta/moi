@@ -114,15 +114,16 @@
           (when item.bundled? => (art-path (if small? "small" "") item))
           (when large => (car sleeve))
           (else => item.art))]
-      (if image
-        (canvas/masked-image image (if large "art/mask640.png" "art/mask120.png")
-          (bounds x y size size) 'alpha)
-        (canvas/with ([translate x y] [scale (/ size 100) (/ size 100)])
-          (tile 0 0 100 100 (if small? 16 6)
-            (canvas/linear-gradient 'vertical #x355961 #x162231))
-          (canvas/with ([opacity .8])
-            (canvas/svg (icons/path (if item.video? 'film 'music))
-              (bounds 20 20 60 60) (accent item)))))))
+      (def box (bounds x y size size))
+      (canvas/with ([clip-rounded box (* size (if small? .2 .058))])
+        (if image
+          (canvas/image image box)
+          (canvas/with ([translate x y] [scale (/ size 100) (/ size 100)])
+            (canvas/rectangle (bounds 0 0 100 100)
+              (canvas/linear-gradient 'vertical #x355961 #x162231))
+            (canvas/with ([opacity .8])
+              (canvas/svg (icons/path (if item.video? 'film 'music))
+                (bounds 20 20 60 60) (accent item))))))))
   ;;; Paint a glass panel using the deck's active theme and the supplied darkness.
   ;;; **Example**  `(glass player width height 24 0.6)`
   (defn glass [d w h r darkness]

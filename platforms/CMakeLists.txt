@@ -27,7 +27,7 @@ target_sources(main PRIVATE
     shared/runtime/main.c shared/runtime/events.c shared/runtime/modules.c
     shared/windowing/windows.c shared/windowing/menus.c
     shared/input/ui.c shared/input/clipboard.c
-    shared/rendering/canvas.c shared/rendering/geometry.c shared/rendering/vectors.c
+    shared/rendering/canvas.c shared/rendering/geometry.c shared/rendering/clipping.c shared/rendering/vectors.c
     shared/rendering/media.c shared/rendering/gradient.c shared/rendering/effects.c)
 include(shared/services/build.cmake)
 option(MOI_DEVELOPMENT "Link development host metrics" OFF)

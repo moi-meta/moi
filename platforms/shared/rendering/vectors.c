@@ -185,7 +185,8 @@ int moi_stroke(const MoiPaint *p, const double *data, int count,
     int kind=(int)data[0], end=(int)data[2], join=(int)data[3];
     float width=(float)data[1], r=width*.5f;
     bool closed=data[4]!=0;
-    if (kind<0 || kind>2 || count<2 || count>512 || !(r>0))
+    // A wrapping dash may add two cap points to the 512 input vertices.
+    if (kind<0 || kind>2 || count<2 || count>514 || !(r>0))
         return SDL_SetError("Invalid stroke");
     float sx=1,sy=1;
     moi_vector_scale(&sx,&sy);
