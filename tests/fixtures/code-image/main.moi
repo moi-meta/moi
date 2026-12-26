@@ -1,0 +1,27 @@
+(import
+  moi
+  (open moi/test)
+  moi-barcode:barcode
+  moi-imaging:imaging)
+
+(defn qr-png [message]
+  (imaging/encode (barcode/make-code :qr message 6) :png))
+
+(def message "سلام · moi")
+(defn round-trip []
+  (barcode/read-code (imaging/decode (qr-png message) 1000000)))
+
+(test "Codes survive PNG transport between the two native packages"
+  (expect (round-trip) => (vector :qr message))
+  (expect (imaging/decode (qr-png message) 1024) => #f))
+
+(def start (current-time :time-monotonic))
+(let repeat [left 30]
+  (when (> left 0)
+    (expect (round-trip) => (vector :qr message))
+    (repeat (- left 1))))
+(def elapsed (time-difference (current-time :time-monotonic) start))
+(moi/log-line
+  (format "QR-PNG ~a ns/round-trip"
+    (quotient (+ (* 1000000000 (time-second elapsed)) (time-nanosecond elapsed)) 30)))
+(moi/run 0 (fn [model event] model) (fn [model] (moi/clear #x202629)))

@@ -3434,6 +3434,90 @@
         "android-x86_64"
       ],
       "requires": {}
+    },
+    {
+      "name": "moi-bluetooth",
+      "version": "0.1.0",
+      "summary": "Connect to paired Classic devices with secure RFCOMM on Android. Opt into discovery to find nearby devices.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-bluetooth",
+      "documentation": "https://github.com/moi-meta/moi-bluetooth/blob/v0.1.0/README.md",
+      "source": "https://github.com/moi-meta/moi-bluetooth/releases/download/v0.1.0/moi-bluetooth-0.1.0.zip",
+      "sha256": "4e1b218599863d48a28954a2b58fe6817d83682416d02b1956dbc10c8007cf9a",
+      "sdk": {
+        "min": "2.8.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
+    },
+    {
+      "name": "moi-bluetooth",
+      "version": "0.2.0",
+      "summary": "Use paired Classic devices and secure RFCOMM on Android. Opt into discovery or BLE for scanning, GATT reads, writes and notifications.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-bluetooth",
+      "documentation": "https://github.com/moi-meta/moi-bluetooth/blob/v0.2.0/README.md",
+      "source": "https://github.com/moi-meta/moi-bluetooth/releases/download/v0.2.0/moi-bluetooth-0.2.0.zip",
+      "sha256": "33609730a32b5d00713b71fbec835c1af4ba0c3ad05549419d4749d2de2a1160",
+      "sdk": {
+        "min": "2.8.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
+    },
+    {
+      "name": "moi-barcode",
+      "version": "0.1.0",
+      "summary": "Generate and scan QR, Data Matrix, Code 128, EAN and UPC codes as canvas bitmaps or camera frames.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-barcode",
+      "documentation": "https://github.com/moi-meta/moi-barcode/blob/v0.1.0/README.md",
+      "source": "https://github.com/moi-meta/moi-barcode/releases/download/v0.1.0/moi-barcode-0.1.0.zip",
+      "sha256": "da7ec59ebf1045d2585302bbe99aa4e5f74486c4f823b143c0531cc669df92eb",
+      "sdk": {
+        "min": "2.9.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
+    },
+    {
+      "name": "moi-imaging",
+      "version": "0.1.0",
+      "summary": "Decode, orient, transform and encode PNG, JPEG and WebP. Crop, rotate, resize, threshold and dither canvas bitmaps within a pixel budget.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-imaging",
+      "documentation": "https://github.com/moi-meta/moi-imaging/blob/v0.1.0/README.md",
+      "source": "https://github.com/moi-meta/moi-imaging/releases/download/v0.1.0/moi-imaging-0.1.0.zip",
+      "sha256": "d35f0251985bbcd031c974a38cd8febf01218584e0a35df3203d618b79cd1492",
+      "sdk": {
+        "min": "2.9.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
     }
   ]
 }

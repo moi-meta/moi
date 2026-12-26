@@ -13,6 +13,16 @@ Run `moi test --suite offscreen` for the desktop, or append `--target x86_64 --s
 
 These are means from a single run. Export stalls while the GPU returns pixels. Keep a bitmap across frames and export on demand. ARM64 passed the release build check. Physical Android timing remains unmeasured.
 
+## Image, barcode and Bluetooth packages
+
+From the SDK checkout, run `moi test --suite package-probe --source ../moi-imaging` and repeat with `../moi-barcode`. Each command publishes a disposable ZIP and builds a release app against its digest. For an Android emulator append `--target x86_64 --serial emulator-5590` with the actual serial.
+
+Windows x64 and Android x86-64 release probes verified [image round trips](https://github.com/moi-meta/moi-imaging/blob/v0.1.0/tests/probe/main.moi), corrupt dimensions, all eight EXIF orientations, alpha preservation and [seven code formats](https://github.com/moi-meta/moi-barcode/blob/v0.1.0/tests/probe/main.moi). The barcode test reads generated pixels and padded camera-style rows. Both ARM64 APKs built. A live camera remains a separate check.
+
+Run `moi test --suite code-image --target windows` or `moi test --suite code-image --target x86_64 --serial emulator-5590` to exercise the [combined example](../tests/fixtures/code-image/main.moi). After warmup, 30 verified round trips from Persian text to QR, PNG, bitmap and text averaged **4.65 ms on Windows x64** and **6.60 ms on the x86-64 Android emulator**. The CPU work runs before the first frame and excludes GPU readback, file I/O and live camera capture. These are single release runs.
+
+For [Bluetooth 0.2.0](https://github.com/moi-meta/moi-bluetooth/tree/v0.2.0/tests), compare the base, `discovery`, `ble` and `ble,discovery` release APKs. Both Android ABIs passed manifest and provider isolation checks. Only the scanning variants declare scan and legacy location permissions. The Android emulator exercised denied access and Home/resume. JVM tests exercise serial I/O and simulated GATT queue behavior. Before deploying to a peripheral, verify pairing, granted access, reconnect, actual packet sizes and notification delivery with that device.
+
 ## Touch input
 
 Run `moi test --suite multitouch` on Windows or append `--target x86_64 --serial emulator-5584` for an Android emulator. With `--target arm64-v8a` alone the suite checks a release build. The [fixture](../tests/multitouch/native/contacts.c) injects two distinct 64-bit SDL finger IDs, expands the distance, cancels one finger and reuses an ID for a tap. It measures 10,000 view-tree moves separately from rendering. Device-generated contacts and trackpad behavior require a hardware check.

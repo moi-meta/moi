@@ -23,19 +23,23 @@ Spool exposed a limit when it sent whole jobs as service settings. Settings can 
 
 ### moi-imaging 0.1.0 · Portable image processing
 
-- [ ] Decode and encode PNG, JPEG and WebP with explicit pixel budgets, normalize EXIF orientation, crop, rotate, resize and transform pixel data. Add grayscale, threshold and dithering operations. Test hostile sizes and round trips.
+- [x] Decode and encode PNG, JPEG and WebP with explicit pixel budgets, normalize EXIF orientation, crop, rotate, resize and transform pixel data. Add grayscale, threshold and dithering operations. Test hostile sizes and round trips.
 
 ### moi-barcode 0.1.0 · Machine-readable graphics
 
-- [ ] Generate and read QR, Code 128, EAN, UPC and Data Matrix codes. Preserve quiet zones and integer modules. Support colors, size and QR error correction. Test final pixels, Unicode, invalid input and a camera-frame path independent of file picking.
+- [x] Generate and read QR, Code 128, EAN, UPC and Data Matrix codes. Preserve quiet zones and integer modules. Support colors, size and QR error correction. Test final pixels, Unicode, invalid input and a camera-frame path independent of file picking.
+
+[Use both packages](docs/libraries.md#images-and-barcodes) with the same canvas bitmaps on the six SDK targets. The [release checks](docs/testing.md#image-barcode-and-bluetooth-packages) used generated input for camera frames.
 
 ### moi-bluetooth 0.1.0 · Bluetooth Classic
 
-- [ ] Separate paired-device access, optional discovery and secure RFCOMM serial sessions. Bound reads and writes, serialize transmission, cancel pending work on disconnect and report actual platform support. Verify permission isolation in release packages.
+- [x] Separate paired-device access, optional discovery and secure RFCOMM serial sessions. Bound reads and writes, serialize transmission, cancel pending work on disconnect and report actual platform support. Verify permission isolation in release packages.
 
 ### moi-bluetooth 0.2.0 · Bluetooth Low Energy
 
-- [ ] Add optional BLE scanning, GATT discovery, characteristic reads and writes and subscriptions. Reject late callbacks after reconnect, handle denied permissions and document hardware checks separately from simulated peripherals.
+- [x] Add optional BLE scanning, GATT discovery, characteristic reads and writes and subscriptions. Reject late callbacks after reconnect, handle denied permissions and document hardware checks separately from simulated peripherals.
+
+[Bluetooth on Android](docs/libraries.md#bluetooth-on-android) ships as one package with two optional features. Both ABIs passed the release checks. Serial and GATT behavior was simulated. [Peripheral checks](docs/testing.md#image-barcode-and-bluetooth-packages) remain manual.
 
 ## Chart Studio and moi-charts 1.x
 

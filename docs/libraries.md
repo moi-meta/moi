@@ -15,7 +15,7 @@ Since moi 2.4, packages can ship optional libraries, assets and native code in o
 | Enable it on an existing installation and update | `moi update moi-network --features multicast` |
 | Clear the selection at an exact version | `moi update moi-network@0.2.0 --no-features` |
 
-For several features, pass one comma-separated argument, for example `moi add studio --features audio,video` if a package named `studio` offers both. Entries in `moi.json` contain a sorted `"features": ["audio", "video"]` array alongside the exact version, source and digest. You can edit this array and run `moi deps . --offline` to change the selection without upgrading a version. An empty or omitted array on a pin selects the base package.
+For several features, pass one comma-separated argument, for example `moi add moi-bluetooth --features ble,discovery` on [Android](#bluetooth-on-android). Entries in `moi.json` contain a sorted `"features": ["ble", "discovery"]` array alongside the exact version, source and digest. You can edit this array and run `moi deps . --offline` to change the selection without upgrading a version. An empty or omitted array on a pin selects the base package.
 
 `moi update` preserves the selection. With a single package, `--features` replaces its full selection and `--no-features` clears it. Remove imports of disabled libraries. Unknown, empty and duplicate names stop the edit before it changes the project. As with other pins, a flavor may own a distinct selection when the dependency is declared in that flavor. A shared pin applies to every flavor. Flags do not propagate to dependencies.
 
@@ -68,9 +68,45 @@ If a flavor needs another version of a shared dependency, select a release that 
 
 This example admits beta.1, the named rc.1 and stable 2.x versions. It excludes the alpha, beta.2, rc.2 and 3.0.0. Candidate opt-in lets release validation run against the same immutable archives. Verify the SDK before recommending it for deployment. A registry entry may narrow a native manifest’s range and targets. It cannot expand either.
 
+## Images and barcodes
+
+On moi 2.9 or newer, add only the operations your app needs. The commands below use the public registry so they work with the original 2.9.0 installer snapshot. The packages support all six targets.
+
+```sh
+moi add moi-imaging@0.1.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
+moi add moi-barcode@0.1.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
+```
+
+Both use immutable [canvas bitmaps](canvas.md#exporting-artwork). A QR code can go straight to the display. To save one as PNG, compose the two packages.
+
+```scheme
+(import
+  moi-barcode:barcode
+  moi-imaging:imaging)
+
+(defn qr-png [message]
+  (imaging/encode (barcode/make-code :qr message 6) :png))
+```
+
+[moi-imaging](https://github.com/moi-meta/moi-imaging/tree/v0.1.0) normalizes EXIF orientation when decoding PNG, JPEG or WebP. Set a pixel budget before allocating, for example `(imaging/decode bytes 1000000)`. It returns `#f` for rejected input. Reuse the result across frames.
+
+[moi-barcode](https://github.com/moi-meta/moi-barcode/tree/v0.1.0) supports QR, Data Matrix, Code 128, EAN-8, EAN-13, UPC-A and UPC-E. Keep the blank border and scale in whole modules. Use `barcode/read-code` on bitmaps or `barcode/read-frame` on grayscale or RGBA rows with a byte stride. Only live camera use needs camera access. The app owns the camera and decides how often to sample it.
+
+## Bluetooth on Android
+
+Use [moi-bluetooth](https://github.com/moi-meta/moi-bluetooth/tree/v0.2.0) on moi 2.8 or newer for paired Classic devices and secure RFCOMM. This base install leaves out scanning and location permissions.
+
+```sh
+moi add moi-bluetooth@0.2.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
+```
+
+Add `--features discovery` for Classic discovery, `--features ble` for BLE scanning and GATT, or `--features ble,discovery` for both. Both features require the [location assertion](#scoped-permissions). Only set `"androidNeverForLocation": true` when the app never uses scan results to infer physical location. Check runtime permissions separately.
+
+Mount each service with a distinct key, wait for its ready event, then check adapter status. Match replies to the [command ID](native-views.md#binary-service-commands). A paused or unmounted owner releases its connection. Rediscover services and restore subscriptions after reconnecting. See the [BLE example](https://github.com/moi-meta/moi-bluetooth/blob/v0.2.0/tests/ble/main.moi).
+
 ## Optional packages for 2.3
 
-The [catalog](https://moi-meta.github.io/moi-registry/) now lists 27 packages. These capabilities first shipped in 2.3. On 2.4 or newer, prefer moi-network 0.2.0 with the multicast feature. SDK 2.3 uses moi-network 0.1.0 and the separate moi-multicast 0.1.0 package. Earlier projects can keep their existing pins.
+These [catalog](https://moi-meta.github.io/moi-registry/) capabilities first shipped in 2.3. On 2.4 or newer, prefer moi-network 0.2.0 with the multicast feature. SDK 2.3 uses moi-network 0.1.0 and the separate moi-multicast 0.1.0 package. Earlier projects can keep their existing pins.
 
 | Need | Add | Usage |
 | --- | --- | --- |

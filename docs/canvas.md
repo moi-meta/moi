@@ -21,6 +21,8 @@ Use the same drawing procedure for preview and export. On the render thread, cal
 
 The result is an immutable bitmap with a maximum of 2,097,152 pixels, subject to the backend texture limit. `canvas/bitmap-rgba` returns a copy in top-to-bottom, straight-alpha RGBA8 order. Source-over supports translucent edges. Other blend modes, nested exports and window backdrop effects are unavailable. Native views and the OS window are outside the bitmap.
 
+To encode an export, import `moi-imaging:imaging` and call `(imaging/encode (export-badge) :png)`. To draw a QR code, use the bitmap from `barcode/make-code` directly. See [images and barcodes](libraries.md#images-and-barcodes) for setup and a combined example.
+
 ## Runtime typography
 
 `(canvas/with-font bytes (fn [face] ...))` temporarily uses a trusted single-face TTF or OTF of up to 8 MiB as the default canvas font. Pass the face to labels and measurements inside the callback, or use the default. The callback result is returned. The SDK checks the table directory, opens a private temporary file, and closes and removes it on exit, including exceptions. The face expires then. Use packaged fonts for regular UI. Only use fonts from a trusted source. The directory check is not a font sanitizer.

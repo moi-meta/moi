@@ -54,6 +54,19 @@ async function test(browser){
   assert.match(await page.locator('article').innerText(),/--features multicast/)
   assert.match(await page.getByText('View source ↗').getAttribute('href'),/moi-network\/blob\/v0\.2\.0\/src\/moi-network\/multicast.sls#L/)
   await check('multicast')
+  for (const [pkg,version,route,description,path] of [
+    ['moi-bluetooth','0.1.0','discovery/scan!',/cancel-service-command!/,'moi-bluetooth/discovery.sls'],
+    ['moi-bluetooth','0.2.0','ble/subscribe!',/client configuration descriptor/,'moi-bluetooth/ble.sls'],
+    ['moi-imaging','0.1.0','decode',/EXIF/,'moi-imaging.sls'],
+    ['moi-barcode','0.1.0','read-frame',/stride/,'moi-barcode.sls']
+  ]) {
+    await page.goto(url+'#'+pkg+'@'+version+'/'+route)
+    await page.waitForSelector('article details[open]')
+    assert.match(await page.locator('article').innerText(),description)
+    assert((await page.getByText('View source ↗').getAttribute('href'))
+      .includes(pkg+'/blob/v'+version+'/src/'+path+'#L'))
+  }
+  await check('barcode frame')
   await page.goto(url+'#moi-charts@0.6.0/chart')
   await page.waitForSelector('article details[open]')
   assert.match(await page.locator('article').innerText(),/key clauses \.\.\./)

@@ -1,5 +1,7 @@
 # moi for Zed
 
+**Package help** · After `moi deps .`, hover over `imaging/decode` or `barcode/read-frame` for pixel and stride limits. On Android, enable `ble` and import `moi-bluetooth/ble` to see `ble/subscribe!` and its notification format. [See installation commands](https://github.com/moi-meta/moi/blob/main/docs/libraries.md#images-and-barcodes).
+
 **[moi-charts 1.1.0](https://moi-meta.github.io/moi/v2.9.0/#moi-charts@1.1.0)** · Run `moi deps .` to restore completions, hover guides and Go to Definition for the version in `moi.json`. Try `charts/hover-animation`, `charts/bar-indicator` and `charts/slice-gap` in [Chart Studio](https://github.com/moi-meta/moi-charts/blob/main/studio/lab/plot.moi) to see timing, color and width options. In [Motion](https://github.com/moi-meta/moi-charts/blob/v1.0.0/gallery/activity/dashboard.moi), hover `charts/heatmap` and `charts/matrix-labels` or follow `charts/prepare` to its implementation. Import `moi-charts/scale` for `scale/live-trace` and `moi-charts/output` for `output/png`, `output/svg` and `output/csv`. Older pins retain their original help.
 
 **2.9** · Hover the [offscreen canvas and typography APIs](https://github.com/moi-meta/moi/blob/v2.9.0/docs/canvas.md#exporting-artwork) to see export limits, face lifetime, ink coordinates and fitted sizes.
@@ -14,7 +16,7 @@
 
 **2.4** · After editing `moi.json`, run `moi deps .` and restart the language server. Hover, completion and Go to Definition use the exact package version and features selected for the project. The same ZIP can expose different libraries in two workspaces.
 
-Try `moi add moi-network --features multicast`, import `moi-network/multicast` and hover over `multicast/listen` for lifecycle and permission guidance. For a package offering several options, separate their names with commas as in `--features audio,video`. Run `moi info NAME` to see the available flags in the bundled reference. The full catalog includes optional APIs even when your project has disabled them.
+Try `moi add moi-network --features multicast`, import `moi-network/multicast` and hover over `multicast/listen` for lifecycle and permission guidance. For a package offering several options, separate their names with commas as in `--features ble,discovery`. Run `moi info NAME` to see the available flags in the bundled reference. The full catalog includes optional APIs even when your project has disabled them.
 
 Explore the [API reference](https://moi-meta.github.io/moi/v2.9.0/) before installing packages. Hover over a binding to inspect its arguments, defaults, result, failure modes and examples where documented. The **API reference** link opens the matching release for a registered dependency. Run `moi deps .` after changing pins and restart the language server.
 

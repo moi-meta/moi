@@ -10,6 +10,8 @@
 
 **[moi 2.9.0](docs/sdk-upgrades.md#moving-to-29)** supports Windows x64, Linux x64 and Android. macOS remains in preview on Apple silicon and Intel.
 
+[Render a canvas to a bitmap](docs/canvas.md#exporting-artwork), measure text and load a font for one drawing operation. Optional [image and barcode packages](docs/libraries.md#images-and-barcodes) handle files, pixels and camera frames. On Android, [Bluetooth](docs/libraries.md#bluetooth-on-android) supports paired devices, discovery and BLE.
+
 Send [binary service commands](docs/native-views.md#binary-service-commands) with request IDs, cancellation and timeouts. [Scope Android permissions](docs/libraries.md#scoped-permissions) by SDK version and review the selected package features.
 
 [Choose explicit font weights](docs/canvas.md#font-families) for themed controls and custom text. Small labels now stay aligned to physical pixels at fractional origins.
