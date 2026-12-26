@@ -2,6 +2,7 @@
 -keep,allowoptimization class org.moi.scheme.MoiActivity {
     native <methods>;
     public void publishViews(byte[]);
+    public boolean serviceCommand(long,long,java.lang.String,byte[],int);
     public double systemPreference(int);
     public byte[] readHtml();
     public int systemAction(int,int,byte[],byte[]);

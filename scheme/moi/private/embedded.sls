@@ -1,15 +1,33 @@
 (library (moi private embedded)
-  (export make-host sync! receive)
+  (export make-host sync! receive current-host submit! cancel!)
   (import (chezscheme) (prefix (moi view tree) v:) (prefix (moi layout) l:) (prefix (moi json) json:))
 
   ;; An incarnation lasts exactly as long as a keyed node with the same
   ;; provider and placement. Never route a queued event by user key alone.
   (define-record-type (host new-host host?)
-    (fields send (mutable bindings) (mutable scene)))
+    (fields send owner (mutable bindings) (mutable scene)))
   ;; Hosts can be remounted in the same process. Never recycle a channel
   ;; number while a previous Activity might still have queued an event.
   (define serial 0)
-  (define (make-host send) (new-host send '() '()))
+  (define current-host (make-parameter #f))
+  (define (make-host send) (new-host send (get-thread-id) '() '()))
+  (define (app-thread? host) (and host (= (host-owner host) (get-thread-id))))
+  (define (submit! key name bytes timeout-ms)
+    (unless (and (string? name) (<= 1 (string-length name) 64)
+                 (for-all (lambda (c) (char<=? #\! c #\~)) (string->list name))
+                 (bytevector? bytes) (<= (bytevector-length bytes) 1048576)
+                 (fixnum? timeout-ms) (<= 1 timeout-ms 600000))
+      (error 'service-command! "expected a printable ASCII name, at most 1 MiB and a 1..600000 ms timeout"))
+    (let* ([h (current-host)]
+           [slot (and (app-thread? h) (find (lambda (s) (and (eq? (caar s) 'service) (equal? (caddr s) key)))
+                              (host-bindings h)))])
+      (and slot
+           (let ([token ((foreign-procedure "moi_service_command" (integer-64 string u8* int int) integer-64)
+                          (cadr slot) name bytes (bytevector-length bytes) timeout-ms)])
+             (and (positive? token) token)))))
+  (define (cancel! token)
+    (and (app-thread? (current-host)) (integer? token) (exact? token) (<= 1 token #x7fffffffffffffff)
+         (positive? ((foreign-procedure "moi_service_cancel" (integer-64) int) token))))
   (define (sync! h tree scale)
     (define next '())
     (define dock #f)
@@ -61,7 +79,15 @@
   (define (receive h message)
     (let* ([parts (vector->list (json:parse message))]
            [slot (find (lambda (x) (= (cadr x) (car parts))) (host-bindings h))])
-      (and slot
-           (if (eq? (caar slot) 'service)
-               (list 'native-service (caddr slot) (cadr parts) (caddr parts))
-               (cons* 'native-view (caddr slot) (cdr parts)))))))
+      (cond
+        [(integer? (cadr parts))
+         ;; A terminal reply owns a separate byte buffer. Consume even a
+         ;; stale completion so a detached service cannot retain its bytes.
+         (let* ([size (cadddr parts)] [data (make-bytevector size)]
+                [status (vector-ref '#(#f done error cancelled timeout) (caddr parts))])
+           (and (positive? ((foreign-procedure "moi_service_bytes" (u8* int) int) data size))
+                slot (eq? (caar slot) 'service)
+                (list 'service-reply (caddr slot) (cadr parts) status data)))]
+        [(not slot) #f]
+        [(eq? (caar slot) 'service) (list 'native-service (caddr slot) (cadr parts) (caddr parts))]
+        [else (cons* 'native-view (caddr slot) (cdr parts))]))))

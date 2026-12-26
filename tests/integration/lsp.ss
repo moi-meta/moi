@@ -119,6 +119,9 @@
   (ask "definition" "close-port p" (lambda (r) (expect (start-col r) => expected)) -1))
 ;; Both editor clients use the same hover stream, including multi-arity
 ;; helpers and test-only APIs.
+(change "(import moi/view) (list view/service-command! view/cancel-service-command!)")
+(hover "view/service-command!" "1 MiB" "service-reply" "timeout-ms")
+(hover "view/cancel-service-command!" "request-id" "cancelled")
 (change "(import moi/test/screen) (list screen/input-recorder screen/check-replay)")
 (hover "screen/input-recorder" "absolute seconds")
 (hover "screen/check-replay" "one tree" "mismatch")

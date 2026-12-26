@@ -266,8 +266,12 @@
                [else (frame code)])
              (loop)])))))))
 
-  (define (run-ui initial update view on-error input)
-    (scheme-start (lambda args (drive args initial update view on-error input))))
+  (define run-ui
+    (case-lambda
+      [(initial update view on-error input)
+       (run-ui initial update view on-error input (lambda (thunk) (thunk)))]
+      [(initial update view on-error input with-host)
+       (scheme-start (lambda args (with-host (lambda () (drive args initial update view on-error input)))))]))
 
   (define (start initial update view on-error mode)
     (scheme-start (lambda args (drive args initial update view on-error #f))))

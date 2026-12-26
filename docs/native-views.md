@@ -8,7 +8,36 @@ For billing, music or a Wi-Fi multicast lease, attach a provider to an existing 
 
 Register the class through the same Android `views` factory. Implement [MoiService](../platforms/android/app/src/views/java/org/moi/scheme/MoiService.java) with `attach(Activity, Channel)` instead of returning a child. Configuration, pause, resume, configuration changes and disposal follow the provider lifecycle below. Skip `ready` and size notifications. Up to 64 combined providers share the scene limit. Removing the owner, changing provider or recreating the host invalidates old channels.
 
-Android coalesces scene snapshots. Treat settings as the latest desired state. Include a request ID for external actions, ignore duplicates and await a terminal reply before advancing the command. Do not start a purchase, ad or other effect from a painter. A provider should cancel pending callbacks in `close` and gate replies on its channel. See the [service fixture](../tests/fixtures/distributions/sample-ocean/native/android/java/demo/ocean/Monitor.java).
+Android coalesces scene snapshots. Use settings for the latest desired state. Existing providers that encode actions in settings must still deduplicate requests and await terminal replies. Use the command channel for new actions.
+
+## Binary service commands
+
+Attach a provider using `view/native-service`. Wait for its configuration or ready event before submitting work. Call `view/service-command!` on the app thread, preferably in an effect. The key must already be in the last published tree. The first `start` event precedes that tree.
+
+```scheme
+(defn read-device [send!]
+  (let [id (view/service-command! :reader "read" (bytevector 0 255) 5000)]
+    (send! (if id (list :started id) '(unavailable)))))
+
+(defevent update [state event]
+  (on :read [] => (moi/with-effects state read-device))
+  (on :service-reply [:reader id status bytes]
+    => (handle-result state id status bytes))
+  (else => state))
+```
+
+The host copies the bytes before returning. Names use 1–64 visible ASCII characters without spaces. A positive integer identifies an accepted command. A missing mount, unavailable backend, wrong thread or full queue returns `#f` without submitting. Malformed commands raise an error. Each direction accepts up to 1 MiB per command. Split larger data into chunks and wait for acknowledgments to bound memory. Sixteen shared slots reserve terminal capacity separately from ordinary notifications.
+
+Override `MoiService.command(String name, byte[] input, Request reply)`. Android calls it on the UI thread in submission order. Send expensive work to a bounded executor. Completion can arrive in any order. The first terminal result wins. A provider without an implementation returns an error. See the [Java example](../tests/fixtures/distributions/sample-ocean/native/android/java/demo/ocean/Monitor.java) and [app-side stress test](../tests/fixtures/distributions/app/main.moi).
+
+| Provider action | Reducer status | Payload |
+| --- | --- | --- |
+| `reply.succeed(bytes)` | `done` | A copy of the binary result |
+| `reply.fail(message)` or handler exception | `error` | UTF-8 diagnostic, possibly empty |
+| `view/cancel-service-command!` wins | `cancelled` | Empty bytevector |
+| Deadline expires | `timeout` | Empty bytevector |
+
+Timeouts use Android UI uptime, including queue wait, from 1 to 600000 ms. A blocked main thread delays timeout delivery. `view/cancel-service-command!` takes a request ID and returns whether a cancellation was queued. Completion can win the race. Override `cancel(long id)` to interrupt work and check `reply.active()` before continuing. On removal, the host invalidates the mount, interrupts pending work and suppresses stale replies. Also release resources in `close()`. Process death has no delivery guarantee. A timeout or disconnect can leave an external action in an unknown state. Confirm durable actions independently before retrying.
 
 ## Choose a placement
 

@@ -19,6 +19,17 @@ static Queue intents = QUEUE(links), commands = QUEUE(actions);
 #ifdef MOI_EMBEDDED_VIEWS
 static char messages[32][MOI_VIEW_MESSAGE], current_view[MOI_VIEW_MESSAGE];
 static Queue views = QUEUE(messages);
+// Reserve terminal capacity at admission. A flood of view notifications
+// cannot strand a command. Only the SDL thread consumes delivered bytes.
+typedef struct {
+    Sint64 mount, token;
+    void *data;
+    int status, length;
+    bool cancelling;
+} Reply;
+static Reply requests[16], delivered;
+static unsigned completed[SDL_arraysize(requests)], ready_count, ready_head;
+static Sint64 serial;
 #endif
 static SDL_SpinLock lock;
 static bool running;
@@ -64,6 +75,11 @@ void moi_events_stop(void) {
     intents.head = intents.count = commands.head = commands.count = 0;
 #ifdef MOI_EMBEDDED_VIEWS
     views.head = views.count = 0;
+    for (unsigned i = 0; i < SDL_arraysize(requests); i++) SDL_free(requests[i].data);
+    SDL_zeroa(requests);
+    SDL_free(delivered.data);
+    SDL_zero(delivered);
+    ready_count = ready_head = 0;
 #endif
     current_link[0] = 0;
 #ifdef __ANDROID__
@@ -159,13 +175,72 @@ bool moi_post_view(const char *text) {
     return queued;
 }
 const char *moi_view_event(void) { return current_view; }
+
+Sint64 moi_service_reserve(Sint64 mount) {
+    Sint64 id = 0;
+    SDL_LockSpinlock(&lock);
+    for (unsigned i = 0; running && i < SDL_arraysize(requests); ++i) {
+        if (requests[i].token) continue;
+        requests[i].mount = mount;
+        requests[i].token = id = ++serial;
+        break;
+    }
+    SDL_UnlockSpinlock(&lock);
+    return id;
+}
+
+bool moi_service_finish(Sint64 token, int status, void *owned, int length) {
+    bool accepted = false;
+    SDL_LockSpinlock(&lock);
+    for (unsigned i = 0; token > 0 && i < SDL_arraysize(requests); ++i) {
+        Reply *r = requests + i;
+        if (r->token != token || r->status) continue;
+        if (!status) { // JNI submission failed before the host accepted it.
+            SDL_zero(*r);
+            break;
+        }
+        r->status = status;
+        r->data = owned;
+        r->length = length;
+        completed[(ready_head + ready_count++) % SDL_arraysize(completed)] = i;
+        accepted = true;
+        moi_notify_input();
+        break;
+    }
+    SDL_UnlockSpinlock(&lock);
+    if (!accepted) SDL_free(owned);
+    return accepted;
+}
+
+bool moi_service_mark_cancelled(Sint64 token, bool value) {
+    bool changed = false;
+    SDL_LockSpinlock(&lock);
+    for (unsigned i = 0; token > 0 && i < SDL_arraysize(requests); ++i) {
+        Reply *r = requests + i;
+        if (r->token == token && !r->status && r->cancelling != value) {
+            r->cancelling = value;
+            changed = true;
+            break;
+        }
+    }
+    SDL_UnlockSpinlock(&lock);
+    return changed;
+}
+
+int moi_service_bytes(void *out, int length) {
+    if (length != delivered.length || length < 0 || (length && !out)) return 0;
+    if (length) SDL_memcpy(out, delivered.data, length);
+    SDL_free(delivered.data);
+    SDL_zero(delivered);
+    return 1;
+}
 #endif
 
 bool moi_events_pending(void) {
     SDL_LockSpinlock(&lock);
     bool pending = intents.count || commands.count;
 #ifdef MOI_EMBEDDED_VIEWS
-    pending = pending || views.count;
+    pending = pending || views.count || ready_count;
 #endif
     SDL_UnlockSpinlock(&lock);
     return pending;
@@ -176,7 +251,18 @@ int moi_events_next(char *action) {
     int kind = intent_codes[intents.head];
     int code = take(&intents, current_link) ? kind : take(&commands, action) ? 8 : 0;
 #ifdef MOI_EMBEDDED_VIEWS
-    if (!code && take(&views, current_view)) code = 10;
+    if (!code && ready_count) {
+        Reply *r = &requests[completed[ready_head]];
+        ready_head = (ready_head + 1) % SDL_arraysize(completed);
+        --ready_count;
+        SDL_free(delivered.data);
+        delivered = *r;
+        SDL_zero(*r);
+        SDL_snprintf(current_view, sizeof current_view, "[%lld,%lld,%d,%d]",
+                     (long long)delivered.mount, (long long)delivered.token,
+                     delivered.status, delivered.length);
+        code = 10;
+    } else if (!code && take(&views, current_view)) code = 10;
 #endif
     SDL_UnlockSpinlock(&lock);
     return code;

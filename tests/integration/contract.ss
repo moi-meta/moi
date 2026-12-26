@@ -22,6 +22,7 @@
         (lines (cat "api/" version ".scm"))))
     '("2.0.0" "2.2.0" "2.3.0" "2.4.0" "2.5.0" "2.6.0" "2.7.0")))
 (has original "androidNeverForLocation" "maxSdkVersion" "usesPermissionFlags")
+(has original "service-command!" "cancel-service-command!" "(service-reply key request-id status bytes)")
 (has original "no-features" "features template" "\"package feature\"" "\"feature native\"")
 (has original "\"native-service\"" "\"frame-statistics\"" "\"check-replay\"" "\"pointer-style\"")
 (has original "\"lazy-row\"" "\"lazy-grid\"" "\"scroll-to-item\"" "\"panel-motion\""

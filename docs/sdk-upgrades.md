@@ -1,5 +1,9 @@
 # Upgrade moi
 
+## Moving to 2.8
+
+Existing providers can keep their settings and notifications. Use [service commands](native-views.md#binary-service-commands) for independent requests, bytevectors, cancellation and terminal replies. Declare a native SDK minimum of 2.8.0 for packages that use commands or [scoped Android permissions](libraries.md#scoped-permissions). Review permission flags in each flavor. ABI 2 and the public 2.7 signatures remain available.
+
 ## Moving to 2.7
 
 Rebuild with the SDK to use [multi-touch](ui.md#multi-touch). No project setting, permission or plugin is needed. Ordinary controls still take one primary touch. Use `view/on-pinch` on a plot or image to keep single-finger controls, or `view/on-touch` for independent strokes. Custom hosts dispatching contact events should iterate `view/input-messages` so a single interruption can cancel multiple strokes. The standard view runners already do this.

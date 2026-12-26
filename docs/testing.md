@@ -557,6 +557,14 @@ On 25 December 2026 the Windows x64 release fixture on a Xeon E-2176M reported t
 | SDL GPU | 127 µs | 21 µs |
 | Software | 490 µs | 124 µs |
 
+## Service commands and input
+
+Run `moi test --suite distributions --build --target x86_64 --serial emulator-5590` on a dedicated SDK emulator. The ocean provider sends 13 binary echoes, an exception, a timeout and a cancellation in one burst. Check admission refusal, duplicate cancellation, content after mutating the caller buffer, terminal capacity and unmount during a pending job. Exercise both flavors and confirm only ocean requests the scoped permissions. On API 30+ the styled window should retain `adjustNothing` before and after Home.
+
+Run `moi test --suite multitouch --build --target windows` and repeat with the emulator target and serial. The injected input stream includes a pinch, cancellation, a reused finger ID, synthetic mouse events and a separate mouse click. Each physical action should activate only once. The movement benchmark measures Scheme dispatch over 10,000 calls.
+
+On Windows x64, SDK 2.8.0 release probes measured 3.81 µs per synthetic move. On the x86-64 Android 16 KiB emulator with OpenGL ES, the mean was 11.11 µs. Both allocated 608 Scheme bytes per move. The Android command burst returned 1,712,936 bytes in 442 ms including scheduling, buffer copies and content verification. These are single runs on a shared development machine. Rerun on the intended hardware before choosing a latency budget.
+
 ## Release packages
 
 ### SDK release

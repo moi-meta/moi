@@ -18,6 +18,13 @@ bool moi_events_wake(const SDL_Event *event);
 bool moi_post_view(const char *text);
 const char *moi_view_event(void);
 int moi_view_scene(const unsigned char *data, int length);
+#define MOI_SERVICE_LIMIT 1048576
+Sint64 moi_service_reserve(Sint64 mount);
+bool moi_service_mark_cancelled(Sint64 token, bool value);
+bool moi_service_finish(Sint64 token, int status, void *owned, int length);
+Sint64 moi_service_command(Sint64 mount, const char *name, const void *bytes, int size, int timeout);
+int moi_service_cancel(Sint64 token);
+int moi_service_bytes(void *out, int length);
 #endif
 #ifdef __ANDROID__
 void moi_notify_input(void);

@@ -8,9 +8,11 @@ Spool exposed a limit when it sent whole jobs as service settings. Settings can 
 
 ### moi 2.8.0 · Service commands and Android manifests
 
-- [ ] Give a mounted service bounded binary requests and replies, request IDs, backpressure, cancellation and timeouts. Reject stale replies across disposal and reconnection. Keep existing settings and event channels working.
-- [ ] Support versioned Android permissions and explicit location assertions. Diagnose conflicts across SDK modules, selected features and plugins. Show effective requests before packaging.
-- [ ] Exercise queue saturation, large transfers, worker replies and lifecycle on release fixtures. Benchmark commands and input. Recheck synthetic mouse events, simultaneous fingers and keyboard focus without changing global SDL settings in a package.
+- [x] Give a mounted service bounded binary requests and replies, request IDs, backpressure, cancellation and timeouts. Reject stale replies across disposal and reconnection. Keep existing settings and event channels working.
+- [x] Support versioned Android permissions and explicit location assertions. Diagnose conflicts across SDK modules, selected features and plugins. Show effective requests before packaging.
+- [x] Exercise queue saturation, large transfers, worker replies and lifecycle on release fixtures. Benchmark commands and input. Recheck synthetic mouse events, simultaneous fingers and keyboard focus without changing global SDL settings in a package.
+
+[Release probe results](docs/testing.md#service-commands-and-input) include a saturated 16-command queue and independent touch and mouse events. The emulator retained the expected IME adjustment through Home and resume. No global SDL hint or window override was needed.
 
 ### moi 2.9.0 · Offscreen canvas and typography
 

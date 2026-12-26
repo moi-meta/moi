@@ -8,8 +8,32 @@
   {.visible #t
   .rtl #f
   .night #f
+  .pending '()
+  .began #f
   .caption "Tap a tile"
   .text ""})
+
+;; Fill every reserved slot from one effect before the next native poll.
+(defn exercise [send!]
+  (def pending '())
+  (defn submit [op n state]
+    (let* [payload (make-bytevector n 255)
+        id (view/service-command! :monitor op payload (if (eq? state :timeout) 150 10000))]
+      (unless id (error :probe "early rejection"))
+      (when (> n 0) (bytevector-u8-set! payload 0 0))
+      (set! pending (cons (list id state n) pending))
+      id))
+  (def began (current-time :time-monotonic))
+  (for-each (fn [n] (submit "echo" n :done))
+    (append '(0 1048576 9000) (make-list 10 65536)))
+  (submit "error" 0 :error)
+  (submit "wait" 0 :timeout)
+  (let [id (submit "wait" 0 :cancelled)]
+    (unless (and (view/cancel-service-command! id) (not (view/cancel-service-command! id)))
+      (error :probe "invalid cancellation")))
+  (when (view/service-command! :monitor "echo" (make-bytevector 0) 3000)
+    (error :probe "missing backpressure"))
+  (send! (list :started pending began)))
 
 (defevent update [page event]
   (on :start []
@@ -27,6 +51,27 @@
          (Page-update page {.night (not page.night)})))
   (on :edit [text]
     => (Page-update page {.text text}))
+  (on :started [pending began]
+    => (Page-update page {.pending pending .began began}))
+  (on :service-reply [:monitor id status bytes]
+    => (let* [expected (assv id page.pending)
+          rest (remq expected page.pending)]
+         (unless (and expected (eq? status (cadr expected))
+                   (or (not (eq? status :done))
+                     (bytevector=? bytes (make-bytevector (caddr expected) 255))))
+           (error :probe "invalid command result" id status))
+         (when (and (eq? status :done) (not (exists (fn [r] (eq? :done (cadr r))) rest)))
+           (let [dt (time-difference (current-time :time-monotonic) page.began)]
+             (moi/log-line (format "SERVICE 13 echoes 1712936 bytes in ~a us"
+                 (+ (* 1000000 (time-second dt)) (quotient (time-nanosecond dt) 1000))))))
+         (when (null? rest)
+           (unless (view/service-command! :monitor "detach" (make-bytevector 0) 60000)
+             (error :probe "slots not released"))
+           (moi/log-line "PASS service commands"))
+         (Page-update page {.pending rest})))
+  (on :native-service [:monitor "configure" data]
+    => (moi/log-line (string-append "monitor configure " data))
+       (if page.began page (moi/with-effects page exercise)))
   (on :native-service [:monitor kind data]
     => (begin (moi/log-line (string-append "monitor " kind " " data)) page))
   (on :native-view [key kind data width height]

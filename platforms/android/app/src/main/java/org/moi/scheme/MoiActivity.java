@@ -27,15 +27,22 @@ public final class MoiActivity extends SDLActivity {
     interface Factory { Host attach(MoiActivity owner, View surface); }
     interface Host {
         void replace(byte[] scene);
+        boolean command(long mount, long token, String name, byte[] data, int timeout);
         void changed(android.content.res.Configuration config);
         void active(boolean foreground);
         void layout();
         void close();
     }
-    private Host embedded;
+    private volatile Host embedded;
     private byte[] pendingViews;
     private boolean queuedViews;
     private boolean closedViews;
+
+    // Called on SDL. Keep each command separate from replaceable layout snapshots.
+    public synchronized boolean serviceCommand(long mount, long token, String name, byte[] data, int timeout) {
+        Host host = embedded;
+        return host != null && !closedViews && host.command(mount, token, name, data, timeout);
+    }
 
     // Called from SDL. Coalesce layout snapshots while Android is busy.
     public synchronized void publishViews(byte[] scene) {

@@ -19,7 +19,8 @@
           node-font-size node-font-weight node-text-color node-radius node-icon
           make-tree reconcile! nodes semantics focused hovered pressed composition cursor input!
           node-id node-key node-role node-name node-value node-bounds
-          node-enabled? node-selected? node-painter native-view native-dock native-service native-views?)
+          node-enabled? node-selected? node-painter native-view native-dock native-service native-views?
+          service-command! cancel-service-command!)
   (import (chezscheme) (only (moi private control-metrics) measure-width)
           (only (moi private element) root-viewport)
           (prefix (moi private insets) edge:) (moi view tree) (only (moi private preferences) glass-allowed?) (only (moi private instrument) with-paint-node project-clip) (only (moi private loop) run-ui)
@@ -518,6 +519,10 @@
       ((make-frame-painter) seconds (reduced-motion? tree) (lambda () (draw tree screen)))))
 
   (define (native-views?) (foreign-entry? "moi_view_scene"))
+  (define (service-command! key name bytes timeout-ms)
+    (embedded:submit! key name bytes timeout-ms))
+  (define (cancel-service-command! request-id)
+    (embedded:cancel! request-id))
   (define (mount initial update view on-error mode)
     (define tree (make-tree))
     (define platform
@@ -704,7 +709,8 @@
         (parameterize ([measure-width host-width]) (display-view model wall)))
       on-error
       (lambda (code now)
-        (parameterize ([measure-width host-width]) (route code now)))))
+        (parameterize ([measure-width host-width]) (route code now)))
+      (lambda (thunk) (parameterize ([embedded:current-host platform]) (thunk)))))
 
   (define (start initial update view on-error mode)
     (session:attach mount initial update view on-error mode))

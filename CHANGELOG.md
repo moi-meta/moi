@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.8.0 · Android service commands and permissions
+
+- Send binary commands to [mounted services](docs/native-views.md#binary-service-commands). Each accepted request reserves a reply slot with cancellation and timeout support. Existing settings remain coalesced.
+- Declare [versioned Android permissions](docs/libraries.md#scoped-permissions), see requests from selected features in the CLI and catch incompatible declarations. Bluetooth scan location assertions require app approval.
+- VS Code and Zed 0.57.0 share command signatures, examples, limits and result descriptions.
+
 ## 2.7.0 · Multi-touch input
 
 - Track up to 16 simultaneous contacts through SDL and the view tree. Use [local touch capture or pinch gestures](docs/ui.md#multi-touch) on individual elements.

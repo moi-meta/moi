@@ -21,6 +21,7 @@ import java.util.function.Function;
 /** An activity-scoped layer above SDL. All geometry is in physical pixels. */
 final class MoiViews implements MoiActivity.Host {
     private static native boolean post(byte[] utf8);
+    private static native boolean finishCommand(long token, int status, byte[] data);
     private static final Handler UI = new Handler(Looper.getMainLooper());
     private final MoiActivity owner;
     private final View surface, content;
@@ -29,6 +30,78 @@ final class MoiViews implements MoiActivity.Host {
     private final Function<String, MoiView> factory;
     private LinkedHashMap<Long, Slot> slots = new LinkedHashMap<>();
     private boolean foreground;
+    private final LinkedHashMap<Long, Pending> commands = new LinkedHashMap<>();
+
+    // Avoid retaining the host through a worker's completed request.
+    private static final class Pending implements MoiService.Request, Runnable {
+        private final long token;
+        private final WeakReference<MoiViews> host;
+        private final long mount;
+        private boolean open = true;
+        Pending(MoiViews owner, long mount, long token) {
+            host = new WeakReference<>(owner);
+            this.mount = mount;
+            this.token = token;
+        }
+        public long id() { return token; }
+        public synchronized boolean active() { return open; }
+        public boolean succeed(byte[] bytes) {
+            if (bytes == null || bytes.length > 1048576) return fail("Invalid service result size");
+            return finish(1, bytes);
+        }
+        public boolean fail(String reason) {
+            String text = reason == null ? "" : reason;
+            if (text.length() > 4096) text = text.substring(0, 4096);
+            return finish(2, text.getBytes(StandardCharsets.UTF_8));
+        }
+        synchronized boolean finish(int status, byte[] data) {
+            if (!open) return false;
+            open = false;
+            UI.removeCallbacks(this);
+            MoiViews owner = host.get();
+            if (owner != null) {
+                if (Looper.myLooper() == UI.getLooper()) owner.commands.remove(token);
+                else UI.post(() -> owner.commands.remove(token));
+            }
+            return finishCommand(token, status, data);
+        }
+        public void run() {
+            MoiViews owner = host.get();
+            if (owner != null) owner.interrupt(this, 4);
+        }
+    }
+
+    private void interrupt(Pending call, int status) {
+        if (call == null || !call.finish(status, null)) return;
+        Slot slot = slots.get(call.mount);
+        if (slot != null && slot.provider instanceof MoiService) {
+            try { ((MoiService)slot.provider).cancel(call.token); } catch (RuntimeException ignored) {}
+        }
+    }
+
+    @Override public boolean command(long mount, long token, String name, byte[] data, int timeout) {
+        long deadline = android.os.SystemClock.uptimeMillis() + timeout;
+        return UI.post(() -> {
+            if (name == null) {
+                interrupt(commands.get(token), 3);
+                return;
+            }
+            Slot slot = slots.get(mount);
+            Pending request = new Pending(this, mount, token);
+            if (slot == null || !(slot.provider instanceof MoiService)) {
+                request.fail("Service unavailable");
+                return;
+            }
+            if (android.os.SystemClock.uptimeMillis() >= deadline) {
+                request.finish(4, null);
+                return;
+            }
+            commands.put(token, request);
+            UI.postAtTime(request, deadline);
+            try { ((MoiService)slot.provider).command(name, data, request); }
+            catch (RuntimeException bad) { request.fail("Service command failed"); }
+        });
+    }
 
     MoiViews(MoiActivity owner, View surface, Function<String, MoiView> factory) {
         this.owner = owner;
@@ -167,6 +240,13 @@ final class MoiViews implements MoiActivity.Host {
         }
         void dispose() {
             channel.cancel();
+            if (provider instanceof MoiService) {
+                for (Pending request : new ArrayList<>(commands.values())) {
+                    if (request.mount == channel.id && request.finish(3, null)) {
+                        try { ((MoiService)provider).cancel(request.token); } catch (RuntimeException ignored) {}
+                    }
+                }
+            }
             if (frame != null) {
                 root.removeView(frame);
                 frame.removeAllViews();

@@ -499,6 +499,7 @@ static void register_api(void) {
     BIND(moi_system_action);
 #ifdef MOI_EMBEDDED_VIEWS
     BIND(moi_view_scene); BIND(moi_view_event);
+    BIND(moi_service_command); BIND(moi_service_cancel); BIND(moi_service_bytes);
 #endif
     BIND(moi_request_permission); BIND(moi_permission_result);
     BIND(moi_camera_permission_status); BIND(moi_request_camera_permission);

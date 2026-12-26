@@ -58,6 +58,7 @@
       (grammar constructors "(Type-new {.field value ...})" "(Type-update record {.field value ...})")
       (grammar access "record.field" "@signal")
       (event service (native-service key kind data))
+      (event command (service-reply key request-id status bytes))
       (event lifecycle (start) (pause) (resume) (stop))
       (event input (tap x y) (system-changed))
       (event timer (timer key active-seconds))
