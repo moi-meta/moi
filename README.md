@@ -10,7 +10,7 @@
 
 **[moi 2.12.0](docs/sdk-upgrades.md#moving-to-212)** supports Windows x64, Linux x64 and Android. macOS remains in preview on Apple silicon and Intel. [Clip artwork and draw dashed paths](docs/canvas.md#shape-clips-and-dashes) in a custom painter. See how [Sona](examples/sona/sona/art.moi) rounds album covers without mask images.
 
-[Render a canvas to a bitmap](docs/canvas.md#exporting-artwork), measure text and load a font for one drawing operation. Optional [image and barcode packages](docs/libraries.md#images-and-barcodes) handle files, pixels and camera frames. [Bluetooth](docs/libraries.md#bluetooth-on-desktop-and-android) supports paired Classic devices, secure RFCOMM, discovery and BLE on Windows, Linux, macOS and Android.
+[Render a canvas to a bitmap](docs/canvas.md#exporting-artwork), measure text and load a font for one drawing operation. [Darkroom](examples/darkroom/) uses [moi-imaging 0.2.0](docs/libraries.md#image-adjustments) to adjust colors, soften edges and composite layers. [Read barcodes](docs/libraries.md#images-and-barcodes) from bitmaps or camera frames. [Bluetooth](docs/libraries.md#bluetooth-on-desktop-and-android) supports paired Classic devices, secure RFCOMM, discovery and BLE on Windows, Linux, macOS and Android.
 
 Send [binary service commands](docs/native-views.md#binary-service-commands) with request IDs, cancellation and timeouts. [Scope Android permissions](docs/libraries.md#scoped-permissions) by SDK version and review the selected package features.
 

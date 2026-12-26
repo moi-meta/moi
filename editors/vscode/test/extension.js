@@ -101,6 +101,12 @@ exports.run = async function () {
     await checkHover(folio, "i18n/ascii-digits", 8, /search keys[\s\S]*Returns[\s\S]*Example/);
     const digits = await run("vscode.executeDefinitionProvider", folio.uri, at(folio, "i18n/ascii-digits", 8));
     assert.ok(digits.some(link => link.uri.path.endsWith("/moi-i18n.sls")), "pinned digit helper");
+    const darkroom = await vscode.workspace.openTextDocument(path.resolve(sona, "../../darkroom/main.moi"));
+    await vscode.window.showTextDocument(darkroom);
+    await checkHover(darkroom, "imaging/blur", 9, /alpha-weighted[\s\S]*Returns[\s\S]*16384[\s\S]*Example/);
+    await checkHover(darkroom, "imaging/composite", 11, /left top opacity[\s\S]*negative offsets[\s\S]*Returns/);
+    const matrix = await run("vscode.executeDefinitionProvider", darkroom.uri, at(darkroom, "imaging/color-matrix", 10));
+    assert.ok(matrix.some(link => link.uri.path.endsWith("/moi-imaging.sls")), "pinned color transform");
     const agenda = await vscode.workspace.openTextDocument(path.resolve(sona, "../../daybreak/day/agenda.moi"));
     await vscode.window.showTextDocument(agenda);
     const regionHelp = /canvas\/region key bounds body[\s\S]*live inspector[\s\S]*Returns[\s\S]*Example[\s\S]*canvas\/rounded-rect/;

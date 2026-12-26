@@ -1,0 +1,21 @@
+(library (darkroom selection)
+  (export
+    Selection Selection-new Selection-index Selection-comparing? presets
+    current select)
+  (import)
+
+  ;;; Ordered preview names, with the original first. **Example**  `(list-ref presets 1)`
+  (def presets '("Original" "Brightness" "Contrast" "Cool tones" "Blur" "Sharpen" "Double exposure"))
+  (defstruct Selection {.index 1 .comparing? #f})
+
+  ;;; Return the visible preview index, zero during comparison. **Example**  `(current (Selection-new))`
+  (defn current [selection]
+    (if selection.comparing? 0 selection.index))
+
+  ;;; Step around the presets or compare an edit with its source. **Example**  `(select (Selection-new) '(step 1))`
+  (defevent select [selection event]
+    (on :step [delta]
+      => (Selection-new {.index (modulo (+ selection.index delta) (length presets))}))
+    (on :compare []
+      => (Selection-update selection {.comparing? (not selection.comparing?)}))
+    (else => selection)))

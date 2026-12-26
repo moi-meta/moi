@@ -23,7 +23,8 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 ### moi-imaging 0.2.0 · Image adjustments
 
-- [ ] Define brightness, contrast, blur, sharpening, color transforms and alpha compositing on bitmap inputs. Check transparency and allocation costs before choosing native acceleration.
+- [x] Add [brightness, contrast, alpha-aware blur, sharpening, RGBA matrices and source-over compositing](docs/libraries.md#image-adjustments) to the optional bitmap package. [Darkroom](examples/darkroom/) compares each adjustment with the original. The package compiles the pixel loops into its plugin and retains the pinned codecs.
+- [x] Check transparent edges, clipped windows, overflowing sums and allocation limits. [Release benchmarks](docs/testing.md#image-adjustments) measure both preview and megapixel operations, including the bitmap copies. Keep full-size work outside the draw loop.
 
 ### moi 2.13.0 · Streaming transfers
 

@@ -1,0 +1,12 @@
+(import
+  (open moi/test)
+  (open darkroom/selection))
+
+(test "Compare restores the chosen edit and stepping exits comparison"
+  (def first (Selection-new))
+  (def before (select first '(compare)))
+  (expect (current before) => 0)
+  (expect (current (select before '(compare))) => 1)
+  (expect (current (select before '(step 1))) => 2)
+  (expect (current (select first '(step -2))) => (- (length presets) 1))
+  (expect (current (select first '(step 6))) => 0))

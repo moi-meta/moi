@@ -397,6 +397,20 @@
     (when (file-regular? path) (expect (guide-for d))))
   (hashtable-delete! opened path)
   (reset-index!))
+;; Both editor clients take overloads and documentation from the same
+;; restored archive. A first checkout must still work without network I/O.
+(let* ([root (path+ sdk-root "examples/darkroom")]
+       [path (path+ (package-root root "moi-imaging") "moi-imaging.sls")])
+  (when (file-regular? path)
+    (let* ([b (get-buffer (path+ root "main.moi"))]
+           [layer (lookup (bindings b) "imaging/composite")])
+      (expect (origin layer) => path)
+      (expect (detail "imaging/composite" layer)
+        => "(imaging/composite background foreground)\n(imaging/composite background foreground left top)\n(imaging/composite background foreground left top opacity)")
+      (for-each
+        (lambda (name)
+          (expect (guide-for (lookup (bindings b) (string-append "imaging/" name)))))
+        '("brightness" "contrast" "color-matrix" "blur" "sharpen" "composite")))))
 ;; Check every cached package, including sublibraries, offline. Older
 ;; immutable archives use the frozen catalog until their pins change.
 (define package-catalog

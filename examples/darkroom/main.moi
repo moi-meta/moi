@@ -1,0 +1,57 @@
+(import
+  moi/canvas
+  moi/layout
+  moi/theme
+  moi/view
+  moi-imaging:imaging
+  (open darkroom/selection))
+
+;; A small generated sunset keeps this example independent of files and permissions.
+(defn landscape []
+  (def data (make-bytevector (* 192 128 4)))
+  (do ([x 0 (+ x 1)]) ((= x 192))
+    (let [ridge (+ 81 (* 11 (sin (* x 0.039))))
+        dune (+ 101 (* 10 (cos (* x 0.043))))]
+      (do ([y 0 (+ y 1)]) ((= y 128))
+        (let [color
+            (cond
+              (when (>= y dune) => #x302143ff)
+              (when (>= y ridge) => #xa5475fff)
+              (when (< (+ (expt (- x 126) 2) (expt (- y 58) 2)) 484) => #xffedb5ff)
+              (else => (+ #x834475ff (* y #x01010000))))]
+          (bytevector-u32-set! data (* 4 (+ x (* 192 y))) color (endianness big))))))
+  (canvas/make-bitmap 192 128 data))
+
+;; Cache seven small previews. A full-size editor would keep only the current
+;; preview and schedule work on a worker when its settings change.
+(def photo (landscape))
+(def cool (imaging/color-matrix photo
+    '#(0.65 0 0 0 0   0 0.9 0 0 8   0.25 0 1 0 18   0 0 0 1 0)))
+(def previews
+  (list photo
+    (imaging/brightness photo 28)
+    (imaging/contrast photo 1.5)
+    cool
+    (imaging/blur photo 5)
+    (imaging/sharpen photo 1.5)
+    (imaging/composite photo (imaging/rotate cool 180) 0 0 0.42)))
+
+(defview view [selection]
+  (def index (current selection))
+  (def name (list-ref presets index))
+  (defn paint [tree node]
+    (canvas/fitted-image (list-ref previews index) (view/node-bounds node) :contain))
+  (view/themed theme/night
+    (view/inset :page :lg
+      (view/column :studio :md :center
+        (view/type-style :title (view/label :title "Darkroom"))
+        (view/size #f (layout/flex 1)
+          (view/accessible-name (string-append "Dunes at sunset · " name) (view/canvas :preview paint)))
+        (view/label :caption (format "~a / ~a   ·   ~a" (+ index 1) (length presets) name))
+        (view/row :navigation :sm :center
+          (view/button :previous "Previous" '(step -1))
+          (view/button :next "Next" '(step 1)))
+        (view/disabled (= selection.index 0)
+          (view/button :compare (if selection.comparing? "Show edit" "Show original") '(compare)))))))
+
+(view/run (Selection-new) select view)

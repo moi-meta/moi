@@ -1,6 +1,6 @@
 # Examples
 
-[SDK 2.0.0](../docs/sdk-upgrades.md#moving-to-20) can restore all examples. Daybreak, Folio, Palette, Relay, Sona and Tally use external packages. Run `moi deps examples/sona --target windows` with that SDK before opening Sona. For SDK 1.1.0 use the [matching examples](https://github.com/moi-meta/moi/tree/v1.1.0/examples).
+Use the [current SDK](../README.md#installation) for the examples in this checkout. Darkroom, Daybreak, Folio, Palette, Relay, Sona and Tally use external packages. Run `moi deps examples/sona --target windows` before opening Sona. For SDK 1.1.0 use the [matching examples](https://github.com/moi-meta/moi/tree/v1.1.0/examples).
 
 For an editable practice project, run `moi new Travel --template checklist --pin`, then `moi test Travel`. Compare its keyboard test with [Tasks](tasks/), which builds the same control with two UI APIs. Look up `moi api search --filter ui/checkbox` to see which properties the control accepts. To include package APIs, restore a project’s dependencies and run `moi api search --project examples/daybreak --filter moi-forms/validate-fields` from the SDK checkout.
 
@@ -46,6 +46,7 @@ Pass a single file to `moi check` or `moi run`. For a distributable build, use a
 | [Daybreak](daybreak/) | Follow task editing, animated sheets, persistence and sound | `moi-forms`, `moi-sound` and built-in screen tests |
 | [Sona](sona/) | Trace one track from indexing to playback and Android controls | `moi-mpv`, `moi-playback`, `moi-metadata`, `moi-settings` and `moi-icons`. Supply your own media. |
 | [Palette](palette/) | Follow an accessible swatch down to the native HSV conversion | `moi-swatches` and `moi-spectrum` |
+| [Darkroom](darkroom/) | Compare six edits to a generated sunset and cache the small previews | `moi-imaging` on all six targets |
 | [Folio](folio/) | Edit an offline note and switch between English and Persian | `moi-i18n` |
 
 All examples support all six release targets. Hardware, permissions and native features can differ by OS. Check the [capability matrix](../docs/capabilities.md) and each project’s manifest. [Headless tests](../docs/testing.md) live under `tests/` in projects that provide them.

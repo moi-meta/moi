@@ -73,7 +73,7 @@ This example admits beta.1, the named rc.1 and stable 2.x versions. It excludes 
 On moi 2.9 or newer, add only the operations your app needs. The commands below use the public registry so they work with the original 2.9.0 installer snapshot. The packages support all six targets.
 
 ```sh
-moi add moi-imaging@0.1.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
+moi add moi-imaging@0.2.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
 moi add moi-barcode@0.1.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
 ```
 
@@ -88,9 +88,25 @@ Both use immutable [canvas bitmaps](canvas.md#exporting-artwork). A QR code can 
   (imaging/encode (barcode/make-code :qr message 6) :png))
 ```
 
-[moi-imaging](https://github.com/moi-meta/moi-imaging/tree/v0.1.0) normalizes EXIF orientation when decoding PNG, JPEG or WebP. Set a pixel budget before allocating, for example `(imaging/decode bytes 1000000)`. It returns `#f` for rejected input. Reuse the result across frames.
+[moi-imaging](https://github.com/moi-meta/moi-imaging/tree/v0.2.0) normalizes EXIF orientation when decoding PNG, JPEG or WebP. Set a pixel budget before allocating, for example `(imaging/decode bytes 1000000)`. It returns `#f` for rejected input. Reuse the result across frames.
 
 [moi-barcode](https://github.com/moi-meta/moi-barcode/tree/v0.1.0) supports QR, Data Matrix, Code 128, EAN-8, EAN-13, UPC-A and UPC-E. Keep the blank border and scale in whole modules. Use `barcode/read-code` on bitmaps or `barcode/read-frame` on grayscale or RGBA rows with a byte stride. Only live camera use needs camera access. The app owns the camera and decides how often to sample it.
+
+### Image adjustments
+
+[Darkroom](../examples/darkroom/main.moi) compares each adjustment with the same original bitmap. All six procedures accept canvas bitmaps and return new ones. Processing is synchronous. Resize large previews before filtering and keep expensive work outside drawing callbacks. See [measurements and allocation limits](testing.md#image-adjustments).
+
+```scheme
+(import moi-imaging:imaging)
+
+(defn overlay [photo mark]
+  (let* [lighter (imaging/brightness photo 12)
+         vivid (imaging/contrast lighter 1.15)
+         detailed (imaging/sharpen vivid 0.6)]
+    (imaging/composite detailed mark 16 16 0.8)))
+```
+
+Brightness adds a byte offset. Contrast scales RGB around 127.5. Sharpening preserves alpha. Use `(imaging/blur photo 4)` for a nine-pixel-wide box filter. Transparent colors have no weight, and the window shrinks at edges. `composite` places the second bitmap over the first and accepts negative offsets. For a channel swap, tint or alpha change, `imaging/color-matrix` accepts four rows of five values in one flat vector. See [arguments, examples and ranges](https://github.com/moi-meta/moi-imaging/blob/v0.2.0/README.md#image-adjustments-in-020).
 
 ## Bluetooth on desktop and Android
 
