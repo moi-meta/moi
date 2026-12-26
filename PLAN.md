@@ -66,21 +66,29 @@ Reduce the calculations applications repeat when switching units, time spans and
 
 Let packages and applications add domain-specific visualizations without copying the interaction or layout engine.
 
-- [ ] Document custom scales, renderers, interaction strategies, drawing hooks, data labels, overlays and richer annotations. Expose programmatic inspection and selection.
-- [ ] Export PNG, SVG and CSV. Test dimensions, clipping, fonts, escaping and accurate raw values independently of visual reduction.
+- [x] Document custom scales, renderers, interaction strategies, drawing hooks, data labels, overlays and richer annotations. Expose programmatic inspection and selection.
+- [x] Export PNG, SVG and CSV. Test dimensions, clipping, fonts, escaping and accurate raw values independently of visual reduction.
+
+[0.8.0](https://github.com/moi-meta/moi-charts/releases/tag/v0.8.0) shares a prepared chart between the view, hit testing, inspection and export. Motion encodes on a worker and lets the user choose a document. SVG keeps Unicode text. The built-in PNG mask covers Latin-1. Supply a shaped mask for other scripts. Export CSV for full observations including hidden series.
 
 ### moi-charts 0.9.0 · Advanced visualization and performance
 
 Use representative financial, statistical and monitoring workloads to identify where large datasets need different algorithms.
 
-- [ ] Add candlestick and OHLC plots, heatmaps, histograms, box-and-whisker and waterfall charts.
-- [ ] Exercise million-point datasets, incremental streaming geometry and linked dashboards with shared zoom and selection.
-- [ ] Measure allocations, input latency and frame pacing across renderers, including the SDL GPU regression recorded above.
+- [x] Add candlestick and OHLC plots, heatmaps, histograms, box-and-whisker and waterfall charts.
+- [x] Exercise million-point datasets, incremental streaming geometry and linked dashboards with shared zoom and selection.
+- [x] Measure allocations, input latency and frame pacing across renderers, including the SDL GPU regression recorded above.
+
+[0.9.0 measurements](https://github.com/moi-meta/moi-charts/blob/v0.9.0/README.md#live-data-benchmarks-in-090) on Windows x64, Xeon E-2176M, Chez 10.4.1 reduced a million indexed points to 320 columns in 2.75 ms per window. Appends to a full 65,536-sample ring averaged 113 ns. Two linked charts took 17.91 ms P95 between paint callbacks on Direct3D 11 and 30.50 ms on SDL GPU. A changing label alone also reached 30.50 ms on SDL GPU in that run. Timing varies by session. Keep the label control and investigate runtime scheduling separately. Pointer queries and timer-to-paint costs do not measure physical input-to-display latency.
 
 ### moi-charts 1.0.0 · Stable public API
 
-- [ ] Freeze the documented API after migration trials. Publish compatibility rules, examples, interactive guides and complete editor reference entries.
-- [ ] Require accessibility checks with assistive technology, cross-platform visual regressions and repeatable performance budgets on release builds.
+- [x] Freeze the documented API after migration trials. Publish compatibility rules, examples, interactive guides and complete editor reference entries.
+- [x] Require accessibility checks with assistive technology, cross-platform visual regressions and repeatable performance budgets on release builds.
+
+[1.0 contracts](https://github.com/moi-meta/moi-charts/blob/v1.0.0/README.md#using-1x) protect 100 names across the chart, scale and output libraries. The 0.1.0 through 0.9.0 galleries compiled with the stable package and ran 114 cases in temporary copies. Motion has nine interactive guides and 42 Windows baselines. Platform tests check rasterized regions, bidirectional selections and accessibility. An isolated Orca session checks focus, updated descriptions, legend toggles and the empty state without speech. Physical phone performance and human listening checks remain separate.
+
+The [release fixture](https://github.com/moi-meta/moi-charts/blob/v1.0.0/README.md#release-checks-in-100) passed all eight Windows runs on the final ZIP. Linked charts measured 18.22 ms P95 on Direct3D 11 and 29.87 ms on SDL GPU. The maximum measured P95 among the prepared pointer workloads was 284 µs. The 40 ms interval budget detects regressions on this host. It does not imply 60 FPS.
 
 ## moi 2.5
 

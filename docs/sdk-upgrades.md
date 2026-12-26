@@ -4,13 +4,15 @@
 
 Rebuild with the SDK to use [multi-touch](ui.md#multi-touch). No project setting, permission or plugin is needed. Ordinary controls still take one primary touch. Use `view/on-pinch` on a plot or image to keep single-finger controls, or `view/on-touch` for independent strokes. Custom hosts dispatching contact events should iterate `view/input-messages` so a single interruption can cancel multiple strokes. The standard view runners already do this.
 
-The 2.7.0 SDK archive contains the previous chart catalog. Install [moi-charts 0.7.0](https://moi-meta.github.io/moi/v2.7.0/#moi-charts@0.7.0/chart) from the public catalog to compose charts from series, axes and interaction options. Substitute `update` for `add` to upgrade an existing dependency.
+The 2.7.0 SDK archive contains the previous chart catalog. Install [moi-charts 1.0.0](https://moi-meta.github.io/moi/v2.7.0/#moi-charts@1.0.0/chart) from the public catalog to compose charts from series, axes and interaction options. Substitute `update` for `add` to upgrade an existing dependency.
 
 ```sh
-moi add moi-charts@0.7.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
+moi add moi-charts@1.0.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
 ```
 
-[Motion](https://github.com/moi-meta/moi-charts/tree/v0.7.0/gallery) has six **Insights** reports using [declarative charts](https://github.com/moi-meta/moi-charts/blob/v0.7.0/README.md#compose-a-chart). The new **Volume** report uses a [calendar scale and a log scale](https://github.com/moi-meta/moi-charts/blob/v0.7.0/README.md#scales-and-styling). Calendar X coordinates are whole Unix seconds in UTC. Keep `time-scale` for elapsed durations. Series names and original sample indices identify selections even when a legend hides a series. Existing timelines, gauges and painters keep their signatures. **Run details** binds two timelines to one window and one pinned time. It demonstrates keyboard-accessible zoom controls, two-finger pan, interval highlighting, thresholds and a rolling ten-minute history. Earlier SDKs can keep their existing chart pins.
+[Motion](https://github.com/moi-meta/moi-charts/tree/v1.0.0/gallery) has nine interactive **Insights** reports. Try **Guide** in Balance to inspect a heatmap cell, then compare the running total in the waterfall. Use **Run details** to inspect two linked timelines. Earlier SDKs can keep their existing chart pins.
+
+**Upgrading a 0.x project** · Existing chart, painter, gauge and timeline calls work in 1.0. Keep series names and source indices stable. Use calendar scales for whole Unix seconds in UTC and time scales for elapsed durations. Add `charts/prepare` for repeated inspection or export. Use `moi-charts/output` for PNG, SVG or original CSV observations. Push live samples from one owner and publish immutable readings to your model. See [the stable API and migration notes](https://github.com/moi-meta/moi-charts/blob/v1.0.0/README.md#using-1x).
 
 ## Moving to 2.6
 

@@ -3342,6 +3342,75 @@
         "android-x86_64"
       ],
       "requires": {}
+    },
+    {
+      "name": "moi-charts",
+      "version": "0.8.0",
+      "summary": "Prepare interactive charts, extend drawing and selection, and export raw CSV, PNG or SVG from the same scene.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-charts",
+      "documentation": "https://github.com/moi-meta/moi-charts/blob/v0.8.0/README.md",
+      "source": "https://github.com/moi-meta/moi-charts/releases/download/v0.8.0/moi-charts-0.8.0.zip",
+      "sha256": "2091809fe4431361693c7d48267327803e11b70dd219a0613085b26d37cc3501",
+      "sdk": {
+        "min": "2.7.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
+    },
+    {
+      "name": "moi-charts",
+      "version": "0.9.0",
+      "summary": "Visualize price ranges, distributions, heatmaps and running totals. Index live data and link chart viewports.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-charts",
+      "documentation": "https://github.com/moi-meta/moi-charts/blob/v0.9.0/README.md",
+      "source": "https://github.com/moi-meta/moi-charts/releases/download/v0.9.0/moi-charts-0.9.0.zip",
+      "sha256": "50a13bbacf548feebffc7159c1f8cfe11390e14244fb5bf1d139e444053a1658",
+      "sdk": {
+        "min": "2.7.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
+    },
+    {
+      "name": "moi-charts",
+      "version": "1.0.0",
+      "summary": "Build interactive charts for touch, pointer and keyboard. Explore live traces, compare distributions, customize axes and export CSV, PNG or SVG.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-charts",
+      "documentation": "https://github.com/moi-meta/moi-charts/blob/v1.0.0/README.md",
+      "source": "https://github.com/moi-meta/moi-charts/releases/download/v1.0.0/moi-charts-1.0.0.zip",
+      "sha256": "62ef1254fe5e9fb2aeecc821d50b69fbb33432b8c96c97ad48c361420dbfab4a",
+      "sdk": {
+        "min": "2.7.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
     }
   ]
 }

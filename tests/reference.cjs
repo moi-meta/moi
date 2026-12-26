@@ -66,6 +66,19 @@ async function test(browser){
   assert.match(await page.locator('article').innerText(),/UTC/)
   assert.match(await page.getByText('View source ↗').getAttribute('href'),/moi-charts\/blob\/v0\.7\.0\/src\/moi-charts.sls#L/)
   await check('calendar scale')
+  for (const [version, route, sample, file] of [
+    ['0.8.0','output/png',/frame rasterize/,'moi-charts/output.sls'],
+    ['0.9.0','matrix-labels',/columns rows/,'moi-charts.sls'],
+    ['1.0.0','scale/live-trace',/single-owner/,'moi-charts/scale.sls'],
+    ['1.0.0','candlesticks',/open-close/,'moi-charts.sls']
+  ]) {
+    await page.goto(url+'#moi-charts@'+version+'/'+route)
+    await page.waitForSelector('article details[open]')
+    assert.match(await page.locator('article').innerText(),sample)
+    assert.ok((await page.getByText('View source ↗').getAttribute('href'))
+      .includes('moi-charts/blob/v'+version+'/src/'+file+'#L'))
+    await check(version+' '+route)
+  }
   assert.deepEqual(errors,[])
   console.log('PASS reference navigation, search, versions, narrow layouts and axe')
 }
