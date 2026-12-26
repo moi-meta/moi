@@ -16,7 +16,7 @@ static int intent_codes[SDL_arraysize(links)];
 static char actions[32][MOI_ACTION_SIZE];
 #define QUEUE(storage) {0, 0, SDL_arraysize(storage), sizeof(storage[0]), (char *)storage}
 static Queue intents = QUEUE(links), commands = QUEUE(actions);
-#ifdef MOI_EMBEDDED_VIEWS
+#if defined(MOI_EMBEDDED_VIEWS) || defined(MOI_DESKTOP_SERVICES)
 static char messages[32][MOI_VIEW_MESSAGE], current_view[MOI_VIEW_MESSAGE];
 static Queue views = QUEUE(messages);
 // Reserve terminal capacity at admission. A flood of view notifications
@@ -73,7 +73,7 @@ void moi_events_stop(void) {
     SDL_LockSpinlock(&lock);
     running = false;
     intents.head = intents.count = commands.head = commands.count = 0;
-#ifdef MOI_EMBEDDED_VIEWS
+#if defined(MOI_EMBEDDED_VIEWS) || defined(MOI_DESKTOP_SERVICES)
     views.head = views.count = 0;
     for (unsigned i = 0; i < SDL_arraysize(requests); i++) SDL_free(requests[i].data);
     SDL_zeroa(requests);
@@ -166,12 +166,18 @@ bool moi_events_wake(const SDL_Event *event) {
     return event->type == wake_type && event->user.data1 == &commands;
 }
 
-#ifdef MOI_EMBEDDED_VIEWS
+#if defined(MOI_EMBEDDED_VIEWS) || defined(MOI_DESKTOP_SERVICES)
 bool moi_post_view(const char *text) {
     SDL_LockSpinlock(&lock);
     bool queued = running && put(&views, text);
-    if (queued && views.count == 1) moi_notify_input();
+    bool wake = queued && views.count == 1;
+#ifdef __ANDROID__
+    if (wake) moi_notify_input();
+#endif
     SDL_UnlockSpinlock(&lock);
+#ifndef __ANDROID__
+    if (wake) moi_wake();
+#endif
     return queued;
 }
 const char *moi_view_event(void) { return current_view; }
@@ -204,11 +210,16 @@ bool moi_service_finish(Sint64 token, int status, void *owned, int length) {
         r->length = length;
         completed[(ready_head + ready_count++) % SDL_arraysize(completed)] = i;
         accepted = true;
+#ifdef __ANDROID__
         moi_notify_input();
+#endif
         break;
     }
     SDL_UnlockSpinlock(&lock);
     if (!accepted) SDL_free(owned);
+#ifndef __ANDROID__
+    if (accepted) moi_wake();
+#endif
     return accepted;
 }
 
@@ -239,7 +250,7 @@ int moi_service_bytes(void *out, int length) {
 bool moi_events_pending(void) {
     SDL_LockSpinlock(&lock);
     bool pending = intents.count || commands.count;
-#ifdef MOI_EMBEDDED_VIEWS
+#if defined(MOI_EMBEDDED_VIEWS) || defined(MOI_DESKTOP_SERVICES)
     pending = pending || views.count || ready_count;
 #endif
     SDL_UnlockSpinlock(&lock);
@@ -250,7 +261,7 @@ int moi_events_next(char *action) {
     SDL_LockSpinlock(&lock);
     int kind = intent_codes[intents.head];
     int code = take(&intents, current_link) ? kind : take(&commands, action) ? 8 : 0;
-#ifdef MOI_EMBEDDED_VIEWS
+#if defined(MOI_EMBEDDED_VIEWS) || defined(MOI_DESKTOP_SERVICES)
     if (!code && ready_count) {
         Reply *r = &requests[completed[ready_head]];
         ready_head = (ready_head + 1) % SDL_arraysize(completed);

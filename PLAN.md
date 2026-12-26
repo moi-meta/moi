@@ -4,6 +4,16 @@
 
 ## Native services, graphics and device packages
 
+### moi 2.10.0 · Desktop services
+
+- [x] Mount nonvisual services from desktop packages with the same keys, binary commands, cancellation, deadlines and lifecycle events as Android. Keep visual embedding separate and omit unused providers.
+- [x] Validate manifests and test replies, notifications, saturation, expiry, replacement and teardown in release builds.
+
+### moi-bluetooth 0.3.0 · Desktop Bluetooth
+
+- [ ] Bring paired Classic devices, secure RFCOMM streams, optional discovery and optional BLE scanning, GATT and subscriptions to Windows, Linux and macOS. Leave pairing to the OS.
+- [ ] Document platform permissions and device identifiers, verify feature isolation, exercise release probes and distinguish adapter checks from real peripheral tests.
+
 Spool exposed a limit when it sent whole jobs as service settings. Settings can be coalesced, commands need individual outcomes. Keep hardware protocols and codecs optional. Test the framework with independent providers. Printer drivers, label templates and APK installers stay with applications.
 
 ### moi 2.8.0 · Service commands and Android manifests

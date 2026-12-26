@@ -3,7 +3,7 @@
     "An element. Events are (native-view key name data width height)." "(@ :preview \"tile\" \"day\")")
    (node-services "Inspect attached service descriptors on this owner. Use native-service to configure a provider."
     "A list of key, provider and settings triples." "(@ node)")
-   (native-service "Attach an Android provider to an existing element without a layout node. Use a scene-wide key, provider and public settings. Changes update the same channel until replacement or removal. Use service-command! for individual requests."
+   (native-service "Attach a desktop or Android service provider to an existing element without a layout node. Use a scene-wide key, provider and public settings. Changes update the same channel until replacement or removal. Use service-command! for individual requests."
     "The owner element. Receives (native-service key kind data)." "(@ :audio \"soundtrack\" settings page)")
    (native-dock (("key" "provider" "settings")) "Request the single bottom slot from an Android provider. Place it in a stack. The host reserves space only when ready, visible and fitting."
     "A zero-size marker. Check view/native-views? for a desktop fallback." "(@ :footer \"tile\" \"night\")")
@@ -59,9 +59,9 @@
 ;; Public UI constructors, modifiers and mounted state. Keep examples in
 ;; application syntax, even for procedures implemented in Scheme.
 (document! "view"
- '((service-command! "Submit a binary command to a mounted Android service from an app-thread effect. Use its scene key, a printable ASCII command of 1–64 non-space characters, up to 1 MiB of bytes and a timeout of 1–600000 ms. Up to 16 requests share reserved reply slots."
+ '((service-command! "Submit a binary command to a mounted desktop or Android service from an app-thread effect. Use its scene key, a printable ASCII command of 1–64 non-space characters, up to 1 MiB of bytes and a timeout of 1–600000 ms. Up to 16 requests share reserved reply slots."
     "A positive request ID or #f if unavailable or full. Receive (service-reply key request-id status bytes) with done, error, cancelled or timeout while mounted." "(@ :reader \"read\" (bytevector 0 1) 5000)")
-   (cancel-service-command! "Request cancellation of a pending Android service command by request ID. Completion may win the race. Cancellation cannot undo an external action."
+   (cancel-service-command! "Request cancellation of a pending service command by request ID. Completion may win the race. Cancellation cannot undo an external action."
     "#t when cancellation was queued, otherwise #f. A cancelled request reports cancelled while mounted." "(@ request-id)")
    (native-views? (()) "Check whether this build has a native view host. Android enables it when a selected plugin registers views."
     "A boolean. Use a Scheme fallback when false." "(@)")

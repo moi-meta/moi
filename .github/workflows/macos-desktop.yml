@@ -76,6 +76,7 @@ jobs:
         run: |
           ./moi test --suite capabilities
           ./moi test --suite offscreen
+          ./moi test --suite desktop-services
           ./moi test --suite native-services --service windows
           ./moi test --suite native-services --service documents
           ./moi test --suite native-services --service metadata

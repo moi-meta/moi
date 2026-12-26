@@ -1,5 +1,9 @@
 # Upgrade moi
 
+## Moving to 2.10
+
+Existing applications need no changes. Plugins can implement [desktop services](native-views.md#desktop-providers) with the same application commands as Android. Set the plugin SDK minimum to 2.10.0 when adding desktop services or Bluetooth frameworks. Check readiness through provider events. `view/native-views?` still reports whether visual embedding is available.
+
 ## Moving to 2.9
 
 Existing applications can rebuild without manifest changes. Use [offscreen export](canvas.md#exporting-artwork) to share drawing code between previews and saved images. [Runtime typography](canvas.md#runtime-typography) adds scoped fonts, ink bounds and size fitting. Keep the 2.8 service and permission declarations unchanged.

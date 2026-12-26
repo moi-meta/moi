@@ -1,5 +1,5 @@
 ;; Freeze the public contract independently of prose, machine paths or caches.
-(define baseline "api/2.9.0.scm")
+(define baseline "api/2.10.0.scm")
 (define (generate-contract)
   (define out (open-output-string))
   (define (emit . row) (write row out) (newline out))
@@ -29,7 +29,7 @@
       (let ([s (trim line)])
         (unless (or (starts? s "//") (equal? s "")) (emit 'native file s))))
       (lines (path "platforms/shared/include" file))))
-  (emit 'manifest 1 'baseline "2.9.0")
+  (emit 'manifest 1 'baseline "2.10.0")
   (display (replace (capture scheme "--libdirs" "scheme" "--script" "tools/editor.ss" "manifest") "\r" "") out)
   (for-each validators
     '("tools/cli/project.ss" "tools/cli/flavors.ss" "tools/cli/libraries.ss" "tools/cli/features.ss"
@@ -45,7 +45,7 @@
   (for-each (lambda (name)
     (emit 'capability name (map (lambda (os) (capabilities:status name os)) capabilities:platforms)))
     (capabilities:names))
-  (for-each header '("moi_plugin.h" "moi_playback.h"))
+  (for-each header '("moi_plugin.h" "moi_playback.h" "moi_service.h"))
   ;; Behavioral promises have explicit rows and executable companion tests.
   (for-each (lambda (row) (apply emit row))
     '((grammar import "library/path[:alias]" "(open library/path)")

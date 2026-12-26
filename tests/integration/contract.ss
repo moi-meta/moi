@@ -1,5 +1,5 @@
 ;; Compare whole snapshots, independently of the docs-only api export.
-(define baseline "api/2.9.0.scm")
+(define baseline "api/2.10.0.scm")
 (define copy (tmp "candidate.scm"))
 (define original (replace (text baseline) "\r" ""))
 (define (compare) (moi "tools" "api-manifest" "--source" copy))
@@ -20,8 +20,9 @@
               (ensure (or (hashtable-contains? rows line) (hashtable-contains? rows expanded))
                       "Changed ~a export ~a" version line))))
         (lines (cat "api/" version ".scm"))))
-    '("2.0.0" "2.2.0" "2.3.0" "2.4.0" "2.5.0" "2.6.0" "2.7.0" "2.8.0")))
+    '("2.0.0" "2.2.0" "2.3.0" "2.4.0" "2.5.0" "2.6.0" "2.7.0" "2.8.0" "2.9.0")))
 (has original "androidNeverForLocation" "maxSdkVersion" "usesPermissionFlags")
+(has original "moi_service.h" "MoiDesktopService" "moi_service_reply" "moi_service_emit" "\"services\"")
 (has original "service-command!" "cancel-service-command!" "(service-reply key request-id status bytes)")
 (has original "no-features" "features template" "\"package feature\"" "\"feature native\"")
 (has original "\"native-service\"" "\"frame-statistics\"" "\"check-replay\"" "\"pointer-style\"")

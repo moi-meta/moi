@@ -2,6 +2,11 @@
 # package-supplied build script or inject arbitrary compiler options.
 target_sources(main PRIVATE shared/plugins/plugin_manager.c)
 target_compile_definitions(main PRIVATE MOI_PLUGINS)
+if(NOT ANDROID AND EXISTS "${MOI_PLUGIN_DIR}/desktop-services.inc")
+    target_compile_definitions(main PRIVATE MOI_DESKTOP_SERVICES)
+    target_sources(main PRIVATE shared/runtime/desktop_services.c)
+    set_property(SOURCE shared/runtime/desktop_services.c APPEND PROPERTY INCLUDE_DIRECTORIES "${MOI_PLUGIN_DIR}")
+endif()
 set_property(SOURCE shared/plugins/plugin_manager.c APPEND PROPERTY INCLUDE_DIRECTORIES "${MOI_PLUGIN_DIR}")
 file(STRINGS "${MOI_PLUGIN_DIR}/packages.txt" plugins)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${MOI_PLUGIN_DIR}/packages.txt")

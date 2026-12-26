@@ -1,0 +1,33 @@
+{
+  "name": "test-service",
+  "version": "1.0.0",
+  "native": {
+    "abi": 2,
+    "sdk": {
+      "min": "2.10.0",
+      "before": "3.0.0"
+    },
+    "targets": {
+      "windows-x64": {
+        "services": [
+          "test-echo"
+        ]
+      },
+      "linux-x64": {
+        "services": [
+          "test-echo"
+        ]
+      },
+      "macos-arm64": {
+        "services": [
+          "test-echo"
+        ]
+      },
+      "macos-x64": {
+        "services": [
+          "test-echo"
+        ]
+      }
+    }
+  }
+}

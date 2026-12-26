@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.10.0 · Desktop services
+
+- Use the same keyed services, binary replies, cancellation and deadlines on Windows, Linux, macOS and Android. Desktop builds include the service host only for selected providers.
+- [Declare desktop services](docs/native-views.md#desktop-providers) in ABI 2 plugins. macOS packages can select CoreBluetooth and IOBluetooth with a usage description in the generated bundle.
+- VS Code and Zed 0.59.0 explain cross-platform commands and the distinction between service availability and visual embedding.
+
 ## 2.9.0 · Offscreen canvas and typography
 
 - [Render artwork to a bitmap](docs/canvas.md#exporting-artwork) at an explicit pixel size, including transparent edges, without capturing the window.

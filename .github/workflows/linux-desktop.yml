@@ -48,6 +48,7 @@ jobs:
           dbus-run-session -- xvfb-run -a ./moi test --suite linux ${{ inputs.examples && '--with-examples' || '' }}
           dbus-run-session -- xvfb-run -a ./moi test --suite capabilities
           dbus-run-session -- xvfb-run -a ./moi test --suite offscreen
+          dbus-run-session -- xvfb-run -a ./moi test --suite desktop-services
           dbus-run-session -- xvfb-run -a ./moi test --suite native-services --service windows
           dbus-run-session -- xvfb-run -a ./moi test --suite native-services --service documents
           dbus-run-session -- xvfb-run -a ./moi test --suite providers

@@ -582,6 +582,8 @@ On 25 December 2026 the Windows x64 release fixture on a Xeon E-2176M reported t
 
 ## Service commands and input
 
+Run `moi test --suite desktop-services` on a desktop host. This builds a temporary release provider, checks invalid declarations, separates services from visual embedding and exercises escaped notifications, 16 reserved replies, overflow, deadlines, cancellation and replacement. The Bluetooth package has separate radio probes.
+
 Run `moi test --suite distributions --build --target x86_64 --serial emulator-5590` on a dedicated SDK emulator. The ocean provider sends 13 binary echoes, an exception, a timeout and a cancellation in one burst. Check admission refusal, duplicate cancellation, content after mutating the caller buffer, terminal capacity and unmount during a pending job. Exercise both flavors and confirm only ocean requests the scoped permissions. On API 30+ the styled window should retain `adjustNothing` before and after Home.
 
 Run `moi test --suite multitouch --build --target windows` and repeat with the emulator target and serial. The injected input stream includes a pinch, cancellation, a reused finger ID, synthetic mouse events and a separate mouse click. Each physical action should activate only once. The movement benchmark measures Scheme dispatch over 10,000 calls.

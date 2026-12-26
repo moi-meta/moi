@@ -526,8 +526,9 @@
   (define (mount initial update view on-error mode)
     (define tree (make-tree))
     (define platform
-      (and (native-views?)
-           (embedded:make-host (foreign-procedure "moi_view_scene" (u8* int) int))))
+      (cond [(native-views?) (embedded:make-host (foreign-procedure "moi_view_scene" (u8* int) int))]
+            [(foreign-entry? "moi_desktop_service") (embedded:make-host #f)]
+            [else #f]))
     (define current #f)
     (define view-cell #f)
     (define revision -1)

@@ -1,8 +1,18 @@
-# Android view providers
+# Native services and Android view providers
 
 Use a native view when an installed SDK owns a real Android control. For ordinary labels, fields, animation and scrolling, [moi views](ui.md) keep the same rendering and input behavior across platforms. The Android adapter is experimental. It is absent unless a selected package declares providers. Windows, Linux and macOS have no embedded view backend.
 
 ## Services without a view
+
+On any target attach a provider to an owner using `(view/native-service :device "test-echo" "hello" owner)`. Send commands from a handler after the provider reports readiness. `view/native-views?` tests visual embedding only. It remains false on desktop.
+
+### Desktop providers
+
+Declare `"services": ["test-echo"]` in each supported desktop target with a minimum SDK of 2.10.0. Export `const MoiDesktopService moi_service_test_echo` with C linkage. Replace hyphens with underscores. Keep the ordinary ABI 2 plugin descriptor. See [the header](../platforms/shared/include/moi_service.h) and [fixture](../tests/fixtures/desktop-service/native/echo.c).
+
+The SDL thread calls `open`, then optional `update` with settings and direction, `command`, optional `cancel` and `active`, and finally `close`. Copy borrowed arguments and dispatch blocking work to workers. Return a non-null state from `open`. Use `moi_service_emit` for best-effort events and `moi_service_reply` exactly once per command. Both copy data and can run on a worker. Deadlines use elapsed SDL time, including queueing, and wake an idle loop. Cancellation and expiry retire the ID before calling the provider. Stop outstanding work on close. A new owner never receives an old mount's events.
+
+### Android providers
 
 For billing, music or a Wi-Fi multicast lease, attach a provider to an existing owner with `(view/native-service :music "soundtrack" settings page)`. The modifier creates no layout, hit-test, focus or accessibility node. Use one distinct service key per scene. Keep the owner keyed and mounted while the work is active. The reducer receives `(native-service key kind data)`.
 

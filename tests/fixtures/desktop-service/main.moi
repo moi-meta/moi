@@ -1,0 +1,34 @@
+(import
+  moi
+  moi/view
+  test-service:echo)
+
+(defevent update [count event]
+  (on :native-service [:device "ready" data]
+    when (= count 1114)
+    => (moi/log-line "PASS desktop services")
+       count)
+  (on :native-service [:device "ready" data]
+    => (when (or (view/native-views?) (not (string=? data "a\"b\nc")))
+         (error :probe "invalid desktop notification"))
+       (view/service-command! :device "expire" #vu8() 1)
+       (unless (view/cancel-service-command! (view/service-command! :device "hold" #vu8() 1000))
+         (error :probe "cancel failed"))
+       (do ([i 0 (+ i 1)]) ((= i 14))
+         (unless (view/service-command! :device "echo" #vu8(0 255 0) 5000) (error :probe "early rejection")))
+       (when (view/service-command! :device "overflow" #vu8() 1000) (error :probe "unbounded"))
+       count)
+  (on :service-reply [:device id status bytes]
+    => (let [next (cond
+         (when (eq? status :cancelled) => (+ count 100))
+         (when (eq? status :timeout) => (+ count 1000))
+         (when (and (eq? status :done) (equal? bytes #vu8(0 255 0))) => (+ count 1))
+         (else => (error :probe "unexpected reply")))]
+         (when (= next 1114)
+           (view/service-command! :device "hold" #vu8() 5000))
+         next))
+  (else => count))
+
+(defview screen [count]
+  (echo/mount (view/label (if (= count 1114) :replacement :title) "Service test")))
+(view/run 0 update screen)

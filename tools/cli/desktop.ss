@@ -123,6 +123,8 @@
                         (cons "CFBundleVersion" (number->string (cfg "versionCode" 1)))
                         '("CFBundlePackageType" . "APPL") '("CFBundleIconFile" . "AppIcon")
                         '("NSPrincipalClass" . "NSApplication"))
+                  (opt (file? (path plugins "bluetooth")) (cons "NSBluetoothAlwaysUsageDescription"
+                    (cat (cfg "name") " uses Bluetooth to find and communicate with nearby devices.")))
                   (opt (module? "camera") (cons "NSCameraUsageDescription" (cat (cfg "name") " uses the camera for capture and preview.")))) ))
         (file-plist (cfg "fileTypes" empty))
         "<key>NSHighResolutionCapable</key><true/>\n</dict></plist>\n"))

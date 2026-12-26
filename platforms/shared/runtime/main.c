@@ -9,6 +9,9 @@
 #include "services/system.h"
 #include "runtime/modules.h"
 #include "runtime/events.h"
+#ifdef MOI_DESKTOP_SERVICES
+#include "runtime/desktop_services.h"
+#endif
 #include "windowing/windows.h"
 #include "runtime/integration.h"
 #include "services/documents/documents.h"
@@ -180,6 +183,9 @@ static void moi_delay(int ms) { SDL_Delay(ms); }
 // Keep events queued for moi_next. Live commands and plugin redraw callbacks
 // can arrive outside SDL, so keep their existing polling bound.
 static void moi_wait(int ms) {
+#ifdef MOI_DESKTOP_SERVICES
+    ms = moi_desktop_poll(ms);
+#endif
 #ifdef MOI_LINUX
     if (moi_menu_pump() || moi_access_pump()) ms = SDL_min(ms, 40);
 #endif
@@ -317,6 +323,9 @@ static int pending_callback(void) {
 // Return normalized events to Scheme. Convert touch coordinates through the
 // same logical viewport as mouse clicks and ignore SDL's synthetic clicks.
 static int moi_next(void) {
+#ifdef MOI_DESKTOP_SERVICES
+    moi_desktop_poll(0);
+#endif
 #ifdef MOI_LINUX
     moi_access_pump();
 #endif
@@ -326,6 +335,9 @@ static int moi_next(void) {
         update_awake(display_foreground());
 #ifdef MOI_PLUGINS
         moi_plugins_active((handled & 1) == 0);
+#ifdef MOI_DESKTOP_SERVICES
+        moi_desktop_active((handled & 1) == 0);
+#endif
 #endif
         if (handled & 1) {
             moi_devices_close();
@@ -498,7 +510,12 @@ static void register_api(void) {
     BIND(moi_request_quit); BIND(moi_keep_awake);
     BIND(moi_system_action);
 #ifdef MOI_EMBEDDED_VIEWS
-    BIND(moi_view_scene); BIND(moi_view_event);
+    BIND(moi_view_scene);
+#elif defined(MOI_DESKTOP_SERVICES)
+    BIND(moi_desktop_service); BIND(moi_desktop_commit);
+#endif
+#if defined(MOI_EMBEDDED_VIEWS) || defined(MOI_DESKTOP_SERVICES)
+    BIND(moi_view_event);
     BIND(moi_service_command); BIND(moi_service_cancel); BIND(moi_service_bytes);
 #endif
     BIND(moi_request_permission); BIND(moi_permission_result);
@@ -566,6 +583,9 @@ static int run_chez(void) {
     const char *args[] = {"moi", smoke ? "--smoke" : NULL, NULL};
     int status = Sscheme_start(smoke ? 2 : 1, args);
 #ifdef MOI_PLUGINS
+#ifdef MOI_DESKTOP_SERVICES
+    moi_desktop_commit();
+#endif
     moi_plugins_close();
 #endif
     Sscheme_deinit();

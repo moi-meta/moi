@@ -6,9 +6,9 @@
 
 **Build native apps with Chez Scheme and SDL3.** Describe a screen, send events to an update function and let moi draw the result. Edit a running app, jump from a control to its source, then package the saved program with the same CLI.
 
-[Install](#installation) · [Build from source](#build-from-source) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.9.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
+[Install](#installation) · [Build from source](#build-from-source) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.10.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
 
-**[moi 2.9.0](docs/sdk-upgrades.md#moving-to-29)** supports Windows x64, Linux x64 and Android. macOS remains in preview on Apple silicon and Intel.
+**[moi 2.10.0](docs/sdk-upgrades.md#moving-to-210)** supports Windows x64, Linux x64 and Android. macOS remains in preview on Apple silicon and Intel.
 
 [Render a canvas to a bitmap](docs/canvas.md#exporting-artwork), measure text and load a font for one drawing operation. Optional [image and barcode packages](docs/libraries.md#images-and-barcodes) handle files, pixels and camera frames. On Android, [Bluetooth](docs/libraries.md#bluetooth-on-android) supports paired devices, discovery and BLE.
 
