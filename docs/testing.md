@@ -1,5 +1,41 @@
 # Testing moi
 
+## Localized numeric input
+
+Run `moi test examples/folio` for saved text, mixed keyboards and queries.
+The [package regressions](https://github.com/moi-meta/moi-i18n/blob/v0.7.0/tests/check.ss)
+cover 468 round trips through English, Persian and Arabic formatting
+at 0–12 decimal places. They also cover invalid grouping, mixed separators,
+direction marks, incomplete edits and the 4,096-character boundary.
+With both repositories side by side, run the following from the SDK.
+Use a semicolon between library directories on Windows.
+
+```sh
+scheme --libdirs '../moi-i18n/src:scheme' --script ../moi-i18n/tests/check.ss
+scheme --libdirs '../moi-i18n/src:scheme' --script ../moi-i18n/tests/bench.ss
+moi test --suite package-probe --source ../moi-i18n --target windows
+```
+
+These are seven-batch **host** medians on Windows x64, Xeon E-2176M,
+Chez 10.4.1. The [benchmark](https://github.com/moi-meta/moi-i18n/blob/v0.7.0/tests/bench.ss)
+checks results and reports allocation including returned values. Timing
+varies with load and does not gate CI.
+
+| moi-i18n 0.7.0 | ns per call | Bytes per call |
+| --- | ---: | ---: |
+| Unchanged ASCII search key | 68 | 0 |
+| Mixed-script search key | 89 | 48 |
+| Localize digits | 221 | 96 |
+| Parse English / Persian / Arabic | 346 / 572 / 380 | 160 / 160 / 128 |
+| Reject invalid grouping | 174 | 96 |
+| Format and parse | 1,979 | 1,872 |
+| Parse 4,096 digits | 276,210 | 478,684 |
+
+The archive passed release probes on Windows x64 and an Android x86-64
+emulator. Android ARM64 was cross-compiled only. Run `moi test --suite extensions`
+for package hover, signatures and navigation and `moi test --suite api`
+for current and older package documentation.
+
 ## Paragraph layout
 
 Run `moi test` for the [host cases](../tests/views.ss) covering reflow,
@@ -428,7 +464,7 @@ Record speech and focus observations separately. A focus outline or a passing AP
 
 Run `moi test` for the Unicode boundary corpus, composition and history regressions. Run `moi test examples/folio` for note recovery, locale changes and reopening from saved rows. The model tests use in-memory rows.
 
-For native testing, create a disposable project with `moi new Writing --id org.moi.writing` and add `moi add moi-i18n@0.6.0 --project Writing`. Copy [writing.moi](../tests/writing.moi) as `Writing/main.moi` and [writing-probe.sls](../tests/writing-probe.sls) beside it. Build a release for the target under test. The entry point runs assertions against the native shaper, then opens a bilingual form. Look for `PASS native writing` in the host log. The probe uses private APIs to inspect the caret.
+For native testing, create a disposable project with `moi new Writing --id org.moi.writing` and add `moi add moi-i18n@0.7.0 --project Writing --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json`. Copy [writing.moi](../tests/writing.moi) as `Writing/main.moi` and [writing-probe.sls](../tests/writing-probe.sls) beside it. Build a release for the target under test. The entry point runs assertions against the native shaper, then opens a bilingual form. Look for `PASS native writing` in the host log. The probe uses private APIs to inspect the caret.
 
 1. Select the embedded English text, drag a selection handle, cut and paste, then undo. Compare the restored punctuation, digits, Arabic marks and emoji. Use Home and End on wrapped lines and Ctrl+Home and Ctrl+End across paragraphs.
 2. With a Japanese keyboard, type nihon and choose 日本. Check that Undo skips the unfinished reading. Repeat with Korean 한글 and Pinyin nihao → 你好. Try cancelling an unfinished word and switching fields. Candidate placement belongs to the keyboard when it uses its own suggestion strip.

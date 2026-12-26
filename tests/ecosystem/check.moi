@@ -1,9 +1,16 @@
 (import
   (open moi/test)
   moi/layout
+  moi-i18n:i18n
   moi-markdown:markdown
   moi/test/screen
   moi/view/tree)
+
+(test "Pinned locale helpers work offline with mixed keyboard digits"
+  (expect (i18n/ascii-digits "A۰١2") => "A012")
+  (expect (i18n/localize-digits :ar "A012") => "A٠١٢")
+  (expect (i18n/parse-number :fa "−۱٬۲۳۴٫۵۰") => -2469/2)
+  (expect (i18n/parse-number :en "12,34") => #f))
 
 (test "Tap save"
   (def page (screen/mount (tree/button :save "Save" '(save)) 320 480))

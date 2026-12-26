@@ -375,6 +375,48 @@ For new applications use `moi/view` and `moi/view/tree`. The editor and `moi lin
 
 Swatches 7.0.0 uses `moi/view`. Use `moi update moi-swatches` and review the changed dependency pins.
 
+## Localized numeric input
+
+[moi-i18n 0.7.0](https://moi-meta.github.io/moi/v2.11.0/#moi-i18n@0.7.0)
+works on all six targets with stable moi 2.x. Use the live registry when
+your SDK snapshot predates the package.
+
+```sh
+moi add moi-i18n@0.7.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
+```
+
+```scheme
+(import moi-i18n:i18n)
+
+(defn submitted-amount [locale text]
+  (let [n (i18n/parse-number locale text)]
+    (and n (<= 0 n 10000) n)))
+
+(submitted-amount :fa "۱٬۲۳۴٫۵۰")  ; 2469/2
+(submitted-amount :en "12,34")      ; #f
+(i18n/number-text :ar 2469/2 2)     ; "١٬٢٣٤٫٥٠"
+(i18n/ascii-digits "A۰١2")          ; "A012"
+(i18n/localize-digits :fa "A-007")  ; "A-۰۰۷"
+```
+
+Keep the field's draft as text. On submission, `parse-number` returns an
+exact integer or rational, including zero, or `#f` for an incomplete,
+malformed or oversized field. Apply range and unit rules in your app.
+Use `number-text` for display with a chosen number of decimal places.
+
+- You can mix Latin, Persian and Arabic-Indic digits. All locales accept
+  `1,234.50` and `.5`. Persian and Arabic also accept `۱٬۲۳۴٫۵۰` and `٫۵`.
+  Stick to one separator convention in a field. After the first group of
+  one to three digits, each group needs three digits.
+- Use a single optional `+`, `-` or `−`. Surrounding whitespace counts
+  toward the 4,096-character limit. The [full grammar](https://github.com/moi-meta/moi-i18n/blob/v0.7.0/README.md#localized-numeric-input)
+  covers direction marks. Exponents, suffixes and a trailing decimal point
+  fail validation.
+- For identifiers or search, the digit converters preserve other
+  characters and leading zeroes. They can return the original string.
+  [Folio](../examples/folio/folio/model.moi) folds both search keys and
+  queries, leaving the stored title and body intact.
+
 ## Markdown previews
 
 On Windows and Android with SDK 2.11.0 or later, run `moi add moi-markdown@0.1.0-preview.7`.

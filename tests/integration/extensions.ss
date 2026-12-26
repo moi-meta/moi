@@ -124,6 +124,7 @@
 ;; Real schema rules and native package hovers work without loading their code.
 (let ([dir (tmp "Preferences")])
   (moi "new" dir)
+  (moi "add" "moi-i18n@0.7.0" "--project" dir)
   (for-each (lambda (name) (moi "add" (cat name "@0.4.0") "--project" dir))
             '("moi-settings" "moi-crypto" "moi-secure-storage" "moi-csv" "moi-datetime" "moi-pdf"))
   (save (path dir "main.moi")

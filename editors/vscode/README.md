@@ -2,6 +2,8 @@
 
 **2.11** · Hover over `wrap` or `max-lines` inside `ui/text`, then compare `canvas/layout-text` and `canvas/draw-text`. [Try a multiline label](https://github.com/moi-meta/moi/blob/v2.11.0/docs/views.md#multiline-text).
 
+**[moi-i18n 0.7.0](https://github.com/moi-meta/moi/blob/main/docs/libraries.md#localized-numeric-input)** · After `moi deps .`, import `moi-i18n:i18n`. Hover `i18n/parse-number` for exact results, grouping and invalid fields. Try Go to Definition on `i18n/ascii-digits` in [Folio](https://github.com/moi-meta/moi/blob/main/examples/folio/folio/model.moi) or use `i18n/localize-digits` for display.
+
 **Package help** · After `moi deps .`, hover over `imaging/decode` or `barcode/read-frame` for pixel and stride limits. For Bluetooth, enable `ble` and import `moi-bluetooth/ble` to see `ble/subscribe!` and its notification format. [See installation commands](https://github.com/moi-meta/moi/blob/main/docs/libraries.md#images-and-barcodes).
 
 **[moi-charts 1.1.0](https://moi-meta.github.io/moi/v2.11.0/#moi-charts@1.1.0)** · Run `moi deps .` to restore completions, hover guides and Go to Definition for the version in `moi.json`. Try `charts/hover-animation`, `charts/bar-indicator` and `charts/slice-gap` in [Chart Studio](https://github.com/moi-meta/moi-charts/blob/main/studio/lab/plot.moi) to see timing, color and width options. In [Motion](https://github.com/moi-meta/moi-charts/blob/v1.0.0/gallery/activity/dashboard.moi), hover `charts/heatmap` and `charts/matrix-labels` or follow `charts/prepare` to its implementation. Import `moi-charts/scale` for `scale/live-trace` and `moi-charts/output` for `output/png`, `output/svg` and `output/csv`. Older pins retain their original help.

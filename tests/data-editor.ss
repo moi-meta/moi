@@ -18,7 +18,10 @@
         (and (<= j (string-length s)) (or (string=? key (substring s i j)) (loop (+ i 1))))))))
 (define b (read-buffer file
   "(import moi-settings:prefs moi-settings/store:store moi-crypto:crypto moi-secure-storage:vault
-  moi-csv:csv moi-datetime:dt moi-datetime/zones:zones moi-pdf:pdf moi-pdf/bundled:fonts)
+  moi-csv:csv moi-datetime:dt moi-datetime/zones:zones moi-pdf:pdf moi-pdf/bundled:fonts moi-i18n:locale)
+(locale/ascii-digits \"A٣۴\")
+(locale/localize-digits :fa \"007\")
+(locale/parse-number :ar \"١٢٫٥\")
 (prefs/defsettings Options [theme 'light] [volume 1 number?])
 (def p (prefs/open Options))
 (prefs/set! p :theme :dark)
@@ -32,6 +35,10 @@
 (pdf/write-report out font title headings next-row)
 (fonts/load-font)"))
 (expect (diagnostics b) => '())
+(let* ([point (+ (pos b "locale/parse-number") (string-length "locale/"))]
+       [labels (map (lambda (item) (get item "label")) (vector->list (completions b point)))])
+  (for-each (lambda (name) (expect (member name labels)))
+    '("locale/ascii-digits" "locale/localize-digits" "locale/parse-number")))
 (let ([help (get (hover b (pos b "crypto/seal")) "contents" "value")])
   (for-each (lambda (phrase) (expect (includes? help phrase)))
     '("**Parameters**" "context (bytevector, default empty bytevector)"
@@ -44,9 +51,14 @@
       (expect (includes? (get (hover b use) "contents" "value") phrase))
       (expect (includes? (get (definition-at b use) "uri") ".sls"))))
   '("prefs/defsettings" "prefs/open" "prefs/set!" "store/save" "crypto/seal" "vault/with-secret"
-    "csv/write-safe-row!" "dt/to-instant" "zones/open" "pdf/write-report" "fonts/load-font")
+    "csv/write-safe-row!" "dt/to-instant" "zones/open" "pdf/write-report" "fonts/load-font"
+    "locale/ascii-digits" "locale/localize-digits" "locale/parse-number")
   '("non-secret" "per-field" "in-memory" "dedicated worker" "authenticated context" "consumer"
-    "apostrophe" "skipped" "IANA" "512 pages" "Persian"))
+    "apostrophe" "skipped" "IANA" "512 pages" "Persian"
+    "search keys" "Arabic-Indic for ar" "exact integer or rational"))
+(let ([help (get (hover b (pos b "locale/parse-number")) "contents" "value")])
+  (for-each (lambda (s) (expect (includes? help s)))
+    '("moi-i18n%400.7.0/parse-number" "4096 characters" "(locale/parse-number :fa \"−۱٬۲۳۴٫۵۰\")")))
 (expect (detail "dt/utc" (lookup (bindings b) "dt/utc")) => "dt/utc")
 (expect (detail "fonts/load-font" (lookup (bindings b) "fonts/load-font")) => "(fonts/load-font)")
 (define point (+ (pos b "prefs/defsettings") (string-length "prefs/defsettings ")))
@@ -59,4 +71,7 @@
 (signature-has "pdf/write-report" "next-row")
 (signature-has "dt/to-instant" "overlap")
 (signature-has "csv/write-safe-row!" "delimiter")
+(signature-has "locale/ascii-digits" "text")
+(signature-has "locale/localize-digits" "locale text")
+(signature-has "locale/parse-number" "locale text")
 (display "PASS package documentation and schema signatures\n")

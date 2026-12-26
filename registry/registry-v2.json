@@ -2595,6 +2595,29 @@
     },
     {
       "name": "moi-i18n",
+      "version": "0.7.0",
+      "summary": "Translate regional messages, choose plurals, convert digit scripts, parse exact localized decimals and format numbers and Gregorian dates.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-i18n",
+      "documentation": "https://github.com/moi-meta/moi-i18n/blob/v0.7.0/README.md",
+      "source": "https://github.com/moi-meta/moi-i18n/releases/download/v0.7.0/moi-i18n-0.7.0.zip",
+      "sha256": "05d4d62518f4188b75898cf44b902b5c12c11bb137c1ef2a846a566c275b14c6",
+      "sdk": {
+        "min": "2.0.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
+    },
+    {
+      "name": "moi-i18n",
       "version": "0.6.0",
       "summary": "Translate regional messages, choose integer plurals and format localized numbers and Gregorian dates.",
       "license": "MIT",
