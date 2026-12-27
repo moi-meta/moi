@@ -927,7 +927,7 @@ For performance work, see [Android startup and memory](performance.md) and [Dayb
 
 ## Packages and plugins
 
-Run `moi test --suite package-features` for comma-separated selection, update and reset, offline restore, flavor isolation, API visibility and rollback. For Android, check out [moi-network 0.3.0](https://github.com/moi-meta/moi-network/tree/v0.3.0) beside the SDK. Reuse one project to expose stale permissions, DEX, native bindings or cached sources.
+Run `moi test --suite package-features` for comma-separated selection, update and reset, offline restore, flavor isolation, API visibility and rollback. For Android, check out [moi-network 0.4.0](https://github.com/moi-meta/moi-network/tree/v0.4.0) beside the SDK. Reuse one project to expose stale permissions, DEX, native bindings or cached sources.
 
 ```sh
 moi test --suite network-features --source ../moi-network --target arm64-v8a
@@ -938,7 +938,7 @@ Both commands inspect release APKs with all three features, multicast only, TCP 
 
 ### TCP loopback and network cost
 
-Use the [client fixture](https://github.com/moi-meta/moi-network/blob/v0.3.0/tests/tcp/main.ss) with the matching package checkout. The release probe adds a private loopback peer only to its temporary app. No external server or port forwarding is required.
+Use the [client fixture](https://github.com/moi-meta/moi-network/blob/v0.4.0/tests/tcp/main.ss) with the matching package checkout. The release probe adds a private loopback peer only to its temporary app. No external server or port forwarding is required.
 
 ```sh
 moi test --suite network-client --source ../moi-network
@@ -960,6 +960,36 @@ For each timed exchange the peer checks the full byte sequence before returning 
 | [macOS 15 Intel runner](https://github.com/moi-meta/moi-network/actions/runs/52162746489), SDL software | 2.488 ms | 21 ms | unknown |
 
 The first three rows used an Intel Xeon E-2176M host. Scheduler load affects these short trials, especially on Windows. Use the measurements as a baseline for the same environment. Loopback cannot measure real network throughput, physical Android performance or billing policy changes.
+
+### Hostname fallback
+
+The 0.4.0 fixture resolves `localhost` to both loopback addresses and listens
+only on IPv4. `NETWORK hostname-us` measures peer setup, worker startup, name
+resolution, IPv6 to IPv4 fallback, a one-byte write, the first byte of the
+reply and teardown. It checks one callback per trial. `NETWORK acknowledged-MiB-us`
+uses a numeric address and the full acknowledgement as above. Both columns
+are medians of five release trials after a warmup.
+
+| 0.4.0 release probe, December 2026 | Local hostname fallback | Numeric 1 MiB exchange |
+| --- | ---: | ---: |
+| Windows x64, SDL software | 256.340 ms | 6.029 ms |
+| Ubuntu 24.04 x64 under WSL, SDL software | 13.380 ms | 3.805 ms |
+| Android API 35 x86-64, 16 KiB emulator, SwiftShader | 42.924 ms | 9.377 ms |
+| [Ubuntu 24.04 x64](https://github.com/moi-meta/moi-network/actions/runs/52167656259), SDL software | 10.742 ms | 1.177 ms |
+| [macOS 15 arm64](https://github.com/moi-meta/moi-network/actions/runs/52167709256), SDL software | 50.994 ms | 2.670 ms |
+| [macOS 15 Intel](https://github.com/moi-meta/moi-network/actions/runs/52167716087), SDL software | 38.762 ms | 3.877 ms |
+
+The first three runs used the same Xeon host as the 0.3.0 probes. A pending
+first attempt gives the other family a turn after 250 ms. Immediate failure
+can advance the next attempt after 10 ms. The Windows time is consistent
+with the longer interval. These measurements exclude public DNS and mobile
+networks. Android ARM64 was build-only.
+
+The package runs a [virtual clock test](https://github.com/moi-meta/moi-network/blob/v0.4.0/tests/race.c)
+for delayed answers, address ordering, failure and socket cleanup. Its
+[stalled resolver test](https://github.com/moi-meta/moi-network/blob/v0.4.0/tests/resolver.c)
+holds eight OS calls at a test barrier, releases the callers, checks that
+the ninth request is rejected and verifies that all slots become reusable.
 
 ### Package tooling and native plugins
 

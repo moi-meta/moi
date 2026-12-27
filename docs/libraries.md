@@ -12,9 +12,9 @@ Since moi 2.4, packages can ship optional libraries, assets and native code in o
 | --- | --- |
 | Add ordinary networking | `moi add moi-network` |
 | Add networking with Android Wi-Fi multicast reception | `moi add moi-network --features multicast` |
-| Enable stream clients and advisory connection cost | `moi add moi-network@0.3.0 --features cost,tcp` |
+| Enable DNS, TCP clients and advisory connection cost | `moi add moi-network@0.4.0 --features cost,tcp` |
 | Enable it on an existing installation and update | `moi update moi-network --features multicast` |
-| Clear the selection at an exact version | `moi update moi-network@0.3.0 --no-features` |
+| Clear the selection at an exact version | `moi update moi-network@0.4.0 --no-features` |
 
 For several features, pass one comma-separated argument, for example `moi add moi-bluetooth --features ble,discovery` for [Bluetooth](#bluetooth-on-desktop-and-android). Entries in `moi.json` contain a sorted `"features": ["ble", "discovery"]` array alongside the exact version, source and digest. You can edit this array and run `moi deps . --offline` to change the selection without upgrading a version. An empty or omitted array on a pin selects the base package.
 
@@ -153,12 +153,12 @@ Windows uses WinRT. Linux requires BlueZ and system bus access. macOS preview us
 
 ## Optional packages for 2.3
 
-These [catalog](https://moi-meta.github.io/moi-registry/) capabilities first shipped in 2.3. On 2.4 or newer, moi-network 0.3.0 offers independent `multicast`, `cost` and `tcp` features. SDK 2.3 uses moi-network 0.1.0 and the separate moi-multicast 0.1.0 package. Earlier projects can keep their existing pins.
+These [catalog](https://moi-meta.github.io/moi-registry/) capabilities first shipped in 2.3. On 2.4 or newer, moi-network 0.4.0 offers independent `multicast`, `cost` and `tcp` features. SDK 2.3 uses moi-network 0.1.0 and the separate moi-multicast 0.1.0 package. Earlier projects can keep their existing pins.
 
 | Need | Add | Usage |
 | --- | --- | --- |
-| IPv4 datagrams or LAN discovery | [moi-network 0.3.0](https://github.com/moi-meta/moi-network) | Import `moi-network/udp`, `moi-network/interfaces` or `moi-network/discovery` independently. Poll without blocking and reply to the address returned with each packet. Validate peers and messages in your app. |
-| TCP streams or cost policy | [moi-network with tcp or cost](#tcp-clients-and-network-cost) | Return a keyed effect from update. The worker owns each connection. |
+| IPv4 datagrams or LAN discovery | [moi-network 0.4.0](https://github.com/moi-meta/moi-network) | Import `moi-network/udp`, `moi-network/interfaces` or `moi-network/discovery` independently. Poll without blocking and reply to the address returned with each packet. Validate peers and messages in your app. |
+| Hostnames, TCP streams or cost policy | [moi-network with tcp or cost](#tcp-clients-and-network-cost) | Return a keyed effect from update. The worker owns each connection. |
 | Android Wi-Fi multicast reception | [moi-network with multicast](#package-features) | Mount `multicast/listen` only during reception. It releases the Wi-Fi lease on pause or disposal. Leave it out of unicast apps. |
 | Animated desktop pointers | [moi-cursors 0.1.0](https://github.com/moi-meta/moi-cursors) | Load PNG strips for semantic pointer shapes. Keep [system pointers](ui.md) as the fallback. |
 | Android rewarded video | [moi-adivery 0.6.0](https://github.com/moi-meta/moi-adivery) | Mount `ads/rewarded` on an existing owner. Match a terminal event to the active serial before updating the app. A prepared event grants no reward. |
@@ -177,22 +177,25 @@ For a UDP listener, run `moi add moi-network`. A socket owns its port until clos
         (vector-ref packet 1) (vector-ref packet 2)))))
 ```
 
-See the [two-sender test](https://github.com/moi-meta/moi-network/blob/v0.3.0/tests/probe/main.moi) for opening, polling and closing sockets and cancelling a discovery session. Prefer manual connection when networks filter discovery.
+See the [two-sender test](https://github.com/moi-meta/moi-network/blob/v0.4.0/tests/probe/main.moi) for opening, polling and closing sockets and cancelling a discovery session. Prefer manual connection when networks filter discovery.
 
 ### TCP clients and network cost
 
-The [echo client](https://github.com/moi-meta/moi-network/blob/v0.3.0/example/main.moi) sends four bytes to a loopback echo server at 127.0.0.1 port 9000. It accepts a reply split across reads, checks each byte and handles early EOF. Its separate cost button works without a server. From the project directory, use the public registry if your SDK snapshot predates the package.
+The [echo client](https://github.com/moi-meta/moi-network/blob/v0.4.0/example/main.moi) sends four bytes to a loopback echo server at 127.0.0.1 port 9000. It accepts a reply split across reads, checks each byte and handles early EOF. The resolve and cost buttons work without a server. From the project directory, use the public registry if your SDK snapshot predates the package.
 
 ```sh
-moi add moi-network@0.3.0 --features cost,tcp --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
+moi add moi-network@0.4.0 --features cost,tcp --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
 ```
 
-Import `moi-network/tcp` and return `(tcp/perform :hello "127.0.0.1" 9000 handle 5 2)` from update with `moi/with-effects`. The session has five seconds including queue time, with up to two seconds for connection. The worker calls `(handle client report cancelled?)`. Always keep the client on that worker. It closes on return or error. To stop it earlier, use `tcp/close!` there or return `(async/cancel :hello)` from update.
+Import `moi-network/tcp` and return `(tcp/perform :hello "localhost" 9000 handle 5 2 :auto)` from update with `moi/with-effects`. The session has five seconds including queue time, with up to two seconds shared by name resolution and all connection attempts. The worker calls `(handle client report cancelled?)`. Always keep the client on that worker. It closes on return or error. To stop it earlier, use `tcp/close!` there or return `(async/cancel :hello)` from update.
 
-- Use numeric IPv4 or IPv6 addresses. This plain stream provides no DNS, authentication or encryption.
+To list addresses without connecting, return `(tcp/resolve :addresses "localhost" :auto 3)`. The worker delivers `(worker addresses done ("::1" "127.0.0.1"))` for this example. The family defaults to `:auto` and the timeout to ten seconds. A lookup returns up to eight distinct addresses per family. Pass the original name directly to `tcp/perform` to connect while answers are arriving.
+
+- Use ASCII hostnames or unbracketed IPv4 and IPv6 addresses. Numeric addresses bypass DNS. Both operations accept `:ipv4` or `:ipv6` to restrict the family. Automatic connections stagger IPv6 and IPv4 attempts and close the losing sockets before the callback. This is plain TCP without authentication or encryption.
+- Cancel with the same worker key. OS lookups can outlive cancellation, so the resolver discards late answers and bounds concurrent native calls at eight. Check for `resolve` with `tcp/failure-operation`. Its failure kind is `lookup` for no usable address or `busy` for a saturated resolver.
 - `tcp/read!` yields a nonempty chunk of up to the requested size (1 byte to 1 MiB) or an EOF object. Bound your message length and check `eof-object?` before decoding.
 - `tcp/write-all!` accepts up to 16 MiB under one deadline. Its count records local acceptance. Require an application acknowledgement before marking a remote operation complete. On a failed write, use `tcp/failure?` and `tcp/failure-transferred` to inspect partial progress.
-- A session deadline delivers a worker timeout event. An operation deadline delivers a failed event with a TCP condition. Progress may coalesce. The [package guide](https://github.com/moi-meta/moi-network/tree/v0.3.0#tcp-clients) covers defaults and worker limits.
+- A session deadline delivers a worker timeout event. An operation deadline delivers a failed event with a TCP condition. Progress may coalesce. The [package guide](https://github.com/moi-meta/moi-network/tree/v0.4.0#tcp-clients) covers defaults and worker limits.
 
 For cost alone, enable `cost`, import `moi-network/cost` and return `(cost/perform :connection)` as an effect. Handle `(worker connection done value)` with `metered`, `unmetered` or `unknown`. Android adds ACCESS_NETWORK_STATE. Windows uses Network List Manager. Linux requires an explicit NetworkManager signal. macOS and unavailable signals yield `unknown`. Ask before large transfers when policy is unclear. Cost cannot establish connectivity.
 

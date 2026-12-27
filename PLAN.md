@@ -62,6 +62,21 @@ These are independent releases. Keep editing tools, printer commands, document f
 - [x] Add [optional asynchronous TCP clients](docs/libraries.md#tcp-clients-and-network-cost) for numeric IPv4 and IPv6 endpoints. Share worker limits and cancellation, bound reads and writes, enforce session and operation deadlines and close on callback exit. The [echo example](https://github.com/moi-meta/moi-network/blob/v0.3.0/example/main.moi) distinguishes local acceptance from a verified reply.
 - [x] Keep `cost` independent from `tcp` and `multicast`. Report metered, unmetered or unknown on a worker. Missing policy and macOS return unknown. [Release probes and benchmarks](docs/testing.md#tcp-loopback-and-network-cost) cover loopback, backpressure, EOF and feature isolation. Both editors use the selected package's guides.
 
+### moi-network 0.4.0 · DNS and connection racing
+
+- [x] Add [`tcp/resolve` and hostname connections](docs/libraries.md#tcp-clients-and-network-cost) on bounded background workers. Offer automatic, IPv4-only and IPv6-only selection. Keep the numeric fast path, existing `tcp` feature, worker keys and callbacks. The [example](https://github.com/moi-meta/moi-network/blob/v0.4.0/example/main.moi) resolves a name without requiring a server.
+- [x] Stagger interleaved addresses using [Happy Eyeballs](https://www.rfc-editor.org/rfc/rfc8305.html). Share the connection deadline across lookup and attempts. Close losing sockets and discard late answers after cancellation. [Regression tests and release probes](docs/testing.md#hostname-fallback) cover dual-stack fallback, stalls, cleanup and latency without public DNS.
+
+### moi-network 0.5.0 · Authenticated TLS clients
+
+- [ ] Add an opt-in `tls` feature reusing the TCP stream operations. Preserve a cleartext-only build with no TLS engine. Compare rustls with OS providers for package size, trust integration, platform consistency and maintenance before choosing a backend. Keep the package independent of moi-crypto.
+- [ ] Prefer TLS 1.3 with TLS 1.2 interoperability. Validate the server's original identity and chain against system trust, support SNI and ALPN, bound handshake time and support cancellation. Never fall back to plaintext. Test invalid certificates, name mismatches, handshake stalls, negotiation and feature isolation on every target.
+
+### moi-network 0.6.0 · TLS identities and sessions
+
+- [ ] Support mutual TLS, explicit custom trust roots and peer certificate inspection. Define identity and trust scope, key ownership, cleanup and safe diagnostics. Exercise valid and rejected chains against local fixtures.
+- [ ] Add bounded session resumption isolated by server, protocol, trust settings and client identity. Verify expiry, invalidation and full-handshake fallback. Measure handshake time and memory before and after resumption.
+
 ### moi-crypto 0.5.0 · File identity
 
 - [ ] Add incremental SHA-256 using established implementations. Check streaming and one-shot interoperability against standard vectors on each backend.

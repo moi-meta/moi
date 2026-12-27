@@ -11,7 +11,8 @@
 (moi "add" peer "--project" app "--target" platform-name)
 (define package (built (moi "build" app "--release" "--target" platform-name)))
 (define (report log)
-  (has log "NETWORK cost " "NETWORK cancel-ms " "NETWORK stalled-prefix "
+  (has log "NETWORK localhost " "NETWORK hostname-us "
+       "NETWORK cost " "NETWORK cancel-ms " "NETWORK stalled-prefix "
        "NETWORK acknowledged-MiB-us " "PASS TCP probe" "first frame")
   (for-each (lambda (line) (when (find-at line "NETWORK ") (printf "~a\n" line)))
             (split log "\n")))

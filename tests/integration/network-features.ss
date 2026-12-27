@@ -15,7 +15,8 @@
   (define native (binary-text (entry-bytes file (cat "lib/" abi "/libmain.so"))))
   (define verify (if multicast? has lacks))
   (has native "moi_network_open_udp")
-  ((if tcp? has lacks) native "moi_network_tcp_connect" "moi_network_tcp_read" "moi_network_tcp_write")
+  ((if tcp? has lacks) native "moi_network_tcp_begin" "moi_network_tcp_advance"
+       "moi_network_tcp_address" "moi_network_tcp_dispose" "moi_network_tcp_read" "moi_network_tcp_write")
   ((if cost? has lacks) native "moi_network_query_cost")
   ((if cost? has lacks) manifest "android.permission.ACCESS_NETWORK_STATE")
   (has manifest "android.permission.INTERNET")
