@@ -37,9 +37,9 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 ### moi 2.13.1 · Rendering, focus and tooling corrections
 
-- [ ] Preserve individual texels under pixel-aligned rectangular shape clips. Check nested circles, transforms, software and accelerated rendering and compare clipped crop timings.
-- [ ] Preserve autofocus during animated sheet entry, including service events, early typing, dismissal, competing focus and reduced motion.
-- [ ] Align editor and lint handling of record field names with the compiler while still validating value expressions. Allow headless tests to import storage without opening application data.
+- [x] Preserve individual texels under pixel-aligned rectangular shape clips. Check nested circles, transforms, software and accelerated rendering and compare [clipped crop timings](docs/testing.md#aligned-crops-and-sheet-entry).
+- [x] Preserve autofocus during animated sheet entry, including service events, early typing, dismissal, competing focus and reduced motion.
+- [x] Align editor and lint handling of record field names with the compiler while still validating value expressions. Allow headless tests to import storage without opening application data.
 
 ### moi 2.13.2 · Android input latency
 

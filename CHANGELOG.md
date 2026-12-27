@@ -1,5 +1,12 @@
 # Release notes
 
+## 2.13.1 · Crops, sheet focus and editor diagnostics
+
+- Keep aligned, zero-radius rectangular clips from changing pixels during one-to-one image crops, including inside circular clips.
+- Accept typing in an explicitly autofocused field while a sheet enters. Tab and dismissal retain control of focus throughout the animation.
+- Check values in imported record updates without interpreting field names such as `.doc` as macros. VS Code and Zed 0.62.1 use the shared SDK diagnostics.
+- Import `moi/storage` in headless tests. Resolving a real preferences directory still requires the native host.
+
 ## 2.13.0 · Streaming transfers
 
 - Download a GET response to a file with `http/download` or `http/download!`. Read it incrementally with `http/call-with-response`. The existing buffered request APIs keep their limits.

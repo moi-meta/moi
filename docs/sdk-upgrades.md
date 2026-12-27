@@ -2,6 +2,12 @@
 
 ## Moving to 2.13
 
+Patch 2.13.1 keeps the 2.13.0 API and package contracts. Update the project
+pin and restart the editor server to pick up record diagnostics. Remove
+delayed remounts used solely to focus an entering sheet. Test any custom
+crop workaround against [aligned rectangular clips](testing.md#aligned-crops-and-sheet-entry)
+before removing it.
+
 Existing HTTP requests and document reads keep their limits and return values.
 Use [streaming downloads](async.md#streaming-downloads) and
 [document copies](documents.md#streaming-files) for larger data.

@@ -1,5 +1,31 @@
 # Testing moi
 
+## Aligned crops and sheet entry
+
+The [offscreen release probe](../tests/offscreen.ss) crops six regions of a
+320 × 320 pattern inside a circle. It checks all four channels against the
+same draw without per-layer clips. The two results must be byte-identical.
+Against the input bytes the Windows paths were exact. OpenGL ES on the
+Android emulator rounded some gradient values by one level in both draws.
+
+On Windows x64 (Xeon E-2176M), one warm run of 100 batches measured the
+following CPU submission times in microseconds per six crops. The 2.13.0
+baseline recorded the mismatch before the assertion was enabled. Readback
+is outside the timing. These measurements vary with machine load.
+
+| Renderer | 2.13.0 | 2.13.1 |
+| --- | ---: | ---: |
+| Direct3D 11 | 42.02 | 32.22 |
+| SDL software | 48.87 | 31.65 |
+| SDL_GPU Direct3D 12 | 36.02 | 30.19 |
+
+Run `scheme --libdirs scheme --script tests/identity-bench.ss sheet` to
+measure first reconciliation on fresh headless trees. On the same host,
+medians over seven sets of 1,000 mounts were 9.12 µs without a focus
+request and 11.29 µs with one. This measures Scheme work only. The
+[control tests](../tests/controls.ss) deliver text before the first tick
+and check focus after Tab, early dismissal and reduced motion.
+
 ## Streaming transfers
 
 Run `moi test --suite network` on desktop or append `--target x86_64 --serial SERIAL`
