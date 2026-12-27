@@ -1026,6 +1026,8 @@ The [release benchmark](https://github.com/moi-meta/moi-network/blob/v0.6.0/READ
 
 ### Package tooling and native plugins
 
+Run `moi test --suite package-probe --source ../PACKAGE` against a trusted checkout. The probe builds a release from the package ZIP. Lines containing `BENCH ` in its output are printed from that marker onward. Report only public measurements on those lines. With `--target arm64-v8a` or `--target x86_64` and no serial the suite uses a disposable signing key and checks packaging only. Add `--serial SERIAL` to execute on a test emulator.
+
 Run `moi test --suite package-cli`, `moi tools test-cli` and `moi test --suite package-author`. The tests cover transactional edits, checksums, target compatibility, archive constraints, scaffolding, stable publication and cached HTTPS sources. Use `moi test --suite native-services --service plugin` to run the local bridge alongside the Swatches → Spectrum dependency. Run `moi test --suite native-services --service provider` to check the decoder and host contracts. Both use plugin ABI 2.
 
 For the real [Palette project](../examples/palette), run `moi test --suite access --app palette --background` on Windows. Run `moi test --suite palette --target arm64-v8a --serial emulator-5580` on a dedicated moi emulator, adjusting the serial and ABI as needed. This test publishes the packages into a scratch project, installs and runs that app, selects a color and copies a hex value to the emulator clipboard. It removes its own app afterward.

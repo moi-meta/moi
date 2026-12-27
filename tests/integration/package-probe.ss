@@ -5,6 +5,7 @@
 (define fixture (path checkout "tests/probe"))
 (must-exist (path fixture "main.moi"))
 (load "tests/probe-release.ss")
+(when (and mobile? (not serial)) (temporary-android-key!))
 (define archive (built (moi "publish" checkout "--output" temp)))
 (define sha (hash-file archive))
 (has (text (cat archive ".sha256")) sha)
@@ -19,6 +20,11 @@
 (when mobile? (lacks (aapt "badging" package) "application-debuggable"))
 (with-env "SDL_AUDIO_DRIVER" "dummy"
   (lambda ()
-    (probe-release package
-      (lambda (binary) (ensure (> (bytevector-length binary) 0) "Empty executable"))
-      "PASS package probe")))
+    (let ([log (probe-release package
+                 (lambda (binary) (ensure (> (bytevector-length binary) 0) "Empty executable"))
+                 "PASS package probe")])
+      (when (string? log)
+        (for-each (lambda (line)
+                    (let ([start (find-at line "BENCH ")])
+                      (when start (printf "~a\n" (drop line start)))))
+          (split log "\n"))))))
