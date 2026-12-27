@@ -85,7 +85,7 @@ SDK 2.0.0-rc.1 supports two independent packages. Neither changes networking, pa
 | Task | Package | Contract |
 | --- | --- | --- |
 | Store a token or a small key | [moi-secure-storage](https://github.com/moi-meta/moi-secure-storage/tree/v0.4.0) | 1–2048 bytes per record. Keep the reverse DNS app ID and record name stable, lowercase and public. |
-| Encrypt a record or compute a digest | [moi-crypto](https://github.com/moi-meta/moi-crypto/tree/v0.4.0) | Binary messages up to 16 MiB. Fresh OS randomness, BLAKE2b-256 and XChaCha20-Poly1305. |
+| Encrypt a record or compute a digest | [moi-crypto](https://github.com/moi-meta/moi-crypto/tree/v0.5.0) | Incremental SHA-256 for files. OS randomness, BLAKE2b-256 and XChaCha20-Poly1305 for messages up to 16 MiB. |
 
 After `moi add moi-secure-storage@0.4.0`, consume credentials on a worker. Supply a synchronous procedure that uses the borrowed bytes before returning. The result of that procedure is discarded. Its errors become a generic failure in the effect.
 
@@ -111,7 +111,7 @@ Return these effects from update. On a worker, `(vault/put! app name bytes)` cre
 | macOS | [Keychain](https://developer.apple.com/documentation/security/adding-a-password-to-the-keychain) | User prompts and access depend on signing identity and Keychain policy. Explicit cancellation and access denial have distinct statuses. |
 | Linux | [Secret Service via libsecret](https://gnome.pages.gitlab.gnome.org/libsecret/func.password_lookup_sync.html) | Needs a session service and libsecret. A locked or dismissed store can appear unavailable. Missing means no accessible matching item. |
 
-After `moi add moi-crypto@0.4.0`, use `crypto/generate-key` for a 32-byte key. Bind record identity with context bytes, passed separately. The following worker helper returns a boolean and clears the decrypted copy.
+After `moi add moi-crypto@0.5.0`, use `crypto/generate-key` for a 32-byte key. Bind record identity with context bytes, passed separately. The following worker helper returns a boolean and clears the decrypted copy.
 
 ```scheme
 (import moi-crypto:crypto)
@@ -124,6 +124,35 @@ After `moi add moi-crypto@0.4.0`, use `crypto/generate-key` for a 32-byte key. B
 `(crypto/seal key bytes context)` returns byte 1, a fresh 24-byte nonce, a 16-byte tag and ciphertext. `unseal` returns #f for authentication failure or malformed envelopes within the size limit. Keep a versioned reader during upgrades. [Monocypher](https://monocypher.org/manual/aead) implements the primitive. Unkeyed hashes alone cannot authenticate data. Never use a fast hash as a password derivation function.
 
 **Protection limits.** Keep secrets out of model state, settings, events, inspector snapshots, replay, diagnostics and error text. Wiping clears the specific mutable buffer. The runtime, collectors, OS and libraries may retain copies. These packages cannot prevent compromise of the process, device or account, replay of valid ciphertext, data loss after key removal or exposure of record names and sizes. Keep recovery separate. A general-purpose hardware key handle API remains outside this release.
+
+### File checksums
+
+To identify a downloaded file, use [moi-crypto 0.5.0](https://github.com/moi-meta/moi-crypto/tree/v0.5.0). Run the file read on a worker. For a small message call `crypto/sha256` with a bytevector. Both calls return 32 raw digest bytes. `crypto/hash` continues to use BLAKE2b-256.
+
+```sh
+moi add moi-crypto@0.5.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
+```
+
+```scheme
+(import moi-crypto:crypto)
+
+(defn identify-file [path]
+  (call-with-port (open-file-input-port path) crypto/sha256-port))
+```
+
+`sha256-port` consumes the remaining bytes from the current position through EOF. It uses a 64 KiB buffer, propagates read errors and leaves closing the port to the caller. Use the [incremental example](https://github.com/moi-meta/moi-crypto/blob/v0.5.0/README.md#file-identity) to check cancellation between reads. The same worker creates, updates and finishes each state. Provide a count on the final short read to skip unused bytes in a reusable buffer.
+
+```scheme
+(import moi-crypto:crypto)
+
+(defn identify-chunks [first-buffer count last-buffer]
+  (def digest (crypto/sha256-start))
+  (crypto/sha256-update! digest first-buffer 0 count)
+  (crypto/sha256-update! digest last-buffer)
+  (crypto/sha256-finish! digest))
+```
+
+Each call accepts up to 16 MiB. The total may exceed that size. A second finish or an update after finishing raises an error. When verifying a download, obtain the expected digest from a trusted source.
 
 ## SQLite databases
 

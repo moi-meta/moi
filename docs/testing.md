@@ -1024,6 +1024,46 @@ The [engine tests](https://github.com/moi-meta/moi-network/blob/v0.6.0/engine/sr
 
 The [release benchmark](https://github.com/moi-meta/moi-network/blob/v0.6.0/README.md#mutual-tls-measurements-for-060) reports nine-sample medians for each protocol and mode, verifying the handshake kind for every sample. Gross client-thread allocation fell from about 29.7 kB to 22.0 kB for TLS 1.3 and to 17.6 kB for TLS 1.2. These counts exclude the cache and resident process memory. TLS 1.2 was faster on all five test targets. TLS 1.3 time increased on Windows x64 and was nearly unchanged on Apple silicon. The Android measurements are from the x86_64 emulator. ARM64 was build-only.
 
+### File identity
+
+Run the [moi-crypto 0.5.0 release probe](https://github.com/moi-meta/moi-crypto/blob/v0.5.0/tests/probe/main.moi) from the SDK checkout. Use the Android serial of a disposable emulator.
+
+```sh
+moi test --suite package-probe --source ../moi-crypto
+moi test --suite package-probe --source ../moi-crypto --target x86_64 --serial emulator-5554
+moi test --suite package-probe --source ../moi-crypto --target arm64-v8a
+```
+
+The [file checksum APIs](services.md#file-checksums) share a portable SHA-256 implementation. Compare full digest bytes with [RFC 6234](https://www.rfc-editor.org/rfc/rfc6234) vectors and independent fixtures. The probe exercises the million-byte vector, empty messages, partial blocks, a reused buffer across garbage collection, a stream one byte over the one-shot limit, invalid slices, use after finish, worker ownership and port errors. The earlier BLAKE2b-256 and encryption fixtures still run.
+
+Each cell shows median elapsed milliseconds per 1 MiB message after one warmup and seven checked release samples. The port case includes opening an in-memory port and allocating its read buffer. Input creation, file I/O and rendering are excluded.
+
+| Target | One call | 4 KiB slices | 64 KiB slices | Binary port |
+| --- | ---: | ---: | ---: | ---: |
+| Windows x64, Xeon E-2176M | 4.86 | 5.06 | 4.63 | 5.23 |
+| [Ubuntu 24.04 x64](https://github.com/moi-meta/moi-crypto/actions/runs/52181110970) | 3.49 | 3.51 | 3.60 | 3.43 |
+| [macOS 15 Apple silicon](https://github.com/moi-meta/moi-crypto/actions/runs/52181105490) | 6.22 | 3.86 | 5.10 | 7.33 |
+| [macOS 15 Intel](https://github.com/moi-meta/moi-crypto/actions/runs/52181086074) | 6.24 | 5.24 | 6.16 | 5.45 |
+| Android 15 x86_64 emulator, 16 KiB pages | 22.88 | 16.51 | 21.32 | 15.32 |
+
+The measured Chez allocation per digest was 48 bytes for one call, 336 bytes for either slice size and 65,856 bytes for the port. These counts exclude the existing input and native stack. Timing varies with load, particularly on the emulator. Android ARM64 was build-only.
+
+For a separate Windows x64 release check beyond 32-bit byte counts, feed one zero-filled 1 MiB buffer 4,096 times and then its first 17 bytes. On the same Xeon, this took 18.50 seconds. Chez reported 48 additional bytes from the first update through finalization, excluding the existing state and buffer. The digest matched .NET IncrementalHash. Keep this longer run separate from the routine smoke test.
+
+```scheme
+(import moi-crypto:crypto)
+
+(defn large-digest []
+  (def buffer (make-bytevector 1048576 0))
+  (def state (crypto/sha256-start))
+  (do ([i 0 (+ i 1)]) ((= i 4096))
+    (crypto/sha256-update! state buffer))
+  (crypto/sha256-update! state buffer 0 17)
+  (crypto/sha256-finish! state))
+```
+
+The expected SHA-256 in hexadecimal is `0a05f7ccc43a8e6c830fd3b8ad9dfc0129ce8f65fd6cc96be998988a1871fe21`.
+
 ### Package tooling and native plugins
 
 Run `moi test --suite package-probe --source ../PACKAGE` against a trusted checkout. The probe builds a release from the package ZIP. Lines containing `BENCH ` in its output are printed from that marker onward. Report only public measurements on those lines. With `--target arm64-v8a` or `--target x86_64` and no serial the suite uses a disposable signing key and checks packaging only. Add `--serial SERIAL` to execute on a test emulator.

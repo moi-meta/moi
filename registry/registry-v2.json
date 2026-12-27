@@ -2472,6 +2472,29 @@
       "requires": {}
     },
     {
+      "name": "moi-crypto",
+      "version": "0.5.0",
+      "summary": "Incremental SHA-256, authenticated encryption, BLAKE2b-256 and operating system randomness for binary data.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-crypto",
+      "documentation": "https://github.com/moi-meta/moi-crypto/blob/v0.5.0/README.md",
+      "source": "https://github.com/moi-meta/moi-crypto/releases/download/v0.5.0/moi-crypto-0.5.0.zip",
+      "sha256": "6d0da76946374f879d23ef342634e38827744813b8c70113457b8afa3a841e81",
+      "sdk": {
+        "min": "2.0.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
+    },
+    {
       "name": "moi-csv",
       "version": "0.4.0",
       "summary": "Streaming CSV for moi with strict UTF-8, bounded records, cancellation and spreadsheet-aware export.",

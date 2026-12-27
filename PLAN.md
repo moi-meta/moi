@@ -79,7 +79,7 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 ### moi-crypto 0.5.0 · File identity
 
-- [ ] Add incremental SHA-256 using established implementations. Check streaming and one-shot interoperability against standard vectors on each backend.
+- [x] Add [one-shot, incremental and binary port SHA-256](docs/services.md#file-checksums) in moi-crypto 0.5.0 using one portable implementation across all targets. Keep BLAKE2b-256 unchanged. [Release probes and benchmarks](docs/testing.md#file-identity) cover standard vectors, reusable slices, invalid state transitions, worker ownership, large streams and allocation.
 
 ### moi 2.15.0 · Byte encoding and Android plugin integration
 

@@ -10,7 +10,9 @@
     (walk-identifiers b (lambda (a stack)
       (when (equal? (id a) name) (set! found (cons (start a) found)))))
     (reverse found)))
-(define (pos b name) (car (positions b name)))
+(define (pos b name)
+  (let ([matches (positions b name)])
+    (if (pair? matches) (car matches) (error 'pos "missing identifier in editor fixture" name))))
 (define (includes? s key)
   (and (string? s)
     (let loop ([i 0])
@@ -42,6 +44,11 @@
 (prefs/set! p :theme :dark)
 (store/save :save Options root name p)
 (crypto/seal key bytes)
+(crypto/sha256 bytes)
+(crypto/sha256-port input)
+(crypto/sha256-start)
+(crypto/sha256-update! digest chunk 0 n)
+(crypto/sha256-finish! digest)
 (vault/with-secret app name consume)
 (csv/write-safe-row! out cells)
 (dt/to-instant zone date 1 30 0 :later)
@@ -58,17 +65,19 @@
   (for-each (lambda (phrase) (expect (includes? help phrase)))
     '("**Parameters**" "context (bytevector, default empty bytevector)"
       "**Errors**" "**See also**" "(crypto/seal key plaintext)"))
-  (expect (includes? help "moi-crypto%400.4.0/seal"))
-  (expect (not (includes? help "moi-crypto%400.3.0/seal"))))
+  (expect (includes? help "moi-crypto%400.5.0/seal"))
+  (expect (not (includes? help "moi-crypto%400.4.0/seal"))))
 (for-each
   (lambda (name phrase)
     (let ([use (pos b name)])
       (expect (includes? (get (hover b use) "contents" "value") phrase))
       (expect (includes? (get (definition-at b use) "uri") ".sls"))))
   '("prefs/defsettings" "prefs/open" "prefs/set!" "store/save" "crypto/seal" "vault/with-secret"
+    "crypto/sha256" "crypto/sha256-port" "crypto/sha256-start" "crypto/sha256-update!" "crypto/sha256-finish!"
     "csv/write-safe-row!" "dt/to-instant" "zones/open" "pdf/write-report" "fonts/load-font"
     "locale/ascii-digits" "locale/localize-digits" "locale/parse-number")
   '("non-secret" "per-field" "in-memory" "dedicated worker" "authenticated context" "consumer"
+    "one call" "64 KiB" "opaque" "zero-based slice" "empty message"
     "apostrophe" "skipped" "IANA" "512 pages" "Persian"
     "search keys" "Arabic-Indic for ar" "exact integer or rational"))
 (let ([help (get (hover b (pos b "locale/parse-number")) "contents" "value")])
@@ -83,6 +92,8 @@
          [labels (get (signatures b point) "signatures")])
     (expect (exists (lambda (item) (includes? (get item "label") argument))
                     (vector->list labels)))))
+(signature-has "crypto/sha256-update!" "state data offset count")
+(signature-has "crypto/sha256-port" "input")
 (signature-has "pdf/write-report" "next-row")
 (signature-has "dt/to-instant" "overlap")
 (signature-has "csv/write-safe-row!" "delimiter")

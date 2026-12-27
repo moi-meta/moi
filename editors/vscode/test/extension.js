@@ -169,6 +169,14 @@ exports.run = async function () {
         const links = await run("vscode.executeDefinitionProvider", sample.uri, at(sample, "multicast/listen", 11));
         assert.ok(links.some(link => link.uri.path.endsWith("/moi-network/multicast.sls")), "feature definition");
     }
+    if (process.env.MOI_EDITOR_CRYPTO_PROJECT) {
+        const sample = await vscode.workspace.openTextDocument(path.join(process.env.MOI_EDITOR_CRYPTO_PROJECT, "main.moi"));
+        await vscode.window.showTextDocument(sample);
+        await checkHover(sample, "crypto/sha256-update!", 10, /state data offset count[\s\S]*zero-based slice/);
+        await checkHover(sample, "crypto/sha256-port", 9, /64 KiB[\s\S]*leaves it open/);
+        const links = await run("vscode.executeDefinitionProvider", sample.uri, at(sample, "crypto/sha256-finish!", 10));
+        assert.ok(links.some(link => link.uri.path.endsWith("/moi-crypto.sls")), "SHA-256 definition");
+    }
     if (process.env.MOI_EDITOR_NETWORK_PROJECT) {
         const echo = await vscode.workspace.openTextDocument(path.join(process.env.MOI_EDITOR_NETWORK_PROJECT, "main.moi"));
         await vscode.window.showTextDocument(echo);
