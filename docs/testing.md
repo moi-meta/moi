@@ -927,7 +927,7 @@ For performance work, see [Android startup and memory](performance.md) and [Dayb
 
 ## Packages and plugins
 
-Run `moi test --suite package-features` for comma-separated selection, update and reset, offline restore, flavor isolation, API visibility and rollback. For Android, check out [moi-network 0.5.0](https://github.com/moi-meta/moi-network/tree/v0.5.0) beside the SDK. Reuse one project to expose stale permissions, DEX, native bindings or cached sources.
+Run `moi test --suite package-features` for comma-separated selection, update and reset, offline restore, flavor isolation, API visibility and rollback. For Android, check out [moi-network 0.6.0](https://github.com/moi-meta/moi-network/tree/v0.6.0) beside the SDK. Reuse one project to expose stale permissions, DEX, native bindings or cached sources.
 
 ```sh
 moi test --suite network-features --source ../moi-network --target arm64-v8a
@@ -1015,6 +1015,14 @@ The [engine tests](https://github.com/moi-meta/moi-network/blob/v0.5.0/engine/sr
 The live release apps negotiated TLS 1.3 on Windows x64, Ubuntu 24.04 x64, [both macOS hosts](https://github.com/moi-meta/moi-network/actions/runs/52173542701) and the emulator. With cancellation requested at 80 ms, those stalled-peer probes returned in 87–102 ms from start. The 250 ms connection deadline returned in 251–300 ms. These include scheduling and teardown.
 
 For the same UDP fixture, changing from no features to TLS alone increased the release APK from 5,207,040 to 6,341,705 bytes on ARM64 and from 5,514,234 to 6,845,504 bytes on x86_64. The ARM64 checks cover compilation and archive contents only. Physical Android timing and device trust policies remain unmeasured.
+
+### Mutual TLS, identity and session reuse
+
+Run the commands above with [moi-network 0.6.0](https://github.com/moi-meta/moi-network/tree/v0.6.0). Its release probe checks the 32-profile limit, invalid roots and keys, stale queued effects, double disposal and independent copies of the live peer chain. The Android isolation suite checks that the two profile bindings follow the TLS feature. Set `MOI_NETWORK_LIVE=1` only when example.org is reachable. Timeouts on that path are failures. The offline fixtures need no Internet once dependencies are cached.
+
+The [engine tests](https://github.com/moi-meta/moi-network/blob/v0.6.0/engine/src/sessions.rs) require a real client certificate on a loopback server and check both ends of a full and resumed exchange. The tests reject missing and untrusted identities, mismatched key material, cross-endpoint reuse and malformed roots. They expire a cache generation, invalidate it, restart the server, overwrite the caller's input key and verify the peer chain on both kinds of connection.
+
+The [release benchmark](https://github.com/moi-meta/moi-network/blob/v0.6.0/README.md#mutual-tls-measurements-for-060) reports nine-sample medians for each protocol and mode, verifying the handshake kind for every sample. Gross client-thread allocation fell from about 29.7 kB to 22.0 kB for TLS 1.3 and to 17.6 kB for TLS 1.2. These counts exclude the cache and resident process memory. TLS 1.2 was faster on all five test targets. TLS 1.3 time increased on Windows x64 and was nearly unchanged on Apple silicon. The Android measurements are from the x86_64 emulator. ARM64 was build-only.
 
 ### Package tooling and native plugins
 

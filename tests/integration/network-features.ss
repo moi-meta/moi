@@ -17,7 +17,8 @@
   (has native "moi_network_open_udp")
   ((if (or tcp? tls?) has lacks) native "moi_network_tcp_begin" "moi_network_tcp_advance"
        "moi_network_tcp_address" "moi_network_tcp_dispose" "moi_network_tcp_read" "moi_network_tcp_write")
-  ((if tls? has lacks) native "moi_network_tls_start" "moi_network_tls_transfer")
+  ((if tls? has lacks) native "moi_network_tls_start" "moi_network_tls_transfer"
+       "moi_network_tls_profile" "moi_network_tls_manage")
   ((if tls? has lacks) dex "org/moi/network/TlsTrust")
   (expect (and (member (cat "lib/" abi "/libmoi_tls.so") (entries file)) #t) => tls?)
   ((if cost? has lacks) native "moi_network_query_cost")
