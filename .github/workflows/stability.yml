@@ -2,7 +2,20 @@ name: Stability
 
 on:
   push:
-  pull_request:
+    branches: [main, 'release/**']
+    paths:
+      - 'VERSION'
+      - 'moi.cmd'
+      - 'install.ps1'
+      - 'tools/**'
+      - 'scheme/**'
+      - 'platforms/shared/**'
+      - 'platforms/windows/**'
+      - 'platforms/android/**'
+      - 'tests/**'
+      - '!tests/macos*'
+      - '!tests/linux*'
+      - '.github/workflows/stability.yml'
   workflow_dispatch:
     inputs:
       examples:
@@ -12,6 +25,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
 
 jobs:
   android-host:
@@ -54,6 +71,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Restore only compiler files and downloaded archives. Setup checks the pins.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.moi/sdk/csv10.4.1
+            ~/.moi/sdk/moi-cache/*.zip
+            ~/.moi/sdk/moi-cache/*.gz
+          key: win-2022-tools-v1-${{ runner.arch }}-${{ hashFiles('tools/packages.json', 'tools/bootstrap.ps1', 'tools/cli/host.c') }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.moi/sdk/gradle-home/caches/modules-2/files-2.1
+            ~/.moi/sdk/moi-cache/libraries
+            ~/.moi/sdk/moi-cache/artifacts
+          key: win-2022-deps-v1-${{ runner.arch }}-${{ hashFiles('platforms/android/**/*.gradle*', 'registry/registry-v2.json', 'tools/packages.json') }}
+          restore-keys: win-2022-deps-v1-${{ runner.arch }}-
       - name: Install pinned build dependencies
         run: ./moi.cmd setup
       - name: Check the toolchain

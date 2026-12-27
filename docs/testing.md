@@ -548,7 +548,13 @@ Find wall times, medians, nearest-rank p95 and phase measurements in `build/spee
 
 The script reports milliseconds and bytes in `build/speed/<run>/results.json`. The reload value is the median of three project compilations after an initial warm-up. It excludes change detection, device transfer and drawing. The first build may include platform provisioning or Gradle downloads. For installation timing, use `moi test --suite install` on Windows. Add `--source path/to/moi-sdk-windows-x64.zip` to check a prebuilt SDK, reject corrupt archives, verify warm caches and build the first Windows release. The test uses a local archive of Git HEAD, a temporary user profile and a disposable SDK. On Unix, point `MOI_SDK` at an empty directory and run `sh tests/install.sh` to exercise the piped installer before Chez is available. On Linux, run `sh tests/install.sh --shells` with Bash, Zsh, Fish and util-linux `script` to test consent in a temporary home. The Nix and Guix jobs check that installation skips startup files inside their development shells.
 
-The [Stability workflow](../.github/workflows/stability.yml) runs the Windows packaging job on pushes and pull requests. Release branches and manual runs also exercise the installer, Scheme tests and Android builds on Linux and macOS. The Linux job checks activation in Bash, Zsh and Fish. Emulator and physical device checks run separately.
+### GitHub Actions
+
+[SDK checks](../.github/workflows/checks.yml) runs the host, language, editor and documentation suites for pull requests and on `main`. A new push supersedes older automatic runs on the same branch or pull request. Manual runs remain independent. Feature branch pushes and version tags do not launch another build matrix.
+
+[Stability](../.github/workflows/stability.yml) runs Windows and Android packaging in the background on relevant main and release branch pushes. Release branches and manual runs also exercise clean installation and Android builds on Linux and macOS. The [Linux](../.github/workflows/linux-desktop.yml) and [macOS](../.github/workflows/macos-desktop.yml) suites follow relevant changes to the platform or shared runtime. Registry snapshot updates alone skip platform builds. The [development shell checks](../.github/workflows/linux-shells.yml) cover Nix, Guix and shell activation. Emulator and device checks run separately.
+
+Use the host result for routine review. Inspect failed background tests and rerun the affected workflow when needed. Before a release, verify the affected targets on the candidate commit. Select **Run workflow** when automatic filters skipped a required target. Keep **examples** off unless an example build was requested. The package migration workflow defaults to a clean install, bypassing the desktop cache. Never cache signing material, user profiles or release output.
 
 ## Runtime resilience
 

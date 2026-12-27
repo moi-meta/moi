@@ -1,0 +1,19 @@
+name: Desktop compiler cache
+description: Reuse the installed host compiler and SDL libraries, excluding build trees and application data.
+runs:
+  using: composite
+  steps:
+    - id: image
+      shell: bash
+      run: echo "name=$ImageOS" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      with:
+        path: |
+          ~/.moi/sdk/csv10.4.1
+          ~/.moi/sdk/linux-x64/SDL3-*/include
+          ~/.moi/sdk/linux-x64/SDL3-*/lib
+          ~/.moi/sdk/macos-*/SDL3-*/include
+          ~/.moi/sdk/macos-*/SDL3-*/lib
+          ~/.moi/sdk/moi-cache/*.gz
+          ~/.moi/sdk/moi-cache/*.zip
+        key: desktop-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.name }}-${{ hashFiles('tools/bootstrap.sh', 'tools/packages.json', 'tools/cli/host.c', 'tools/cli/desktop.ss') }}

@@ -41,6 +41,8 @@ Run from the checkout using `.\moi.cmd` on Windows or `./moi` on Linux and macOS
 
 Use [the testing guide](docs/testing.md) to choose additional checks. Prefer release measurements for performance decisions. Identify the CPU, renderer, host, device or emulator and build profile in reports. Keep debug diagnostics distinct from release evidence. Report untested targets explicitly. Use disposable test data and preserve installed apps and signing keys.
 
+Use the [CI guide](docs/testing.md#github-actions) to distinguish review checks from background platform runs. Keep working while unrelated jobs run. Verify affected targets before publication and investigate failed checks. Avoid dispatching a second build for a commit and target already under test.
+
 ## Atomic commits
 
 - Commit each logical change independently. Include the tests and documentation needed for that change in the same commit.

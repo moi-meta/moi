@@ -34,11 +34,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      - uses: ./.github/actions/desktop-cache
         if: ${{ !inputs.clean }}
-        with:
-          path: ~/.moi/sdk
-          key: macos-desktop-v1-${{ matrix.os }}-${{ hashFiles('tools/packages.json', 'tools/cli/host.c') }}
       - name: Install from the candidate archive without restoring an SDK cache
         if: inputs.clean
         run: |
@@ -73,6 +70,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: ./.github/actions/desktop-cache
+        if: ${{ !inputs.clean }}
       - name: Install host dependencies
         run: |
           sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 update -qq

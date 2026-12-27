@@ -8,10 +8,29 @@ on:
         type: boolean
         default: false
   push:
-    branches: [main, codex/macos-desktop]
-    paths: ['moi', 'install.sh', 'tests/install.sh', 'platforms/**', 'registry/**', 'docs/capabilities.md', 'tests/services/**', 'tools/**', 'tests/desktop-probes.ss', 'tests/desktop-release.ss', 'tests/integration.ss', 'tests/integration/macos*.ss', 'tests/integration/capabilities.ss', 'tests/probe-release.ss', 'tests/device.ss', 'scheme/**', 'tests/macos*', 'tests/macos/**', 'tests/shaders/**', '.github/workflows/macos-desktop.yml']
-  pull_request:
-    paths: ['moi', 'install.sh', 'tests/install.sh', 'platforms/**', 'registry/**', 'docs/capabilities.md', 'tests/services/**', 'tools/**', 'tests/desktop-probes.ss', 'tests/desktop-release.ss', 'tests/integration.ss', 'tests/integration/macos*.ss', 'tests/integration/capabilities.ss', 'tests/probe-release.ss', 'tests/device.ss', 'scheme/**', 'tests/macos*', 'tests/macos/**', 'tests/shaders/**', '.github/workflows/macos-desktop.yml']
+    branches: [main]
+    paths:
+      - 'VERSION'
+      - 'moi'
+      - 'install.sh'
+      - 'tools/**'
+      - 'scheme/**'
+      - 'platforms/shared/**'
+      - 'platforms/macos/**'
+      - 'tests/services/**'
+      - 'tests/*.ss'
+      - 'tests/integration/**'
+      - '!tests/integration/linux*.ss'
+      - 'tests/macos*'
+      - 'tests/macos/**'
+      - 'tests/shaders/**'
+      - 'tests/install.sh'
+      - '.github/actions/desktop-cache/**'
+      - '.github/workflows/macos-desktop.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 permissions:
   contents: read
@@ -45,10 +64,7 @@ jobs:
           xcodebuild -version
           cmake --version
           command -v ninja || brew install ninja
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5.0.2
-        with:
-          path: ~/.moi/sdk
-          key: macos-desktop-v1-${{ matrix.os }}-${{ hashFiles('tools/packages.json', 'tools/cli/host.c') }}
+      - uses: ./.github/actions/desktop-cache
       - name: Prepare native Chez and SDL3 without Android
         run: |
           ./moi setup --target macos

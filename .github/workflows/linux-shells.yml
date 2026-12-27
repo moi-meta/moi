@@ -3,10 +3,15 @@ name: Linux development shells
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths: ['flake.nix', 'flake.lock', 'manifest.scm', 'moi', 'install.sh', 'tests/install.sh', 'tests/shells.sh', 'tools/bootstrap.sh', 'tools/cli/host.c', 'tools/cli/desktop.ss', 'platforms/linux/host.cmake', 'tests/integration/linux-shell.ss', '.github/workflows/linux-shells.yml']
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   profiles:
