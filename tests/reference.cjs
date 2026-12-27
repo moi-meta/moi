@@ -65,6 +65,8 @@ async function test(browser){
     ['moi-imaging','0.1.0','decode',/EXIF/,'moi-imaging.sls'],
     ['moi-imaging','0.2.0','blur',/alpha-weighted/,'moi-imaging.sls'],
     ['moi-imaging','0.2.0','composite',/negative offsets/,'moi-imaging.sls'],
+    ['moi-imaging','0.3.0','decode-to-fit',/over-budget/,'moi-imaging.sls'],
+    ['moi-imaging','0.3.0','copy-regions',/transparent pixels/,'moi-imaging.sls'],
     ['moi-barcode','0.1.0','read-frame',/stride/,'moi-barcode.sls']
   ]) {
     await page.goto(url+'#'+pkg+'@'+version+'/'+route)
