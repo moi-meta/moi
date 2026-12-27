@@ -2,6 +2,8 @@
 
 An offline notebook for Windows, Linux, macOS and Android. The library groups notes in Studio, Travel and Home. Search matches titles and bodies across all three folders. Open a note, edit its title or body and use the folder button to move it. Save commits the note and its return destination in one SQLite transaction.
 
+Choose **Search** or press **Ctrl+F** (**Command+F** on macOS) from the library. The shortcut focuses the search field and preserves its last query. Editing a note or opening a dialog keeps the shortcut out of the way.
+
 Choose **فا** or **EN** in the header to change the interface language for the current session. [moi-i18n 0.7.0](https://github.com/moi-meta/moi-i18n/tree/v0.7.0) translates messages and mirrors toolbar and folder choices. Long previews end at a grapheme boundary so the list keeps accents and joined emoji intact.
 
 Search for `042` to find `۰۴۲`, `٠٤٢` and `042` in titles or note bodies. Folio folds digits and case in the search index and query. Notes keep their original spelling, punctuation and leading zeroes, and folder identifiers stay unchanged.

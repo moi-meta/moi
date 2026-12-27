@@ -1,0 +1,18 @@
+(import
+  (open moi/test)
+  (open folio/model)
+  folio/view:folio
+  moi/layout
+  moi/view
+  moi/test/screen)
+
+(test "The library shortcut reaches the mounted query field"
+  (def page (loaded '() #f))
+  (def bounds (layout/bounds 0 0 390 800))
+  (def tree (screen/mount-at (folio/view page bounds bounds) bounds))
+  (def command (screen/send! tree '(shortcut primary f)))
+  (expect command => '(find-notes))
+  (screen/render-at! tree (folio/view (change page command) bounds bounds) bounds)
+  (expect (view/focus-key! tree :query))
+  (expect (screen/send! tree '(text "plan")) => '(search "plan"))
+  (expect (not (screen/send! tree '(shortcut primary f)))))

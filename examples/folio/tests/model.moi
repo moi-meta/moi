@@ -4,6 +4,16 @@
   (open folio/messages)
   moi/navigation)
 
+(test "Find focuses the existing search visit and leaves note edits alone"
+  (def page (loaded '(#(1 "Home" "Box" "Shelf")) #f))
+  (def search (change page '(find-notes)))
+  (def typed (change search '(search "Box")))
+  (def editing (change page '(open 1)))
+  (expect (navigation/name (current search)) => :search)
+  (expect (eq? typed (change typed '(find-notes))))
+  (expect (draft typed) => "Box")
+  (expect (eq? editing (change editing '(find-notes)))))
+
 (test "Folio search matches digits across keyboards and preserves the original notes"
   (def rows '(#(1 "Travel" "Train ۰۴۲" "Seat B١٢") #(2 "Home" "Box 42" "Shelf 34")))
   (def page (change (loaded rows #f) '(navigation 1 tab search)))

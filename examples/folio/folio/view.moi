@@ -157,4 +157,6 @@
                   (ui/text m.warning (key :message))
                   (ui/button (message m.locale 'close) (key :ok) (on-click '(acknowledge))))))))
         (on-dismiss (if m.warning '(acknowledge) '(close))))
-      (key :prompt) (content question) (on-dismiss '(close)) (theme paper))))
+      (key :prompt) (content question) (on-dismiss '(close)) (theme paper)
+      (on-shortcut '(primary f)
+        (and (not m.pending) (not (eq? (navigation/name (current m)) :note)) '(find-notes))))))

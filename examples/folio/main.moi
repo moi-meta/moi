@@ -79,6 +79,11 @@
     => (checkpoint m))
   (on :timer [_ _]
     => m)
+  (on :find-notes []
+    => (let [next (change m event)]
+         (moi/effects next
+           [(not (eq? next.path m.path)) (moi/after :draft .35)]
+           [(eq? (navigation/name (current next)) :search) (view/request-focus :query)])))
   (on :save []
     => (cond
          (when (not root) => (fail m (message m.locale 'storage)))

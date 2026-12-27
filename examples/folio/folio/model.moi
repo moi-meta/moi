@@ -160,6 +160,9 @@
             => (book-update m {.warning #f}))
           (on :filter [folder]
             => (edit folder))
+          (on :find-notes []
+            when (and (not m.overlay) (not m.warning) (not (eq? (navigation/name (current m)) :note)))
+            => (route (navigation/select-tab path :search)))
           (on :search [text]
             => (edit text))
           (on :field [index value]
