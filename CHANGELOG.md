@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.13.2 · Android drag latency
+
+- Keep scrolling and slider previews close to the latest touch position. Android skips duplicate mouse events by default and checks once for a fresh drag sample at a poll boundary. SDL's poll guard stays on.
+- Preserve release, cancellation, multi-touch, drawing paths and stylus samples. Keep separate mouse devices out of the same batch.
+- Measure input age alongside frame rate with `moi test --suite input-latency`. VS Code and Zed 0.62.2 explain drag sampling and raw touch handling.
+
 ## 2.13.1 · Crops, sheet focus and editor diagnostics
 
 - Keep aligned, zero-radius rectangular clips from changing pixels during one-to-one image crops, including inside circular clips.

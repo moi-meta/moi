@@ -43,8 +43,9 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 ### moi 2.13.2 · Android input latency
 
-- [ ] Measure input age at paint and presentation alongside FPS on a physical device. Compare touch-to-mouse synthesis settings and bounded coalescing for captured absolute drags. Keep the poll guard and event ordering.
-- [ ] Exercise long swipes, rapid reversals, pointer release, cancellation, multi-touch, stylus paths and real mice. Preserve path-sensitive gestures and frame progress under continuous input.
+- [x] Measure [Android drag latency](docs/testing.md#android-drag-latency) on the Galaxy A34. Disable touch-generated mouse events by default. Allow one guarded poll for a waiting motion on an eligible drag. Median paint age fell from 81.64 to 6.18 ms on Vulkan at about 120 FPS.
+- [x] Keep the [32-event bound and input ordering](docs/ui.md#drag-sampling) across continuous swipes, reversals, release, cancellation and multiple contacts. Test mouse IDs, synthetic copies and both SDL stylus mappings in a deterministic release fixture. Raw drawing stays path-sensitive.
+- [ ] Confirm the injected pen and mouse cases with physical Android peripherals when available.
 
 ### moi 2.14.0 · Keyboard commands, focus and snapshots
 
