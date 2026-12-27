@@ -31,9 +31,61 @@ These are independent releases. Keep editing tools, printer commands, document f
 - [x] [Stream HTTP responses and downloads](docs/async.md#streaming-downloads) and [read, write and copy file documents](docs/documents.md#streaming-files). Reuse worker keys, progress and cancellation. Replace local files atomically and document direct provider writes. Sona uses this for Android subtitle imports.
 - [x] [Exercise limits and interrupted transfers](docs/testing.md#streaming-transfers) with a slow consumer, a truncated response, an over-budget chunked stream and a 65 MiB release download. Track cumulative bytes and Scheme allocations. Buffered uploads retain their current limit.
 
-### Android plugin integration · Investigation
+## Spool 2.0 migration review
 
-- [ ] Exercise an independently authored Android library with resources and components. Document registration, inspect the merged manifest and improve diagnostics. Evaluate any remaining need for source plugin declarations before assigning a milestone. Builds must leave the SDK sources untouched.
+[Spool's migration](https://github.com/EmotionChipMissing/Spool/blob/v2.0.0/Spool2/MOI-FEEDBACK.md) exercises the same editor on Android, Windows and Linux. Preserve the separation between portable components and application policy. Keep printer protocols and queues, installer decisions, project formats, widget design and legacy database conversion with the app. Each release below includes regression coverage, relevant release measurements, documentation and shared editor help as needed.
+
+### moi 2.13.1 · Rendering, focus and tooling corrections
+
+- [ ] Preserve individual texels under pixel-aligned rectangular shape clips. Check nested circles, transforms, software and accelerated rendering and compare clipped crop timings.
+- [ ] Preserve autofocus during animated sheet entry, including service events, early typing, dismissal, competing focus and reduced motion.
+- [ ] Align editor and lint handling of record field names with the compiler while still validating value expressions. Allow headless tests to import storage without opening application data.
+
+### moi 2.13.2 · Android input latency
+
+- [ ] Measure input age at paint and presentation alongside FPS on a physical device. Compare touch-to-mouse synthesis settings and bounded coalescing for captured absolute drags. Keep the poll guard and event ordering.
+- [ ] Exercise long swipes, rapid reversals, pointer release, cancellation, multi-touch, stylus paths and real mice. Preserve path-sensitive gestures and frame progress under continuous input.
+
+### moi 2.14.0 · Keyboard commands, focus and snapshots
+
+- [ ] Route scoped shortcuts through focused controls, active modals and the primary window. Respect IME composition, text editing, AltGr, platform modifiers, repeat and accessibility. Request focus by key within a live scope.
+- [ ] Expose target capabilities and an opt-in offscreen shadow fallback. Keep unsupported live backdrop effects explicit. Test interrupted theme captures and resource cleanup.
+
+### moi-imaging 0.3.0 · Photo import and exact composition
+
+- [ ] Decode to fit a bounded result, apply EXIF orientation, distinguish invalid, unsupported and over-budget sources and measure peak native memory on large photos. Keep independent input and output limits.
+- [ ] Copy integer bitmap regions exactly, including transparent pixels. Specify clipping and distinguish replacement from source-over composition. Benchmark multiple regions in one pass.
+
+### moi-network 0.3.0 · TCP and network cost
+
+- [ ] Offer optional asynchronous TCP clients with deadlines, partial reads, write-all, bounded queues, cancellation and close. Check loopback, backpressure, EOF and feature isolation. Report local completion separately from peer acknowledgement.
+- [ ] Report metered, unmetered or unknown cost using available platform signals.
+
+### moi-crypto 0.5.0 · File identity
+
+- [ ] Add incremental SHA-256 using established implementations. Check streaming and one-shot interoperability against standard vectors on each backend.
+
+### moi 2.15.0 · Byte encoding and Android plugin integration
+
+- [ ] Provide padded standard and URL-safe Base64 bytevector codecs with strict validation and incremental processing.
+- [ ] Exercise independent Android libraries with resources, receivers, activities and providers. Verify the existing AAR and initializer paths, merged manifests, shrinker behavior and exclusion. Extend source package declarations only for demonstrated gaps. Leave SDK sources untouched.
+
+### moi-bluetooth 0.4.0 · Pairing capabilities
+
+- [ ] Report available connection modes and support opening system settings and OS-assisted pairing where possible. Retain secure defaults. Test cancellation, refusal, permissions and real devices.
+
+### moi-settings 0.5.0 · Android preference import
+
+- [ ] Opt into read-only import of selected names and keys using Android SharedPreferences in the same sandbox. Preserve the portable default and verify interrupted imports, retries and recovery without changing old values.
+
+### moi 2.16.0 · Shaped text along paths
+
+- [ ] Expose reusable shaped runs, cluster positions and path placement. Preserve joining, ligatures, marks, mixed directions and fallback faces. Compare Persian and Latin samples across hosts.
+
+### Research · Cross-host typography and Android widgets
+
+- [ ] Assess a deterministic raster option with pinned fonts, shaping and hinting. Measure size, speed, legibility and compatibility with native accessibility settings before committing to a backend.
+- [ ] Prototype a launcher widget with durable tap delivery across warm and cold starts, acknowledgement and deduplication. Revisit shared packaging with a second consumer.
 
 ## Native services, graphics and device packages
 
