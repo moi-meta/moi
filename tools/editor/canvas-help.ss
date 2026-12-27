@@ -12,6 +12,8 @@
    (display-scale "Read the ratio of physical pixels to logical units." "The current scale, or 1 on the fixed canvas." "(@)")
    (backend (()) "Identify the active SDL renderer." "A backend name string." "(@)")
    (accelerated? "Check whether SDL selected a renderer other than its software backend." "A boolean." "(@)")
+   (target-supports? "Check whether the current target accepts shadow, backdrop, backdrop-layer, backdrop-blur, glass, render-to-bitmap or a blend mode. Includes documented fallbacks. Query inside the painter because bitmap exports have their own policy."
+    "A boolean. Unknown features return #f." "(@ :shadow)")
    (texture-limit (()) "Read the renderer's maximum texture dimension." "A pixel count, or zero when unknown." "(@)")
    (region (("key" "bounds" "body ..."))
     "Mark part of a painter so the live inspector can jump to its source. Give `key` a unique name within the node using a symbol, string or exact integer. Pass a `layout/bounds` rectangle in the current canvas coordinates. Standalone builds skip the key and bounds, so keep both free of side effects."
@@ -44,7 +46,7 @@
     "`:gpu` if drawn or `:fallback` if the area was left unchanged." "(@ panel 20 12)")
    (glass (("bounds" "corner" "blur" "color" "opacity")) "Blur a captured backdrop in a rounded rectangle, then add an RGB tint with opacity from 0 to 1. Draw controls afterward."
     "`:gpu` for blur or `:fallback` for opaque tint." "(@ panel 20 12 #x192336 0.7)")
-   (shadow (("bounds" "corner" "blur" "color")) "Draw a soft shadow behind a rounded rectangle. Give a positive blur radius and an RGB color."
+   (shadow (("bounds" "corner" "blur" "color")) "Draw a soft shadow behind a rounded rectangle. Give a positive blur radius and an RGB color. Bitmap exports require :shadow-fallback."
     "`:gpu` or `:fallback`." "(@ panel 20 16 #x151019)")
    (rectangle "Fill a layout rectangle with an RGB integer or gradient." "No useful value. Draws a rectangle." "(@ box #x152638)")
    (rounded-rect "Fill a layout rectangle using a corner radius and an RGB color or gradient."
@@ -76,7 +78,7 @@
    (asset-bytes "Read a packaged asset by its relative path." "A bytevector." "(@ \"art/cover.png\")")
    (make-bitmap "Copy a packed RGBA8 bytevector with four bytes per pixel. Use positive integer dimensions and at most 2,097,152 pixels."
     "A bitmap for drawing." "(@ 1 1 #vu8(255 128 0 255))")
-   (render-to-bitmap "On the render thread, call draw with no arguments on a transparent pixel canvas. Supply positive integer dimensions up to 2,097,152 pixels. Readback is synchronous. Nested exports and native child views are unavailable."
+   (render-to-bitmap (("width" "height" "draw") ("width" "height" "policy" "draw")) "On the render thread, call draw with no arguments on a transparent pixel canvas. Supply positive integer dimensions up to 2,097,152 pixels. Readback is synchronous. Use :strict (default) or :shadow-fallback for approximate shadows. Nested exports, glass, live backdrops and native child views are unavailable."
     "An immutable straight RGBA8 bitmap." "(@ 96 48 (fn [] (canvas/rectangle (canvas/viewport) #xfa8072)))")
    (bitmap-rgba "Copy an in-memory bitmap for export or a system media session. Editing the copy leaves the image unchanged."
     "A bytevector of packed RGBA8 pixels in row order." "(@ cover)")

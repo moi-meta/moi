@@ -6,7 +6,7 @@
           line polyline stroke-path arc bezier
           dash-pattern for-each-dash dashed-path
           asset-bytes make-bitmap bitmap? bitmap-rgba image image-size image-region fitted-image masked-image shader-image image-effect svg animation-info animated-image camera-preview
-          retain-image! release-image! sample-frames! frame-statistics render-to-bitmap
+          retain-image! release-image! sample-frames! frame-statistics render-to-bitmap target-supports?
           label measure-text fit-text measure-ink fit-text-size with-font
           layout-text text-lines text-height text-truncated? draw-text)
   (import (chezscheme) (prefix (moi private fonts) f:) (prefix (moi private insets) edge:) (moi private paint-state) (only (moi private instrument) project-clip mark-region note-paint) (prefix (moi layout) l:)
@@ -69,9 +69,9 @@
       (syntax-case form ()
         [(_ key bounds body more ...)
          (mark-region form #'(key bounds (matrix) (scissor) (alpha)) #'(let () body more ...))])))
-  (define exporting? (make-parameter #f))
+  (define export-policy (make-parameter #f))
   (define (composite mode thunk)
-    (when (and (exporting?) (not (eq? mode 'over)))
+    (when (and (export-policy) (not (eq? mode 'over)))
       (error 'composite "only source-over preserves export alpha"))
     (let ([v (case mode [(over) 0] [(add) 1] [(multiply) 2] [(copy) 3]
                [else (error 'composite "expected over, add, multiply or copy" mode)])])
@@ -348,11 +348,28 @@
   (define raster-begin (foreign-procedure "moi_raster_begin" (int int) int))
   (define raster-read (foreign-procedure "moi_raster_read" (u8* int) int))
   (define raster-end (foreign-procedure "moi_raster_end" () int))
-  (define (render-to-bitmap width height draw)
+  ;; Report legal operations, including their documented fallbacks. Backend
+  ;; selection alone cannot tell a live window from its readback texture.
+  (define (target-supports? feature)
+    (case feature
+      [(shadow) (not (eq? (export-policy) 'strict))]
+      [(backdrop backdrop-layer) (not (capturing?))]
+      [(glass backdrop-blur render-to-bitmap add multiply copy) (not (export-policy))]
+      [(over) #t]
+      [else #f]))
+  (define render-to-bitmap
+    (case-lambda
+      [(width height draw) (render-to-bitmap width height 'strict draw)]
+      [(width height policy draw)
+       (unless (memq policy '(strict shadow-fallback))
+         (error 'render-to-bitmap "expected strict or shadow-fallback" policy))
+       (render-bitmap width height policy draw)]))
+  (define (render-bitmap width height policy draw)
     (unless (and (fixnum? width) (positive? width) (fixnum? height) (positive? height)
                  (<= (* width height) 2097152) (procedure? draw))
       (error 'render-to-bitmap "expected positive dimensions up to two megapixels and a drawing procedure"))
-    (parameterize ([capturing? #t] [exporting? #t])
+    (when (export-policy) (error 'render-to-bitmap "cannot nest bitmap exports"))
+    (parameterize ([capturing? #t] [export-policy policy])
       (dynamic-wind
         (lambda () (check 'render-to-bitmap (raster-begin width height)))
         (lambda ()
@@ -413,12 +430,14 @@
       (when (> result 1) (set! last-layer stamp))
       (if (= result 2) 'gpu 'fallback)))
   (define (draw-panel who b corner blur color)
-    (when (exporting?) (error who "window backdrop unavailable during export"))
+    (unless (target-supports? who) (error who "window backdrop unavailable during export"))
     (unless (and (>= corner 0) (< 0 (abs blur) 1000001))
       (error who "expected a nonnegative corner radius and a positive blur"))
-    (let ([v (panel (pack-state)
-                    (pack (list (l:x b) (l:y b) (l:width b) (l:height b) corner blur))
-                    (rgb color))])
+    (let ([v (if (export-policy)
+                 (begin (rgb color) 1) ; shadow only, reuse the software path below
+                 (panel (pack-state)
+                        (pack (list (l:x b) (l:y b) (l:width b) (l:height b) corner blur))
+                        (rgb color)))])
       (check who v)
       (if (= v 2) 'gpu 'fallback)))
   (define (backdrop-blur b corner blur)

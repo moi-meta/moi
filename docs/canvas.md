@@ -83,6 +83,29 @@ The result is an immutable bitmap with a maximum of 2,097,152 pixels, subject to
 
 To encode an export, import `moi-imaging:imaging` and call `(imaging/encode (export-badge) :png)`. To draw a QR code, use the bitmap from `barcode/make-code` directly. See [images and barcodes](libraries.md#images-and-barcodes) for setup and a combined example.
 
+## Snapshot capabilities
+
+Query `canvas/target-supports?` inside a painter. A bitmap and its window can share a GPU backend and accept different drawing operations. The answer includes documented fallbacks. An unknown feature returns `#f`.
+
+| Feature | Window | Strict bitmap | Bitmap with `:shadow-fallback` |
+| --- | --- | --- | --- |
+| `:over` | Yes | Yes | Yes |
+| `:shadow` | GPU or fallback | No | Four translucent rounded layers |
+| `:backdrop`, `:backdrop-layer` | Outside another capture | No | No |
+| `:glass`, `:backdrop-blur` | Yes, with existing fallback behavior | No | No |
+| `:add`, `:multiply`, `:copy`, `:render-to-bitmap` | Yes | No | No |
+
+The three-argument export keeps the `:strict` policy. To capture a theme before changing it, supply the optional policy before the drawing procedure. Use the same dimensions for layout and export.
+
+```scheme
+(defn snapshot [tree width height]
+  (canvas/render-to-bitmap width height :shadow-fallback
+    (fn []
+      (view/draw-frame! tree (canvas/viewport) 0))))
+```
+
+For a custom glass painter, branch on `(canvas/target-supports? :glass)` and draw a solid surface when false. Live backdrop calls still raise during export. For built-in glass surfaces, wrap `view/draw-frame!` in `(parameterize ([view/transparency? #f]) ...)`. The fallback applies only to shadows. A failed draw releases the temporary target and restores the previous paint state and policy. Capture once per change and reuse the bitmap during the transition.
+
 ## Measured paragraphs
 
 Use `canvas/layout-text` to measure at a logical width with the same line
