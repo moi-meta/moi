@@ -333,6 +333,26 @@
    (text-direction "Find the direction of the first strongly directional character."
     "The symbol `ltr`, `rtl` or `neutral`." "(@ \"سلام\")")))
 
+(document! "base64"
+ '((encode (("bytes") ("bytes" "alphabet"))
+    "Encode a bytevector using RFC 4648. Choose :standard (default, +/) or :url (-_). Both alphabets keep padding."
+    "A padded ASCII string without line breaks." "(@ #vu8(251 255) :url)")
+   (decode (("text") ("text" "alphabet"))
+    "Decode a padded string as :standard (default) or :url. Reject whitespace, mixed alphabets, misplaced padding and nonzero unused bits."
+    "A bytevector. Malformed input raises an error." "(@ \"-_8=\" :url)")
+   (encoder (() ("alphabet"))
+    "Start a thread-local encoder for bytevector chunks. Choose :standard (default) or :url."
+    "A fresh codec for update! and finish!." "(def writer (@ :url))")
+   (decoder (() ("alphabet"))
+    "Start a thread-local decoder for string chunks. Use :standard (default) or :url. Always call finish! to detect truncated input."
+    "A fresh codec for update! and finish!." "(def reader (@ :url))")
+   (update! (("codec" "input") ("codec" "input" "offset" "count"))
+    "Feed a bytevector to an encoder or a string to a decoder. Optional zero-based offset and count select bytes or characters. A malformed message ends the decoder."
+    "A string or bytevector of complete groups, possibly empty. Keep each result in order." "(@ writer data 0 3)")
+   (finish! (("codec"))
+    "Finish a codec once on its owner thread. A decoder rejects incomplete final quartets. Further updates raise an error."
+    "The remaining padded string for an encoder or an empty bytevector for a valid decoder." "(@ writer)")))
+
 (document! "json"
  '((parse "Decode a JSON string. Arrays become vectors, objects keep string keys and JSON null becomes `null-value`."
     "A decoded value. Invalid input raises an error." "(@ \"[1,true,null]\")")

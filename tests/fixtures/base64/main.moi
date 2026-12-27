@@ -1,0 +1,42 @@
+(import
+  moi
+  moi/base64
+  (open moi/test))
+
+(def size 1048576)
+(def data (make-bytevector size 251))
+(def encoded (base64/encode data :url))
+
+(defn measure [label run correct?]
+  (defn sample []
+    (def start (current-time :time-monotonic))
+    (def before (bytes-allocated))
+    (def result (run))
+    (def used (- (bytes-allocated) before))
+    (def elapsed (time-difference (current-time :time-monotonic) start))
+    (expect (correct? result))
+    (cons (+ (* 1000000000 (time-second elapsed)) (time-nanosecond elapsed)) used))
+  (sample)
+  (let [samples (map (fn [i] (sample)) '(1 2 3 4 5))]
+    (moi/log-line (format "BENCH base64 ~a 1 MiB ~a ns ~a bytes (median of 5)"
+        label (list-ref (sort < (map car samples)) 2) (list-ref (sort < (map cdr samples)) 2)))))
+
+;; Feed real output chunks to the decoder and discard each decoded block.
+;; One extra byte forces the carry to cross chunk boundaries.
+(defn stream []
+  (def sender (base64/encoder :url))
+  (def reader (base64/decoder :url))
+  (defn consume [text] (bytevector-length (base64/update! reader text)))
+  (let loop [offset 0 total 0]
+    (if (= offset size)
+        (let [last (consume (base64/finish! sender))]
+          (+ total last (bytevector-length (base64/finish! reader))))
+        (let [n (min 65537 (- size offset))]
+          (loop (+ offset n) (+ total (consume (base64/update! sender data offset n))))))))
+
+(expect (base64/encode #vu8(251 255) :url) => "-_8=")
+(measure :encode (fn [] (base64/encode data :url)) (fn [text] (string=? encoded text)))
+(measure :decode (fn [] (base64/decode encoded :url)) (fn [bytes] (bytevector=? data bytes)))
+(measure :stream-roundtrip stream (fn [total] (= size total)))
+(moi/log-line "PASS Base64 release")
+(moi/run 0 (fn [model event] model) (fn [model] (moi/clear #x202629)))

@@ -1,7 +1,7 @@
 ;; One explicit policy shared by both language clients and the freeze check.
 ;; A new public library must be reviewed before it can enter the baseline.
 (define stable-libraries
-  '("moi" "moi/android" "moi/async" "moi/build" "moi/camera" "moi/canvas"
+  '("moi" "moi/android" "moi/async" "moi/base64" "moi/build" "moi/camera" "moi/canvas"
     "moi/clipboard" "moi/controls" "moi/database" "moi/device" "moi/display"
     "moi/documents" "moi/draw" "moi/fields" "moi/files" "moi/gamepad"
     "moi/http" "moi/json" "moi/layout" "moi/menus" "moi/motion"

@@ -153,12 +153,12 @@
     ;; Only base64 data enters the sandbox. Never evaluate a model or
     ;; project-provided string as HTML or JavaScript in the report.
     (publish-message companion
-      (cat "<!doctype html><script>parent.postMessage('" token ":" (base64 (string->utf8 s)) "','*')</script>")))
+      (cat "<!doctype html><script>parent.postMessage('" token ":" (base64:encode (string->utf8 s)) "','*')</script>")))
   (when live? (publish-frame initial))
   (save output
     (replace (replace (replace (text "tools/live/inspector.html") "__MOI_TARGET__" target)
                       "__MOI_FEED__" token)
-             "__MOI_SNAPSHOT__" (base64 (string->utf8 initial))))
+             "__MOI_SNAPSHOT__" (base64:encode (string->utf8 initial))))
   (printf "Inspector report ~a\n" output)
   (flush-output-port)
   (when live?

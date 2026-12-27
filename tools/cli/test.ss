@@ -53,7 +53,7 @@
     (run scheme "--libdirs" (cat (if (memq name '(changes picker motion-lab)) "tools/live" "tests/mocks") sep "scheme")
          "--script" (format "tests/~a.ss" name)))
     '(testing services capabilities runtime syntax bindings layout geometry motion theme ui views scroll unicode editor editor-tools
-      navigation async json reactive components controls changes picker motion-lab))
+      navigation async base64 json reactive components controls changes picker motion-lab))
   (run scheme "--libdirs" "scheme" "--script" "tests/toolchain.ss")
   (run-suite "tests/history.ss" '("tools/live" "scheme" "examples/folio"))
   (run-suite "tests/language/main.moi" '("scheme" "tests/language"))

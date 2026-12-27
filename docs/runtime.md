@@ -169,7 +169,7 @@ Use `moi/ui` for controls with named properties and `moi/view` for the applicati
 | `moi/controls` | [Interactive controls](controls.md) | [Reading log](../examples/reading.moi) |
 | `moi/navigation`, `moi/navigation/ui` | [Navigation stacks, modals and Back](navigation.md) | [Folio](../examples/folio/) |
 | `moi/documents`, `moi/window`, `moi/display` | [Pickers](documents.md), [windows and monitors](windows.md) | [Tally](../examples/tally/) |
-| `moi/http`, `moi/websocket`, `moi/json` | [Networking and data](async.md) | [HTTP](async.md#http-and-https) |
+| `moi/http`, `moi/websocket`, `moi/json`, [`moi/base64`](async.md#base64) | [Networking and data](async.md) | [HTTP](async.md#http-and-https) |
 | `moi/notifications`, `moi/share`, `moi/menus` | [Integration with the OS](integration.md) | [Desktop menus](integration.md#desktop-menus) |
 | `moi/media-session` | [Android media controls](media-session.md) | [Sona](../examples/sona/) |
 | `moi-channels:channels` | [Tasks and messaging](async.md#watching-an-event-source) | [Relay](../examples/relay/) |

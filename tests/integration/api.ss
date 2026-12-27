@@ -7,6 +7,8 @@
 (has (moi "api" "search" "--filter" "defevent") "moi/syntax" "defevent")
 (has (moi "api" "search" "--filter" "list") "prelude")
 (has (moi "api" "show" "moi/ui/button") "(ui/button" "**Optional properties**")
+(has (moi "api" "show" "moi/base64/encode") "bytes alphabet" "RFC 4648" ":url")
+(has (moi "api" "show" "moi/base64/update!") "codec input offset count" "complete groups")
 (has (moi "api" "show" "moi/view/on-shortcut") "chord message el" "primary" "repeat")
 (has (moi "api" "show" "moi/view/request-focus") "after layout" "moi/with-effects")
 (has (moi "api" "show" "moi/view/focus-key!") "tree key" "ambiguous")

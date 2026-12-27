@@ -1,5 +1,17 @@
 # Testing moi
 
+## Base64
+
+Run `moi test` for RFC vectors, every split point through 256 binary values, both alphabets, noncanonical tails, empty slices, mutable inputs and terminal errors. The release probe uses a 1 MiB bytevector, one warmup, then five measured runs. The stream round trip uses 65,537-byte slices, discards decoded chunks and counts the bytes. The allocation column includes the output. Chez strings use four bytes per character.
+
+| 2.15.0 release probe | Windows x64 | Android x86_64 emulator | Median Scheme allocation |
+| --- | ---: | ---: | ---: |
+| Encode | 14.91 ms | 29.58 ms | 5,592,480 B |
+| Decode | 18.76 ms | 33.28 ms | 1,048,640 B |
+| Stream round trip | 35.04 ms | 63.04 ms | 6,642,608 B |
+
+Both ran on an Intel Xeon E-2176M. The API 35 emulator used 16 KiB pages. The timings cover CPU work before rendering. Run `moi test --suite base64` on desktop or append `--target x86_64 --serial emulator-5588` on a dedicated emulator. Use `--target arm64-v8a` without a serial to check compilation only.
+
 ## Keyboard commands and snapshots
 
 Run `moi test` for focused and nested shortcuts, inert ancestors, duplicate keys, modal entry and exit, keyboard traversal, IME composition and accessibility activation. Run `moi test examples/folio` and `moi test examples/folio --screenshots` for the model and the real search view in the software test host.

@@ -107,6 +107,42 @@ Objects keep their member order. Use `json/object?` to test for one, `json/membe
 
 The codec rejects duplicate object keys, invalid escapes, unpaired surrogates, nonfinite numbers, numbers longer than 1,024 characters and values deeper than 128 levels. Parsing accepts one complete value and raises a condition on malformed input.
 
+## Base64
+
+Use `moi/base64` to carry bytes through text protocols. The default `:standard` alphabet uses `+` and `/`. Select `:url` for `-` and `_`. Both use [RFC 4648](https://www.rfc-editor.org/rfc/rfc4648.html#section-3) padding. A protocol requiring unpadded tokens has a different wire format.
+
+```scheme
+(import
+  moi/base64)
+
+(def packet #vu8(251 255))
+(base64/encode packet)        ; "+/8="
+(base64/encode packet :url)   ; "-_8="
+(base64/decode "-_8=" :url)   ; #vu8(251 255)
+```
+
+Decoding raises an error on whitespace, non-ASCII text, the wrong alphabet, missing or surplus padding, trailing data or nonzero unused bits. Encoding has no line breaks. Convert UTF-8 explicitly with `string->utf8` or `utf8->string`. Base64 provides no confidentiality or authentication.
+
+### Process a stream
+
+Create one codec per message on the thread doing the work. Consume the return value of each call **in order**. An update can emit an empty result. Pass an optional zero-based offset and count to process part of a buffer. These count bytes on input to the encoder and characters on input to the decoder.
+
+```scheme
+(import
+  moi/base64)
+
+(def writer (base64/encoder :url))
+(base64/update! writer #vu8(0 251 255) 1 2)  ; ""
+(base64/finish! writer)                     ; "-_8="
+
+(def reader (base64/decoder :url))
+(base64/update! reader "-_")                ; #vu8()
+(base64/update! reader "8=")                ; #vu8(251 255)
+(base64/finish! reader)                     ; #vu8()
+```
+
+Call `finish!` once, even after an empty update. It emits any final padded text or checks for a truncated quartet. Discard a failed or finished codec. Never commit partial output if a later chunk or finish fails. A codec copies at most two pending bytes or three pending characters across calls. Bound total input separately and run large transfers on a worker. See the [release probe](../tests/fixtures/base64/main.moi) for a complete streaming loop.
+
 ## HTTP and HTTPS
 
 Return a `request` effect from your update procedure. Each request runs on a worker. For example, this loads an object from a local server, keeps the previous model on failure and stores the title on success.

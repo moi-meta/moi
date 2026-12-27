@@ -5,7 +5,8 @@
                (filter (lambda (n) (ends? n ".ss")) (names "tools/cli")))
           '("tools/moi.ss" "tools/plan.ss" "tools/compile-settings.ss" "tools/language.ss"
             "scheme/moi/private/vocabulary.ss" "tools/live/client.ss" "tools/editor/metadata.ss"
-            "scheme/moi/private/braces.sls" "scheme/moi/private/capabilities.sls" "scheme/moi/json.sls")))
+            "scheme/moi/private/braces.sls" "scheme/moi/private/capabilities.sls" "scheme/moi/json.sls"
+            "scheme/moi/base64.sls")))
 (define (cli-key)
   (hash-strings
     (append (list machine-name (scheme-version))
