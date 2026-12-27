@@ -1,6 +1,8 @@
 # Sona
 
-Sona 0.10.1 uses moi 2.12.0 [shape clips](../../docs/canvas.md#shape-clips-and-dashes)
+Sona 0.10.2 uses moi 2.13.0 to [stream Android subtitles](sona/subtitles.moi)
+into the local cache. The existing 4 MiB limit applies during copying.
+An interrupted copy leaves the previous file intact. Sona uses [shape clips](../../docs/canvas.md#shape-clips-and-dashes)
 for full-size covers, thumbnails and the rotating record. The [artwork painter](sona/art.moi)
 uses the same bounds for decoded images and placeholders.
 

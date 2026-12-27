@@ -96,6 +96,9 @@ exports.run = async function () {
     const props = await run("vscode.executeCompletionItemProvider", collection.uri, at(collection, "item-key", 4));
     assert.ok(props.items.some(x => x.label === "item-key"), "list item identity completion");
     await checkHover(collection, "(at ", 2, /at x y width height el[\s\S]*positioned element/);
+    const subtitles = await vscode.workspace.openTextDocument(path.resolve(sona, "subtitles.moi"));
+    await vscode.window.showTextDocument(subtitles);
+    await checkHover(subtitles, "documents/copy!", 11, /byte limit[\s\S]*partial[\s\S]*Returns[\s\S]*byte count/);
     const folio = await vscode.workspace.openTextDocument(path.resolve(sona, "../../folio/folio/model.moi"));
     await vscode.window.showTextDocument(folio);
     await checkHover(folio, "i18n/ascii-digits", 8, /search keys[\s\S]*Returns[\s\S]*Example/);
