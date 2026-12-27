@@ -3676,6 +3676,29 @@
         "android-x86_64"
       ],
       "requires": {}
+    },
+    {
+      "name": "moi-network",
+      "version": "0.4.0",
+      "summary": "UDP and LAN discovery with optional hostname resolution, dual-stack TCP clients, network cost and Android Wi-Fi multicast.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-network",
+      "documentation": "https://github.com/moi-meta/moi-network/blob/v0.4.0/README.md",
+      "source": "https://github.com/moi-meta/moi-network/releases/download/v0.4.0/moi-network-0.4.0.zip",
+      "sha256": "bab92c361fdc3b4d9a8638a774dfe37de95d1b32af95ca91265303060c03b6ad",
+      "sdk": {
+        "min": "2.4.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
     }
   ]
 }
