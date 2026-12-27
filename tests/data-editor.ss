@@ -18,7 +18,12 @@
         (and (<= j (string-length s)) (or (string=? key (substring s i j)) (loop (+ i 1))))))))
 (define b (read-buffer file
   "(import moi-settings:prefs moi-settings/store:store moi-crypto:crypto moi-secure-storage:vault
-  moi-csv:csv moi-datetime:dt moi-datetime/zones:zones moi-pdf:pdf moi-pdf/bundled:fonts moi-i18n:locale)
+  moi-csv:csv moi-datetime:dt moi-datetime/zones:zones moi-pdf:pdf moi-pdf/bundled:fonts moi-i18n:locale
+  moi-network/tcp moi-network/cost)
+(tcp/perform :hello \"::1\" 9000 handler)
+(tcp/read! client 256)
+(tcp/write-all! client bytes)
+(cost/perform :connection)
 (locale/ascii-digits \"A٣۴\")
 (locale/localize-digits :fa \"007\")
 (locale/parse-number :ar \"١٢٫٥\")
@@ -74,4 +79,17 @@
 (signature-has "locale/ascii-digits" "text")
 (signature-has "locale/localize-digits" "locale text")
 (signature-has "locale/parse-number" "locale text")
+(signature-has "tcp/perform" "connect-seconds")
+(signature-has "tcp/read!" "limit seconds")
+(signature-has "tcp/write-all!" "bytes seconds")
+(signature-has "cost/perform" "key")
+(for-each
+  (lambda (name module phrase)
+    (let* ([use (pos b name)] [help (get (hover b use) "contents" "value")])
+      (expect (includes? help (string-append "--features " module)))
+      (expect (includes? help phrase))
+      (expect (includes? (get (definition-at b use) "uri") (string-append "/moi-network/" module ".sls")))))
+  '("tcp/perform" "tcp/read!" "tcp/write-all!" "cost/perform")
+  '("tcp" "tcp" "tcp" "cost")
+  '("async/cancel" "eof-object?" "accepted locally" "unmetered"))
 (display "PASS package documentation and schema signatures\n")

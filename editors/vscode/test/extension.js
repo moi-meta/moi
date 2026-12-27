@@ -169,6 +169,21 @@ exports.run = async function () {
         const links = await run("vscode.executeDefinitionProvider", sample.uri, at(sample, "multicast/listen", 11));
         assert.ok(links.some(link => link.uri.path.endsWith("/moi-network/multicast.sls")), "feature definition");
     }
+    if (process.env.MOI_EDITOR_NETWORK_PROJECT) {
+        const echo = await vscode.workspace.openTextDocument(path.join(process.env.MOI_EDITOR_NETWORK_PROJECT, "main.moi"));
+        await vscode.window.showTextDocument(echo);
+        for (const [name, expected] of [
+            ["tcp/perform", /connect-seconds[\s\S]*async\/cancel[\s\S]*--features tcp/],
+            ["tcp/read!", /limit seconds[\s\S]*eof-object\?/],
+            ["tcp/write-all!", /accepted locally[\s\S]*acknowledgement/],
+            ["cost/perform", /unmetered[\s\S]*--features cost/]
+        ]) {
+            await checkHover(echo, name, 6, expected);
+            const links = await run("vscode.executeDefinitionProvider", echo.uri, at(echo, name, 6));
+            const module = name.split("/")[0];
+            assert.ok(links.some(link => link.uri.path.endsWith("/moi-network/" + module + ".sls")), name);
+        }
+    }
     if (process.env.MOI_EDITOR_REPORT) {
         require("node:fs").writeFileSync(process.env.MOI_EDITOR_REPORT, "PASS");
     }
