@@ -244,7 +244,7 @@
     "No useful value. Raises on failure." "(@ root \"notes.txt\" \"Hello\")")))
 
 (document! "storage"
- '((preferences-directory "Get writable application storage using a name containing letters, digits, hyphens or underscores."
+ '((preferences-directory "Get writable application storage using a name containing letters, digits, hyphens or underscores. Headless tests can import the library. Opening the directory requires a running native host."
     "A directory path string." "(@ \"Sona\")")))
 
 (document! "clipboard"

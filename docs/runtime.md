@@ -149,6 +149,8 @@ An optional fourth argument to `moi/run` receives a failure record when a callba
 
 `(import (moi storage))` provides `(preferences-directory "Daybreak")`. It returns an app-specific, writable [SDL preference directory](https://wiki.libsdl.org/SDL3/SDL_GetPrefPath) with a trailing separator. Choose a stable name of 1–127 ASCII letters, digits, hyphens or underscores. Append a filename and use ordinary Chez file ports. Keep this data separate from packaged read-only assets. Handle storage failures in the app.
 
+Headless tests can import a module that uses `moi/storage`. Call `storage/preferences-directory` inside the running app and pass a temporary directory to test code. Looking up the real path requires the native host.
+
 Use [`moi/files`](services.md#app-files) for relative paths, directories and atomic file replacement. For structured data, [`moi/database`](services.md#sqlite-databases) provides SQLite queries, migrations and typed records.
 
 ## Public libraries

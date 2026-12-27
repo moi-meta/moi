@@ -20,4 +20,9 @@
   (defsignal quantity 2)
   (defcomputed total 6)
   (expect (and quantity total)))")
-  (has (moi "test" app) "PASS Declarations after expectations" "2 passed, 0 failed"))
+  (has (moi "test" app) "PASS Declarations after expectations" "2 passed, 0 failed")
+  (save file "(import (open moi/test) moi/storage)
+(test \"Import storage on a headless host\"
+  (expect (procedure? storage/preferences-directory))
+  (expect-raises condition? (storage/preferences-directory \"../invalid\")))")
+  (has (moi "test" app) "PASS Import storage on a headless host" "2 passed, 0 failed"))

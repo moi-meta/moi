@@ -1,7 +1,9 @@
 (library (moi storage)
   (export preferences-directory)
   (import (chezscheme))
-  (define path (foreign-procedure "moi_preferences" (string u8* int) int))
+  ;; Host tests can import application modules without a native runtime.
+  ;; Resolve only on first use, after checking the name.
+  (define native-path (delay (foreign-procedure "moi_preferences" (string u8* int) int)))
   (define (preferences-directory app)
     (unless (and (string? app) (< 0 (string-length app) 128)
                  (for-all (lambda (c)
@@ -9,7 +11,7 @@
                                 (char<=? #\0 c #\9) (memv c '(#\- #\_))))
                           (string->list app)))
       (error 'preferences-directory "expected a simple application name" app))
-    (let ([n (path app #vu8() -1)])
+    (let* ([path (force native-path)] [n (path app #vu8() -1)])
       (unless (> n 0) (error 'preferences-directory "cannot open application storage"))
       (let ([bytes (make-bytevector n)])
         (unless (= n (path app bytes n))
