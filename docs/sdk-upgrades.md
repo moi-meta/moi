@@ -1,5 +1,14 @@
 # Upgrade moi
 
+## Moving to 2.13
+
+Existing HTTP requests and document reads keep their limits and return values.
+Use [streaming downloads](async.md#streaming-downloads) and
+[document copies](documents.md#streaming-files) for larger data.
+Streaming operations require a byte budget for downloads and copies and
+raise on failure. Check `failed` and `timeout` on worker effects. Provider
+writes can be partial. Packages using the new exports need moi 2.13.0.
+
 ## Moving to 2.12
 
 Existing rectangular scissors and solid paths keep their call shapes.

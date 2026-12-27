@@ -6,9 +6,11 @@
 
 **Build native apps with Chez Scheme and SDL3.** Describe a screen, send events to an update function and let moi draw the result. Edit a running app, jump from a control to its source, then package the saved program with the same CLI.
 
-[Install](#installation) · [Build from source](#build-from-source) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.12.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
+[Install](#installation) · [Build from source](#build-from-source) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.13.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
 
-**[moi 2.12.0](docs/sdk-upgrades.md#moving-to-212)** supports Windows x64, Linux x64 and Android. macOS remains in preview on Apple silicon and Intel. [Clip artwork and draw dashed paths](docs/canvas.md#shape-clips-and-dashes) in a custom painter. See how [Sona](examples/sona/sona/art.moi) rounds album covers without mask images.
+**[moi 2.13.0](docs/sdk-upgrades.md#moving-to-213)** supports Windows x64, Linux x64 and Android. macOS remains in preview on Apple silicon and Intel. [Download large files](docs/async.md#streaming-downloads) and [copy documents](docs/documents.md#streaming-files) with byte limits, progress and cancellation.
+
+[Clip artwork and draw dashed paths](docs/canvas.md#shape-clips-and-dashes) in a custom painter. See how [Sona](examples/sona/sona/art.moi) rounds album covers without mask images.
 
 [Render a canvas to a bitmap](docs/canvas.md#exporting-artwork), measure text and load a font for one drawing operation. [Darkroom](examples/darkroom/) uses [moi-imaging 0.2.0](docs/libraries.md#image-adjustments) to adjust colors, soften edges and composite layers. [Read barcodes](docs/libraries.md#images-and-barcodes) from bitmaps or camera frames. [Bluetooth](docs/libraries.md#bluetooth-on-desktop-and-android) supports paired Classic devices, secure RFCOMM, discovery and BLE on Windows, Linux, macOS and Android.
 
@@ -16,7 +18,7 @@ Send [binary service commands](docs/native-views.md#binary-service-commands) wit
 
 [Choose explicit font weights](docs/canvas.md#font-families) for themed controls and custom text. Small labels now stay aligned to physical pixels at fractional origins.
 
-[Handle simultaneous touches and pinch gestures](docs/ui.md#multi-touch) in Scheme. [Draw smooth paths](docs/canvas.md#strokes-and-inspection) with native strokes, arcs, cubic curves and opt-in local pointer tracking. [Install moi-charts 1.2.0](docs/sdk-upgrades.md#moving-to-212) for interactive charts, linked live data and PNG, SVG and CSV export. [Chart Studio](https://github.com/moi-meta/moi-charts/tree/main/studio) lets you edit data, preview bar and pie highlights, and copy a working moi example. Explore nine guided reports in [Motion Insights](https://github.com/moi-meta/moi-charts/tree/v1.0.0/gallery), or pinch and pan the linked time series under **Run details**.
+[Handle simultaneous touches and pinch gestures](docs/ui.md#multi-touch) in Scheme. [Draw smooth paths](docs/canvas.md#strokes-and-inspection) with native strokes, arcs, cubic curves and opt-in local pointer tracking. [Install moi-charts 1.2.0](docs/sdk-upgrades.md#moving-to-213) for interactive charts, linked live data and PNG, SVG and CSV export. [Chart Studio](https://github.com/moi-meta/moi-charts/tree/main/studio) lets you edit data, preview bar and pie highlights, and copy a working moi example. Explore nine guided reports in [Motion Insights](https://github.com/moi-meta/moi-charts/tree/v1.0.0/gallery), or pinch and pan the linked time series under **Run details**.
 
 Upgrading a 1.x project? Follow the [migration guide](docs/sdk-upgrades.md#moving-to-20) and [update the package pins together](docs/sdk-upgrades.md#package-migration-table). [Package features](docs/libraries.md#package-features) let you opt into capabilities such as Android Wi-Fi multicast with `moi add moi-network --features multicast`. Use commas for several features.
 

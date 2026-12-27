@@ -1,14 +1,16 @@
 # moi documentation
 
+New in 2.13 · [Stream a download](async.md#streaming-downloads) or [copy a document](documents.md#streaming-files) on a worker. Choose a byte budget and handle progress and cancellation. [Sona](../examples/sona/sona/subtitles.moi) uses the same API to import subtitles.
+
 New in 2.9 · [Export artwork](canvas.md#exporting-artwork) and [fit text using scoped fonts](canvas.md#runtime-typography). In 2.8 · [Send binary commands to Android services](native-views.md#binary-service-commands) and [scope permissions](libraries.md#scoped-permissions). See also [multi-touch](ui.md#multi-touch), [font families](canvas.md#font-families), [canvas paths](canvas.md#strokes-and-inspection) and [optional package features](libraries.md#package-features).
 
 Build a [first project](../README.md#create-a-project) or [build moi from source](../README.md#build-from-source). The [examples](../examples/README.md) run from a source checkout. The [release notes](../CHANGELOG.md) track changes between SDK versions.
 
 The SDK includes these guides. Run `moi docs` for a topic list or `moi docs index` to read this page offline. For project-specific instructions, see [coding assistants](projects.md#coding-assistants).
 
-[Browse the SDK and package reference](https://moi-meta.github.io/moi/v2.12.0/) for signatures, source, versions and examples. To find an API without an editor, try `moi api search --filter ui/button`. [Export an offline reference or compare signatures across SDKs](projects.md#search-and-compare-apis).
+[Browse the SDK and package reference](https://moi-meta.github.io/moi/v2.13.0/) for signatures, source, versions and examples. To find an API without an editor, try `moi api search --filter ui/button`. [Export an offline reference or compare signatures across SDKs](projects.md#search-and-compare-apis).
 
-See the [library stability policy](api-stability.md) and [checked API manifest](../api/2.12.0.scm) for the [2.12 release](sdk-upgrades.md#moving-to-212). [Upgrade a 1.x application](sdk-upgrades.md#moving-to-20) or review the [package migration table](sdk-upgrades.md#package-migration-table).
+See the [library stability policy](api-stability.md) and [checked API manifest](../api/2.13.0.scm) for the [2.13 release](sdk-upgrades.md#moving-to-213). [Upgrade a 1.x application](sdk-upgrades.md#moving-to-20) or review the [package migration table](sdk-upgrades.md#package-migration-table).
 
 ## From a counter to an application
 

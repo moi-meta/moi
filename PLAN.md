@@ -28,7 +28,8 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 ### moi 2.13.0 · Streaming transfers
 
-- [ ] Support bounded incremental HTTP and document transfers. Reuse async progress and cancellation, clean up partial files and distinguish atomic local replacement from provider writes. Test interruption, slow consumers and large data with bounded memory.
+- [x] [Stream HTTP responses and downloads](docs/async.md#streaming-downloads) and [read, write and copy file documents](docs/documents.md#streaming-files). Reuse worker keys, progress and cancellation. Replace local files atomically and document direct provider writes. Sona uses this for Android subtitle imports.
+- [x] [Exercise limits and interrupted transfers](docs/testing.md#streaming-transfers) with a slow consumer, a truncated response, an over-budget chunked stream and a 65 MiB release download. Track cumulative bytes and Scheme allocations. Buffered uploads retain their current limit.
 
 ### Android plugin integration · Investigation
 

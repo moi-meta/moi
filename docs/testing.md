@@ -1,5 +1,35 @@
 # Testing moi
 
+## Streaming transfers
+
+Run `moi test --suite network` on desktop or append `--target x86_64 --serial SERIAL`
+for a dedicated Android emulator. Use `--target arm64-v8a --build-only` to
+check release packaging without a device. The loopback server and client
+reuse small buffers. The test pauses the consumer every 128 reads, checks
+the final byte and length, and rejects a single whole-body allocation by
+requiring total Chez allocation below half the payload. It also checks
+abandoned ports, deadlines, cancellation after progress, truncation,
+redirects, partial content and chunked responses at and above budget.
+
+| Release probe on Xeon E-2176M | Bytes downloaded | Progress calls | Elapsed | Chez bytes allocated |
+| --- | ---: | ---: | ---: | ---: |
+| Windows x64, WinHTTP | 68,157,457 | 2,081 | 216 ms | 409,872 |
+| Android x86_64 emulator, OkHttp over adb reverse | 68,157,457 | 8,321 | 4,846 ms | 1,311,200 |
+
+These are individual loopback runs including the artificial pauses and file
+replacement. They measure Scheme allocation, excluding native and JVM memory.
+The renderer is outside the measurement. Emulator timing does not predict
+phone throughput. The transfer pump consumes at most 32 KiB per step.
+
+Run `moi test --suite native-services --service documents` for empty files,
+callback failures, cancellation before replacement, exact budgets, closed
+ports, missing providers and temporary-file cleanup. For a provider test,
+select a disposable Android document, write and reread it, then interrupt
+a second copy. The provider may retain the partial write. Keep original
+documents out of this test. A separate Android x86_64 release check used
+the system Downloads picker, copied 196,609 bytes out and back, compared
+the bytes, then rewrote and read back a two-byte file.
+
 ## Canvas geometry
 
 Run `moi test` for the dash iterator and editor regressions. Run

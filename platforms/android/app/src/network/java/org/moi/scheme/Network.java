@@ -19,6 +19,7 @@ public final class Network {
     private static final OkHttpClient BASE = new OkHttpClient.Builder()
             .followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false).build();
     private WebSocket socket;
+    private Response stream;
     private SocketInbox inbox;
     private int timeout;
     private int status = -1;
@@ -44,7 +45,7 @@ public final class Network {
         return out.toByteArray();
     }
 
-    public Network(String method, String url, String fields, byte[] input, int timeout, int limit) {
+    public Network(String method, String url, String fields, byte[] input, int timeout, int limit, boolean streaming) {
         try {
             OkHttpClient.Builder builder = BASE.newBuilder()
                     .callTimeout(timeout, TimeUnit.MILLISECONDS)
@@ -72,12 +73,20 @@ public final class Network {
             }
             boolean body = input.length > 0 || method.equals("POST") || method.equals("PUT") || method.equals("PATCH");
             request.method(method, body ? RequestBody.create(input, null) : null);
+            if (streaming) {
+                stream = client.newCall(request.build()).execute();
+                headers = encode(stream.headers());
+                if (headers.length > 256 * 1024) throw new IOException("response headers too large");
+                status = stream.code();
+                return;
+            }
             try (Response response = client.newCall(request.build()).execute()) {
                 headers = encode(response.headers());
                 data = read(response.body().byteStream(), limit);
                 status = response.code();
             }
         } catch (IOException | RuntimeException e) {
+            if (stream != null) stream.close();
             // Do not copy URLs or credentials into public error messages.
             error = e.getClass().getSimpleName();
         }
@@ -98,7 +107,12 @@ public final class Network {
         }
     }
 
+    public int next(byte[] buffer) throws IOException {
+        return stream.body().byteStream().read(buffer);
+    }
+
     public void close() {
-        socket.close(1000, null);
+        if (stream != null) stream.close();
+        if (socket != null) socket.close(1000, null);
     }
 }

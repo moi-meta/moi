@@ -281,6 +281,10 @@ public final class MoiActivity extends SDLActivity {
         return documents.request(operation, input, data, argument);
     }
 
+    public java.io.Closeable documentStream(byte[] path, boolean writing) throws java.io.IOException {
+        return documents.stream(path, writing);
+    }
+
     public void requestOrientation(int mode) {
         runOnUiThread(() -> {
             if (isFinishing() || isDestroyed()) return;

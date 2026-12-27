@@ -195,8 +195,16 @@ int moi_net_execute(Transport *t) {
         c->request = NULL;
         return code;
     }
-    if (code < 0 || !strcmp(t->method, "HEAD")) return code;
+    if (code < 0 || t->streaming || !strcmp(t->method, "HEAD")) return code;
     return read_body(t) < 0 ? -1 : code;
+}
+
+int moi_net_next(Transport *t, int capacity) {
+    Client *c = t->state;
+    c->operation = "stream";
+    if (wait_for(t, WinHttpReadData(c->request, t->output, (DWORD)capacity, NULL)
+                    ? ERROR_SUCCESS : GetLastError()) < 0) return -1;
+    return (int)c->bytes;
 }
 
 int moi_net_send(Transport *t, int text) {

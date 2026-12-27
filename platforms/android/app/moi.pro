@@ -7,6 +7,7 @@
     public byte[] readHtml();
     public int systemAction(int,int,byte[],byte[]);
     public byte[] documentRequest(int,byte[],byte[],int);
+    public java.io.Closeable documentStream(byte[],boolean);
     public void requestOrientation(int);
     public void systemBars(int);
     public void setBackToken(int);
@@ -28,7 +29,8 @@
 }
 # The network worker loads this class by name and reads its result fields.
 -keep,allowoptimization class org.moi.scheme.Network {
-    public <init>(java.lang.String,java.lang.String,java.lang.String,byte[],int,int);
+    public <init>(java.lang.String,java.lang.String,java.lang.String,byte[],int,int,boolean);
+    int next(byte[]);
     boolean send(byte[],boolean);
     void receive();
     void close();

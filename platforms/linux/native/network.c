@@ -7,6 +7,7 @@
 typedef struct {
     GMainContext *context;
     SoupSession *session;
+    GInputStream *stream;
     SoupWebsocketConnection *socket;
     GCancellable *cancel;
     GAsyncResult *result;
@@ -121,6 +122,10 @@ static int request(Transport *t, SoupMessage *msg) {
     if (!t->headers) return moi_net_fail(t, "cannot allocate response headers");
     memcpy(t->headers, headers->str, headers->len);
     t->header_size = headers->len;
+    if (t->streaming) {
+        c->stream = g_steal_pointer(&stream);
+        return soup_message_get_status(msg);
+    }
     int capacity = 0;
     for (;;) {
         unsigned char chunk[16384];
@@ -159,11 +164,26 @@ int moi_net_execute(Transport *t) {
     g_autoptr(GMainContextPusher) owner = g_main_context_pusher_new(c->context);
     c->cancel = g_cancellable_new();
     c->session = soup_session_new();
+    if (t->streaming)
+        soup_session_remove_feature_by_type(c->session, SOUP_TYPE_CONTENT_DECODER);
     g_autoptr(GSource) timer = deadline(t);
     int status = websocket ? upgrade(t, msg) : request(t, msg);
     g_source_destroy(timer);
     if (g_cancellable_is_cancelled(c->cancel)) return moi_net_fail(t, "network timeout");
     return status;
+}
+
+int moi_net_next(Transport *t, int capacity) {
+    Client *c = t->state;
+    g_autoptr(GMainContextPusher) owner = g_main_context_pusher_new(c->context);
+    g_autoptr(GSource) timer = deadline(t);
+    g_autoptr(GError) error = NULL;
+    g_input_stream_read_async(c->stream, t->output, capacity, G_PRIORITY_DEFAULT, c->cancel, ready, c);
+    g_autoptr(GAsyncResult) result = wait_result(c);
+    gssize n = g_input_stream_read_finish(c->stream, result, &error);
+    g_source_destroy(timer);
+    if (g_cancellable_is_cancelled(c->cancel)) return moi_net_fail(t, "network timeout");
+    return n < 0 ? moi_net_fail(t, error->message) : (int)n;
 }
 
 int moi_net_send(Transport *t, int text) {
@@ -209,6 +229,11 @@ void moi_net_close(Transport *t) {
             soup_websocket_connection_close(c->socket, SOUP_WEBSOCKET_CLOSE_NORMAL, NULL);
         g_io_stream_close(soup_websocket_connection_get_io_stream(c->socket), NULL, NULL);
         g_object_unref(c->socket);
+    }
+    if (c->stream) {
+        g_cancellable_cancel(c->cancel);
+        g_input_stream_close(c->stream, NULL, NULL);
+        g_object_unref(c->stream);
     }
     soup_session_abort(c->session);
     g_object_unref(c->session);

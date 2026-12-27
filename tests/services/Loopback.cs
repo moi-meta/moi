@@ -122,6 +122,28 @@ public sealed class MoiLoopback : IDisposable {
                     Echo(stream, fields["Sec-WebSocket-Key"]).GetAwaiter().GetResult();
                     return;
                 }
+                if (request.StartsWith("GET /large ") || request.StartsWith("GET /slow ")) {
+                    bool slow = request.StartsWith("GET /slow ");
+                    int remaining = slow ? 262144 : 65 * 1024 * 1024 + 17;
+                    Write(stream, "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: " + remaining + "\r\n\r\n");
+                    var block = new byte[32768];
+                    for (int i = 0; i < block.Length; ++i) block[i] = (byte)i;
+                    while (remaining > 0) {
+                        int count = Math.Min(block.Length, remaining);
+                        stream.Write(block, 0, count);
+                        remaining -= count;
+                        if (slow) Thread.Sleep(150);
+                    }
+                    return;
+                }
+                if (request.StartsWith("GET /truncated ")) {
+                    Write(stream, "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 100\r\n\r\nabc");
+                    return;
+                }
+                if (request.StartsWith("GET /partial ")) {
+                    Write(stream, "HTTP/1.1 206 Partial Content\r\nContent-Length: 3\r\nContent-Range: bytes 0-2/9\r\n\r\nabc");
+                    return;
+                }
                 var body = Read(stream, int.Parse(fields["Content-Length"] ?? "0"));
                 string status = "200 OK";
                 string extra = "";

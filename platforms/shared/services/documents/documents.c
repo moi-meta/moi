@@ -42,9 +42,19 @@ static MoiDocumentReply *moi_document_query(int op, const char *value, const voi
     return result;
 }
 
+#ifndef __ANDROID__
+// Local paths use Chez ports. Only Android owns content URI grants.
+void *moi_document_open(const char *uri, int writing) { (void)uri; (void)writing; return NULL; }
+int moi_document_transfer(void *stream, void *memory, int size, int writing) {
+    (void)stream; (void)memory; (void)size; (void)writing; return -1;
+}
+int moi_document_finish(void *stream) { (void)stream; return 0; }
+#endif
+
 void moi_documents_register(void) {
 #define BIND(name) Sforeign_symbol(#name, (void *)name)
     BIND(moi_document_query); BIND(moi_document_length); BIND(moi_document_take);
+    BIND(moi_document_open); BIND(moi_document_transfer); BIND(moi_document_finish);
     Sforeign_symbol("moi_document_copy", (void *)SDL_memcpy);
 #undef BIND
 }

@@ -29,5 +29,8 @@ typedef struct {
 MoiDocumentReply *moi_document_allocate(int length);
 MoiDocumentReply *moi_document_answer(const char *text);
 MoiDocumentReply *moi_document_request(int op, const char *value, const void *input, int n);
+void *moi_document_open(const char *uri, int writing);
+int moi_document_transfer(void *stream, void *memory, int size, int writing);
+int moi_document_finish(void *stream);
 void moi_documents_register(void);
 void moi_documents_shutdown(void);

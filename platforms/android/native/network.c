@@ -37,7 +37,14 @@ static int response(JNIEnv *env, Transport *t, jclass cls, jobject obj) {
         }
         free(t->output);
         t->output = NULL;
-    } else if (!copy_result(env, obj, cls, "headers", &t->headers, &t->header_size)) return -1;
+    } else {
+        if (t->streaming) {
+            t->state = (*env)->NewGlobalRef(env, obj);
+            if (!t->state) return -1;
+        }
+        if (!copy_result(env, obj, cls, "headers", &t->headers, &t->header_size)) return -1;
+        if (t->streaming) return status;
+    }
     if (!copy_result(env, obj, cls, "data", &t->output, &t->size)) return -1;
     return status;
 }
@@ -49,17 +56,31 @@ int moi_net_execute(Transport *t) {
     jclass cls = moi_jni_class(env, SDL_GetAndroidActivity(), "org.moi.scheme.Network");
     if (!cls) goto done;
     jmethodID init = (*env)->GetMethodID(env, cls, "<init>",
-        "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BII)V");
+        "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BIIZ)V");
     if (!init) goto done;
     jstring method = (*env)->NewStringUTF(env, t->method);
     jstring url = method ? (*env)->NewStringUTF(env, t->url) : NULL;
     jstring fields = url ? (*env)->NewStringUTF(env, t->fields) : NULL;
     jbyteArray input = fields ? moi_jni_bytes(env, t->input, t->length) : NULL;
     if (!input) goto done;
-    jobject obj = (*env)->NewObject(env, cls, init, method, url, fields, input, t->timeout, t->limit);
+    jobject obj = (*env)->NewObject(env, cls, init, method, url, fields, input, t->timeout, t->limit,
+                                    (jboolean)t->streaming);
     if (obj && !(*env)->ExceptionCheck(env)) status = response(env, t, cls, obj);
 done:
     return moi_jni_end(env) ? status : -1;
+}
+
+int moi_net_next(Transport *t, int capacity) {
+    JNIEnv *env = moi_jni_begin(6);
+    if (!env) return moi_net_fail(t, "no JNI environment");
+    jmethodID next = moi_jni_method(env, t->state, "next", "([B)I");
+    jbyteArray bytes = next ? (*env)->NewByteArray(env, capacity) : NULL;
+    int n = bytes ? (*env)->CallIntMethod(env, t->state, next, bytes) : 0;
+    if (n > 0 && n <= capacity && !(*env)->ExceptionCheck(env))
+        (*env)->GetByteArrayRegion(env, bytes, 0, n, (jbyte *)t->output);
+    if (!moi_jni_end(env) || !n || n < -1 || n > capacity)
+        return moi_net_fail(t, "stream read failed");
+    return n == -1 ? 0 : n;
 }
 
 int moi_net_send(Transport *t, int text) {

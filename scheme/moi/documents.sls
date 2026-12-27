@@ -1,8 +1,9 @@
 (library (moi documents)
   (export open! save! folder! selection standard-directory from-path
           document? locator folder? name children read-bytes read-text
-          write-bytes! write-text! retain! persisted? release!)
-  (import (chezscheme))
+          write-bytes! write-text! retain! persisted? release!
+          call-with-input call-with-output! copy copy!)
+  (import (chezscheme) (prefix (moi async) async:) (moi private transfers))
 
   ;; Store locators as data. A handle never owns an open descriptor or a
   ;; permanent grant. A provider can revoke access between any two calls.
@@ -144,6 +145,102 @@
       (error 'write-bytes! "expected at most 64 MiB of data"))
     (and (not (folder? doc)) (request op-write-document (locator doc) bytes)))
   (define (write-text! doc text) (write-bytes! doc (string->utf8 text)))
+
+  (define replace-file (foreign-procedure "moi_replace_file" (string string) int))
+  (define open-stream (foreign-procedure __collect_safe "moi_document_open" (void* int) void*))
+  (define transfer (foreign-procedure __collect_safe "moi_document_transfer" (void* void* int int) int))
+  (define finish (foreign-procedure __collect_safe "moi_document_finish" (void*) int))
+  (define receive (foreign-procedure "moi_document_copy" (u8* void* size_t) void*))
+  (define (check-file doc)
+    (unless (and (document? doc) (not (folder? doc)))
+      (error 'documents "expected a file document")))
+
+  ;; The native bridge owns one Java stream for the whole callback. Only
+  ;; stable foreign memory crosses the blocking JNI read/write boundary.
+  (define (with-provider path writing? proc)
+    (let* ([mode (if writing? 1 0)] [block (make-bytevector transfer-buffer-size)])
+      (buffer block
+        (lambda (memory)
+          (let ([h (buffer (string->utf8 path) (lambda (p) (open-stream p mode)))])
+            (define (step bytes start count)
+              (let ([size (min count transfer-buffer-size)])
+                (when writing?
+                  (bytevector-copy! bytes start block 0 size)
+                  (put memory block size))
+                (let ([n (transfer h memory size mode)])
+                  (when (< n 0) (error 'documents "provider transfer failed"))
+                  (unless writing?
+                    (receive block memory n)
+                    (bytevector-copy! block 0 bytes start n))
+                  n)))
+            (when (zero? h) (error 'documents "cannot open provider stream"))
+            (dynamic-wind
+              (lambda () (unless h (error 'documents "provider stream closed")))
+              (lambda ()
+                (parameterize ([custom-port-buffer-size transfer-buffer-size])
+                  (with-port
+                    ((if writing? make-custom-binary-output-port make-custom-binary-input-port)
+                      "provider" step #f #f #f)
+                    proc)))
+              (lambda ()
+                (let ([ok (finish h)])
+                  (set! h #f)
+                  (when (zero? ok) (error 'documents "provider close failed"))))))))))
+
+  (define (call-with-input doc proc)
+    (check-file doc)
+    (unless (procedure? proc) (error 'call-with-input "expected a binary input callback"))
+    (let ([path (locator doc)])
+      (if (content? path) (with-provider path #f proc)
+          (with-port (open-file-input-port path) proc))))
+
+  (define call-with-output!
+    (case-lambda
+      [(doc proc) (call-with-output! doc proc (lambda () #f))]
+      [(doc proc stopped?)
+       (check-file doc)
+       (unless (and (procedure? proc) (procedure? stopped?))
+         (error 'call-with-output! "expected output and cancellation callbacks"))
+       (check-active! stopped?)
+       (let ([path (locator doc)])
+         (if (content? path)
+             (with-provider path #t proc)
+             (let* ([temp (format "~a/.moi-~x-~x.tmp" (path-parent path)
+                                  (get-process-id) (random 1073741824))]
+                    [out (open-file-output-port temp)] [installed? #f])
+               (dynamic-wind
+                 (lambda () (when (port-closed? out) (error 'documents "output closed")))
+                 (lambda ()
+                   (call-with-values (lambda () (with-port out proc))
+                     (lambda results
+                       (check-active! stopped?)
+                       (unless (positive? (replace-file temp path))
+                         (error 'documents "could not replace destination"))
+                       (set! installed? #t)
+                       (apply values results))))
+                 (lambda ()
+                   (unless installed?
+                     (guard (e [else (void)]) (delete-file temp))))))))]))
+
+  (define copy!
+    (case-lambda
+      [(source destination limit) (copy! source destination limit (lambda (n) (void)) (lambda () #f))]
+      [(source destination limit report stopped?)
+       (check-limit limit)
+       (check-file source)
+       (check-file destination)
+       (unless (and (procedure? report) (procedure? stopped?))
+         (error 'copy! "expected progress and cancellation callbacks"))
+       (when (equal? (locator source) (locator destination))
+         (error 'copy! "source and destination must differ"))
+       (check-active! stopped?)
+       (call-with-input source
+         (lambda (input)
+           (call-with-output! destination
+             (lambda (output) (pump! input output limit report stopped?)) stopped?)))]))
+  (define (copy key source destination limit)
+    (async:perform key
+      (lambda (report stopped?) (copy! source destination limit report stopped?))))
   (define (grant op doc mode)
     (let ([flags (case mode [(read) 1] [(write) 2] [(read-write) 3]
                    [else (error 'grant "expected read, write or read-write" mode)])])

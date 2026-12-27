@@ -11,6 +11,10 @@
 @property(nonatomic, strong) NSData *headers;
 @property(nonatomic, copy) NSString *failure;
 @property(nonatomic, strong) dispatch_semaphore_t ready;
+@property(nonatomic, strong) dispatch_semaphore_t available;
+@property(nonatomic, strong) dispatch_semaphore_t consumed;
+@property(nonatomic, strong) NSData *chunk;
+@property(nonatomic) NSUInteger offset;
 @property(nonatomic) NSInteger status;
 @property(nonatomic) NSUInteger limit;
 @property(nonatomic) BOOL finished;
@@ -22,7 +26,7 @@
     if (self.finished) return;
     self.failure = failure;
     self.finished = YES;
-    dispatch_semaphore_signal(self.ready);
+    dispatch_semaphore_signal(self.available && self.headers ? self.available : self.ready);
 }
 
 - (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task
@@ -55,10 +59,21 @@
     self.status = http.statusCode;
     self.headers = headers;
     completionHandler(NSURLSessionResponseAllow);
+    if (self.available) dispatch_semaphore_signal(self.ready);
 }
 
 - (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)task didReceiveData:(NSData *)data {
-    if (self.finished) return;
+    if (self.finished || self.closed || !data.length) return;
+    if (self.available) {
+        // Suspend delivery while the consumer owns this one delegate
+        // chunk. Close also wakes the delegate on early exit or timeout.
+        [task suspend];
+        self.chunk = data;
+        dispatch_semaphore_signal(self.available);
+        dispatch_semaphore_wait(self.consumed, DISPATCH_TIME_FOREVER);
+        if (!self.closed) [task resume];
+        return;
+    }
     if (data.length > self.limit - self.body.length) {
         [self finish:@"response too large"];
         [task cancel];
@@ -133,15 +148,43 @@ int moi_net_execute(Transport *t) {
         } else {
             request.HTTPMethod = [NSString stringWithUTF8String:t->method];
             if (t->length) request.HTTPBody = [NSData dataWithBytes:t->input length:t->length];
-            client.body = [NSMutableData data];
+            if (t->streaming) {
+                [request setValue:@"identity" forHTTPHeaderField:@"Accept-Encoding"];
+                client.available = dispatch_semaphore_create(0);
+                client.consumed = dispatch_semaphore_create(0);
+            } else client.body = [NSMutableData data];
             [[client.session dataTaskWithRequest:request] resume];
         }
         if (!waitFor(client.ready, t->timeout)) return moi_net_fail(t, "network timeout");
+        if (t->streaming && client.headers) {
+            if (!copyData(client.headers, &t->headers, &t->header_size))
+                return moi_net_fail(t, "cannot allocate response headers");
+            return (int)client.status;
+        }
         if (client.failure) return moi_net_fail(t, client.failure.UTF8String);
         if (!ws && (!copyData(client.body, &t->output, &t->size) ||
                     !copyData(client.headers, &t->headers, &t->header_size)))
             return moi_net_fail(t, "cannot allocate response");
         return (int)client.status;
+    }
+}
+
+int moi_net_next(Transport *t, int capacity) {
+    @autoreleasepool {
+        MoiClient *client = (__bridge MoiClient *)t->state;
+        if (!client.offset && !waitFor(client.available, t->timeout))
+            return moi_net_fail(t, "network timeout");
+        if (client.finished)
+            return client.failure ? moi_net_fail(t, client.failure.UTF8String) : 0;
+        NSUInteger n = MIN((NSUInteger)capacity, client.chunk.length - client.offset);
+        [client.chunk getBytes:t->output range:NSMakeRange(client.offset, n)];
+        client.offset += n;
+        if (client.offset == client.chunk.length) {
+            client.offset = 0;
+            client.chunk = nil;
+            dispatch_semaphore_signal(client.consumed);
+        }
+        return (int)n;
     }
 }
 
@@ -198,6 +241,10 @@ void moi_net_close(Transport *t) {
     @autoreleasepool {
         MoiClient *client = (__bridge_transfer MoiClient *)t->state;
         t->state = NULL;
+        if (client.consumed) {
+            client.closed = YES;
+            dispatch_semaphore_signal(client.consumed);
+        }
         [client.socket cancelWithCloseCode:NSURLSessionWebSocketCloseCodeNormalClosure reason:nil];
         [client.session invalidateAndCancel];
     }

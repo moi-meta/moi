@@ -150,6 +150,13 @@ final class MoiDocuments {
         }
     }
 
+    java.io.Closeable stream(byte[] input, boolean writing) throws IOException {
+        Uri uri = Uri.parse(new String(input, StandardCharsets.UTF_8));
+        if (!"content".equals(uri.getScheme())) return null;
+        ContentResolver resolver = owner.getContentResolver();
+        return writing ? resolver.openOutputStream(uri, "wt") : resolver.openInputStream(uri);
+    }
+
     byte[] request(int op, byte[] input, byte[] bytes, int arg) {
         try {
             String value = new String(input, StandardCharsets.UTF_8);

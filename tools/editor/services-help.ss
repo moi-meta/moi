@@ -354,6 +354,12 @@
     "An effect. A successful worker emits `(worker key done response)`. Check the HTTP status separately." "(@ 'feed \"GET\" url)")
    (fetch "Perform an HTTP request synchronously on a worker. Optional arguments are header pairs, data, timeout in seconds (15) and a maximum response size (4 MiB)."
     "A response object. Transport failures raise an error." "(@ \"GET\" url '() #f 10)")
+   (call-with-response "Stream a GET on a worker. Call proc with a response and a scoped binary input port. Check status and headers. The body field is empty. Supply a byte limit and optionally headers and a deadline in seconds (60)."
+    "The callback result. Early return closes the stream. Reading past the limit raises." "(@ url 65536 (fn [res port] (and (= 200 (%status res)) (get-u8 port))))")
+   (download "Schedule a GET into a file document with a byte limit. Optional headers and seconds (60). Cancel with async/cancel. Local paths are replaced atomically. Android provider writes can be partial."
+    "A keyed effect with cumulative byte progress and a final byte count. Incomplete or unsuccessful responses fail." "(@ 'archive url target (* 256 1024 1024))")
+   (download! "Stream a complete successful GET into a file document on the current worker. Pass a byte limit, then optional headers, seconds (60) and both report and stopped? callbacks."
+    "A byte count. Overflow, cancellation or I/O errors raise. Android providers can retain partial writes." "(@ url target limit '() 30 report stopped?)")
    (response? (("value")) "Test whether a value is an HTTP response."
     "A boolean." "(@ value)")
    (status (("response")) "Read the HTTP status code, including error responses."
@@ -440,6 +446,14 @@
     "A string or #f if unavailable." "(@ item)")
    (children "List a directory or Android document tree one level deep. Use a worker for slow providers."
     "A list of handles, possibly empty, or #f on failure." "(@ folder)")
+   (call-with-input "Open a file document on a worker and call proc with a scoped binary input port. Read bounded chunks. Android providers may block and need not support seeking."
+    "The callback result. The port closes on exit. I/O failures raise." "(@ source (fn [port] (get-bytevector-n port 16)))")
+   (call-with-output! "Call proc with a scoped binary output port on a worker. Replace local files atomically after close. Android providers write directly. Optional stopped? checks cancellation before opening and before local replacement."
+    "The callback result. Failure raises and can leave partial provider output." "(@ target (fn [port] (put-bytevector port bytes)))")
+   (copy "Schedule a copy between distinct file documents with a byte limit. Cancel with async/cancel. Local replacement is atomic. Android provider writes can be partial."
+    "A keyed effect reporting cumulative bytes and returning the copied byte count on success." "(@ 'save source target (* 128 1024 1024))")
+   (copy! "Copy between distinct file documents on a worker with a byte limit. Optionally pass both report and stopped? callbacks. Local replacement is atomic. Android provider writes can be partial."
+    "The copied byte count. Overflow, cancellation and I/O failures raise." "(@ source target limit report stopped?)")
    (read-bytes "Read a complete file within a limit in bytes. Defaults to 16 MiB and accepts up to 64 MiB."
     "A bytevector or #f for an inaccessible or oversized file." "(@ item 4096)")
    (read-text "Read a UTF-8 document up to 16 MiB. Use a worker for slow providers."

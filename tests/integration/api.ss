@@ -7,6 +7,8 @@
 (has (moi "api" "search" "--filter" "defevent") "moi/syntax" "defevent")
 (has (moi "api" "search" "--filter" "list") "prelude")
 (has (moi "api" "show" "moi/ui/button") "(ui/button" "**Optional properties**")
+(has (moi "api" "show" "moi/http/download") "key url destination limit" "cumulative byte progress")
+(has (moi "api" "show" "moi/documents/copy!") "source destination limit" "partial")
 (has (moi "api" "show" "moi/canvas/clip-rounded") "bounds radius thunk)" "Nested shapes")
 (has (moi "api" "show" "moi/canvas/clip-circle") "cx cy radius thunk)" "radius")
 (has (moi "api" "show" "moi/canvas/dash-pattern") "dash gap phase)" "negative")

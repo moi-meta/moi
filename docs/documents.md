@@ -44,6 +44,43 @@ Android can reclaim the app while its picker is open. Check for an uncollected r
 
 Run blocking operations such as reading, writing and listing a cloud folder in a [worker](services.md). Keep handles on the app side and pass a locator to the worker if its input must be serializable.
 
+## Streaming files
+
+Use `(documents/copy key source destination limit)` as a [worker effect](async.md#streaming-downloads).
+Both handles must describe distinct files. A nonnegative fixnum limits the
+total in bytes. Progress events carry cumulative bytes. Success delivers
+the byte count, including zero for an empty file. On an existing worker
+use `(documents/copy! source destination limit [report stopped?])`.
+It raises on overflow, cancellation or I/O failure. The [Sona subtitle
+import](../examples/sona/sona/subtitles.moi) copies from a provider to a
+local cache without allocating a bytevector the size of the file.
+
+For a custom reader or writer, the callback owns the port only until it
+returns or raises. The call closes it and returns the callback's values.
+These operations have no implicit total limit. Keep each read small and
+check cancellation in long loops. Do not retain the port or assume a
+provider supports seeking.
+
+```scheme
+(documents/call-with-input source
+  (fn [input] (get-bytevector-n input 16)))
+
+(documents/call-with-output! destination
+  (fn [output] (put-bytevector output bytes)))
+```
+
+| Destination | What happens when writing |
+| --- | --- |
+| Local path | moi needs permission to create a sibling temporary file. After a successful callback and close, it replaces the destination by rename. On an error or cancellation before replacement it removes the temporary file. |
+| Android `content://` | The provider receives a direct write in truncate mode. Even a failed or cancelled write can leave an empty or partial document. Choose a new document when preserving the original matters. |
+
+These rules apply to `copy`, `copy!`, `call-with-output!` and HTTP downloads.
+Pass an optional `stopped?` after the output callback to check cancellation
+before opening and before local replacement. Raise to abort a write. Returning
+`#f` is a successful callback. A rename replaces the directory entry and does
+not preserve file metadata or guarantee durability after power loss. A crash
+can leave a temporary file. Use different destinations for simultaneous jobs.
+
 ## Keep access on Android
 
 ```scheme

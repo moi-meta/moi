@@ -8,10 +8,10 @@
 (define dir (tmp "app"))
 (define build-only? (option 'build-only))
 (define probe? (or (service? "cinema") (service? "peripherals") (and windows? (not phone?) (service? "camera"))))
-(define release-build? (or build-only? (and (not phone?) (not probe?)
-                                            (or (not windows?) (service? "network")
+(define release-build? (or build-only? (service? "network") (and (not phone?) (not probe?)
+                                            (or (not windows?)
                                                 (service? "plugin") (service? "provider")
-                                                (service? "files") (service? "database")))))
+                                                (service? "files") (service? "documents") (service? "database")))))
 (define provider-media? (and (member platform-name '("linux" "macos")) (service? "playback")))
 (define (asset file) (copy (path "tests/services" file) (path dir "assets" file)))
 (define (fixture)
@@ -37,7 +37,9 @@
   (moi "package" pkg "--format" "library" "--output" temp)
   (moi "add" (tmp (cat name "-" version ".zip")) "--project" dir "--target" platform-name))
 (define (prepare-probe port)
-  (when build-only? (ensure (service? "plugin") "Use --build-only for the plugin fixture"))
+  (when build-only? (ensure (or (service? "plugin") (and phone? (service? "network")))
+                            "Use --build-only for the plugin fixture or Android network suite"))
+  (when (and phone? (service? "network")) (temporary-android-key!))
   (when (and phone? (not build-only?)) (check-avd))
   (copy "tests/services/probe.sls" (path dir "probe.sls"))
   (let ([s (text (cat "tests/services/" service ".ss"))])
@@ -131,9 +133,26 @@
         (shell "am" "start" "-W" "-n" (cat id "/org.moi.scheme.MoiActivity"))
         (when legacy? (dismiss-prompt) (dismiss-prompt)))
       (expect (wait-result "result") => "PASS native services")))))
+(define (report-probe output)
+  (for-each (lambda (line) (when (find-at line "STREAM ") (display line) (newline)))
+            (split output "\n"))
+  (has output "PASS native services"))
 (define (probe port)
   (let ([log (prepare-probe port)])
-    (cond [build-only? (check-inputs (built log))]
+    (cond [(and phone? (service? "network"))
+           (let ([file (built log)])
+             (has (aapt "permissions" file) "android.permission.INTERNET")
+             (lacks (aapt "badging" file) "application-debuggable")
+             (unless build-only?
+               (with-apk id file (lambda ()
+                 (let ([pid (launch id)])
+                   (report-probe
+                     (eventually 100000 "release network probe" (lambda ()
+                       (pause 400)
+                       (let ([output (app-log pid)])
+                         (lacks output "FATAL EXCEPTION" "Unhandled Scheme error" "FAIL ")
+                         (and (find-at output "PASS native services") output))))))))))]
+          [build-only? (check-inputs (built log))]
           [phone? (run-android)]
           [else
            (when release-build?
@@ -143,5 +162,5 @@
            (let ([binary (cond [(not release-build?) (exe (path root "build" platform-name "native/moi"))]
                                [mac? (path dir (cat service ".app/Contents/MacOS") service)]
                                [else (exe (path dir service))])])
-             (parameterize ([limit-ms 40000])
-               (has (in-dir dir (lambda () (ok binary "--smoke"))) "PASS native services")))])))
+             (parameterize ([limit-ms (if (service? "network") 100000 40000)])
+               (report-probe (in-dir dir (lambda () (ok binary "--smoke"))))))])))

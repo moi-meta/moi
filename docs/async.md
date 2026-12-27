@@ -139,6 +139,68 @@ Use HTTPS with percent-encoded URLs. Credentials in the URL and fragments are re
 
 Scheme validates requests, schedules work and decodes JSON. The HTTP transport uses WinHTTP on Windows, [URLSession on macOS](macos.md), [libsoup 3 on Linux](linux.md#http-and-websockets) and OkHttp 5.3.2 on Android. Importing the transport adds the Android Internet permission and resolves the client through Gradle on the first build. Restart `moi dev` after adding the first network import to an Android app. Using `moi/json` alone adds no network dependency.
 
+## Streaming downloads
+
+For a file that might be larger than memory, choose a byte limit and a
+[file document](documents.md#streaming-files). Return an effect from the
+update function. Here the model holds the byte count and status.
+
+```scheme
+(import
+  moi
+  moi/http
+  moi/async)
+
+(defstruct Transfer { .bytes 0 .status :idle })
+
+(defevent update [model event]
+  (on :start [url target]
+    => (moi/with-effects (Transfer-new { .status :running })
+         (http/download :archive url target (* 256 1024 1024) '() 120)))
+  (on :worker [:archive :progress count]
+    => (Transfer-update model { .bytes count }))
+  (on :worker [:archive :done count]
+    => (Transfer-new { .bytes count .status :saved }))
+  (on :worker [:archive state reason]
+    => (Transfer-update model { .status state }))
+  (on :stop []
+    => (moi/with-effects (Transfer-update model { .status :cancelled })
+         (async/cancel :archive)))
+  (else => model))
+```
+
+`http/download` performs a GET. After the limit, pass optional header pairs
+and a timeout in seconds (default 60, maximum 300). The limit is a nonnegative
+fixnum in bytes. Zero allows only empty content. Progress is cumulative and
+the worker queue can coalesce updates. Wait for `done` before opening a file.
+Timeout or failure may follow the last progress event. Cancellation suppresses
+further events. Workers check between chunks and before local replacement.
+A blocked native call may run until its deadline. Cancellation cannot undo
+a completed replacement or roll back an Android provider.
+
+On an existing worker, call `(http/download! url target limit '() 60 report stopped?)`.
+It returns the byte count or raises. The two callbacks are optional as a pair.
+Both forms reject redirects, non-2xx responses, partial responses (206 or
+Content-Range), byte overflow and early EOF against a declared length.
+For close-delimited bodies without a length the only end marker is EOF.
+Verify application-specific expectations separately if completeness matters.
+The [buffered HTTP APIs](#http-and-https) retain their existing upload limits.
+
+For a parser, use `(http/call-with-response url limit proc [headers [seconds]])`
+on a worker. It passes `proc` a response and a scoped binary input port,
+then returns the callback result. Inspect `http/status` and `http/headers`
+even for errors. The response body's bytevector is empty. Consume bytes from
+the port, one bounded read at a time. Returning early closes the connection
+without downloading the rest. Only reading through EOF checks the entire
+payload. A declared length over budget can fail before the callback.
+
+```scheme
+(http/call-with-response url 1048576
+  (fn [response input]
+    (and (= 200 (http/status response))
+      (get-bytevector-n input 16))))
+```
+
 ## WebSockets
 
 `moi/websocket` opens a connection on a worker and closes it when the callback returns or raises a condition. This effect sends a text message to a local echo server and returns the reply as `(worker echo done value)`.

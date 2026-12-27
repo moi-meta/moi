@@ -1,5 +1,6 @@
 (library (moi private network)
-  (export call-with-transport execute! payload response-headers check-result upload)
+  (export call-with-transport execute! payload response-headers check-result upload
+          start-stream! read-stream!)
   (import (chezscheme))
 
   ;; Copy inputs before yielding to the collector. No pointers to Scheme
@@ -7,6 +8,8 @@
   (define create (foreign-procedure "moi_net_create" (string string string int int) void*))
   (define upload (foreign-procedure "moi_net_upload" (void* u8* int) int))
   (define run (foreign-procedure __collect_safe "moi_net_execute" (void*) int))
+  (define stream (foreign-procedure __collect_safe "moi_net_stream" (void*) int))
+  (define next (foreign-procedure __collect_safe "moi_net_read" (void* int) int))
   (define release (foreign-procedure __collect_safe "moi_net_free" (void*) void))
   (define message (foreign-procedure "moi_net_error" (void*) string))
   (define size (foreign-procedure "moi_net_size" (void* int) int))
@@ -16,6 +19,11 @@
     (when (< code 0) (error 'network (message h)))
     code)
   (define (execute! h) (check-result h (run h)))
+  (define (start-stream! h) (check-result h (stream h)))
+  (define (read-stream! h block capacity)
+    (let ([n (check-result h (next h capacity))])
+      (when (positive? n) (copy h 0 block))
+      n))
   (define (bytes h part)
     (let ([result (make-bytevector (size h part))])
       (copy h part result)

@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.13.0 · Streaming transfers
+
+- Download a GET response to a file with `http/download` or `http/download!`. Read it incrementally with `http/call-with-response`. The existing buffered request APIs keep their limits.
+- Copy files with `documents/copy` or `documents/copy!` and process binary ports with `documents/call-with-input` and `documents/call-with-output!`. Local files use atomic replacement. Android content providers receive direct writes.
+- Follow cumulative byte progress and cancel by worker key. Sona 0.10.2 uses bounded copies for Android subtitle imports. VS Code and Zed 0.62.0 explain byte limits, callback lifetimes and partial writes.
+
 ## 2.12.0 · Canvas geometry
 
 - [Clip artwork](docs/canvas.md#shape-clips-and-dashes) to rounded rectangles and circles with nested transforms. [Sona](examples/sona/) uses the new scopes for covers and its spinning record.
