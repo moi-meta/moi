@@ -6,7 +6,7 @@
 (define package (built (moi "build" app "--release" "--target" platform-name)))
 (define (report log)
   (for-each (lambda (s) (when (find-at s "RASTER ") (display s) (newline))) (split log "\n"))
-  (has log "RASTER " "clip-cover" "dash-512" "dash-stroke" "wrap-cold" "wrap-warm" "PASS offscreen" "first frame"))
+  (has log "RASTER " "clip-cover" "aligned-six" "dash-512" "dash-stroke" "wrap-cold" "wrap-warm" "PASS offscreen" "first frame"))
 (cond
   [(and mobile? serial)
    (with-apk id package (lambda ()

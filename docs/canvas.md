@@ -35,8 +35,11 @@ shorter side. Zero area hides the drawing and still evaluates the body.
 The procedure forms take a final zero-argument function and return its
 values. All scopes restore state on exceptions.
 
-Edges use a one-pixel alpha transition on the SDL triangle path, including
-software rendering. `:copy` uses a hard edge so it can replace transparent
+For a one-to-one crop, use `clip-rounded` with radius zero and align its
+edges with physical pixels. An axis-aligned edge on a pixel boundary keeps
+whole pixels intact, including under translation and reflection. Curves and
+fractional edges use a one-pixel alpha transition on the SDL triangle path.
+`:copy` uses a hard edge so it can replace transparent
 pixels. Clipping affects canvas paint only. It leaves hit testing, native
 child views and backdrop capture unchanged. See [Sona](../examples/sona/sona/art.moi)
 for a cover that needs no precomputed mask.

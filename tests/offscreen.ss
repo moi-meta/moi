@@ -9,6 +9,54 @@
     (let ([dt (time-difference (current-time 'time-monotonic) start)])
       (m:log-line (format "RASTER ~a ~a ~a ns/op" (c:backend) name
         (quotient (+ (* 1000000000 (time-second dt)) (time-nanosecond dt)) n))))))
+(define (check-aligned-crops)
+  ;; A one-pixel fringe on the crop boundary can change texture sampling
+  ;; well inside the crop. Check every channel, including the first row.
+  (define size 320)
+  (define pixels (make-bytevector (* size size 4) 255))
+  (define whole (l:bounds 0 0 size size))
+  (define crops '((69 60 198 83) (35 148 250 24) (54 178 94 24)
+                  (175 178 84 24) (33 212 134 25) (169 208 116 31)))
+  (define (offset x y) (* 4 (+ x (* y size))))
+  (do ([i 0 (+ i 4)]) ((= i (bytevector-length pixels)))
+    (bytevector-u8-set! pixels i (mod (div i 4) 256))
+    (bytevector-u8-set! pixels (+ i 1) (mod (div i (* 4 size)) 256))
+    (bytevector-u8-set! pixels (+ i 2) (if (bitwise-bit-set? i 2) 255 0)))
+  (let ([image (c:make-bitmap size size pixels)]
+        [expected (make-bytevector (bytevector-length pixels) 0)])
+    (define (paint clipped?)
+      (c:with ([clip-circle 160 160 160])
+        (for-each
+          (lambda (region)
+            (apply (lambda (x y w h)
+                     (let ([box (l:bounds 0 0 w h)])
+                       (define (crop) (c:image-region image (l:bounds x y w h) box))
+                       (c:with ([translate (+ x (/ w 2)) (+ y (/ h 2))]
+                                [translate (/ w -2) (/ h -2)])
+                         (if clipped? (c:clip-rounded box 0 crop) (crop)))))
+                   region))
+          crops)))
+    (define (draw) (paint #t))
+    (for-each
+      (lambda (region)
+        (apply (lambda (x y w h)
+                 (do ([row y (+ 1 row)]) ((= row (+ y h)))
+                   (let ([i (offset x row)])
+                     (bytevector-copy! pixels i expected i (* w 4)))))
+               region))
+      crops)
+    (let* ([actual (c:bitmap-rgba (c:render-to-bitmap size size draw))]
+           [plain (c:bitmap-rgba (c:render-to-bitmap size size (lambda () (paint #f))))]
+           [max-diff 0])
+      ;; ES shaders can round color channels by one level even on the
+      ;; plain crop. The clip itself must never change a single byte.
+      (do ([i 0 (+ 1 i)]) ((= i (bytevector-length actual)))
+        (let ([d (abs (- (bytevector-u8-ref expected i) (bytevector-u8-ref actual i)))])
+          (set! max-diff (max d max-diff))))
+      (m:log-line (format "RASTER aligned crop source delta ~a" max-diff))
+      (c:render-to-bitmap size size (lambda () (bench "aligned-six" 100 draw)))
+      (expect (bytevector=? plain actual))
+      (expect (<= max-diff (if (string=? (c:backend) "opengles2") 1 0))))))
 (define (check-clips)
   (define b (l:bounds 0 0 64 64))
   (define ink (c:dash-pattern 8 8))
@@ -25,6 +73,14 @@
   (expect (throws? (lambda () (depth 9))))
   (expect (throws? (lambda () (c:clip-rounded b -1 void))))
   (expect (throws? (lambda () (c:clip-circle 1 1 +nan.0 void))))
+  ;; Reflected clips still cut through an oversized primitive. Coincident
+  ;; physical edges stay opaque, including alongside a fractional edge.
+  (let ([pixels (raster (lambda ()
+                  (c:with ([translate 64 0] [scale -1 1]
+                           [clip-rounded (l:bounds 10 5 34 48.5) 0])
+                    (fill))))])
+    (expect (= 255 (alpha pixels 20 5) (alpha pixels 53 35)))
+    (expect (= 0 (alpha pixels 19 5) (alpha pixels 54 52) (alpha pixels 35 54))))
   (let ([pixels (raster (lambda () (c:with ([clip-circle 32 32 24]) (fill))))]
         [soft 0] [holes 0] [leaks 0])
     (do ([y 0 (+ y 1)]) ((= y 64))
@@ -173,5 +229,5 @@
          (unless ready? (set! ready? #t)
            (guard (e [else (m:log-line (format "RASTER failure ~a" (with-output-to-string
                                (lambda () (display-condition e))))) (raise e)])
-             (check-clips) (check-export)))
+             (check-clips) (check-aligned-crops) (check-export)))
          (c:rectangle (c:viewport) #x224466)))

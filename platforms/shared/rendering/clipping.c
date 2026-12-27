@@ -9,7 +9,7 @@ SDL_COMPILE_TIME_ASSERT(clip_record, sizeof(MoiClip) == 88);
 enum { MaxClips = 8, MaxSteps = 32, MaxEdges = MaxClips * 4 * MaxSteps,
        MaxPoints = MaxEdges + 5, Batch = 1536 };
 
-typedef struct { double x, y, offset; } Plane;
+typedef struct { double x, y, offset; bool sharp; } Plane;
 typedef struct {
     Plane planes[MaxEdges];
     SDL_Vertex polygon[2][MaxPoints], band[MaxPoints], batch[Batch];
@@ -25,6 +25,21 @@ static bool add_shape(ClipWork *w, const MoiClip *s, double sx, double sy) {
     double det = s->a*s->d - s->b*s->c;
     if (s->w <= 0 || s->h <= 0 || fabs(det) < 1e-14) return false;
     double x = s->w*.5, y = s->h*.5, r = SDL_min(s->radius, SDL_min(x,y));
+    // A pixel-aligned rectangle already covers whole samples. Splitting
+    // its boundary into a one-pixel alpha band also subdivides the texture
+    // triangles, changing software UV interpolation far inside the crop.
+    // Use exact axis normals so coincident edges survive reflections.
+    if (r == 0 && s->b == 0 && s->c == 0) {
+        double x0 = (s->a*s->x + s->tx)*sx, x1 = (s->a*(s->x+s->w) + s->tx)*sx;
+        double y0 = (s->d*s->y + s->ty)*sy, y1 = (s->d*(s->y+s->h) + s->ty)*sy;
+        double left = fmin(x0,x1), right = fmax(x0,x1);
+        double top = fmin(y0,y1), bottom = fmax(y0,y1);
+        w->planes[w->edges++] = (Plane){sx, 0, -left, left == floor(left)};
+        w->planes[w->edges++] = (Plane){-sx, 0, right, right == floor(right)};
+        w->planes[w->edges++] = (Plane){0, sy, -top, top == floor(top)};
+        w->planes[w->edges++] = (Plane){0, -sy, bottom, bottom == floor(bottom)};
+        return true;
+    }
     double extent = r * (hypot(s->a*sx, s->b*sy) + hypot(s->c*sx, s->d*sy));
     int steps = r > 0 ? (int)SDL_clamp(ceil(sqrt(extent)), 3, MaxSteps) : 1;
     for (int i = 0; i < steps*4; ++i) {
@@ -34,7 +49,7 @@ static bool add_shape(ClipWork *w, const MoiClip *s, double sx, double sy) {
         double scale = 1.0 / hypot(a/sx, b/sy);
         double extent_local = fabs(u)*(x-r) + fabs(v)*(y-r) + r;
         double limit = u*(s->x+x) + v*(s->y+y) + extent_local + a*s->tx + b*s->ty;
-        w->planes[w->edges++] = (Plane){-a*scale, -b*scale, limit*scale};
+        w->planes[w->edges++] = (Plane){-a*scale, -b*scale, limit*scale, false};
     }
     return true;
 }
@@ -105,13 +120,15 @@ static bool triangle(ClipWork *w, const SDL_Vertex *v, const int *idx, bool smoo
         double b = distance_to(plane, w->polygon[0][1]);
         double c = distance_to(plane, w->polygon[0][2]);
         if (a <= 0 && b <= 0 && c <= 0) return true;
-        if (a < 1 || b < 1 || c < 1) active[edges++] = i;
+        double fringe = plane.sharp ? 0 : 1;
+        if (a < fringe || b < fringe || c < fringe) active[edges++] = i;
     }
     // Intersect first, then partition the visible polygon into disjoint
     // one-pixel strips and a core. Copy must replace even transparent pixels.
     for (int pass = 0; pass <= (int)smooth; ++pass) {
         for (int i = 0; i < edges; ++i) {
             Plane edge = w->planes[active[i]];
+            if (pass && edge.sharp) continue;
             int removed;
             n = split(w->polygon[side], n, edge, pass, w->polygon[1-side],
                       pass ? w->band : NULL, &removed);
@@ -121,6 +138,7 @@ static bool triangle(ClipWork *w, const SDL_Vertex *v, const int *idx, bool smoo
                 for (int j = 0; j < removed; ++j) {
                     double opacity = 1;
                     for (int k = i; k < edges; ++k) {
+                        if (w->planes[active[k]].sharp) continue;
                         double d = distance_to(w->planes[active[k]], w->band[j]);
                         opacity = SDL_min(opacity, d);
                     }

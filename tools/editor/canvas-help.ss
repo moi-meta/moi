@@ -30,7 +30,7 @@
     "The function's result." "(@ 0.6 (fn [] (draw-icon)))")
    (clip "Intersect the current clipping region with a layout rectangle for the duration of a zero-argument function."
     "The function's result." "(@ area (fn [] (draw-list)))")
-   (clip-rounded "Clip canvas draws to a local rectangle with rounded corners. Radius is clamped to half the short side. The current transform fixes the mask. Nested shapes intersect, up to eight deep."
+   (clip-rounded "Clip canvas draws to a local rectangle with rounded corners. Radius is clamped to half the short side. Use zero radius and align edges with physical pixels for exact rectangular crops. The current transform fixes the mask. Nested shapes intersect, up to eight deep."
     "The thunk's results. Zero area clips all drawing." "(@ box 12 (fn [] (%image cover box)))")
    (clip-circle "Clip canvas draws to a local circle with center cx, cy and nonnegative radius. Later transforms move only the content. Use up to eight nested shape clips."
     "The thunk's results. A zero radius clips all drawing." "(@ 32 32 30 (fn [] (draw-avatar)))")
