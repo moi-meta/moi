@@ -927,14 +927,14 @@ For performance work, see [Android startup and memory](performance.md) and [Dayb
 
 ## Packages and plugins
 
-Run `moi test --suite package-features` for comma-separated selection, update and reset, offline restore, flavor isolation, API visibility and rollback. For Android, check out [moi-network 0.4.0](https://github.com/moi-meta/moi-network/tree/v0.4.0) beside the SDK. Reuse one project to expose stale permissions, DEX, native bindings or cached sources.
+Run `moi test --suite package-features` for comma-separated selection, update and reset, offline restore, flavor isolation, API visibility and rollback. For Android, check out [moi-network 0.5.0](https://github.com/moi-meta/moi-network/tree/v0.5.0) beside the SDK. Reuse one project to expose stale permissions, DEX, native bindings or cached sources.
 
 ```sh
 moi test --suite network-features --source ../moi-network --target arm64-v8a
 moi test --suite network-features --source ../moi-network --target x86_64 --serial emulator-5584
 ```
 
-Both commands inspect release APKs with all three features, multicast only, TCP only, cost only and UDP alone. The second command also launches each selection on a dedicated 16 KiB emulator and checks multicast lock reacquisition on resume. A device and a multicast-capable access point are needed to verify real Wi-Fi packet delivery.
+Both commands inspect release APKs with all four features, multicast only, TLS only, TCP only, cost only and UDP alone. They check the TLS library and Java trust bridge alongside permissions and native bindings. The second command also launches each selection on a dedicated 16 KiB emulator and checks multicast lock reacquisition on resume. A device and a multicast-capable access point are needed to verify real Wi-Fi packet delivery.
 
 ### TCP loopback and network cost
 
@@ -990,6 +990,31 @@ for delayed answers, address ordering, failure and socket cleanup. Its
 [stalled resolver test](https://github.com/moi-meta/moi-network/blob/v0.4.0/tests/resolver.c)
 holds eight OS calls at a test barrier, releases the callers, checks that
 the ninth request is rejected and verifies that all slots become reusable.
+
+### Authenticated TLS streams
+
+Use [moi-network 0.5.0](https://github.com/moi-meta/moi-network/tree/v0.5.0) beside the SDK. With the runtime cached, the default [probe](../tests/integration/network-tls.ss) uses only loopback. A stalled server must time out, cancellation must suppress late results and a plaintext reply must never reach the application callback. Set `MOI_NETWORK_LIVE=1` to also verify example.org using platform trust, negotiate HTTP/1.1 with ALPN, exchange encrypted bytes and close twice.
+
+```sh
+moi test --suite network-tls --source ../moi-network
+moi test --suite network-tls --source ../moi-network --target arm64-v8a
+moi test --suite network-tls --source ../moi-network --target x86_64 --serial emulator-5588
+cargo test --locked --release --manifest-path ../moi-network/engine/Cargo.toml -- --nocapture
+```
+
+The [engine tests](https://github.com/moi-meta/moi-network/blob/v0.5.0/engine/src/tests.rs) create a temporary identity inside the test process. They cover untrusted and mismatched certificates, SNI, required and missing ALPN, authenticated EOF, abrupt closure and cancellation. The timer surrounds a full client handshake on an established loopback socket. It excludes DNS, trust-store loading, server setup and payload transfer. These are medians of five release samples after warmup. There is no renderer in this test.
+
+| [Host](https://github.com/moi-meta/moi-network/actions/runs/52171873083) | TLS 1.3 | TLS 1.2 |
+| --- | ---: | ---: |
+| Windows Server 2022 x64 | 14.18 ms | 29.36 ms |
+| Ubuntu 22.04 x64 | 3.61 ms | 5.91 ms |
+| macOS 15 ARM64 | 12.16 ms | 21.73 ms |
+| macOS 15 Intel | 11.31 ms | 18.41 ms |
+| Local Android 15 x86_64 emulator, 16 KiB pages | 12.11 ms | 15.19 ms |
+
+The live release apps negotiated TLS 1.3 on Windows x64, Ubuntu 24.04 x64, [both macOS hosts](https://github.com/moi-meta/moi-network/actions/runs/52173542701) and the emulator. With cancellation requested at 80 ms, those stalled-peer probes returned in 87–102 ms from start. The 250 ms connection deadline returned in 251–300 ms. These include scheduling and teardown.
+
+For the same UDP fixture, changing from no features to TLS alone increased the release APK from 5,207,040 to 6,341,705 bytes on ARM64 and from 5,514,234 to 6,845,504 bytes on x86_64. The ARM64 checks cover compilation and archive contents only. Physical Android timing and device trust policies remain unmeasured.
 
 ### Package tooling and native plugins
 
