@@ -320,6 +320,14 @@ static int pending_callback(void) {
     return moi_windows_pending();
 }
 
+static bool poll_event(SDL_Event *event) {
+    if (SDL_PollEvent(event)) return true;
+#ifdef __ANDROID__
+    if (moi_active() && moi_ui_retry_drag()) return SDL_PollEvent(event);
+#endif
+    return false;
+}
+
 // Return normalized events to Scheme. Convert touch coordinates through the
 // same logical viewport as mouse clicks and ignore SDL's synthetic clicks.
 static int moi_next(void) {
@@ -379,7 +387,7 @@ static int moi_next(void) {
             return 2;
         }
     }
-    while (injected || SDL_PollEvent(&e)) {
+    while (injected || poll_event(&e)) {
         injected = false;
         if (moi_events_wake(&e)) continue;
 #ifndef __ANDROID__
@@ -627,6 +635,8 @@ int main(int argc, char **argv) {
     // Return from SDL_PollEvent on pause so the app thread can close
     // cameras and sensors immediately. The paused Scheme loop sleeps.
     SDL_SetHint(SDL_HINT_ANDROID_BLOCK_ON_PAUSE, "0");
+    // Both UI and canvas route native fingers and ignore their mouse copies.
+    SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
 #endif
     // SDL defaults to disabling the screen saver for games. An idle app
     // should allow sleep unless a foreground feature opts in.

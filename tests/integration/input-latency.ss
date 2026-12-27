@@ -1,0 +1,43 @@
+;; Release measurements with the real Android input stack and no recorder
+;; in a normal SDK build. The benchmark changes no global device settings.
+(load "tests/probe-release.ss")
+(load "tests/fixture-sdk.ss")
+(ensure mobile? "Use --target arm64-v8a or x86_64")
+(define runs (if (option 'runs) (bounded 'runs 1 10 #t) 3))
+(define clone (tmp "sdk"))
+(define main (path clone "platforms/shared/runtime/main.c"))
+(define ui (path clone "platforms/shared/input/ui.c"))
+(copy-fixture-sdk clone)
+(when windows? (shorten-android-staging! (path clone "platforms/android/app/build.gradle")))
+(copy "tests/input-latency.h" (path clone "platforms/shared/input/input-latency.h"))
+(patch ui "static Uint64 input_timestamp;" "static Uint64 input_timestamp;\n#include \"input-latency.h\"")
+(patch ui "return (double)input_timestamp" "latency_read(); return (double)input_timestamp")
+(patch ui "BIND(moi_ui_input_seconds);" "BIND(latency_paint); BIND(moi_ui_input_seconds);")
+(patch main "moi_effects_end_frame(ok);"
+  "extern void latency_presented(void); if (ok) latency_presented(); moi_effects_end_frame(ok);")
+(copy "tests/input-latency.ss" (path app "main.ss"))
+(define package (built (ok scheme "--script" (path clone "tools/moi.ss") "build" app "--release"
+                          "--target" abi "--renderer" (option 'renderer "gpu"))))
+(lacks (aapt "badging" package) "application-debuggable")
+(when serial
+  (with-apk id package
+    (lambda ()
+      (define pid (launch id))
+      (define (log) (app-log pid))
+      (define size (map string->number (split (car (last-pair (split (trim (shell "wm" "size")) " "))) "x")))
+      (define x (div (car size) 2))
+      (define y (div (cadr size) 5))
+      (await-log log "moi: first frame")
+      (ensure (and (> x 0) (> y 0) (> (cadr size) (car size))) "Use portrait orientation")
+      (do ([i 1 (+ i 1)]) ((> i (* 3 runs)))
+        (pause 550)
+        (ensure (exists (lambda (s) (and (find-at s "mCurrentFocus=") (find-at s id)))
+                        (split (shell "dumpsys" "window" "displays") "\n"))
+                "The test app must be in front and unlocked")
+        (input! "swipe" x (* 4 y) x y 1000)
+        (let* ([mark (format "DRAG run=~a " i)] [output (await-log log mark)]
+               [line (find (lambda (s) (find-at s mark)) (split output "\n"))])
+          (lacks output "FAIL drag")
+          (has line "guard=1" "paint_ms=" "present_ms=")
+          (has line (if (= (mod i 3) 2) "synthesis=1" "synthesis=0"))
+          (display line) (newline) (flush-output-port))))))

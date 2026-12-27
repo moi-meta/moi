@@ -13,4 +13,7 @@ int moi_ui_visible_bottom(void);
 const int *moi_ui_insets(void);
 int moi_ui_density_dpi(void);
 int moi_ui_event(SDL_Event *event);
+#ifdef __ANDROID__
+bool moi_ui_retry_drag(void);
+#endif
 void moi_ui_destroy(void);

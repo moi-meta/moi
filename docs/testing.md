@@ -1,5 +1,46 @@
 # Testing moi
 
+## Android drag latency
+
+Run the [drag probe](../tests/integration/input-latency.ss) on an unlocked
+portrait test phone. The command builds an instrumented **release** in a
+scratch SDK, installs a new test package, drives the foreground list with
+ADB and removes the app. It changes no phone settings.
+
+```sh
+moi test --suite input-latency --target arm64-v8a --serial SERIAL --physical --runs 3
+moi test --suite input-latency --target arm64-v8a --serial SERIAL --physical --runs 3 --renderer default
+```
+
+Each run interleaves three one-second swipes over a 10,000-row lazy list.
+The first uses the SDK setting, the next forces touch-generated mouse
+events on, the last turns them off. The SDL poll sentinel stays enabled.
+`moved` counts frames with fresh motion. `frames` includes repainting the
+same position. The [recorder](../tests/input-latency.h) times the selected
+SDL sample at paint and after a successful `SDL_RenderPresent`. This omits
+hardware sampling, Android delivery before SDL and display scanout.
+
+Galaxy A34 (SM-A346E), Android 16, ARM64. Each table entry is the median
+of three swipe results for that setting. Time columns give p50 / p95 in
+milliseconds. The comparison used the same recorder on 2.13.1 with the
+new default-setting assertion omitted.
+
+| SDK and renderer | Mouse copies | FPS | Fresh frames | Paint age | Present return age |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 2.13.1 Vulkan | Default on | 119.9 | 118 | 81.64 / 120.64 | 88.95 / 128.28 |
+| 2.13.1 Vulkan | Forced off | 120.0 | 61 | 11.90 / 15.43 | 20.11 / 22.97 |
+| 2.13.2 Vulkan | Default off | 120.2 | 118 | 6.18 / 7.68 | 13.63 / 14.92 |
+| 2.13.2 Vulkan | Forced on | 120.0 | 117 | 6.54 / 7.72 | 13.95 / 15.00 |
+| 2.13.2 OpenGL ES | Default off | 120.2 | 117 | 7.08 / 8.27 | 14.44 / 15.76 |
+
+Use `--target x86_64 --serial emulator-5584` without `--physical` for a
+functional check on the dedicated 16 KiB emulator. Compare timing on the
+same hardware and refresh rate. Use `moi test --suite multitouch --target windows`
+for deterministic [queue regressions](../tests/multitouch/README.md) including
+release, cancellation, device changes, pen mappings and rapid reversals.
+The fixture injects SDL events. Physical mouse and stylus behavior still
+needs a peripheral check.
+
 ## Aligned crops and sheet entry
 
 The [offscreen release probe](../tests/offscreen.ss) crops six regions of a

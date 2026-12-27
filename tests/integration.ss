@@ -79,7 +79,7 @@
     (expect (not (physical-fixture? name "arm64-v8a" "")))
     (expect (not (physical-fixture? name "arm64-v8a" "emulator-5566")))
     (expect (not (physical-fixture? name "x86_64" "testdevice"))))
-    '("production" "automation-android" "compat-release" "core-scaling"))
+    '("production" "automation-android" "compat-release" "core-scaling" "input-latency"))
   (expect (not (physical-fixture? "reclamation" "arm64-v8a" "testdevice")))
   (let ([n 0])
     (expect (begin (set! n (+ n 1)) n) => (begin (set! n (+ n 1)) (- n 1)))

@@ -42,9 +42,79 @@ static int inject(void) {
            mouse(SDL_EVENT_MOUSE_BUTTON_UP, 42);
 }
 
+// Submit a single ordered batch so a platform event can't split the
+// samples. Encode the sequence in the timestamp to test which move and
+// time the real slider received, independent of display scale.
+static int inject_drags(void) {
+    // Each run ends at the indicated sample, inclusive. See expected in
+    // tests/multitouch.ss. The key release is an unrelated queue barrier.
+    static const struct { int last; Uint32 type; Uint64 device; SDL_FingerID finger; } runs[] = {
+        {1, SDL_EVENT_FINGER_DOWN, 1, 1},
+        {3, SDL_EVENT_FINGER_MOTION, 1, 1},
+        {4, SDL_EVENT_MOUSE_MOTION, SDL_TOUCH_MOUSEID, 0},
+        {6, SDL_EVENT_FINGER_MOTION, 1, 1},
+        {7, SDL_EVENT_FINGER_DOWN, 1, 2},
+        {10, SDL_EVENT_FINGER_MOTION, 1, 1},
+        {11, SDL_EVENT_FINGER_CANCELED, 1, 2},
+        {14, SDL_EVENT_FINGER_MOTION, 1, 1},
+        {15, SDL_EVENT_KEY_UP, 0, 0},
+        {80, SDL_EVENT_FINGER_MOTION, 1, 1},
+        {81, SDL_EVENT_FINGER_UP, 1, 1},
+        {82, SDL_EVENT_FINGER_DOWN, 1, 1},
+        {86, SDL_EVENT_FINGER_MOTION, 1, 1},
+        {87, SDL_EVENT_FINGER_CANCELED, 1, 1},
+        {88, SDL_EVENT_FINGER_DOWN, SDL_PEN_TOUCHID, 1},
+        {92, SDL_EVENT_FINGER_MOTION, SDL_PEN_TOUCHID, 1},
+        {93, SDL_EVENT_FINGER_UP, SDL_PEN_TOUCHID, 1},
+        {94, SDL_EVENT_MOUSE_BUTTON_DOWN, 42, 0},
+        {97, SDL_EVENT_MOUSE_MOTION, 42, 0},
+        {98, SDL_EVENT_MOUSE_MOTION, 43, 0},
+        {100, SDL_EVENT_MOUSE_MOTION, 42, 0},
+        {101, SDL_EVENT_MOUSE_BUTTON_UP, 42, 0},
+        {102, SDL_EVENT_MOUSE_BUTTON_DOWN, SDL_PEN_MOUSEID, 0},
+        {107, SDL_EVENT_MOUSE_MOTION, SDL_PEN_MOUSEID, 0},
+        {108, SDL_EVENT_MOUSE_BUTTON_UP, SDL_PEN_MOUSEID, 0}
+    };
+    SDL_Event events[108] = {0};
+    int w, h;
+    if (!SDL_GetWindowSize(SDL_GetWindowFromID(window_id), &w, &h)) return 0;
+    int count = runs[SDL_arraysize(runs)-1].last;
+    if (count != (int)SDL_arraysize(events)) return 0;
+    for (int i = 1, run = 0; i <= count; ++i) {
+        while (i > runs[run].last) ++run;
+        SDL_Event *e = &events[i-1];
+        e->type = runs[run].type;
+        e->common.timestamp = SDL_MS_TO_NS(1000 + i);
+        float x = i % 2 ? .2f : .8f;
+        if (e->type == SDL_EVENT_KEY_UP) {
+            e->key.windowID = window_id;
+            e->key.key = SDLK_A;
+        } else if (e->type == SDL_EVENT_MOUSE_MOTION) {
+            e->motion.which = (SDL_MouseID)runs[run].device;
+            e->motion.windowID = window_id;
+            e->motion.x = w*x;
+            e->motion.y = h*.5f;
+        } else if (runs[run].finger) {
+            e->tfinger.touchID = runs[run].device;
+            e->tfinger.fingerID = runs[run].finger;
+            e->tfinger.windowID = window_id;
+            e->tfinger.x = x;
+            e->tfinger.y = .5f;
+        } else {
+            e->button.which = (SDL_MouseID)runs[run].device;
+            e->button.windowID = window_id;
+            e->button.button = SDL_BUTTON_LEFT;
+            e->button.x = w*x;
+            e->button.y = h*.5f;
+        }
+    }
+    return SDL_PeepEvents(events, count, SDL_ADDEVENT, 0, 0) == count;
+}
+
 static void start(SDL_Window *window) {
     window_id = SDL_GetWindowID(window);
     moi_plugin_bind("contacts_inject", inject);
+    moi_plugin_bind("contacts_drags", inject_drags);
 }
 
 const MoiPluginV2 moi_contacts_plugin = { .init = start };

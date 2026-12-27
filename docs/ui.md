@@ -343,4 +343,10 @@ Use `(pointer-style :grab)` on a UI control or `(view/pointer-style :wait page)`
 
 `view/pointer-shape` reads a mounted tree. A desktop theme may install `(view/pointer-theme! callback)`. It receives a shape or `#f`, a pressed flag and a reduced-motion flag. Return true when handled and false to use the system shape. Pass `#f` to uninstall. Keep cursor work independent of scene rendering.
 
-Motion samples stay intact during drawing gestures and until a button press is cancelled. Leaving the button cancels it even within the eight-unit drag threshold. Scrolls, slider previews and already cancelled buttons may consume the latest consecutive motion for the captured pointer.
+### Drag sampling
+
+Use `view/on-touch` for drawing strokes and `view/gestures` when the path matters. moi keeps their motion samples in order. Leaving a button cancels the press even within the eight-unit drag threshold.
+
+Once a scroll or slider preview has captured a drag, moi can use the newest position and timestamp from the next 32 queued events. Already cancelled button presses also qualify. The batch stops at a different pointer, window, release, cancellation or unrelated event. It can look past synthetic mouse copies of the same touch. Multiple active fingers and SDL pen input keep their individual samples. A slider's final change still fires once on release.
+
+Android disables redundant touch-generated mouse events by default. When a new sample is already waiting at the end of a poll cycle, the runtime can poll again once for the captured drag before drawing. The normal SDL poll limit stays enabled. See the [release measurements](testing.md#android-drag-latency).

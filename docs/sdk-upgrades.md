@@ -2,6 +2,12 @@
 
 ## Moving to 2.13
 
+For 2.13.2, rebuild Android apps with the new SDK. Remove workarounds
+that disable `SDL_POLL_SENTINEL` or force `SDL_TOUCH_MOUSE_EVENTS=0`.
+Keep the poll guard enabled. Native plugins should use SDL finger events
+for touch and mouse events for physical mice. Existing Scheme callbacks
+and package pins work unchanged. See [drag sampling](ui.md#drag-sampling).
+
 Patch 2.13.1 keeps the 2.13.0 API and package contracts. Update the project
 pin and restart the editor server to pick up record diagnostics. Remove
 delayed remounts used solely to focus an entering sheet. Test any custom

@@ -5,7 +5,10 @@
 (define serial (option 'serial))
 (define fixture-ids '())
 (define (test-id group)
-  (let ([id (cat "org.moi." group ".t" (fresh))])
+  ;; A nested instrumented SDK repeats the ID in the R8 mapping path.
+  ;; Use the unique suffix there to stay within Windows path limits.
+  (let* ([nonce (fresh)]
+         [id (cat "org.moi." group ".t" (if (equal? suite "input-latency") (drop nonce 16) nonce))])
     (set! fixture-ids (cons id fixture-ids))
     id))
 (define (arg x) (if (number? x) (number->string x) x))
@@ -19,7 +22,7 @@
                (member (trim (car (split (adb! "emu" "avd" "name") "\n"))) '("moi16k" "moi30" "moiarm" "moi36")))
           "Supply --serial for a dedicated moi emulator"))
 (define (physical-fixture? name target device)
-  (and (member name '("automation-android" "production" "compat-release" "core-scaling"))
+  (and (member name '("automation-android" "production" "compat-release" "core-scaling" "input-latency"))
        (equal? target "arm64-v8a") device (nonempty? device)
        (not (starts? device "emulator-"))))
 (define (check-fixture-device)

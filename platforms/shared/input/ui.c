@@ -59,12 +59,19 @@ static int handle_back;
 static enum { NONE, MOUSE, FINGER } capture;
 static SDL_FingerID finger;
 static SDL_TouchID touch;
+static SDL_MouseID motion_mouse;
+#ifdef __ANDROID__
+static bool retry_drag;
+#endif
 typedef struct { SDL_TouchID touch; SDL_FingerID finger; Uint32 id; } Contact;
 static Contact contacts[16];
 static Uint32 sequence, contact_id, contact_count;
 static Uint32 moi_ui_contact_id(void) { return contact_id; }
 static Uint64 moi_ui_touch_device(void) { return touch; }
 static void clear_contacts(void) {
+#ifdef __ANDROID__
+    retry_drag = false;
+#endif
     SDL_zero(contacts);
     contact_count = 0;
     capture = NONE;
@@ -451,6 +458,11 @@ static int key(const SDL_KeyboardEvent *e) {
 // and the original canvas application's press-to-tap path to main.c.
 int moi_ui_event(SDL_Event *event) {
     if (!enabled) return -1;
+    if (event->type == SDL_EVENT_MOUSE_MOTION && event->motion.which == SDL_TOUCH_MOUSEID)
+        return 0;
+#ifdef __ANDROID__
+    retry_drag = false;
+#endif
     input_timestamp = event->common.timestamp ? event->common.timestamp : SDL_GetTicksNS();
 #ifdef __ANDROID__
     if (action_event && event->type == action_event + 6)
@@ -548,8 +560,8 @@ int moi_ui_event(SDL_Event *event) {
         return down ? press() : emit("up");
     }
     case SDL_EVENT_MOUSE_MOTION:
-        if (event->motion.which == SDL_TOUCH_MOUSEID || capture == FINGER ||
-            !SDL_ConvertEventToRenderCoordinates(renderer, event)) return 0;
+        if (capture == FINGER || !SDL_ConvertEventToRenderCoordinates(renderer, event)) return 0;
+        motion_mouse = event->motion.which;
         px = event->motion.x;
         py = event->motion.y;
         return emit(capture == MOUSE ? "move" : "hover");
@@ -615,28 +627,56 @@ int moi_ui_event(SDL_Event *event) {
     }
 }
 
-// Scrolls and slider previews use absolute positions. Catch up to the latest
-// consecutive sample before drawing, without crossing a release, another
-// finger, or a non-motion event. Other gestures still see the full path.
+// Count only motions for the captured device. Leave synthetic copies in
+// the queue for normal plugin dispatch. Never fetch across another input.
+static int drag_prefix(const SDL_Event *batch, int count) {
+    SDL_WindowID id = SDL_GetWindowID(window);
+    int motions = 0;
+    for (int i = 0; i < count; ++i) {
+        const SDL_Event *e = &batch[i];
+        if (capture == FINGER && e->type == SDL_EVENT_MOUSE_MOTION &&
+            e->motion.which == SDL_TOUCH_MOUSEID && e->motion.windowID == id) continue;
+        if (capture == FINGER && e->type == SDL_EVENT_FINGER_MOTION &&
+            e->tfinger.touchID == touch && e->tfinger.fingerID == finger &&
+            e->tfinger.windowID == id) ++motions;
+        else if (capture == MOUSE && e->type == SDL_EVENT_MOUSE_MOTION &&
+                 e->motion.which == motion_mouse && e->motion.windowID == id) ++motions;
+        else break;
+    }
+    return motions;
+}
+
+#ifdef __ANDROID__
+// A sentinel can separate a rendered drag from a fresh sample already
+// queued by Android. Allow one more guarded poll, only for this capture.
+// A new budget requires Scheme to route another absolute drag first.
+bool moi_ui_retry_drag(void) {
+    if (!retry_drag) return false;
+    retry_drag = false;
+    SDL_Event head[2];
+    int count = SDL_PeepEvents(head, SDL_arraysize(head), SDL_PEEKEVENT,
+                               SDL_EVENT_FIRST, SDL_EVENT_LAST);
+    return drag_prefix(head, count) > 0;
+}
+#endif
+
 static void moi_ui_latest_drag(void) {
+    if ((capture == FINGER && (contact_count != 1 || touch == SDL_PEN_TOUCHID)) ||
+        (capture == MOUSE && motion_mouse == SDL_PEN_MOUSEID) || capture == NONE) return;
     SDL_Event batch[32];
     int count = SDL_PeepEvents(batch, SDL_arraysize(batch), SDL_PEEKEVENT,
                                SDL_EVENT_FIRST, SDL_EVENT_LAST);
-    int n = 0;
-    while (n < count) {
-        const SDL_Event *e = &batch[n];
-        if (capture == FINGER && contact_count == 1 && e->type == SDL_EVENT_FINGER_MOTION &&
-            e->tfinger.touchID == touch && e->tfinger.fingerID == finger &&
-            e->tfinger.windowID == SDL_GetWindowID(window)) ++n;
-        else if (capture == MOUSE && e->type == SDL_EVENT_MOUSE_MOTION &&
-                 e->motion.which != SDL_TOUCH_MOUSEID && e->motion.windowID == SDL_GetWindowID(window)) ++n;
-        else break;
-    }
+    int n = drag_prefix(batch, count);
     if (n) {
-        Uint32 type = batch[0].type;
+        // Restrict GET to one type. In particular it must never remove
+        // the poll sentinel, which SDL hides from PEEKEVENT.
+        Uint32 type = capture == FINGER ? SDL_EVENT_FINGER_MOTION : SDL_EVENT_MOUSE_MOTION;
         int taken = SDL_PeepEvents(batch, n, SDL_GETEVENT, type, type);
         if (taken > 0) moi_ui_event(&batch[taken - 1]);
     }
+#ifdef __ANDROID__
+    retry_drag = capture == FINGER && contact_count == 1;
+#endif
 }
 
 void moi_ui_register(void) {
