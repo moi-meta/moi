@@ -54,8 +54,8 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 ### moi-imaging 0.3.0 · Photo import and exact composition
 
-- [ ] Decode to fit a bounded result, apply EXIF orientation, distinguish invalid, unsupported and over-budget sources and measure peak native memory on large photos. Keep independent input and output limits.
-- [ ] Copy integer bitmap regions exactly, including transparent pixels. Specify clipping and distinguish replacement from source-over composition. Benchmark multiple regions in one pass.
+- [x] [Fit a photo](docs/libraries.md#photo-import-and-exact-regions) after EXIF orientation. Distinguish invalid, unsupported and over-budget inputs. Bound stored pixels separately from the result and [measure peak memory](docs/testing.md#photo-import-and-exact-regions) on large PNG, JPEG and WebP files.
+- [x] Replace integer regions with exact RGBA bytes, including hidden RGB. Clip both rectangles, read original pixels during self-copies and distinguish replacement from source-over blending. [Darkroom](examples/darkroom/) compares three panels. Release benchmarks cover six regions in one batch.
 
 ### moi-network 0.3.0 · TCP and network cost
 

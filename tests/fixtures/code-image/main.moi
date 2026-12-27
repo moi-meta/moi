@@ -1,6 +1,7 @@
 (import
   moi
   moi/canvas
+  moi/layout
   (open moi/test)
   moi-barcode:barcode
   moi-imaging:imaging)
@@ -46,9 +47,22 @@
     (moi/log-line (format "RGBA ~a ~a ~a ns ~a bytes (median of 5)"
         side label (list-ref (sort < (map car samples)) 2) (list-ref (sort < (map cdr samples)) 2)))))
 
+(test "Darkroom imports a source larger than the maximum canvas bitmap"
+  (def data (canvas/asset-bytes "sunset.png"))
+  (def photo (imaging/decode-to-fit data 384 256))
+  (def box (canvas/image-size photo))
+  (expect (imaging/decode data) => #f)
+  (expect (imaging/decode-to-fit data 1 1 1 2000000) => :over-budget)
+  (expect (layout/width box) => 384)
+  (expect (layout/height box) => 256)
+  (measure 384 :fit-photo (fn [] (imaging/decode-to-fit data 384 256))))
+
 (defn benchmark [side]
   (def tile (canvas/make-bitmap 2 2 #vu8(67 66 27 255 20 80 255 100 191 23 0 0 115 68 90 200)))
   (def photo (imaging/resize tile side side))
+  (def strip (div (+ side 5) 6))
+  (def pieces (map (fn [i] (imaging/region photo 0 (* i strip) side strip 0 (* i strip))) '(0 1 2 3 4 5)))
+  (def blank (canvas/make-bitmap side side (make-bytevector (* 4 side side) 0)))
   (def swap '#(0 0 1 0 0  0 1 0 0 0  1 0 0 0 0  0 0 0 1 0))
   (measure side :brightness (fn [] (imaging/brightness photo 16)))
   (measure side :contrast (fn [] (imaging/contrast photo 1.25)))
@@ -56,6 +70,8 @@
   (measure side :blur-2 (fn [] (imaging/blur photo 2)))
   (measure side :blur-64 (fn [] (imaging/blur photo 64)))
   (measure side :sharpen (fn [] (imaging/sharpen photo)))
+  (expect (canvas/bitmap-rgba (imaging/copy-regions blank pieces)) => (canvas/bitmap-rgba photo))
+  (measure side :copy-six (fn [] (imaging/copy-regions blank pieces)))
   (measure side :composite (fn [] (imaging/composite photo photo 0 0 0.6))))
 
 (for-each benchmark '(256 1024))

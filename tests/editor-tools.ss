@@ -421,10 +421,14 @@
       (expect (origin layer) => path)
       (expect (detail "imaging/composite" layer)
         => "(imaging/composite background foreground)\n(imaging/composite background foreground left top)\n(imaging/composite background foreground left top opacity)")
+      (expect (detail "imaging/decode-to-fit" (lookup (bindings b) "imaging/decode-to-fit"))
+        => "(imaging/decode-to-fit bytes max-width max-height)\n(imaging/decode-to-fit bytes max-width max-height output-pixels)\n(imaging/decode-to-fit bytes max-width max-height output-pixels source-pixels)")
+      (expect (origin (lookup (bindings b) "imaging/region")) => path)
       (for-each
         (lambda (name)
           (expect (guide-for (lookup (bindings b) (string-append "imaging/" name)))))
-        '("brightness" "contrast" "color-matrix" "blur" "sharpen" "composite")))))
+        '("brightness" "contrast" "color-matrix" "blur" "sharpen" "composite"
+          "decode-to-fit" "region" "copy-region" "copy-regions")))))
 ;; Check every cached package, including sublibraries, offline. Older
 ;; immutable archives use the frozen catalog until their pins change.
 (define package-catalog

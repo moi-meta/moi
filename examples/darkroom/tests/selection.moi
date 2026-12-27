@@ -9,4 +9,10 @@
   (expect (current (select before '(compare))) => 1)
   (expect (current (select before '(step 1))) => 2)
   (expect (current (select first '(step -2))) => (- (length presets) 1))
-  (expect (current (select first '(step 6))) => 0))
+  (expect (current (select first '(step 7))) => 0))
+
+(test "The triptych compares against the original and wraps to it"
+  (def panels (select (Selection-new) '(step -2)))
+  (expect (list-ref presets (current panels)) => "Triptych")
+  (expect (current (select panels '(compare))) => 0)
+  (expect (current (select panels '(step 1))) => 0))

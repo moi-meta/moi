@@ -73,7 +73,7 @@ This example admits beta.1, the named rc.1 and stable 2.x versions. It excludes 
 On moi 2.9 or newer, add only the operations your app needs. The commands below use the public registry so they work with the original 2.9.0 installer snapshot. The packages support all six targets.
 
 ```sh
-moi add moi-imaging@0.2.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
+moi add moi-imaging@0.3.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
 moi add moi-barcode@0.1.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
 ```
 
@@ -88,9 +88,37 @@ Both use immutable [canvas bitmaps](canvas.md#exporting-artwork). A QR code can 
   (imaging/encode (barcode/make-code :qr message 6) :png))
 ```
 
-[moi-imaging](https://github.com/moi-meta/moi-imaging/tree/v0.2.0) normalizes EXIF orientation when decoding PNG, JPEG or WebP. Set a pixel budget before allocating, for example `(imaging/decode bytes 1000000)`. It returns `#f` for rejected input. Reuse the result across frames.
+[moi-imaging](https://github.com/moi-meta/moi-imaging/tree/v0.3.0) normalizes EXIF orientation when decoding PNG, JPEG or WebP. For full resolution, set a pixel budget before allocating with `(imaging/decode bytes 1000000)`. It returns `#f` for rejected input. Reuse the result across frames.
 
 [moi-barcode](https://github.com/moi-meta/moi-barcode/tree/v0.1.0) supports QR, Data Matrix, Code 128, EAN-8, EAN-13, UPC-A and UPC-E. Keep the blank border and scale in whole modules. Use `barcode/read-code` on bitmaps or `barcode/read-frame` on grayscale or RGBA rows with a byte stride. Only live camera use needs camera access. The app owns the camera and decides how often to sample it.
+
+### Photo import and exact regions
+
+[Darkroom](../examples/darkroom/) uses moi-imaging 0.3.0 to load a 1920 × 1280 PNG into a 384 × 256 preview. Use the live registry command above if your SDK snapshot predates this release.
+
+```scheme
+(import
+  moi/canvas
+  moi-imaging:imaging)
+
+(defn preview [bytes]
+  (let [photo (imaging/decode-to-fit bytes 400 1024 409600 12000000)]
+    (case photo
+      [(invalid) "Check the file for damage."]
+      [(unsupported) "Choose a still PNG, JPEG or WebP."]
+      [(over-budget) "Choose a smaller photo."]
+      [else photo])))
+
+(defn panels [background photo]
+  (imaging/copy-regions background
+    (list
+      (imaging/region photo 0 0 32 32 8 4)
+      (imaging/region photo 32 0 32 32 40 4))))
+```
+
+Width and height constrain the displayed image after EXIF orientation. The optional fourth argument reduces the result to fit that many pixels. The fifth rejects larger source images before decoding pixels. Defaults and maxima are 2,097,152 output pixels and 16,777,216 source pixels. The encoded limit is 16 MiB and each side can be at most 16,384 pixels. Smaller originals keep their size. Errors are truthy symbols, so check `canvas/bitmap?` or handle each result explicitly. Decode outside the drawing loop. [Codec memory measurements](testing.md#photo-import-and-exact-regions) show how progressive JPEG storage affects peak memory.
+
+Each `region` specifies the source, x, y, width, height, destination left and top in integer pixels. Both rectangles clip together. Later entries replace earlier pixels exactly, even at zero alpha. Self-copies read the original bitmap. For a single rectangle call `(imaging/copy-region background photo 0 0 32 32 8 4)`. For transparency blending use `composite`. [Full contract](https://github.com/moi-meta/moi-imaging/blob/v0.3.0/README.md#exact-regions-in-030).
 
 ### Image adjustments
 

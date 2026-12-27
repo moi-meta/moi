@@ -1,13 +1,13 @@
 {
   "name": "Darkroom",
   "id": "org.moi.darkroom",
-  "version": "0.1.0",
-  "versionCode": 1,
+  "version": "0.2.0",
+  "versionCode": 2,
   "dependencies": {
     "moi-imaging": {
-      "version": "0.2.0",
-      "source": "https://github.com/moi-meta/moi-imaging/releases/download/v0.2.0/moi-imaging-0.2.0.zip",
-      "sha256": "b61527cf5769f3913d722ee9a30a48fed5616a9ca5eb7c4e6a0b6e25647d50e4",
+      "version": "0.3.0",
+      "source": "https://github.com/moi-meta/moi-imaging/releases/download/v0.3.0/moi-imaging-0.3.0.zip",
+      "sha256": "4c1831572a8656da3e947567abe5eac2b023dfe89a9a660b34c462774362623c",
       "constraints": {
         "sdk": {
           "min": "2.9.0",

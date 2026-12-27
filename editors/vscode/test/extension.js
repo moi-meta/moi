@@ -112,6 +112,10 @@ exports.run = async function () {
     await vscode.window.showTextDocument(darkroom);
     await checkHover(darkroom, "imaging/blur", 9, /alpha-weighted[\s\S]*Returns[\s\S]*16384[\s\S]*Example/);
     await checkHover(darkroom, "imaging/composite", 11, /left top opacity[\s\S]*negative offsets[\s\S]*Returns/);
+    await checkHover(darkroom, "imaging/decode-to-fit", 11, /output-pixels source-pixels[\s\S]*EXIF[\s\S]*over-budget/);
+    await checkHover(darkroom, "imaging/copy-regions", 11, /background regions[\s\S]*transparent pixels/);
+    const piece = await run("vscode.executeDefinitionProvider", darkroom.uri, at(darkroom, "imaging/region", 10));
+    assert.ok(piece.some(link => link.uri.path.endsWith("/moi-imaging.sls")), "imaging region resolves independently of canvas/region");
     const matrix = await run("vscode.executeDefinitionProvider", darkroom.uri, at(darkroom, "imaging/color-matrix", 10));
     assert.ok(matrix.some(link => link.uri.path.endsWith("/moi-imaging.sls")), "pinned color transform");
     const agenda = await vscode.workspace.openTextDocument(path.resolve(sona, "../../daybreak/day/agenda.moi"));

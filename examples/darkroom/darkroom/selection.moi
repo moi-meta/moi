@@ -5,7 +5,7 @@
   (import)
 
   ;;; Ordered preview names, with the original first. **Example**  `(list-ref presets 1)`
-  (def presets '("Original" "Brightness" "Contrast" "Cool tones" "Blur" "Sharpen" "Double exposure"))
+  (def presets '("Original" "Brightness" "Contrast" "Cool tones" "Blur" "Sharpen" "Double exposure" "Triptych"))
   (defstruct Selection {.index 1 .comparing? #f})
 
   ;;; Return the visible preview index, zero during comparison. **Example**  `(current (Selection-new))`

@@ -6,35 +6,30 @@
   moi-imaging:imaging
   (open darkroom/selection))
 
-;; A small generated sunset keeps this example independent of files and permissions.
-(defn landscape []
-  (def data (make-bytevector (* 192 128 4)))
-  (do ([x 0 (+ x 1)]) ((= x 192))
-    (let [ridge (+ 81 (* 11 (sin (* x 0.039))))
-        dune (+ 101 (* 10 (cos (* x 0.043))))]
-      (do ([y 0 (+ y 1)]) ((= y 128))
-        (let [color
-            (cond
-              (when (>= y dune) => #x302143ff)
-              (when (>= y ridge) => #xa5475fff)
-              (when (< (+ (expt (- x 126) 2) (expt (- y 58) 2)) 484) => #xffedb5ff)
-              (else => (+ #x834475ff (* y #x01010000))))]
-          (bytevector-u32-set! data (* 4 (+ x (* 192 y))) color (endianness big))))))
-  (canvas/make-bitmap 192 128 data))
+;; The 1920 × 1280 source exceeds the canvas bitmap budget. Keep a single
+;; preview for all edits. File failures are symbols, so check the type first.
+(defn load-preview []
+  (def result (imaging/decode-to-fit (canvas/asset-bytes "sunset.png") 384 256))
+  (unless (canvas/bitmap? result)
+    (error :darkroom "Cannot load bundled sunset" result))
+  result)
 
-;; Cache seven small previews. A full-size editor would keep only the current
-;; preview and schedule work on a worker when its settings change.
-(def photo (landscape))
+(def photo (load-preview))
 (def cool (imaging/color-matrix photo
     '#(0.65 0 0 0 0   0 0.9 0 0 8   0.25 0 1 0 18   0 0 0 1 0)))
+(def vivid (imaging/contrast photo 1.5))
 (def previews
   (list photo
     (imaging/brightness photo 28)
-    (imaging/contrast photo 1.5)
+    vivid
     cool
     (imaging/blur photo 5)
     (imaging/sharpen photo 1.5)
-    (imaging/composite photo (imaging/rotate cool 180) 0 0 0.42)))
+    (imaging/composite photo (imaging/rotate cool 180) 0 0 0.42)
+    (imaging/copy-regions photo
+      (list
+        (imaging/region cool 0 0 128 256 0 0)
+        (imaging/region vivid 256 0 128 256 256 0)))))
 
 (defview view [selection]
   (def index (current selection))

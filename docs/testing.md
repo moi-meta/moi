@@ -219,6 +219,32 @@ Run `moi test --suite offscreen` for the desktop, or append `--target x86_64 --s
 
 These are means from a single run. Export stalls while the GPU returns pixels. Keep a bitmap across frames and export on demand. ARM64 passed the release build check. Physical Android timing remains unmeasured.
 
+## Photo import and exact regions
+
+The [moi-imaging 0.3.0 probe](https://github.com/moi-meta/moi-imaging/blob/v0.3.0/tests/probe/main.moi) covers all eight EXIF orientations on nonsquare photos, truncated streams, invalid limits, independent budgets, self-copies, transparency and ordered overlap. A pixel oracle checks 100 combinations of clipped source and destination rectangles. Six strips from the same source must reconstruct a 320 × 320 image in less than 1,300,000 bytes of Scheme allocation.
+
+Run `moi test --suite package-probe --source ../moi-imaging` and `moi test --suite code-image --target windows`. For an Android emulator use `--target x86_64 --serial emulator-5584`. The [release workload](../tests/fixtures/code-image/main.moi) imports Darkroom’s PNG and copies six horizontal strips into a blank bitmap. Each run takes the median of five calls after one warmup, including the bitmap copies. The table shows the median and range of three runs. Scheme allocation excludes codec memory.
+
+| Workload | Windows x64 | Android 15 emulator | Scheme allocation |
+|---|---:|---:|---:|
+| PNG 1920 × 1280 → 384 × 256 | 25.21 ms (13.33–25.31) | 20.82 ms (20.21–24.47) | 787,040 B |
+| Six strips, 256 × 256 | 0.44 ms (0.20–0.70) | 0.87 ms (0.32–1.15) | 787,840 B |
+| Six strips, 1024 × 1024 | 7.39 ms (5.81–8.92) | 15.88 ms (11.39–70.03) | 12,584,320 B |
+
+These are CPU operations on an Intel Xeon E-2176M with the default Windows renderer and a 16 KiB x86-64 Android emulator using SwiftShader. ARM64 passed the build check. Keep large batches outside the frame loop. Emulator timing does not predict phone latency.
+
+The [native measurement tool](https://github.com/moi-meta/moi-imaging/blob/v0.3.0/engine/measure.c) generates deterministic gradients in a separate process. Each Windows x64 Release process decodes one fixture five times. Peak working set includes the executable, libraries, encoded input, codec workspace and result. The initial working set was 3.69 MiB. Timing is the mean per call. [Reproduction commands](https://github.com/moi-meta/moi-imaging/blob/v0.3.0/README.md#native-photo-benchmarks).
+
+| Source | Result | Peak working set | Decode |
+|---|---|---:|---:|
+| PNG 1440 × 2960 | 400 × 822 | 5.23 MiB | 37.6 ms |
+| Interlaced PNG 1440 × 2960 | 400 × 822 | 5.25 MiB | 63.4 ms |
+| JPEG 4000 × 3000 | 400 × 300 | 4.81 MiB | 9.0 ms |
+| Progressive JPEG 4000 × 3000 | 400 × 300 | 39.05 MiB | 63.2 ms |
+| Lossy WebP 4000 × 3000 | 400 × 300 | 4.90 MiB | 54.4 ms |
+
+Progressive JPEG retains coefficients between scans. File structure, codec and compression affect total memory, even at the same output dimensions. Limit source pixels as well as result size.
+
 ## Image adjustments
 
 The [moi-imaging 0.2.0 release probe](https://github.com/moi-meta/moi-imaging/blob/v0.2.0/tests/probe/main.moi) checks clipped blur windows against exact Scheme sums. It covers invisible RGB, partially transparent layers, negative offsets, invalid controls and overflow on a white megapixel image. Run `moi test --suite package-probe --source ../moi-imaging` from the SDK checkout.
