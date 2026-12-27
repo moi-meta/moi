@@ -173,7 +173,8 @@ exports.run = async function () {
         const echo = await vscode.workspace.openTextDocument(path.join(process.env.MOI_EDITOR_NETWORK_PROJECT, "main.moi"));
         await vscode.window.showTextDocument(echo);
         for (const [name, expected] of [
-            ["tcp/perform", /connect-seconds[\s\S]*async\/cancel[\s\S]*--features tcp/],
+            ["tcp/resolve", /host family seconds[\s\S]*without opening a socket[\s\S]*--features tcp/],
+            ["tcp/perform", /connect-seconds family[\s\S]*async\/cancel[\s\S]*--features tcp/],
             ["tcp/read!", /limit seconds[\s\S]*eof-object\?/],
             ["tcp/write-all!", /accepted locally[\s\S]*acknowledgement/],
             ["cost/perform", /unmetered[\s\S]*--features cost/]
