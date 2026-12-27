@@ -49,4 +49,6 @@ Pass a single file to `moi check` or `moi run`. For a distributable build, use a
 | [Darkroom](darkroom/) | Compare six edits to a generated sunset and cache the small previews | `moi-imaging` on all six targets |
 | [Folio](folio/) | Edit an offline note and switch between English and Persian | `moi-i18n` |
 
+For a small networking example, copy the [echo client](https://github.com/moi-meta/moi-network/blob/v0.3.0/example/main.moi) over a new project's `main.moi`. Follow [TCP clients and network cost](../docs/libraries.md#tcp-clients-and-network-cost) to install its two features. Check connection cost independently or test a four-byte exchange with a local echo server.
+
 All examples support all six release targets. Hardware, permissions and native features can differ by OS. Check the [capability matrix](../docs/capabilities.md) and each project’s manifest. [Headless tests](../docs/testing.md) live under `tests/` in projects that provide them.

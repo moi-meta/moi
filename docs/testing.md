@@ -927,14 +927,41 @@ For performance work, see [Android startup and memory](performance.md) and [Dayb
 
 ## Packages and plugins
 
-Run `moi test --suite package-features` for comma-separated selection, update and reset, offline restore, flavor isolation, API visibility and rollback. For Android, check out [moi-network 0.2.0](https://github.com/moi-meta/moi-network/tree/v0.2.0) beside the SDK. Build twice on the same project so stale permissions, DEX and package sources surface when disabling the feature.
+Run `moi test --suite package-features` for comma-separated selection, update and reset, offline restore, flavor isolation, API visibility and rollback. For Android, check out [moi-network 0.3.0](https://github.com/moi-meta/moi-network/tree/v0.3.0) beside the SDK. Reuse one project to expose stale permissions, DEX, native bindings or cached sources.
 
 ```sh
 moi test --suite network-features --source ../moi-network --target arm64-v8a
 moi test --suite network-features --source ../moi-network --target x86_64 --serial emulator-5584
 ```
 
-The second command uses the dedicated 16 KiB emulator. It verifies lock acquisition after resume, then launches the default UDP probe. Both commands inspect release APKs. A device and a multicast-capable access point are needed to verify real Wi-Fi packet delivery.
+Both commands inspect release APKs with all three features, multicast only, TCP only, cost only and UDP alone. The second command also launches each selection on a dedicated 16 KiB emulator and checks multicast lock reacquisition on resume. A device and a multicast-capable access point are needed to verify real Wi-Fi packet delivery.
+
+### TCP loopback and network cost
+
+Use the [client fixture](https://github.com/moi-meta/moi-network/blob/v0.3.0/tests/tcp/main.ss) with the matching package checkout. The release probe adds a private loopback peer only to its temporary app. No external server or port forwarding is required.
+
+```sh
+moi test --suite network-client --source ../moi-network
+moi test --suite network-client --source ../moi-network --target arm64-v8a
+moi test --suite network-client --source ../moi-network --target x86_64 --serial emulator-5588
+```
+
+The desktop and serial runs cover IPv4 and IPv6, short reads, EOF, refusal, close, worker ownership, operation and session deadlines, cancellation and a cost snapshot. The build-only command checks the ARM64 release APK. In the stall test the peer accepts but never reads. A 16 MiB write must time out with a positive, incomplete local count. The package host tests also saturate the shared queue and expire a request before admission.
+
+For each timed exchange the peer checks the full byte sequence before returning `ACK`. Time includes worker scheduling, connect, a 1 MiB write, acknowledgement, EOF and cleanup. Discard one warmup and report the median of five trials. The cancellation sample measures from peer setup through cancellation of a pending read and teardown.
+
+| 0.3.0 release probe, December 2026 | Median exchange | Cancellation | Cost |
+| --- | ---: | ---: | --- |
+| Windows x64, SDL software, two runs | 4.611 and 13.620 ms | 23 and 26 ms | unmetered |
+| Ubuntu 24.04 x64 under WSL, SDL software | 1.404 ms | 22 ms | unknown |
+| Android API 35 x86-64, 16 KiB emulator, SwiftShader, two runs | 7.356 and 5.764 ms | 27 ms both runs | unmetered |
+| [Ubuntu 24.04 x64 runner](https://github.com/moi-meta/moi-network/actions/runs/52162718609), SDL software | 1.181 ms | 21 ms | unknown |
+| [macOS 15 arm64 runner](https://github.com/moi-meta/moi-network/actions/runs/52162740844), SDL software | 6.579 ms | 28 ms | unknown |
+| [macOS 15 Intel runner](https://github.com/moi-meta/moi-network/actions/runs/52162746489), SDL software | 2.488 ms | 21 ms | unknown |
+
+The first three rows used an Intel Xeon E-2176M host. Scheduler load affects these short trials, especially on Windows. Use the measurements as a baseline for the same environment. Loopback cannot measure real network throughput, physical Android performance or billing policy changes.
+
+### Package tooling and native plugins
 
 Run `moi test --suite package-cli`, `moi tools test-cli` and `moi test --suite package-author`. The tests cover transactional edits, checksums, target compatibility, archive constraints, scaffolding, stable publication and cached HTTPS sources. Use `moi test --suite native-services --service plugin` to run the local bridge alongside the Swatches → Spectrum dependency. Run `moi test --suite native-services --service provider` to check the decoder and host contracts. Both use plugin ABI 2.
 

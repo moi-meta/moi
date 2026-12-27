@@ -22,7 +22,7 @@ Send [binary service commands](docs/native-views.md#binary-service-commands) wit
 
 [Handle simultaneous touches and pinch gestures](docs/ui.md#multi-touch) in Scheme. [Draw smooth paths](docs/canvas.md#strokes-and-inspection) with native strokes, arcs, cubic curves and opt-in local pointer tracking. [Install moi-charts 1.2.0](docs/sdk-upgrades.md#moving-to-213) for interactive charts, linked live data and PNG, SVG and CSV export. [Chart Studio](https://github.com/moi-meta/moi-charts/tree/main/studio) lets you edit data, preview bar and pie highlights, and copy a working moi example. Explore nine guided reports in [Motion Insights](https://github.com/moi-meta/moi-charts/tree/v1.0.0/gallery), or pinch and pan the linked time series under **Run details**.
 
-Upgrading a 1.x project? Follow the [migration guide](docs/sdk-upgrades.md#moving-to-20) and [update the package pins together](docs/sdk-upgrades.md#package-migration-table). [Package features](docs/libraries.md#package-features) let you opt into capabilities such as Android Wi-Fi multicast with `moi add moi-network --features multicast`. Use commas for several features.
+Upgrading a 1.x project? Follow the [migration guide](docs/sdk-upgrades.md#moving-to-20) and [update the package pins together](docs/sdk-upgrades.md#package-migration-table). Choose [package features](docs/libraries.md#package-features) with a comma-separated list. For example, `moi add moi-network --features cost,tcp` enables [asynchronous TCP clients and network cost](docs/libraries.md#tcp-clients-and-network-cost).
 
 <p align="center">
   <img src="docs/daybreak.png" width="240" alt="Daybreak task list at sunrise with a hot air balloon above the mountains">

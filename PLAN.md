@@ -59,8 +59,8 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 ### moi-network 0.3.0 · TCP and network cost
 
-- [ ] Offer optional asynchronous TCP clients with deadlines, partial reads, write-all, bounded queues, cancellation and close. Check loopback, backpressure, EOF and feature isolation. Report local completion separately from peer acknowledgement.
-- [ ] Report metered, unmetered or unknown cost using available platform signals.
+- [x] Add [optional asynchronous TCP clients](docs/libraries.md#tcp-clients-and-network-cost) for numeric IPv4 and IPv6 endpoints. Share worker limits and cancellation, bound reads and writes, enforce session and operation deadlines and close on callback exit. The [echo example](https://github.com/moi-meta/moi-network/blob/v0.3.0/example/main.moi) distinguishes local acceptance from a verified reply.
+- [x] Keep `cost` independent from `tcp` and `multicast`. Report metered, unmetered or unknown on a worker. Missing policy and macOS return unknown. [Release probes and benchmarks](docs/testing.md#tcp-loopback-and-network-cost) cover loopback, backpressure, EOF and feature isolation. Both editors use the selected package's guides.
 
 ### moi-crypto 0.5.0 · File identity
 
