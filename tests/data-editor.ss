@@ -19,7 +19,10 @@
 (define b (read-buffer file
   "(import moi-settings:prefs moi-settings/store:store moi-crypto:crypto moi-secure-storage:vault
   moi-csv:csv moi-datetime:dt moi-datetime/zones:zones moi-pdf:pdf moi-pdf/bundled:fonts moi-i18n:locale
-  moi-network/tcp moi-network/cost)
+  moi-network/tcp moi-network/cost moi-network/tls)
+(tls/perform :service \"example.org\" 443 handler '(\"http/1.1\") 15 10 :auto)
+(tls/version client)
+(tls/alpn client)
 (tcp/resolve :addresses \"localhost\" :auto 3)
 (tcp/perform :hello \"localhost\" 9000 handler 5 2 :auto)
 (tcp/read! client 256)
@@ -80,6 +83,9 @@
 (signature-has "locale/ascii-digits" "text")
 (signature-has "locale/localize-digits" "locale text")
 (signature-has "locale/parse-number" "locale text")
+(signature-has "tls/perform" "protocols seconds connect-seconds family")
+(signature-has "tls/version" "client")
+(signature-has "tls/alpn" "client")
 (signature-has "tcp/resolve" "host family seconds")
 (signature-has "tcp/perform" "connect-seconds family")
 (signature-has "tcp/read!" "limit seconds")
@@ -91,7 +97,7 @@
       (expect (includes? help (string-append "--features " module)))
       (expect (includes? help phrase))
       (expect (includes? (get (definition-at b use) "uri") (string-append "/moi-network/" module ".sls")))))
-  '("tcp/resolve" "tcp/perform" "tcp/read!" "tcp/write-all!" "cost/perform")
-  '("tcp" "tcp" "tcp" "tcp" "cost")
-  '("without opening a socket" "async/cancel" "eof-object?" "accepted locally" "unmetered"))
+  '("tls/perform" "tls/version" "tls/alpn" "tcp/resolve" "tcp/perform" "tcp/read!" "tcp/write-all!" "cost/perform")
+  '("tls" "tls" "tls" "tcp" "tcp" "tcp" "tcp" "cost")
+  '("No plaintext fallback" "tls1.3" "protocol string" "without opening a socket" "async/cancel" "eof-object?" "accepted locally" "unmetered"))
 (display "PASS package documentation and schema signatures\n")

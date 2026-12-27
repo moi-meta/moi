@@ -69,8 +69,8 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 ### moi-network 0.5.0 · Authenticated TLS clients
 
-- [ ] Add an opt-in `tls` feature reusing the TCP stream operations. Preserve a cleartext-only build with no TLS engine. Compare rustls with OS providers for package size, trust integration, platform consistency and maintenance before choosing a backend. Keep the package independent of moi-crypto.
-- [ ] Prefer TLS 1.3 with TLS 1.2 interoperability. Validate the server's original identity and chain against system trust, support SNI and ALPN, bound handshake time and support cancellation. Never fall back to plaintext. Test invalid certificates, name mismatches, handshake stalls, negotiation and feature isolation on every target.
+- [x] Add an independent [`tls` feature](docs/libraries.md#authenticated-tls-clients) sharing worker and stream operations with TCP. The [runtime comparison](https://github.com/moi-meta/moi-network/blob/v0.5.0/README.md#runtime-and-trust) favors rustls with platform trust and a single I/O implementation. Plain builds omit the engine. Neither mode depends on moi-crypto.
+- [x] Prefer TLS 1.3 with TLS 1.2 interoperability. Verify the original identity and certificate chain, support SNI and ALPN, share the connection deadline and cancel without plaintext retry. [Release tests and benchmarks](docs/testing.md#authenticated-tls-streams) cover invalid certificates, wrong names, stalls, negotiation and isolation. Windows, Linux, both Mac architectures and the Android emulator ran the release probes. Android ARM64 passed build and packaging checks only.
 
 ### moi-network 0.6.0 · TLS identities and sessions
 
