@@ -20,6 +20,26 @@
   (printf "  ~a: ~,2f us, ~d bytes per iteration~%" name
     (/ (list-ref (sort < times) 3) count 1000.0)
     (round (/ (list-ref (sort < sizes) 3) count))))
+;; Explicit entry and plain entry share geometry. Measure the incremental
+;; cost on a fresh tree without depending on an OS keyboard or a timer.
+(when (member "sheet" (command-line))
+  (for-each
+    (lambda (request?)
+      (let* ([box (layout/bounds 0 0 360 640)]
+             [field (tree/field 'query "Search" "" list)]
+             [panel (tree/size 360 180
+                      (tree/column 'form 4 'center
+                        (tree/button 'first "First" '(first))
+                        (if request? (tree/autofocus field) field)))]
+             [sheet (tree/modal-layer 'sheet (tree/spacer 'page) panel '(dismiss) 'sheet #t)])
+        (measure (if request? "sheet with autofocus" "sheet without autofocus") 1000
+          (lambda ()
+            (let ([t (tree/make-tree)])
+              (tree/reconcile! t sheet box)
+              (unless (eq? request? (and (tree/focused t) #t))
+                (error 'sheet "wrong focus at mount")))))))
+    '(#f #t))
+  (exit 0))
 ;; Rebuild a plain tree after every resize. Keep this compatible with
 ;; older SDKs so paragraph metadata can be measured in isolation.
 (let ([tree (tree/make-tree)] [rows (iota 32)] [frame 0])

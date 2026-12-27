@@ -331,6 +331,8 @@ On Android 11 and later, the edge-to-edge host accounts for the keyboard once th
 
 Wrap a field in `(view/on-submit '(save) field)` to submit with Enter. `(view/autofocus control)` focuses the first newly mounted, enabled control requesting focus. Reconciliation of a surviving control leaves its focus alone.
 
+In an entering sheet or drawer, an explicit request uses the panel's destination to check visibility. Typing can start as soon as the field mounts, including when a service opened the panel. There is no timer to reset focus after Tab or dismissal. Disabled, inert and fully clipped controls remain ineligible.
+
 On the root, `(view/on-back '(close) root)` handles Escape and [Android Back](navigation.md#android-back) while the editor is open. Remove that modifier to restore normal platform behavior. The input method has the first opportunity to hide. In the view tree, Escape or Back cancels active composition, closes the field selection menu or dismisses the focused group before reaching the page action. Each press handles one layer. Keeping a text field focused after the keyboard hides does not by itself trap Android Back at the app root.
 
 A root `(view/on-wheel handler root)` receives a vertical scroll delta, positive for up, and returns a message or #f. A handler that requires three arguments receives `(dy x y)` in viewport coordinates when the pointer location is available.

@@ -611,20 +611,38 @@
         (l:bounds (max (l:x a) (l:x b)) (max (l:y a) (l:y b)) (size #t) (size #f))))
   ;; Apply clips outside a panel once, in the parent's coordinate system.
   ;; The subtree only needs its own clips when painting onto the layer.
-  (define (clip-ancestors n box)
+  (define (clip-ancestors n box bounds-of)
     (define boundary (panel-boundary))
     (define (limit b p)
-      (if b (intersect b (node-bounds p)) (node-bounds p)))
+      (if b (intersect b (bounds-of p)) (bounds-of p)))
     (let parents ([b box] [ps (node-parents n)])
       (if (or (null? ps) (and boundary (eq? ps (node-parents boundary))))
           (let clips ([box b] [clip (node-clip n)])
             (if (or (not clip) (and boundary (eq? clip (node-clip boundary)))) box
                 (clips (limit box clip) (node-clip clip))))
           (parents (limit b (car ps)) (cdr ps)))))
-  (define (node-ancestor-clip n) (clip-ancestors n #f))
-  (define (node-visible-bounds n) (clip-ancestors n (node-bounds n)))
+  (define (node-ancestor-clip n) (clip-ancestors n #f node-bounds))
+  (define (node-visible-bounds n) (clip-ancestors n (node-bounds n) node-bounds))
   (define (visible? n)
     (let ([b (node-visible-bounds n)]) (and (positive? (l:width b)) (positive? (l:height b)))))
+  ;; A service can open a sheet and deliver text before the first tick.
+  ;; Check an explicit request once, using the entering panel's destination
+  ;; for it and its inner clips. Keep scroll offsets and outer clips intact.
+  (define (autofocus-visible? n)
+    (define (at-entry item)
+      (let loop ([b (node-bounds item)] [p (node-frame item)])
+        (cond
+          [(not p) b]
+          [(and (node-geometry p) (option (node-el p) 'modal-source #f)
+                (eq? (option (node-el p) 'slide #f) 'open))
+           (let ([to (node-destination p)] [from (node-raw p)])
+             (loop (l:bounds (+ (l:x b) (- (l:x to) (l:x from)))
+                             (+ (l:y b) (- (l:y to) (l:y from)))
+                             (l:width b) (l:height b))
+                   (node-frame p)))]
+          [else (loop b (node-frame p))])))
+    (let ([b (clip-ancestors n (at-entry n) at-entry)])
+      (and (positive? (l:width b)) (positive? (l:height b)))))
   (define (animated n name)
     (let ([entry (assq name (node-channels n))])
       (unless entry (error 'animated "unknown channel" name))
@@ -1627,8 +1645,9 @@
       (tree-serial-set! tree serial)
       (when (> serial last-id)
         (let ([first (find (lambda (n)
-                             (and (> (node-id n) last-id) (control? n) (available? n) (visible? n)
-                                  (option (node-el n) 'autofocus #f)))
+                             (and (> (node-id n) last-id) (control? n)
+                                  (option (node-el n) 'autofocus #f)
+                                  (available? n) (autofocus-visible? n)))
                            (nodes tree))])
           (when first (focus! tree first)))))
     ;; A new handler on a re-enabled or replacement view never inherits an

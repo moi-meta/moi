@@ -119,7 +119,7 @@
          [(on-back) '("message" "Send a message when Back is requested on this root." "(on-back '(close))")]
          [(paint) '("painter" "Replace the default painting of this element. Drawing stays inside its bounds. Use `(size #f #f)` to fill a sized inset. Keep its input, focus and accessibility behavior." "(paint draw-row)")]
          [(shared) '("id" "Use a shared motion identifier across a transition." "(shared item.id)")]
-         [(autofocus) '("flag" "Request focus on mount. A surviving keyed node keeps its current focus." "(autofocus #t)")]
+         [(autofocus) '("flag" "Request focus on mount, including during sheet entry. A surviving keyed node keeps its current focus." "(autofocus #t)")]
          [(horizontal) '("alignment" "Align children horizontally in the stack. Defaults to :center." "(horizontal :start)")]
          [(vertical) '("alignment" "Align children vertically in the stack. Defaults to :center." "(vertical :end)")]
          [(axis) (if (eq? tag 'divider)

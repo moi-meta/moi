@@ -200,7 +200,7 @@
     "The element with its painter installed." "(@ (fn [tree node]\n     (canvas/rectangle (%node-bounds node) #x92f4cd)) control)")
    (gestures "Receive a gesture list for drag, drag-end, long press, tap or cancellation. The handler returns an application event or `#f`."
     "An element with gesture handling." "(@ (fn [e] (and (eq? (car e) :tap) '(open))) art)")
-   (autofocus "Request focus when a new enabled control mounts. Surviving keyed controls keep their existing focus."
+   (autofocus "Request focus when a new enabled control mounts. An entering sheet checks visibility at its destination and accepts input immediately. Surviving keyed controls keep their existing focus."
     "The element with a focus request." "(@ name-field)")
    (on-submit "Send the given event when a field is submitted. A validation error prevents submission."
     "A field with a submit action." "(@ '(save) title-field)")
