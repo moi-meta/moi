@@ -1,0 +1,2 @@
+int string bridge_label 0x0
+int string bridge_unused 0x0

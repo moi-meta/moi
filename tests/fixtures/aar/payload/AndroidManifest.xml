@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="demo.components">
+    <application>
+        <provider android:name="demo.components.Parts$Data"
+                  android:authorities="${applicationId}.components" android:exported="false" />
+        <receiver android:name="demo.components.Parts$Ping" android:exported="false" />
+        <activity android:name="demo.components.Parts$Label" android:exported="false"
+                  android:label="@string/bridge_label" />
+    </application>
+</manifest>

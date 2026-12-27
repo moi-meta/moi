@@ -1,0 +1,4 @@
+<resources>
+    <string name="bridge_label">Bridge label</string>
+    <string name="bridge_unused">Discard this resource</string>
+</resources>

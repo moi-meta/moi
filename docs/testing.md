@@ -710,6 +710,12 @@ On Android, compare a background pixel away from any control before and after pr
 | `moi test --suite live --application --build --target windows` | Rehearse a standalone release after picking, editing, rewinding and tuning motion. The test saves a reducer and view, leaves an imported helper unsaved, checks out just the saved sources with Git and builds offline with caching disabled. It runs `release check` and verifies the cold result of the next increment is −95. Replace `--target windows` with `--target x86_64 --serial emulator-5580` for the dedicated Android emulator. |
 | `moi test --suite windows` | Unpack the Windows ZIP, capture three software-rendered frames and check starter generation, mocked services and startup failures. |
 
+## Android library integration
+
+Run `moi test --suite android-aar --target x86_64 --serial emulator-5588` on a dedicated emulator and `moi test --suite android-aar --target arm64-v8a` for packaging. Both paths use release shrinking, temporary signing and a disposable project. The [fixture](../tests/integration/android-aar.ss) compiles an independent AAR with JDK 17. Only its test group resolves to a local Maven directory inside the temporary SDK copy. No package can configure that repository in production.
+
+The test compares both lock graphs against the AAR digest, builds offline, then checks the merged manifest, DEX, retained entry point, used resources and discarded payload. The emulator resolves a provider, dispatches a private broadcast, opens a labeled activity and returns to a frame. A second build removes only the import and must exclude the whole contribution.
+
 ## Android emulators
 
 The [emulator helper](../tools/cli/emulator.ss) runs on Windows x64 with hardware virtualization. It prepares a dedicated 720 × 1280 Android Virtual Device (AVD) on first use. Choose one profile, start it in a separate terminal and wait for Android to finish booting. Keep it unlocked. Add `--headless` to hide the emulator window.

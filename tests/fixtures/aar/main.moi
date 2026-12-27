@@ -1,0 +1,7 @@
+(import
+  moi
+  sample-bridge:bridge)
+
+(display bridge/label)
+(newline)
+(moi/run 0 (fn [model event] model) (fn [model] (moi/clear #x202629)))

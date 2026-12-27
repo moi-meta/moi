@@ -107,6 +107,21 @@ The optional ABI 2 [Android manifest block](libraries.md#android-plugin-fields) 
 
 An optional fully qualified `initializer` implements `public static void initialize(android.app.Application app)`. The SDK generates one Application subclass and calls each distinct initializer on the Android main thread in package-name order. Do not retain an activity, start blocking work or create views there. Initializers and AAR components run with the app’s privileges. Reserve this hook for process setup.
 
+### Android library integration
+
+The [bridge package](../tests/fixtures/aar/sample-bridge/moi-package.json) shows the two declarations for an independent [Android library](https://developer.android.com/studio/projects/android-library). The coordinate below is local to the test. Replace it with a reviewed release available to your project.
+
+```json
+{
+  "maven": ["org.moi.fixture:components:1.0.0"],
+  "initializer": "demo.bridge.Startup"
+}
+```
+
+Put this block under `native.android`. List the [Java adapter](../tests/fixtures/aar/sample-bridge/native/android/java/demo/bridge/Startup.java) and its raw resource in each Android target. The AAR supplies its [private components](../tests/fixtures/aar/payload/AndroidManifest.xml), strings and consumer rules. Qualify provider authorities with `${applicationId}` so multiple app IDs can coexist. Use explicit intents for private components. Android can create a provider before the application initializer runs. Keep dependencies in that order.
+
+Run the app's release build with `--write-lock`, review the compile and runtime graphs and digests, then rebuild with `--offline`. Inspect the final manifest for export flags, authorities and unexpected permissions. Test the shrunk build and remove the import to [verify exclusion](testing.md#android-library-integration). No SDK edits are required.
+
 ### Standalone native tests
 
 For a standalone harness on SDK 0.81.0 or later, pass the checkout as `MOI_ROOT` to CMake. Update test targets that previously included `native/include`.

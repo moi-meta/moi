@@ -8,7 +8,7 @@
   ;; A nested instrumented SDK repeats the ID in the R8 mapping path.
   ;; Use the unique suffix there to stay within Windows path limits.
   (let* ([nonce (fresh)]
-         [id (cat "org.moi." group ".t" (if (member suite '("input-latency" "commands")) (drop nonce 16) nonce))])
+         [id (cat "org.moi." group ".t" (if (member suite '("input-latency" "commands" "android-aar")) (drop nonce 16) nonce))])
     (set! fixture-ids (cons id fixture-ids))
     id))
 (define (arg x) (if (number? x) (number->string x) x))
