@@ -23,7 +23,7 @@
           node-id node-key node-role node-name node-value node-bounds
           node-enabled? node-selected? node-painter node-children native-view native-dock native-service node-services native-visible?
           transition enter-from slide shared offset animate animated animation-time marquee make-frame-painter advance! animating? reduced-motion? set-reduced-motion!
-          autofocus on-submit on-back on-wheel back-message input!)
+          autofocus on-submit on-back on-wheel on-shortcut focus-key! back-message input!)
   (import (chezscheme) (moi private input-batch) (moi private element) (moi private control-metrics) (moi private instrument) (prefix (moi private trace) trace:) (prefix (moi private reactive) r:) (prefix (moi private editor) e:) (prefix (moi text) txt:)
           (prefix (moi layout) l:) (prefix (moi motion) m:) (only (moi private paint-state) frame-origin panel-boundary panel-point panel-box)
           (prefix (moi theme) t:) (prefix (moi private scroll) s:) (prefix (moi private heights) h:)
@@ -140,12 +140,40 @@
   (define (on-submit message el) (with el 'submit message))
   (define (on-back message el) (with el 'back message))
   (define (on-wheel proc el) (with el 'wheel proc))
+  ;; The same spelling works in a binding and in a recorded input event.
+  ;; Normalize modifier order once. Repeat is policy, not a second binding.
+  (define (chord-key chord)
+    (define (invalid) (error 'on-shortcut "expected primary or alt with a letter or digit, or f1 to f12, with optional shift and repeat" chord))
+    (unless (and (list? chord) (pair? chord) (<= (length chord) 4)) (invalid))
+    (let loop ([xs chord] [bits 0])
+      (let ([x (car xs)])
+        (if (pair? (cdr xs))
+            (let ([flag (case x [(primary) 1] [(alt) 2] [(shift) 4] [(repeat) 8] [else (invalid)])])
+              (when (or (not (zero? (fxand flag bits))) (= 3 (fxand 3 (fxior bits flag)))) (invalid))
+              (loop (cdr xs) (fxior bits flag)))
+            (begin
+              (unless (or (memq x '(f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12))
+                          (and (positive? (fxand bits 3))
+                               (or (and (fixnum? x) (<= 0 x 9))
+                                   (and (symbol? x)
+                                        (let ([s (symbol->string x)])
+                                          (and (= 1 (string-length s)) (char<=? #\a (string-ref s 0) #\z)))))))
+                (invalid))
+              (cons x (fxand 7 bits)))))))
+  (define (on-shortcut chord message el)
+    (let ([key (chord-key chord)] [bindings (option el 'shortcuts '())])
+      (when (assoc key bindings) (error 'on-shortcut "duplicate shortcut on this element" chord))
+      (with el 'shortcuts (cons (list key (and (memq 'repeat chord) #t) message) bindings))))
   (define (constrain-like child el)
     (size (option child 'width #f) (option child 'height #f) el))
   (define (inherit-actions base el)
-    (fold-left (lambda (page option-key)
-                 (let ([v (option base option-key #f)]) (if v (with page option-key v) page)))
-               el '(back wheel)))
+    (let ([bindings (and (not (option base 'disabled #f)) (not (option base 'inert #f))
+                         (let ([own (option base 'shortcuts #f)]
+                               [inherited (option base 'inherited-shortcuts #f)])
+                           (if (and own inherited) (append own inherited) (or own inherited))))])
+      (fold-left (lambda (page option-key)
+                   (let ([v (option base option-key #f)]) (if v (with page option-key v) page)))
+                 (if bindings (with el 'inherited-shortcuts bindings) el) '(back wheel))))
   (define (root-option tree key)
     (and (tree-root tree) (option (node-el (tree-root tree)) key #f)))
   (define (group-dismiss tree)
@@ -1897,6 +1925,50 @@
               (cond [(< d 0) (scroll-by! tree p (logical-delta p d))]
                     [(> end 0) (scroll-by! tree p (logical-delta p (min d end)))])))))
       (node-parents n)))
+  ;; A modal source is the framework's panel wrapper. Its single content
+  ;; child is the application scope even before the first control has focus.
+  (define (command-scope tree)
+    (and (not (modal-closing? tree))
+         (fold-left
+           (lambda (scope n)
+             (if (and (not (node-inert? n)) (option (node-el n) 'modal-source #f))
+                 (car (node-children n)) scope))
+           (tree-root tree) (nodes tree))))
+  (define (focus-key! tree key)
+    (define target #f)
+    (define (visit n)
+      (unless (node-inert? n)
+        (when (and (control? n) (equal? (node-key n) key) (available? n))
+          (set! target (if target 'ambiguous n)))
+        (for-each visit (node-children n))))
+    (let ([scope (and key (command-scope tree))])
+      (when scope (visit scope)))
+    (and target (not (eq? target 'ambiguous))
+         (begin
+           (reveal! tree target)
+           (let ([live (find-id tree (node-id target))])
+             (and (available? live) (autofocus-visible? live)
+                  (begin (focus! tree live) #t))))))
+  (define (route-shortcut tree chord)
+    (define key (chord-key chord))
+    (define focus (focused tree))
+    (define (binding n)
+      (and (available? n)
+           (or (assoc key (option (node-el n) 'shortcuts '()))
+               (assoc key (option (node-el n) 'inherited-shortcuts '())))))
+    ;; Walk just the focus path on the way back. A matching local binding
+    ;; consumes repeats even if only an ancestor opted into them.
+    (define (search n)
+      (and (not (node-inert? n))
+           (let ([found (or (eq? n focus) (exists search (node-children n)))])
+             (and found (if (pair? found) found (or (binding n) #t))))))
+    (and (not (e:preedit (tree-editor tree)))
+         (not (and focus (eq? (node-role focus) 'field)))
+         (let* ([scope (command-scope tree)]
+                [entry (and scope (if focus (search scope) (binding scope)))])
+           (and (pair? entry) (or (cadr entry) (not (memq 'repeat chord)))
+                (caddr entry)
+                (begin (tree-keyboard?-set! tree #t) (caddr entry))))))
   (define (traverse! tree backwards?)
     (let* ([items (filter (lambda (n) (and (control? n) (available? n))) (nodes tree))]
            [items (if backwards? (reverse items) items)]
@@ -2249,6 +2321,7 @@
             (collect-input (cons (pointer-input! tree event) out))))))
   (define (input! tree event)
     (case (car event)
+      [(shortcut) (route-shortcut tree (cdr event))]
       [(contact-down contact-move contact-up contact-cancel)
        (contact-input! tree event (lambda (e) (pointer-input! tree e)))]
       [(pinch)

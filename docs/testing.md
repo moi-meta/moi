@@ -1,5 +1,20 @@
 # Testing moi
 
+## Keyboard commands and snapshots
+
+Run `moi test` for focused and nested shortcuts, inert ancestors, duplicate keys, modal entry and exit, keyboard traversal, IME composition and accessibility activation. Run `moi test examples/folio` and `moi test examples/folio --screenshots` for the model and the real search view in the software test host.
+
+Run `moi test --suite commands` and `moi test --suite offscreen` on desktop. For each Android probe add `--target x86_64 --serial emulator-5584` on the dedicated 16 KiB emulator. Omit the serial for an ABI build check. The commands suite instruments a disposable SDK copy. It feeds SDL keyboard, composition and committed text events through the primary window input path. It checks wrong-window and modifier rejection, repeat, same-model focus, opening a sheet, immediate text entry, select-all and submission. It does not exercise a physical keyboard layout or a real IME.
+
+The 2.14.0 release probes measured these costs on an Intel Xeon E-2176M development PC. The input benchmark uses a tree of 100 buttons, targets the last control 2,000 times and dispatches a root binding 10,000 times from that control. Each average excludes initial setup and OS input delivery. A focus lookup allocated 144 Scheme bytes and dispatch allocated 64 bytes on both targets.
+
+| Target | Focus lookup | Command dispatch |
+| --- | ---: | ---: |
+| Windows x64, SDL software | 3.93 µs | 2.55 µs |
+| Android 15 x86-64 emulator, OpenGL ES | 27.83 µs | 14.77 µs |
+
+The offscreen probe interrupts 12 theme captures and compares every subsequent frame byte for byte with the expected theme. It checks transparent shadow edges, strict rejection, prohibited backdrop operations and restoration of the previous policy. A 64 × 64 frame with a fallback shadow averaged 0.39 ms on Windows Direct3D 11, 0.51 ms on Windows software, 0.99 ms on Windows SDL GPU and 2.11 ms on the Android emulator over 40 synchronous captures each. Larger readbacks and physical devices can differ substantially.
+
 ## Android drag latency
 
 Run the [drag probe](../tests/integration/input-latency.ss) on an unlocked

@@ -199,6 +199,48 @@ History belongs to the focused field and resets on blur to another control or an
 
 In headless tests use `(select start end)`, `(place index)`, `(place index shift)`, `(paste "text")` or `(key right shift)`. `(view/selection tree)` returns the ordered start and exclusive end as a pair. `(view/selected-text tree)` returns `#f` for an empty selection or a password. Headless movement uses logical lines and their first strong character. The host also accounts for soft wraps and mixed-direction runs.
 
+## Keyboard commands and focus
+
+Give the same action a visible control and a keyboard binding. In [Folio](../examples/folio/folio/view.moi), **Ctrl+F** or **Command+F** switches to Search and focuses the query. A second request can focus a field that is already mounted. Use `autofocus` for focus on initial mount.
+
+```scheme
+(import
+  moi
+  moi/ui
+  moi/view)
+
+(defevent update [query event]
+  (on :find []
+    => (moi/with-effects query (view/request-focus :query)))
+  (on :edit [text] => text)
+  (else => query))
+
+(defview page [query]
+  (ui/column (options (on-shortcut '(primary f) '(find)))
+    (ui/button "Find" (on-click '(find)))
+    (ui/field "Search" (key :query) (value query)
+      (on-change (fn [text] (list :edit text))))))
+
+(view/run "" update page)
+```
+
+For several bindings on one element, use `view/with`. A chord is a quoted list with the key last. The order of modifiers is flexible. Each element accepts one binding per chord.
+
+```scheme
+(view/with ([view/on-shortcut '(primary k) '(search)]
+            [view/on-shortcut '(primary shift p) '(palette)]
+            [view/on-shortcut '(repeat f3) '(next-match)])
+  content)
+```
+
+- Use `primary` for Command on macOS and Ctrl elsewhere, or `alt` for Alt (Option on macOS). Letters `a` through `z` and digits `0` through `9` need one of these modifiers. Function keys `f1` through `f12` can stand alone. Add `shift` to require Shift. Only bindings with `repeat` accept held-key repeats.
+- Matching starts at the focused control and walks outward. Without focus, put the binding on the root. While a modal is open, its content is the active root. Put sheet commands on the content passed to the sheet. No page commands run during dismissal. An inner match consumes the chord even when repeats are disabled. A message of `#f` suppresses a command.
+- Fields and IME composition retain input. Tab, Escape, activation and navigation keep their existing behavior. Ctrl+Alt, AltGr and non-Mac Right Alt are excluded. The OS or a native plugin may consume keys first. Keep buttons, labels and accessible actions available. Secondary windows use [window events](windows.md).
+
+`view/request-focus` returns an effect. The last request before the next paint runs once after layout, before keyboard and accessibility updates. This also works when the model stays identical. Give the control a unique explicit key. A missing, disabled, ambiguous or inactive target cannot take focus later. Only mounted items can receive a request. Scroll a virtual list to the row first.
+
+For a tree you manage yourself, `(view/focus-key! tree :query)` tries immediately, reveals the control in its scroll parents and returns a boolean. Headless tests can import `moi/view/tree:tree` and use `tree/focus-key!`. Send `(screen/send! tree '(shortcut primary f))` to exercise routing independently of the host keyboard.
+
 ## Pointer gestures and tests
 
 Wrap an element in `(view/gestures handler element)` to receive gesture data. Return an application event or `#f`. A movement of more than eight logical units starts a drag. The original element keeps capture outside its bounds. The handler receives `(drag x y dx dy)` and `(drag-end x y dx dy)` with total displacement. A release after at least half a second produces `(long-press x y)`. A short tap on a custom canvas produces `(tap x y)`. Buttons and checkboxes use their regular activation message for taps. Native cancellation sends `(cancel)`. Removing a captured element drops the capture.

@@ -194,6 +194,7 @@
       (cons 'gestures #'u:gestures)
       (cons 'on-back #'u:on-back)
       (cons 'on-wheel #'u:on-wheel)
+      (cons 'on-shortcut #'u:on-shortcut)
       (cons 'autofocus #'u:autofocus)
       (cons 'clip-children #'u:clip-children)
       (cons 'size #'u:size)

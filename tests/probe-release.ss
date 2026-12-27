@@ -12,11 +12,11 @@
           [mac? (ok "ditto" "-x" "-k" package dir)]
           [else (ok "tar" "-xzf" package "-C" dir)])
     (inspect (bytes binary))
-    (if windows?
-        (has (smoke dir binary) message)
-        (has (in-dir dir (lambda () (ok "env" "MOI_RENDERER=software" binary "--smoke")))
-             message))
-    (must-exist (path dir "frame-2.png"))))
+    (let ([log (if windows? (smoke dir binary)
+                   (in-dir dir (lambda () (ok "env" "MOI_RENDERER=software" binary "--smoke"))))])
+      (has log message)
+      (must-exist (path dir "frame-2.png"))
+      log)))
 
 (define (android-probe package inspect message)
   (inspect (entry-bytes package (cat "lib/" abi "/libmain.so")))

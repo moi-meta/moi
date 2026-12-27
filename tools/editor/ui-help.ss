@@ -61,6 +61,8 @@
 (document! "view"
  '((service-command! "Submit a binary command to a mounted desktop or Android service from an app-thread effect. Use its scene key, a printable ASCII command of 1–64 non-space characters, up to 1 MiB of bytes and a timeout of 1–600000 ms. Up to 16 requests share reserved reply slots."
     "A positive request ID or #f if unavailable or full. Receive (service-reply key request-id status bytes) with done, error, cancelled or timeout while mounted." "(@ :reader \"read\" (bytevector 0 1) 5000)")
+   (request-focus "Pass this effect to moi/with-effects. It looks up one enabled control by key in the active scope after layout, even with an unchanged model. The last request in a frame wins. Missing and ambiguous keys expire immediately."
+    "A one-shot focus effect for the primary view." "(moi/with-effects next (@ :query))")
    (cancel-service-command! "Request cancellation of a pending service command by request ID. Completion may win the race. Cancellation cannot undo an external action."
     "#t when cancellation was queued, otherwise #f. A cancelled request reports cancelled while mounted." "(@ request-id)")
    (native-views? (()) "Check whether this build has a native view host. Android enables it when a selected plugin registers views."
@@ -202,6 +204,10 @@
     "An element with gesture handling." "(@ (fn [e] (and (eq? (car e) :tap) '(open))) art)")
    (autofocus "Request focus when a new enabled control mounts. An entering sheet checks visibility at its destination and accepts input immediately. Surviving keyed controls keep their existing focus."
     "The element with a focus request." "(@ name-field)")
+   (on-shortcut "Bind a chord to a message on the focused control, its ancestors or the active root. Use primary (Command on macOS, Ctrl elsewhere) or alt with a lowercase letter or digit, or f1 to f12. Add shift or repeat before the key. Fields, IME composition and active modals protect their scope."
+    "An element with a keyboard binding. Keep a visible accessible action for the same message." "(@ '(primary k) '(search) page)")
+   (focus-key! "Immediately focus and reveal a unique enabled control in the mounted tree's active scope. For an update that changes the view, use view/request-focus instead."
+    "#t on success. Missing, disabled, ambiguous and blocked controls return #f." "(@ tree :query)")
    (on-submit "Send the given event when a field is submitted. A validation error prevents submission."
     "A field with a submit action." "(@ '(save) title-field)")
    (on-back "Send a message on Escape or committed Android Back. Apply to the root while there is something to dismiss. Leave it off at the first page to restore system Back. The keyboard and open panels take priority when they wrap or own the action."

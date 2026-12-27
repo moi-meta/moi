@@ -1,5 +1,6 @@
 (library (moi view)
   (export run run-sized run-viewport system-bars! autofocus on-submit on-back on-wheel
+          on-shortcut request-focus focus-key!
           scroll-view lazy-column lazy-row lazy-grid scroll-to-item estimated-height content-padding scroll-indicators scroll-to scroll-by scroll-position scroll-limit
           scroll-to! scroll-by! node-visible-bounds
           with for define-component memo
@@ -24,7 +25,7 @@
   (import (chezscheme) (only (moi private control-metrics) measure-width)
           (only (moi private element) root-viewport)
           (prefix (moi private paragraph) p:)
-          (prefix (moi private insets) edge:) (moi view tree) (only (moi private preferences) glass-allowed?) (only (moi private instrument) with-paint-node project-clip) (only (moi private loop) run-ui)
+          (prefix (moi private insets) edge:) (moi view tree) (only (moi private preferences) glass-allowed?) (only (moi private instrument) with-paint-node project-clip) (only (moi private loop) run-ui invalidate-view!)
           (prefix (moi private session) session:) (prefix (moi private trace) trace:)
           (prefix (moi private reactive) r:)
           (prefix (moi private embedded) embedded:)
@@ -90,6 +91,15 @@
   (define latest-drag! (foreign-procedure "moi_ui_latest_drag" () void))
   (define keyboard (foreign-procedure "moi_ui_keyboard" (double double double double double int int) void))
   (define shifted (foreign-procedure "moi_ui_shift" () int))
+  (define shortcut-code (foreign-procedure "moi_ui_shortcut" () int))
+  (define (shortcut-event code)
+    (let* ([k (fxand code 255)]
+           [key (cond [(<= 1 k 12) (vector-ref '#(f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12) (- k 1))]
+                      [(<= 48 k 57) (- k 48)]
+                      [else (string->symbol (string (integer->char k)))])])
+      (cons 'shortcut
+        (fold-right (lambda (bit name tail) (if (logbit? bit code) (cons name tail) tail))
+                    (list key) '(8 9 10 11) '(primary alt shift repeat)))))
   (define target-id (foreign-procedure "moi_ui_target" () int))
   (define progress-value (foreign-procedure "moi_ui_progress" () double))
   (define (number-label value)
@@ -136,6 +146,7 @@
   (define (read-event tracking?)
     (let ([tag (string->symbol (kind))])
       (case tag
+        [(shortcut) (shortcut-event (shortcut-code))]
         [(up-arrow down-arrow left right home end document-start document-end)
          (let ([key (case tag [(up-arrow) 'up] [(down-arrow) 'down] [else tag])])
            (if (positive? (shifted)) (list 'key key 'shift) (list 'key key)))]
@@ -530,8 +541,17 @@
     (embedded:submit! key name bytes timeout-ms))
   (define (cancel-service-command! request-id)
     (embedded:cancel! request-id))
+  (define queue-focus! (make-parameter #f))
+  (define (request-focus key)
+    (unless key (error 'request-focus "expected a control key"))
+    (lambda (send!)
+      (unless (and (queue-focus!) (invalidate-view!))
+        (error 'request-focus "run this effect in a mounted view"))
+      ((queue-focus!) key)
+      ((invalidate-view!))))
   (define (mount initial update view on-error mode)
     (define tree (make-tree))
+    (define pending-focus #f)
     (define platform
       (cond [(native-views?) (embedded:make-host (foreign-procedure "moi_view_scene" (u8* int) int))]
             [(foreign-entry? "moi_desktop_service") (embedded:make-host #f)]
@@ -597,6 +617,14 @@
           ;; A reducer can veto an edit by returning the identical model.
           ;; Settle it before keyboard sync and paint even on a cached frame.
           [else (reject-pending! (tree-editor tree))])
+        ;; Consume exactly once after layout, before Back, accessibility and
+        ;; IME publication. A missing key must not steal focus on a later page.
+        (when pending-focus
+          (let ([key pending-focus] [composing? (preedit (tree-editor tree))])
+            (set! pending-focus #f)
+            (when (and (not (session:paused?)) (focus-key! tree key)
+                       composing? (not (preedit (tree-editor tree))))
+              (clear-composition!))))
         ;; A focus group, composition or selection menu can claim Back
         ;; without rebuilding the tree. Retiring layers consume it silently.
         (session:sync-capture! close-menu!)
@@ -720,7 +748,10 @@
       (lambda (code now)
         (parameterize ([measure-width host-width] [p:metric-scale c:display-scale]
                        [p:metric-line c:measure-text]) (route code now)))
-      (lambda (thunk) (parameterize ([embedded:current-host platform]) (thunk)))))
+      (lambda (thunk)
+        (parameterize ([embedded:current-host platform]
+                       [queue-focus! (lambda (key) (set! pending-focus key))])
+          (thunk)))))
 
   (define (start initial update view on-error mode)
     (session:attach mount initial update view on-error mode))

@@ -58,7 +58,7 @@
       (component single () (selected corner-radius type-style))))
   (define common
     '(key size offset at theme direction accessible-name accessible-description tooltip disabled inert clip-children
-      gestures on-wheel shared animate))
+      gestures on-wheel on-shortcut shared animate))
   (define (ui-shape tag)
     (cond [(assq tag shapes) => cadr] [else #f]))
   (define (ui-required tag)
@@ -85,7 +85,7 @@
       [else '()]))
   (define (ui-arities key)
     (case key
-      [(size offset scroll-to scroll-by scroll-to-item) '(2)]
+      [(size offset scroll-to scroll-by scroll-to-item on-shortcut) '(2)]
       [(at) '(4)]
       [(content-padding) '(1 4)]
       [else '(1)])))

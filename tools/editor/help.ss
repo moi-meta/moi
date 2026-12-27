@@ -116,6 +116,7 @@
          [(clip-children) '("flag" "Clip descendants to the bounds of this element when true." "(clip-children #t)")]
          [(gestures) '("handler" "Receive gesture events and return an application message or #f to ignore one." "(gestures handle-drag)")]
          [(on-wheel) '("handler" "Handle vertical wheel deltas at the root and return a message or #f." "(on-wheel zoom)")]
+         [(on-shortcut) '("chord message" "Bind a scoped keyboard command. Use primary for Command on macOS and Ctrl elsewhere. Fields and IME composition take priority." "(on-shortcut '(primary k) '(search))")]
          [(on-back) '("message" "Send a message when Back is requested on this root." "(on-back '(close))")]
          [(paint) '("painter" "Replace the default painting of this element. Drawing stays inside its bounds. Use `(size #f #f)` to fill a sized inset. Keep its input, focus and accessibility behavior." "(paint draw-row)")]
          [(shared) '("id" "Use a shared motion identifier across a transition." "(shared item.id)")]

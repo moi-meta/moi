@@ -60,6 +60,8 @@ jobs:
         run: ./moi.cmd doctor
       - name: Compare repeated offscreen renders in isolated working directories
         run: ./moi.cmd test --suite screenshots
+      - name: Check primary keyboard commands in a release window
+        run: ./moi.cmd test --suite commands
       - name: Exercise Windows UI Automation against a release fixture
         run: ./moi.cmd test --suite automation --background
       - name: Check Scheme tooling, cache, editor and performance regressions

@@ -334,6 +334,8 @@ static double moi_ui_y(void) { return py; }
 static int active_mode;
 static int shifted;
 static int moi_ui_shift(void) { return shifted; }
+static int shortcut;
+static int moi_ui_shortcut(void) { return shortcut; }
 
 static void moi_ui_keyboard(double x, double y, double w, double h, double caret, int mode, int owner) {
 #ifdef __ANDROID__
@@ -406,8 +408,32 @@ static int press(void) {
     return emit("down");
 }
 
+// Low byte is ASCII or 1..12 for function keys. Never synthesize text
+// from scancodes. Leave navigation and editing on the existing path.
+static int command_key(const SDL_KeyboardEvent *e) {
+    if (keyboard_requested || (e->mod & SDL_KMOD_MODE)) return 0;
+#ifdef MOI_MACOS
+    const SDL_Keymod primary = SDL_KMOD_GUI, other = SDL_KMOD_CTRL;
+#else
+    const SDL_Keymod primary = SDL_KMOD_CTRL, other = SDL_KMOD_GUI;
+    if (e->mod & SDL_KMOD_RALT) return 0; // Some layouts report only Right Alt for AltGr.
+#endif
+    if (e->mod & other) return 0;
+    bool primary_down = (e->mod & primary) != 0, alt = (e->mod & SDL_KMOD_ALT) != 0;
+    if (primary_down && alt) return 0; // Includes Ctrl+Alt synthesized for AltGr.
+    SDL_Keycode key = e->key;
+    if (key >= SDLK_F1 && key <= SDLK_F12) key = key - SDLK_F1 + 1;
+    else if (!(primary_down || alt) ||
+             !((key >= SDLK_A && key <= SDLK_Z) || (key >= SDLK_0 && key <= SDLK_9))) return 0;
+    return (int)key | (primary_down ? 256 : 0) | (alt ? 512 : 0) |
+           (shifted ? 1024 : 0) | (e->repeat ? 2048 : 0);
+}
+
 static int key(const SDL_KeyboardEvent *e) {
+    if (e->windowID && e->windowID != SDL_GetWindowID(window)) return 0;
     shifted = (e->mod & SDL_KMOD_SHIFT) != 0;
+    shortcut = command_key(e);
+    if (shortcut) return emit("shortcut");
 #ifdef MOI_MACOS
     if ((e->mod & SDL_KMOD_GUI) && !(e->mod & SDL_KMOD_ALT)) {
         if (e->key == SDLK_LEFT) return emit("home");
@@ -692,6 +718,6 @@ void moi_ui_register(void) {
     BIND(moi_ui_edit_start); BIND(moi_ui_edit_length); BIND(moi_ui_clear_composition);
     BIND(moi_ui_wheel_x); BIND(moi_ui_wheel_y);
     BIND(moi_ui_input_seconds); BIND(moi_ui_latest_drag);
-    BIND(moi_ui_shift); BIND(moi_ui_x); BIND(moi_ui_y); BIND(moi_ui_keyboard);
+    BIND(moi_ui_shift); BIND(moi_ui_shortcut); BIND(moi_ui_x); BIND(moi_ui_y); BIND(moi_ui_keyboard);
 #undef BIND
 }

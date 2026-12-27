@@ -1,5 +1,5 @@
 (library (moi private loop)
-  (export run run-ui failure? failure-phase failure-event failure-condition)
+  (export run run-ui invalidate-view! failure? failure-phase failure-event failure-condition)
   (import (chezscheme) (moi private input-batch) (prefix (moi private trace) trace:) (moi private diagnostics) (moi private native) (moi private permissions)
           (prefix (moi private media-events) media:) (only (moi private locations) with-locations)
           (only (moi private preferences) preferences-changed?)
@@ -9,6 +9,8 @@
 
   (define-record-type failure (fields phase event condition))
   (define-record-type delivery (fields key message))
+  ;; A UI-only effect can need a frame even if update returned the same model.
+  (define invalidate-view! (make-parameter #f))
 
   (define (report issue)
     (report! (failure-phase issue) (failure-event issue) (failure-condition issue)))
@@ -102,10 +104,12 @@
       (parameterize ([closing? #t]) (handle '(stop)))
       (close-sensor))
 
+    (define (invalidate!) (set! dirty? #t))
     (define (apply-effect effect)
       (cond [(timer? effect) (set! alarms (schedule alarms now effect))]
             [(procedure? effect)
-             (parameterize ([discard-deliveries! discard!])
+             (parameterize ([discard-deliveries! discard!]
+                            [invalidate-view! invalidate!])
                (effect (session:guard-send send!)))]
             [else (error 'with-effects "expected a timer command or procedure" effect)]))
 
