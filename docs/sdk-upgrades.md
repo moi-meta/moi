@@ -1,5 +1,11 @@
 # Upgrade moi
 
+## Moving to 2.15
+
+Existing applications, package manifests and lock files need no migration. Import [`moi/base64`](async.md#base64) for padded standard or URL-safe data. If a protocol uses unpadded tokens or folded lines, review its format before replacing a decoder. Both editors 0.64.0 use the SDK for the new signatures and examples.
+
+For Android libraries, keep manifest components and consumer rules in the AAR. The [integration test](testing.md#android-library-integration) demonstrates the existing initializer and resource paths with shrinking enabled. No new manifest keys or permissions are required.
+
 ## Moving to 2.14
 
 Existing applications and package pins can stay as they are. Add [primary-window shortcuts](ui.md#keyboard-commands-and-focus) where a plugin previously forwarded chords such as Ctrl+K. Remove the matching native interception when adopting a binding. Native handlers still run first. Keep native handling for raw key-up events and specialized repeat behavior.

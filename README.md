@@ -6,9 +6,9 @@
 
 **Build native apps with Chez Scheme and SDL3.** Describe a screen, send events to an update function and let moi draw the result. Edit a running app, jump from a control to its source, then package the saved program with the same CLI.
 
-[Install](#installation) · [Build from source](#build-from-source) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.14.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
+[Install](#installation) · [Build from source](#build-from-source) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.15.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
 
-**[moi 2.14.0](docs/sdk-upgrades.md#moving-to-214)** supports Windows x64, Linux x64 and Android. macOS remains in preview on Apple silicon and Intel. [Download large files](docs/async.md#streaming-downloads) and [copy documents](docs/documents.md#streaming-files) with byte limits, progress and cancellation.
+**[moi 2.15.0](docs/sdk-upgrades.md#moving-to-215)** supports Windows x64, Linux x64 and Android. macOS remains in preview on Apple silicon and Intel. [Encode binary data](docs/async.md#base64) with a standard or URL-safe alphabet and [integrate Android libraries](docs/plugins.md#android-library-integration) through package declarations.
 
 [Bind keyboard shortcuts and focus controls](docs/ui.md#keyboard-commands-and-focus) in the primary window. Try **Ctrl+F** or **Command+F** in [Folio](examples/folio/) to search your notes. [Capture a theme with shadows](docs/canvas.md#snapshot-capabilities) for a transition.
 

@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.15.0 · Base64 and Android library integration
+
+- Import `moi/base64` to encode bytevectors and decode strict, padded strings. Choose `:standard` or `:url`. Use `encoder`, `decoder`, `update!` and `finish!` for sliced buffers and streams. Live deployment and inspector snapshots share this encoder.
+- VS Code and Zed 0.64.0 document all six calls. The SDK keeps the 2.14 API and existing package declarations.
+- Run `moi test --suite base64` for release measurements. The new `android-aar` probe checks startup, library components, resources, consumer rules and removal after dropping the import. The Android package guide includes a working bridge.
+
 ## 2.14.0 · Keyboard commands, focus and snapshots
 
 - Bind primary-window commands with `view/on-shortcut` or the `on-shortcut` property. Focused controls take priority, modals isolate their commands and fields keep text editing. Press Ctrl+F or Command+F in Folio to open Search.

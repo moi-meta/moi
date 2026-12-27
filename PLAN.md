@@ -83,8 +83,8 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 ### moi 2.15.0 · Byte encoding and Android plugin integration
 
-- [ ] Provide padded standard and URL-safe Base64 bytevector codecs with strict validation and incremental processing.
-- [ ] Exercise independent Android libraries with resources, receivers, activities and providers. Verify the existing AAR and initializer paths, merged manifests, shrinker behavior and exclusion. Extend source package declarations only for demonstrated gaps. Leave SDK sources untouched.
+- [x] Deliver [padded standard and URL-safe Base64](docs/async.md#base64) with strict validation, incremental slices and [release measurements](docs/testing.md#base64). Reuse the codec for development sessions and inspector snapshots.
+- [x] Verify [independent Android libraries](docs/testing.md#android-library-integration) on both release ABIs. The API 35 emulator ran the provider, receiver, activity and initializer. Manifest merging, consumer rules, resource shrinking and exclusion worked with the existing schema.
 
 ### moi-bluetooth 0.4.0 · Pairing capabilities
 
