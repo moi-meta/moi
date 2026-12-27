@@ -1,0 +1,118 @@
+name: Exercise a packaged desktop release
+on:
+  workflow_call:
+    inputs:
+      sdk:
+        description: Exact SDK commit for this package's release probe
+        type: string
+        required: true
+      runners:
+        description: JSON array of Linux and macOS runner labels
+        type: string
+        default: '["ubuntu-24.04","macos-15","macos-15-intel"]'
+      candidate:
+        description: Stage a prepublication runtime by its manifest digest
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.runners) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: package
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: moi-meta/moi
+          ref: ${{ inputs.sdk }}
+          path: sdk
+          persist-credentials: false
+      - name: Identify the native target
+        run: |
+          case "$(uname -s)-$(uname -m)" in
+            Linux-x86_64) machine=ta6le; target=linux-x64 ;;
+            Darwin-arm64) machine=tarm64osx; target=macos-arm64 ;;
+            Darwin-x86_64) machine=ta6osx; target=macos-x64 ;;
+            *) exit 1 ;;
+          esac
+          echo "MACHINE=$machine" >> "$GITHUB_ENV"
+          echo "TARGET=$target" >> "$GITHUB_ENV"
+      - name: Restore Chez, SDL and verified downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.moi/sdk/csv10.4.1
+            ~/.moi/sdk/${{ env.TARGET }}/SDL3-*/include
+            ~/.moi/sdk/${{ env.TARGET }}/SDL3-*/lib
+            ~/.moi/sdk/moi-cache/*.gz
+            ~/.moi/sdk/moi-cache/*.zip
+          key: desktop-v2-${{ matrix.os }}-${{ runner.arch }}-${{ hashFiles('sdk/tools/bootstrap.sh', 'sdk/tools/packages.json', 'sdk/tools/cli/host.c', 'sdk/tools/cli/desktop.ss') }}
+      - name: Install Linux desktop dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build pkg-config curl unzip \
+            zlib1g-dev liblz4-dev libpango1.0-dev libatk-bridge2.0-dev libmediainfo-dev libgdk-pixbuf-2.0-dev libsoup-3.0-dev glib-networking libx11-dev libxext-dev libxrandr-dev \
+            libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev libwayland-dev libxkbcommon-dev \
+            libdecor-0-dev libdrm-dev libgbm-dev libegl-dev libgl-dev libasound2-dev libpulse-dev glslc \
+            fonts-dejavu-core fonts-noto-color-emoji libgl1-mesa-dri mesa-vulkan-drivers weston xvfb xauth xdotool at-spi2-core libatspi2.0-dev dbus-x11
+      - name: Prepare desktop tools
+        working-directory: sdk
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            command -v ninja || brew install ninja
+            ./moi setup --target macos
+            for dev in "$(xcode-select -p)" /Applications/Xcode_*.app/Contents/Developer; do
+              if DEVELOPER_DIR="$dev" xcrun -sdk macosx metal --version; then
+                echo "DEVELOPER_DIR=$dev" >> "$GITHUB_ENV"
+                break
+              fi
+            done
+          else
+            ./moi setup --target linux
+          fi
+          ./moi prepare --host-only
+      - name: Stage an unpublished runtime by its manifest digest
+        if: inputs.candidate && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(jq -er --arg t "$TARGET" '.native.targets[$t].archives[0].sha256' package/moi-package.json)
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$TARGET&per_page=50" |
+            jq -er --arg digest "sha256:$sha" 'first(.artifacts[] | select(.digest==$digest and (.expired|not)) | .id)')
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > candidate.zip
+          echo "$sha  candidate.zip" | shasum -a 256 -c -
+          mkdir -p ~/.moi/sdk/moi-cache/artifacts
+          cp candidate.zip ~/.moi/sdk/moi-cache/artifacts/"$sha"
+      - name: Run the package probe in its own service environment
+        if: hashFiles('package/.github/actions/probe/action.yml') != ''
+        uses: ./package/.github/actions/probe
+      - name: Build and launch the packaged release
+        if: hashFiles('package/.github/actions/probe/action.yml') == ''
+        working-directory: sdk
+        run: |
+          set -- ./moi test --suite package-probe --source ../package
+          if test -f ../package/tests/probe/registry.json; then
+            set -- "$@" --registry ../package/tests/probe/registry.json
+          fi
+          if [ "$RUNNER_OS" = Linux ]; then
+            dbus-run-session -- xvfb-run -a "$@"
+          else
+            "$@"
+          fi
+      - name: Run package-specific desktop checks
+        if: hashFiles('package/.github/actions/desktop/action.yml') != ''
+        uses: ./package/.github/actions/desktop

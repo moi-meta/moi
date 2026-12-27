@@ -1,0 +1,46 @@
+name: Check an SDK package
+on:
+  workflow_call:
+    inputs:
+      sdk:
+        description: SDK release commit used for packaging and host tests
+        type: string
+        default: 595db0a4d2057115a240f0e469ac55f0fe7328a4 # 2.14.0
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: package
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: moi-meta/moi
+          ref: ${{ inputs.sdk }}
+          path: sdk
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.moi/sdk/csv10.4.1
+          key: chez-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('sdk/tools/bootstrap.sh', 'sdk/tools/cli/host.c', 'sdk/tools/packages.json') }}
+      - name: Validate manifest, sources and editor guides in a local archive
+        run: ./sdk/moi publish package --output out
+      - name: Run package host tests
+        working-directory: package
+        run: |
+          chez="$HOME/.moi/sdk/csv10.4.1/ta6le"
+          export SCHEMEHEAPDIRS="$chez/boot/ta6le"
+          for test in check run app contract protocol; do
+            if test -f "tests/$test.ss"; then
+              "$chez/bin/ta6le/scheme" --libdirs src:../sdk/scheme --script "tests/$test.ss"
+            fi
+          done
+      - name: Run additional package checks
+        if: hashFiles('package/.github/actions/host/action.yml') != ''
+        uses: ./package/.github/actions/host

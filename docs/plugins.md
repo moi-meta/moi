@@ -212,6 +212,16 @@ Add a small application at `tests/probe/main.moi` inside the package repository.
 
 From the SDK checkout, run `moi test --suite package-probe --source ../measurements` to build a fresh archive, install it in a temporary project and exercise a release build on the current desktop. The desktop probe uses SDL’s dummy audio driver. Use `--target x86_64 --serial emulator-5584` or `--target arm64-v8a --serial emulator-5584` to sign and test on a compatible SDK emulator. Without a serial the Android check only builds and inspects the APK. The probe resolves required packages from the SDK snapshot. Use `--registry path/to/registry-v2.json` to check a candidate with unpublished dependencies. Compare the printed SHA-256 across targets and with your release ZIP.
 
+### Package CI
+
+The moi-meta package repositories pin reusable workflows to a full commit in this repository. Update the workflow pin independently from the SDK revision being tested. Each caller checks out its own sources with read-only permissions. No workflow publishes a release.
+
+- [Package checks](../.github/workflows/package-check.yml) builds a local archive on Ubuntu and runs the package’s Scheme host tests. Pull requests get this check. Direct changes to package inputs on `main` also get it. A package can supply extra checks in `.github/actions/host/action.yml`.
+- [Desktop probes](../.github/workflows/package-desktop.yml) build and run a release consumer. They run separately from review. In the package’s **Actions** tab, choose **Release probe** to run all supported desktop targets or retry a specific runner. A package can provide an isolated service session in `.github/actions/probe/action.yml` or additional checks in `.github/actions/desktop/action.yml`.
+- [Native engines](../.github/workflows/package-engine.yml) rebuild on engine changes to `main`. Select one target to retry a build. The optional Apple silicon cross-build verifies the architecture on Intel. It cannot establish runtime behavior on an Apple silicon machine.
+
+For a release, verify every advertised target against the candidate. Reuse successful runs for the same commit, SDK and target. Imaging and barcode use manual consumer probes so a release event cannot repeat a candidate run. Select **candidate** when the manifest pins an unpublished engine artifact. Its SHA-256 must match before it enters the local artifact cache.
+
 ## Signed GitHub Releases
 
 A package can have its own public repository, version history and issue tracker. Name the repository after its namespace and publish from a signed, annotated `v<version>` tag. From a moi checkout, these commands first rebuild the signed source locally, then publish after you have tested that ZIP and pushed the same tag.
