@@ -7,6 +7,20 @@
 
 (define (parse s) (read-buffer (path+ sdk-root "test.moi") s))
 (define (issues s) (frontend-issues (parse s)))
+(expect (null? (issues "(import (open app/model)) (defn store [d] (Draft-update d {.doc (validate d)}))")))
+(expect (null? (issues "(import) (defstruct Draft {.doc .when #f})
+  (defn store [d] (Draft-update d {.doc (validate d) .when 3}))")))
+(expect (null? (issues "(library (app example) (export create) (import (open app/model))
+  (defn create [x] (Draft-new {.doc (Inner-new {.else (f x)}) .if 1})))")))
+(expect (pair? (issues "(import) (doc (invalid x))")))
+(let* ([prefix "(import) (defn edit [d] (Draft-update d {.doc ("]
+       [problem (car (issues (string-append prefix "if 1)}))")))])
+  (expect (issue-from problem) => (string-length prefix))
+  (expect (issue-to problem) => (+ 2 (string-length prefix))))
+(let* ([prefix "(import moi/ui) (Draft-update current {.doc (ui/text 3 ("]
+       [problem (car (issues (string-append prefix "font-sze 14))})")))])
+  (expect (starts? (issue-message problem) "unsupported property"))
+  (expect (issue-from problem) => (string-length prefix)))
 (define text
   "(import)\r\n(defn  f [x]\r\n (list   \"a   b\"   '[  a  b ]  #\\; #; (def  k   3)  x)) ; trailing\r\n")
 (define expected

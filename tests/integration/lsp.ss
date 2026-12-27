@@ -90,6 +90,8 @@
 (ask "definition" "missing" absent)
 (ask "definition" "moi layout" (lambda (r) (has (ref r "uri") "/moi/layout.sls")))
 (ask "definition" "moi/view" (lambda (r) (has (ref r "uri") "/moi/view.sls")))
+(change "(import) (defn edit [d] (Draft-update d {.doc (validate d) .when 3}))")
+(ask "hover" "defn" (lambda (r) (expect diagnostics => '#())))
 (change "(import) (defstruct Task {.id .done? #f}) (def t (Task-new {.id 2})) (match t (task => task.id) (else => 0))")
 (hover "Task-new" "named fields")
 (hover "match" "ordered patterns")

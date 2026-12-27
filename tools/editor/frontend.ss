@@ -41,8 +41,13 @@
                             (source-object-sfd (annotation-source a))) (buffer-path b))
                   a))))
     (let ([at (and (syntax-violation? e)
-                   (or (location (syntax-violation-subform e))
-                       (location (syntax-violation-form e))))])
+                   (let ([form (syntax-violation-form e)])
+                     (or (location (syntax-violation-subform e)) (location form)
+                         ;; Expansion can rebuild the list but retain the
+                         ;; original annotation on its operator.
+                         (syntax-case form ()
+                           [(op . _) (location #'op)]
+                           [_ #f]))))])
       (problem (or at fallback) (message e))))
   (cond
     [(not (equal? "moi" (path-extension (buffer-path b)))) (buffer-errors b)]
@@ -56,11 +61,20 @@
          (list (problem header "start with (import ...)")))]
     [else
      (guard (e [else (list (diagnostic e header))])
-       (let ([env (editor-environment b)])
+       (let ([env (editor-environment b)]
+             [surface (if lib (list-tail (children (car (buffer-surface b))) 4)
+                          (cdr (buffer-surface b)))])
+         ;; Chez reports a core transformer even for an unbound name.
+         ;; Locally expanded defstruct forms install their own checkers.
+         (define known #f)
+         (define (record-macro? tag)
+           (unless known (set! known (environment-symbols (cdr env))))
+           (memq tag known))
          (append (filter-map
                    (lambda (a)
                      (guard (e [else (diagnostic e a)])
-                       (expand-source a env)
+                       (expand-source (lower-application-form a (buffer-text b) record-macro?) env)
+                       (when (eq? (head a) 'defstruct) (set! known #f))
                        #f))
-                   (body b))
+                   surface)
                  (buffer-errors b))))]))

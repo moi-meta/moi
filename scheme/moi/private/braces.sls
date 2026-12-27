@@ -67,7 +67,11 @@
   ;; macros consume. Synthetic groups span only their own source tokens.
   (define (application-form form text)
     (lower-application-form (group-patterns form) text))
-  (define (lower-application-form form text)
+  (define lower-application-form
+    (case-lambda
+      [(form text) (lower-form form text (lambda (tag) #t))]
+      [(form text record-macro?) (lower-form form text record-macro?)]))
+  (define (lower-form form text record-macro?)
     (define (start a) (source-object-bfp (annotation-source a)))
     (define (at x a)
       (let ([original (expr a)])
@@ -189,7 +193,13 @@
          (at (list* (car xs) (walk (cadr xs) 0)
                (map (lambda (branch) (arm branch #f)) (cddr xs))) a)]
         [(and (> n 1) (block? (car (last-pair xs))))
-         (at (append (each (list-head xs (- n 1)) 0) (fields (car (last-pair xs)) #f)) a)]
+         (let ([pairs (fields (car (last-pair xs)) #f)])
+           ;; In isolated editor expansion an imported record macro may be
+           ;; absent. Validate each original value, never (field value) as
+           ;; a procedure call. The compiler always keeps the field pairs.
+           (at (append (each (list-head xs (- n 1)) 0)
+                       (if (record-macro? tag) pairs
+                           (map (lambda (pair) (cadr (expr pair))) pairs))) a))]
         [else
          (when (and text (symbol? tag) (> n 1)
                     (let ([s (symbol->string tag)])

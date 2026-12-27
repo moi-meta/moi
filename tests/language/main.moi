@@ -147,6 +147,12 @@
   (expect (let*-values [[x y] (values 2 3) [z] (* x y)] z) => 6)
   (expect (letrec [go (fn [n] (if (zero? n) 5 (go (- n 1))))] (go 10)) => 5))
 
+(test "Record keys that name syntax still accept computed values"
+  (defstruct Draft {.doc .when #f})
+  (def draft (Draft-new {.doc (list 1)}))
+  (def edited (Draft-update draft {.doc (cons 2 draft.doc) .when (+ 1 2)}))
+  (expect edited.doc => '(2 1))
+  (expect edited.when => 3))
 (test "Field blocks preserve numbers, quotes, unsupplied defaults and active unquotes"
   (defstruct Meter {
     .name

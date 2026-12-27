@@ -173,6 +173,7 @@ A single declaration covers both application state and domain data. Every field 
 - `Task-new` requires each required field exactly once. Named values evaluate once in written order. Omitted defaults then run in declaration order. An explicit `#f` counts as supplied.
 - `Task` is still a first-class positional constructor. It takes **all** fields in declaration order, including those with defaults. Use it with `apply` to restore data.
 - `Task-update` validates the source before evaluating replacements in written order. It copies unchanged fields without rerunning defaults. A call with no replacements returns the source.
+- A field name such as `.doc` is a key. In `(Draft-update draft {.doc (validate text)})`, the editor checks the expression `(validate text)` even when the record comes from another library.
 - `Task?`, `Task-title` and `task.title` test and read instances. Export generated names individually. Reserve the field names `new` and `update`. A record does not implicitly create a reactive cell.
 
 ## Match a value
