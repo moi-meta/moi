@@ -1,5 +1,5 @@
 ;; Compare whole snapshots, independently of the docs-only api export.
-(define baseline "api/2.13.0.scm")
+(define baseline "api/2.14.0.scm")
 (define copy (tmp "candidate.scm"))
 (define original (replace (text baseline) "\r" ""))
 (define (compare) (moi "tools" "api-manifest" "--source" copy))
@@ -7,20 +7,31 @@
 (moi "tools" "api-manifest" "--output" copy)
 (expect (text copy) => original)
 ;; A 2.x extension must retain every previously exported call shape.
-(let ([rows (make-hashtable string-hash string=?)])
-  (for-each (lambda (line) (hashtable-set! rows line #t)) (lines baseline))
-  ;; The two-argument view/at is additive. Check both the old and new
-  ;; signatures rather than treating an extra overload as a removal.
+(let ([rows (make-hashtable equal-hash equal?)])
+  ;; Compare arities and parameter lists as data. Adding an overload to
+  ;; view/at or canvas/render-to-bitmap must preserve every old call.
+  (define (compatible? old new)
+    (or (equal? old new)
+        (and new (eq? (cadddr old) 'procedure) (eq? (cadddr new) 'procedure)
+             (= 6 (length old) (length new))
+             (for-all (lambda (i)
+                        (for-all (lambda (x) (member x (list-ref new i))) (list-ref old i)))
+                      '(4 5)))))
+  (define (exports file visit)
+    (for-each (lambda (line)
+                (when (starts? line "(export ")
+                  (let ([row (read (open-input-string line))])
+                    (visit (cons (cadr row) (caddr row)) row))))
+              (lines file)))
+  (exports baseline (lambda (key row) (hashtable-set! rows key row)))
   (for-each
     (lambda (version)
-      (for-each
-        (lambda (line)
-          (when (starts? line "(export ")
-            (let ([expanded (replace line "\"at\" procedure (5) ((" "\"at\" procedure (2 5) ((\"bounds\" \"el\") (")])
-              (ensure (or (hashtable-contains? rows line) (hashtable-contains? rows expanded))
-                      "Changed ~a export ~a" version line))))
-        (lines (cat "api/" version ".scm"))))
-    '("2.0.0" "2.2.0" "2.3.0" "2.4.0" "2.5.0" "2.6.0" "2.7.0" "2.8.0" "2.9.0" "2.10.0" "2.11.0" "2.12.0")))
+      (exports (cat "api/" version ".scm")
+        (lambda (key old)
+          (ensure (compatible? old (hashtable-ref rows key #f)) "Changed ~a export ~s" version old))))
+    '("2.0.0" "2.2.0" "2.3.0" "2.4.0" "2.5.0" "2.6.0" "2.7.0" "2.8.0" "2.9.0" "2.10.0" "2.11.0" "2.12.0" "2.13.0")))
+(has original "\"on-shortcut\"" "(on-shortcut (2)" "\"focus-key!\"" "\"request-focus\""
+     "\"render-to-bitmap\" procedure (3 4)" "\"target-supports?\"")
 (has original "\"call-with-response\"" "\"download!\"" "\"download\"" "\"copy!\"" "\"copy\""
      "\"call-with-input\"" "\"call-with-output!\"")
 (has original "\"clip-rounded\"" "\"clip-circle\"" "\"dash-pattern\"" "\"dashed-path\"" "\"for-each-dash\"")

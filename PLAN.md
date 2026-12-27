@@ -49,8 +49,8 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 ### moi 2.14.0 · Keyboard commands, focus and snapshots
 
-- [ ] Route scoped shortcuts through focused controls, active modals and the primary window. Respect IME composition, text editing, AltGr, platform modifiers, repeat and accessibility. Request focus by key within a live scope.
-- [ ] Expose target capabilities and an opt-in offscreen shadow fallback. Keep unsupported live backdrop effects explicit. Test interrupted theme captures and resource cleanup.
+- [x] Route [primary-window shortcuts](docs/ui.md#keyboard-commands-and-focus) through the focused control and ancestors within the active modal or page. Protect fields, composition, AltGr, navigation and accessibility. Focus a unique mounted key after layout. [Folio](examples/folio/) uses Ctrl+F or Command+F to open Search.
+- [x] Query [snapshot capabilities](docs/canvas.md#snapshot-capabilities) and opt into fallback shadows. Preserve strict exports and explicit errors for live backdrops. Interrupt theme captures, check restored pixels and [benchmark focus, commands and readback](docs/testing.md#keyboard-commands-and-snapshots) in release probes.
 
 ### moi-imaging 0.3.0 · Photo import and exact composition
 

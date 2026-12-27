@@ -1,5 +1,11 @@
 # Upgrade moi
 
+## Moving to 2.14
+
+Existing applications and package pins can stay as they are. Add [primary-window shortcuts](ui.md#keyboard-commands-and-focus) where a plugin previously forwarded chords such as Ctrl+K. Remove the matching native interception when adopting a binding. Native handlers still run first. Keep native handling for raw key-up events and specialized repeat behavior.
+
+Use `view/request-focus` in the same update that opens a sheet or selects a tab. No timer or remount is needed. The three-argument `canvas/render-to-bitmap` stays strict. Choose [the shadow fallback](canvas.md#snapshot-capabilities) explicitly for theme captures. VS Code and Zed 0.63.0 use the 2.14 SDK for these signatures and examples.
+
 ## Moving to 2.13
 
 For 2.13.2, rebuild Android apps with the new SDK. Remove workarounds

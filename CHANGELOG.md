@@ -1,5 +1,12 @@
 # Release notes
 
+## 2.14.0 · Keyboard commands, focus and snapshots
+
+- Bind primary-window commands with `view/on-shortcut` or the `on-shortcut` property. Focused controls take priority, modals isolate their commands and fields keep text editing. Press Ctrl+F or Command+F in Folio to open Search.
+- Return `view/request-focus` with an update to focus a control after layout. Use `view/focus-key!` for a mounted tree.
+- Check `canvas/target-supports?` in a painter. Pass `:shadow-fallback` to `canvas/render-to-bitmap` to export soft shadows. Existing calls stay strict and live backdrop effects remain unavailable during export.
+- VS Code and Zed 0.63.0 explain chord syntax, focus timing and snapshot policies. The new `commands` release probe measures dispatch and focus. The `offscreen` suite checks interrupted theme captures.
+
 ## 2.13.2 · Android drag latency
 
 - Keep scrolling and slider previews close to the latest touch position. Android skips duplicate mouse events by default and checks once for a fresh drag sample at a poll boundary. SDL's poll guard stays on.
