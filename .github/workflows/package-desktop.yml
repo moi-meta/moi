@@ -90,7 +90,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha=$(jq -er --arg t "$TARGET" '.native.targets[$t].archives[0].sha256' package/moi-package.json)
+          # The runtime may be contributed by an opt-in feature. A candidate
+          # must identify one unambiguous archive for this target.
+          sha=$(jq -er --arg t "$TARGET" '
+            [.native.targets[$t].archives[0].sha256, (.features[]? | .native.targets[$t].archives[0].sha256)]
+            | map(select(. != null)) | unique
+            | if length == 1 then .[0] else error("Expected one candidate runtime") end
+          ' package/moi-package.json)
           id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$TARGET&per_page=50" |
             jq -er --arg digest "sha256:$sha" 'first(.artifacts[] | select(.digest==$digest and (.expired|not)) | .id)')
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > candidate.zip
