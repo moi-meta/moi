@@ -59,6 +59,9 @@ async function test(browser){
   assert.match(await page.getByText('View source ↗').getAttribute('href'),/moi-network\/blob\/v0\.2\.0\/src\/moi-network\/multicast.sls#L/)
   await check('multicast')
   for (const [pkg,version,route,description,path] of [
+    ['moi-network','0.6.0','tls/profile',/endpoint-bound TLS profile/,'moi-network/tls.sls'],
+    ['moi-network','0.6.0','tls/perform-with',/fresh handshake/,'moi-network/tls.sls'],
+    ['moi-network','0.6.0','tls/peer-chain',/leaf-first/,'moi-network/tls.sls'],
     ['moi-network','0.5.0','tls/perform',/No plaintext fallback/,'moi-network/tls.sls'],
     ['moi-network','0.5.0','tls/alpn',/protocol string/,'moi-network/tls.sls'],
     ['moi-network','0.5.0','stream/perform',/explicitly at runtime/,'moi-network/stream.sls'],

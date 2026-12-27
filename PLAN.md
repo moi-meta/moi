@@ -74,8 +74,8 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 ### moi-network 0.6.0 · TLS identities and sessions
 
-- [ ] Support mutual TLS, explicit custom trust roots and peer certificate inspection. Define identity and trust scope, key ownership, cleanup and safe diagnostics. Exercise valid and rejected chains against local fixtures.
-- [ ] Add bounded session resumption isolated by server, protocol, trust settings and client identity. Verify expiry, invalidation and full-handshake fallback. Measure handshake time and memory before and after resumption.
+- [x] Add [endpoint profiles](docs/libraries.md#tls-profiles-and-client-identities) for mutual TLS, exclusive private roots and leaf-first peer inspection. The native signer parses the borrowed PKCS#8 key before returning. Dispose profiles at logout or shutdown. Local fixtures test valid and rejected identities with credential-free failure codes.
+- [x] Isolate bounded in-memory resumption by host, port, ordered ALPN offer, trust and client identity. Reuse defaults to off. [Regression tests and release benchmarks](docs/testing.md#mutual-tls-identity-and-session-reuse) cover expiry, invalidation, server restart, verified handshake kind and client allocation volume. TLS 1.2 consistently improved in these tests. TLS 1.3 latency varied by host.
 
 ### moi-crypto 0.5.0 · File identity
 

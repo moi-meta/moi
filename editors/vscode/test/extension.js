@@ -173,7 +173,12 @@ exports.run = async function () {
         const echo = await vscode.workspace.openTextDocument(path.join(process.env.MOI_EDITOR_NETWORK_PROJECT, "main.moi"));
         await vscode.window.showTextDocument(echo);
         for (const [name, expected] of [
-            ["tls/perform", /protocols seconds connect-seconds family[\s\S]*No plaintext fallback[\s\S]*--features tls/],
+            ["tls/profile", /lifetime roots chain key[\s\S]*PKCS\\?#8[\s\S]*--features tls/],
+            ["tls/perform-with", /profile work seconds connect-seconds family[\s\S]*fresh handshake[\s\S]*--features tls/],
+            ["tls/resumed?", /actually resumed[\s\S]*--features tls/],
+            ["tls/peer-chain", /leaf-first[\s\S]*--features tls/],
+            ["tls/forget-sessions!", /cache[\s\S]*--features tls/],
+            ["tls/dispose!", /Retire[\s\S]*--features tls/],
             ["tls/version", /tls1\.3[\s\S]*--features tls/],
             ["tls/alpn", /protocol string[\s\S]*--features tls/],
             ["tcp/resolve", /host family seconds[\s\S]*without opening a socket[\s\S]*--features tcp/],
