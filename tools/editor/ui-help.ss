@@ -47,7 +47,7 @@
     "A revision number." "(@ tree)")
    (tree-dragging (("tree")) "Identify the scroll viewport currently being dragged."
     "A node ID or `#f` when idle." "(@ tree)")
-   (tracking-position? "Check whether dragging or pointer capture needs continued position updates."
+   (tracking-position? "Check whether the current capture permits sampling the latest position. Scrolls, slider previews and cancelled button presses can qualify. Raw drawing strokes keep the full path."
     "A truthy result while tracking, otherwise `#f`." "(@ tree)")
    (node-children (("node")) "Read the immediate children of a mounted node."
     "A list of nodes." "(map %node-key (@ node))")
@@ -107,7 +107,7 @@
     "A slider element." "(@ :level \"Volume\" 65 0 100 1\n   (fn [n] (list 'volume n)))")
    (slider-mapping "Map pointer motion on a custom slider with (locate node local-x). Return a finite number in slider units. Handle RTL using the node direction. Keyboard and accessibility steps remain linear."
     "The slider with pointer values clamped and rounded to its step." "(@ (fn [node x] (if (< x 80) 0 1)) control)")
-   (slider-preview "Send preview events while the thumb moves and a single change event on release."
+   (slider-preview "Send preview events while the thumb moves and a single change event on release. A captured drag can skip intermediate positions. Cancellation sends #f to the preview handler."
     "A slider with a separate preview callback." "(@ (fn [x] (list 'preview x)) volume-slider)")
    (progress-bar "Show a named fraction from 0 to 1. Use `0.5` for halfway."
     "A read-only progress indicator." "(@ :sync \"Syncing\" 0.5)")
@@ -170,7 +170,7 @@
     "An element that participates in hit testing." "(@ chart)")
    (local-pointer "Read hover or captured contact relative to the mounted node, including panel transforms. Captured coordinates can lie outside."
     "An (x y) list or #f when untracked, inactive or scrolling." "(@ tree node)")
-   (on-touch "Capture raw fingers on this element. Handler receives phase (:down, :move, :up or :cancel), opaque ID, local X and Y. Return an app message or #f. Replaces one-finger actions on this target. Mutually exclusive with on-pinch."
+   (on-touch "Capture raw fingers on this element. Handler receives phase (:down, :move, :up or :cancel), opaque ID, local X and Y. Keeps motion samples in order for drawing. Return an app message or #f. Replaces one-finger actions on this target. Mutually exclusive with on-pinch."
      "An element with independent contact capture." "(@ (fn [phase id x y] (list :stroke phase id x y)) pad)")
    (on-pinch "On two touches starting on this target, cancel its ordinary drag. Handler receives relative magnification and previous and current local center coordinates. Return a message or #f. A trackpad can supply a stationary center."
      "An element retaining ordinary one-finger, keyboard and mouse controls." "(@ (fn [scale x y next-x next-y] (list :zoom scale x next-x)) plot)")
@@ -198,7 +198,7 @@
     "A number." "(@ tree 'night)")
    (paint "Replace a control's drawing with a procedure taking the mounted tree and node. Drawing is clipped to the control. Use `(view/size #f #f (view/paint draw button))` to fill a sized inset. Call `view/default-paint` from `moi/view` to include the built-in appearance."
     "The element with its painter installed." "(@ (fn [tree node]\n     (canvas/rectangle (%node-bounds node) #x92f4cd)) control)")
-   (gestures "Receive a gesture list for drag, drag-end, long press, tap or cancellation. The handler returns an application event or `#f`."
+   (gestures "Receive a gesture list for drag, drag-end, long press, tap or cancellation. While this gesture owns the drag, moves keep their original order. The handler returns an application event or `#f`."
     "An element with gesture handling." "(@ (fn [e] (and (eq? (car e) :tap) '(open))) art)")
    (autofocus "Request focus when a new enabled control mounts. An entering sheet checks visibility at its destination and accepts input immediately. Surviving keyed controls keep their existing focus."
     "The element with a focus request." "(@ name-field)")
@@ -228,7 +228,7 @@
     "The element with a tooltip." "(@ \"Save this draft\" save-button)")))
 
 (document! "view/tree"
- '((scroll-view "Place one child in a scrollable viewport. The default axis is `:vertical`. Supply `:horizontal` for a sideways list."
+ '((scroll-view "Place one child in a scrollable viewport. The default axis is `:vertical`. Supply `:horizontal` for a sideways list. A captured scroll can use the newest queued position and timestamp. Use on-touch for drawing strokes."
     "A scrollable element." "(@ :feed (%column :items 8 :start first second))")
    (estimated-height (("height") ("height" "revision"))
     "Estimate unmounted lazy rows in logical units (at least 1). Change revision when language or typography changes. Width changes invalidate measurements automatically."
