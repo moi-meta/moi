@@ -59,6 +59,9 @@ async function test(browser){
   assert.match(await page.getByText('View source ↗').getAttribute('href'),/moi-network\/blob\/v0\.2\.0\/src\/moi-network\/multicast.sls#L/)
   await check('multicast')
   for (const [pkg,version,route,description,path] of [
+    ['moi-network','0.3.0','tcp/perform',/connect-seconds/,'moi-network/tcp.sls'],
+    ['moi-network','0.3.0','tcp/write-all!',/accepted locally/,'moi-network/tcp.sls'],
+    ['moi-network','0.3.0','cost/perform',/unmetered/,'moi-network/cost.sls'],
     ['moi-bluetooth','0.1.0','discovery/scan!',/cancel-service-command!/,'moi-bluetooth/discovery.sls'],
     ['moi-bluetooth','0.2.0','ble/subscribe!',/client configuration descriptor/,'moi-bluetooth/ble.sls'],
     ['moi-bluetooth','0.3.0','ble/connect!',/CoreBluetooth/,'moi-bluetooth/ble.sls'],
