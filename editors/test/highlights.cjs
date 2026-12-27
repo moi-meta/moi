@@ -97,6 +97,8 @@ async function run() {
           ["ui/form", "ui/wrap", "item-width", "ui/chip", "on-click", "errors"].map(s => [s, "entity.name.function.call", "function"]));
     check('(ui/stack (options (horizontal :start)) (ui/lazy-column items (item-key Task-id) (render row)))',
           ["ui/stack", "options", "horizontal", "ui/lazy-column", "item-key", "render"].map(s => [s, "entity.name.function.call", "function"]));
+    check("(ui/button \"Find\" (on-shortcut '(primary f) '(find))) (view/request-focus :query) (canvas/target-supports? :shadow)",
+          ["on-shortcut", "view/request-focus", "canvas/target-supports?"].map(s => [s, "entity.name.function.call", "function"]));
     check('(ui/row (ui/spacer) (ui/text "A") (ui/text "B") (ui/spacer))',
           ["ui/row", "ui/spacer", "ui/text"].map(s => [s, "entity.name.function.call", "function"]));
     check("(defstruct State {.id .count 0 .active? #t})",

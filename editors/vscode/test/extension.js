@@ -99,6 +99,10 @@ exports.run = async function () {
     const subtitles = await vscode.workspace.openTextDocument(path.resolve(sona, "subtitles.moi"));
     await vscode.window.showTextDocument(subtitles);
     await checkHover(subtitles, "documents/copy!", 11, /byte limit[\s\S]*partial[\s\S]*Returns[\s\S]*byte count/);
+    const findPage = await vscode.workspace.openTextDocument(path.resolve(sona, "../../folio/folio/view.moi"));
+    await checkHover(findPage, "on-shortcut", 4, /primary[\s\S]*IME/);
+    const notebook = await vscode.workspace.openTextDocument(path.resolve(sona, "../../folio/main.moi"));
+    await checkHover(notebook, "view/request-focus", 7, /moi\/with-effects[\s\S]*after layout/);
     const folio = await vscode.workspace.openTextDocument(path.resolve(sona, "../../folio/folio/model.moi"));
     await vscode.window.showTextDocument(folio);
     await checkHover(folio, "i18n/ascii-digits", 8, /search keys[\s\S]*Returns[\s\S]*Example/);
