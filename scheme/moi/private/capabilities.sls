@@ -58,7 +58,7 @@
       (reduced-transparency         core     supported      unimplemented  unimplemented  supported)
       (text-scale                   core     supported      supported      supported      unimplemented)
       (notification-permission      core     unavailable    supported      unavailable    experimental)
-      (share-result                 core     unimplemented  supported      unavailable    experimental)))
+      (share-result                 core     experimental   supported      unavailable    experimental)))
 
   (define (names) (map car catalog))
   (define modules

@@ -1,6 +1,7 @@
 (import
   moi/ui
   moi/system
+  moi/share
   moi/state
   moi/layout
   moi/canvas
@@ -16,6 +17,7 @@
   (let [scale (system/preference 'text-scale)]
     (reactive/set-value! type-scale (if (eq? scale 'unknown) 1.0 scale))))
 
+(defsignal feedback "")
 (defsignal pages 8)
 (defsignal minutes 15)
 (defn amount [mode] (if (eq? mode 'pages) pages minutes))
@@ -44,6 +46,23 @@
     => next)
   (on :amount [n]
     => (reactive/set-value! (amount mode) n)
+       mode)
+  (on :send-progress []
+    => (let* [text (format "I read ~a ~a today." (reactive/get (amount mode)) mode)
+           result (share/offer! "Reading log" text 'copy)]
+         (reactive/set-value! feedback
+           (cond
+             (when (eq? result :copied) => "Copied to clipboard")
+             (when (eq? result :opened) => "Share sheet opened")
+             (when (eq? result :busy) => "A share sheet is already open")
+             (else => "Sharing unavailable"))))
+       mode)
+  (on :share [result]
+    => (reactive/set-value! feedback
+         (cond
+           (when (eq? result :selected) => "Destination selected")
+           (when (eq? result :cancelled) => "Sharing cancelled")
+           (else => "Could not open sharing")))
        mode)
   (on :more []
     => (reactive/update! (amount mode) (fn [n] (min (goal mode) (+ 1 n))))
@@ -85,6 +104,8 @@
               (view/row 'units 6 'center
                 (view/radio 'pages "Pages" p? '(unit pages) 'units)
                 (view/radio 'minutes "Minutes" (not p?) '(unit minutes) 'units))
-              (reader mode))))))))
+              (reader mode)
+              (view/button 'share "Share or copy progress" '(send-progress))
+              (view/live-region #t (view/label 'feedback @feedback)))))))))
 
 (view/run-viewport 'pages update view)

@@ -6,6 +6,7 @@ import android.os.Build;
 final class MoiSharing {
     private static final int SHARE_TEXT = 0x4d51;
     private final MoiActivity host;
+    private int request = SHARE_TEXT;
 
     MoiSharing(MoiActivity host) { this.host = host; }
 
@@ -16,7 +17,7 @@ final class MoiSharing {
     }
 
     boolean receive(int requestCode, int resultCode) {
-        if (requestCode != SHARE_TEXT) return false;
+        if (requestCode != request || !sharing.get()) return false;
         // The chooser can report RESULT_CANCELED even for a selection.
         android.content.BroadcastReceiver current = selection;
         host.getWindow().getDecorView().postDelayed(() -> {
@@ -46,7 +47,7 @@ final class MoiSharing {
         String action = host.getPackageName() + ".selected." + java.util.UUID.randomUUID();
         android.content.BroadcastReceiver receiver = new android.content.BroadcastReceiver() {
             @Override public void onReceive(android.content.Context c, Intent i) {
-                if (action.equals(i.getAction())) finishShare(1);
+                if (selection == this && action.equals(i.getAction())) finishShare(1);
             }
         };
         try {
@@ -57,7 +58,9 @@ final class MoiSharing {
             selected = android.app.PendingIntent.getBroadcast(host, 0,
                 new Intent(action).setPackage(host.getPackageName()),
                 android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_ONE_SHOT);
-            host.startActivityForResult(Intent.createChooser(send, title, selected.getIntentSender()), SHARE_TEXT);
+            // A chooser result can arrive after selection and the next open.
+            request = request == SHARE_TEXT + 14 ? SHARE_TEXT : request + 1;
+            host.startActivityForResult(Intent.createChooser(send, title, selected.getIntentSender()), request);
         } catch (RuntimeException unavailable) { finishShare(0); }
     }
 }

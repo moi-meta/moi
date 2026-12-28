@@ -713,6 +713,9 @@ int main(int argc, char **argv) {
     moi_events_stop();
     moi_documents_shutdown();
     moi_menus_shutdown();
+#ifdef _WIN32
+    moi_share_close();
+#endif
 #ifdef MOI_LINUX
     moi_preferences_close();
 #endif

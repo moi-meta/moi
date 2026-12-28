@@ -45,7 +45,7 @@
 (check-backends '(text-scale) '(supported supported supported unimplemented))
 (check-backends '(reduced-transparency) '(supported unimplemented unimplemented supported))
 (check-backends '(notification-permission) '(unavailable supported unavailable experimental))
-(check-backends '(share-result) '(unimplemented supported unavailable experimental))
+(check-backends '(share-result) '(experimental supported unavailable experimental))
 (for-each
   (lambda (name key)
     (define (sample value)

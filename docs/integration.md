@@ -43,9 +43,11 @@ Use IDs 1–65535 and nonempty titles and bodies without NUL, up to 120 and 4096
 
 Call `(share/text! "Trip" itinerary)` from a user action after importing `moi/share`. The title can contain up to 120 characters and the text up to 65536. Handle `opened`, `busy` and `unavailable`. The title is a hint that targets can ignore.
 
-Android and macOS deliver `(share selected)` or `(share cancelled)` to the update function. Android can also report `(share failed)` if it cannot start the chooser. A selection only means a destination was chosen. Windows reports whether the system sheet opened and has no reliable dismissal event. Linux returns `unavailable` for the sheet.
+Android and macOS deliver `(share selected)` or `(share cancelled)`. Android can also report `(share failed)` if it cannot start the chooser. Windows reports a target selection where available and has no reliable dismissal event. Never wait indefinitely for a result. A selection does not confirm delivery. Linux returns `unavailable` for the sheet.
 
-Offer separate Copy and Email actions as fallbacks. `(share/email! "Trip" itinerary)` asks the default mail handler to open a draft. It takes a single-line subject and up to 4096 characters of text and returns a boolean. Some handlers limit URL length. The user chooses recipients and decides whether to send.
+Use `(share/offer! "Trip" itinerary 'copy)` for a button explicitly labeled **Share or copy**. If opening the sheet returns `unavailable`, the chosen fallback runs once. The result is `copied`, `drafted` or `unavailable`. Other sheet results pass through. Cancellation, asynchronous failure and busy pickers never trigger another action. Always ask before copying sensitive data. See the [reading log](../examples/reading.moi).
+
+Use `'none` for no fallback or `'email` to offer a draft. The email option and `(share/email! "Trip" itinerary)` require a single-line subject and up to 4096 characters of text. Some mail clients limit URL length. The user chooses recipients and decides whether to send.
 
 ## Desktop menus
 

@@ -36,6 +36,10 @@
          (expect (eq? reply 'unknown)))]
       [(android macos)
        (expect (memq (notifications/status) '(unknown unavailable denied prompt granted)))])
+    (check-fails (lambda () (share/offer! "Title" "body" 'silent)))
+    (check-fails (lambda () (share/offer! "Title" (make-string 4097 #\a) 'email)))
+    (when (eq? (system/platform) 'linux)
+      (expect (eq? (share/offer! "Title" "body" 'none) 'unavailable)))
     (check-fails (lambda () (notifications/query! #f)))
     (check-fails (lambda () (notifications/post! 1 "Title" "body" #f)))
     (check-fails (lambda () (notifications/withdraw! 0 (lambda (answer) (void)))))

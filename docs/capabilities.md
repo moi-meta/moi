@@ -84,7 +84,7 @@ Use symbols exactly as listed. Unknown capabilities and explicit unknown targets
 | `reduced-transparency` | core | supported | unimplemented | unimplemented | supported |
 | `text-scale` | core | supported | supported | supported | unimplemented |
 | `notification-permission` | core | unavailable | supported | unavailable | experimental |
-| `share-result` | core | unimplemented | supported | unavailable | experimental |
+| `share-result` | core | experimental | supported | unavailable | experimental |
 
 ### Choosing the right query
 
@@ -93,7 +93,7 @@ Keep the broad `accessibility` and `accessibility-preferences` checks for the se
 - `accessibility-hierarchy` reports nested controls. The other accessibility operations cover editing nonsecret fields, setting a text selection, requesting a scroll and announcing live regions through assistive technology. Linux and macOS report these five operations as experimental. `system/supports?` includes experimental implementations. Compare `system/capability-status` with `'supported` if a stable adapter is required. These rows describe the native bridge, independent of whether a screen reader is running. Ordinary keyboard and pointer operations are independent.
 - For an actual setting use [`system/preference`](system.md#reading-a-setting-without-a-fallback). A target can implement a setting even when the running environment supplies no value.
 - `notification-permission` covers an explicit authorization status. Windows and Linux accept notification requests but report `'unknown` for authorization.
-- `share-result` means that the chooser reports a selection or cancellation. A selection does not confirm delivery. Windows can open the picker without reporting its result. Linux has no share sheet. See [desktop and mobile integration](integration.md#sharing-text).
+- `share-result` means that the chooser reports a selection or cancellation. A selection does not confirm delivery. Windows reports target selection where available. It cannot reliably report dismissal. Linux has no share sheet. See [desktop and mobile integration](integration.md#sharing-text).
 
 ```scheme
 (import moi/system)

@@ -25,6 +25,7 @@ int moi_notification_permission(int op);
 #endif
 #ifdef _WIN32
 bool moi_prepare_notice(void);
+void moi_share_close(void);
 #endif
 Sint64 moi_notice_start(int op, int id, const char *title, const char *body);
 int moi_notice_take(Sint64 token, int cancel);
