@@ -5,12 +5,17 @@
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.ApplicationModel.DataTransfer.h>
 
+#include "runtime/integration.h"
+
 using namespace winrt;
 using namespace Windows::ApplicationModel::DataTransfer;
 
 // Windows exposes opening and data requests, but no reliable dismissal
 // event. Keep just the current text on the window's transfer manager.
-extern "C" int moi_windows_share(HWND window, const char *title, const char *body) {
+extern "C" int moi_native_share(SDL_Window *primary, const char *title, const char *body) {
+    HWND window = static_cast<HWND>(SDL_GetPointerProperty(SDL_GetWindowProperties(primary),
+        SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr));
+    if (!window) return 0;
     try {
         static DataTransferManager manager{nullptr};
         static event_token token{};

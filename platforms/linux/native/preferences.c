@@ -1,9 +1,5 @@
 #include "services/system.h"
-#include "input/clipboard.h"
 #include <gio/gio.h>
-
-int moi_put_html(const char *plain, const char *html) { return moi_selection_write(plain, html); }
-char *moi_read_html(void) { return moi_selection_read(); }
 
 // GNOME schemas are optional on other desktops and headless hosts.
 static GVariant *read_setting(const char *schema_name, const char *key) {
@@ -40,7 +36,3 @@ int moi_ui_reduced(void) {
     g_autoptr(GVariant) value = read_setting("org.gnome.desktop.interface", "enable-animations");
     return value && !g_variant_get_boolean(value);
 }
-
-void moi_haptic(void) {}
-int moi_request_permission(const char *name) { (void)name; return 0; }
-int moi_permission_result(void) { return 0; }

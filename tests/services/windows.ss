@@ -25,7 +25,16 @@
     (check-fails (lambda () (share/text! "" "test")))
     (check-fails (lambda () (share/email! "hello\nbcc:target" "test")))
     (when (eq? (system/platform) 'linux) (expect (eq? (share/text! "a" "b") 'unavailable)))
-    (expect (memq (notifications/status) '(unknown unavailable denied prompt granted)))
+    ;; Permission status is independent of notification delivery. Desktop
+    ;; balloons and freedesktop notices have no authorization query.
+    (case (system/platform)
+      [(windows linux)
+       (expect (eq? (notifications/status) 'unknown))
+       (let ([reply #f])
+         (notifications/request! (lambda (status) (set! reply status)))
+         (expect (eq? reply 'unknown)))]
+      [(android macos)
+       (expect (memq (notifications/status) '(unavailable denied prompt granted)))])
     (check-fails (lambda () (notifications/request! 42)))
     (check-fails (lambda () (notifications/show! 123 "test" "bad\x0;text")))
     (check-fails (lambda () (notifications/cancel! 65536)))

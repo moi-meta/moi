@@ -18,6 +18,17 @@ An app supplies Scheme modules, assets and a project manifest. Run `moi build` f
 
 On Android the CLI prepares the compiled program, metadata, generated manifest and assets under the SDK’s `build/` directory. [Gradle](android/app/build.gradle) packages them with SDL and the native shared library for the chosen ABI. The Android SDK, NDK and Java tools are installed separately by `moi setup`. Configure your app through its [manifest and distribution settings](../docs/distribution.md). Editing the SDK host affects every app built with that checkout.
 
+## Finding a backend
+
+Start with the [required source list](CMakeLists.txt). Each host supplies `preferences`, `clipboard`, `accessibility` and `text`. CMake chooses C, C++ or Objective-C. The build fails if one of those adapters is missing. Host files list additional sources for the operating system. Optional modules stay in [services/build.cmake](shared/services/build.cmake).
+
+- Desktops implement `menus` and `notifications`. [Desktop actions](shared/runtime/desktop_actions.c) dispatch notification and sharing requests. Windows and macOS have a `sharing` adapter. Linux reports the missing share sheet without loading a notification service.
+- Android routes [JNI actions](android/native/actions.c) through the activity to [notifications](android/app/src/main/java/org/moi/scheme/MoiNotifications.java) and the lifecycle of the [share chooser](android/app/src/main/java/org/moi/scheme/MoiSharing.java).
+- Android and macOS own device feedback in `device` and prompt state in `permissions`. macOS shares its one outstanding prompt slot between camera and notification requests. [Common system services](shared/services/system.c) handle platforms without a device feedback or permission adapter.
+- Windows and Linux provide file registration in `file-handlers.c`. macOS declares supported files in the application bundle. Android uses manifest intent filters.
+
+Keep package code on the [public plugin headers](shared/include/). The host source names and private C entry points can change independently of the plugin ABI.
+
 ## Upgrading a source checkout
 
 Since 0.81.0, use `cmake -S platforms` for direct CMake integration and `platforms/shared/include` for standalone plugin tests. The SDK CLI handles the source path change for existing builds. Packages keep their own `native/` trees and include public headers by name. No package or app manifest changes are required.

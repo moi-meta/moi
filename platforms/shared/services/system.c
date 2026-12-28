@@ -7,6 +7,15 @@ int moi_camera_permission_status(void) { return MOI_UNAVAILABLE; }
 int moi_request_camera_permission(void) { return 0; }
 #endif
 
+// Generic Android permissions and device feedback have no desktop fallback.
+#ifndef __ANDROID__
+int moi_request_permission(const char *name) { (void)name; return 0; }
+#ifndef MOI_MACOS
+int moi_permission_result(void) { return 0; }
+void moi_haptic(void) {}
+#endif
+#endif
+
 static SDL_Sensor *accelerometer, *gyroscope;
 static bool sensor_init_failed;
 static float axes[3], rotation[3];

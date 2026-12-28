@@ -20,8 +20,25 @@ set(shared "${CMAKE_CURRENT_SOURCE_DIR}/shared")
 set(adapter "${host_dir}/native")
 include("${host_dir}/host.cmake")
 target_link_libraries(main PRIVATE SDL3::SDL3 chez)
-# Every platform provides services, text shaping and accessibility. Compile
-# the same runtime and drawing code for all four backends.
+# One explicit contract for the mandatory adapters. A missing source fails
+# configuration. Platform-specific bridges stay in the host's own source list.
+if(moi_platform STREQUAL "macos")
+    set(native_ext m)
+else()
+    set(native_ext c)
+endif()
+if(WIN32)
+    set(ui_ext cpp)
+else()
+    set(ui_ext ${native_ext})
+endif()
+target_sources(main PRIVATE
+    "${adapter}/preferences.${native_ext}" "${adapter}/clipboard.${native_ext}"
+    "${adapter}/accessibility.${ui_ext}" "${adapter}/text.${ui_ext}")
+if(NOT ANDROID)
+    target_sources(main PRIVATE shared/runtime/desktop_actions.c
+        "${adapter}/notifications.${native_ext}" "${adapter}/menus.${native_ext}")
+endif()
 target_include_directories(main PRIVATE "${shared}/include")
 target_sources(main PRIVATE
     shared/runtime/main.c shared/runtime/events.c shared/runtime/modules.c

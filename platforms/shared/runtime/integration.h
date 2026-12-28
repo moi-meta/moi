@@ -14,6 +14,15 @@ bool moi_native_menu(int kind, const char *title, const MoiMenuItem *items, int 
 #ifdef MOI_LINUX
 bool moi_menu_pump(void);
 #endif
+#ifndef __ANDROID__
+int moi_native_notice(int op, int id, const char *title, const char *body);
+#if defined(_WIN32) || defined(MOI_MACOS)
+int moi_native_share(SDL_Window *window, const char *title, const char *body);
+#endif
+#ifdef MOI_MACOS
+int moi_notification_permission(int op);
+#endif
+#endif
 void moi_menus_register(void);
 void moi_menus_shutdown(void);
 int moi_system_action(int op, int id, const char *first, const char *second);

@@ -187,89 +187,19 @@ public final class MoiActivity extends SDLActivity {
                 android.content.ClipData.newHtmlText("", a, b));
             return 1;
         }
-        if (op == 5) {
-            if (!sharing.compareAndSet(false, true)) return 4;
-            runOnUiThread(() -> openShare(a, b));
-            return 1;
-        }
-        android.app.NotificationManager manager = getSystemService(android.app.NotificationManager.class);
-        if (manager == null) return 0;
-        if (op == 4) {
-            manager.cancel("moi", id);
-            return 1;
-        }
-        String channel = "moi.alerts";
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS")
-                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            return op == 1 ? 3 : 2;
-        }
-        android.app.NotificationChannel current = manager.getNotificationChannel(channel);
-        if (!manager.areNotificationsEnabled() ||
-                (current != null && current.getImportance() == android.app.NotificationManager.IMPORTANCE_NONE))
-            return 2;
-        if (op == 1) return 1;
-        if (op == 3) {
-            if (current == null)
-                manager.createNotificationChannel(new android.app.NotificationChannel(
-                    channel, "Notifications", android.app.NotificationManager.IMPORTANCE_DEFAULT));
-            Intent open = new Intent(this, MoiActivity.class)
-                    .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            android.app.PendingIntent tap = android.app.PendingIntent.getActivity(this, id, open,
-                    android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
-            try {
-                manager.notify("moi", id, new android.app.Notification.Builder(this, channel)
-                    .setSmallIcon(getApplicationInfo().icon).setContentTitle(a).setContentText(b)
-                    .setStyle(new android.app.Notification.BigTextStyle().bigText(b))
-                    .setContentIntent(tap).setAutoCancel(true).build());
-                return 1;
-            } catch (SecurityException denied) { return 2; }
-        }
-        return 0;
+        if (op == 5) return sharing.open(a, b);
+        return MoiNotifications.action(this, op, id, a, b);
     }
 
-    private static final int SHARE_TEXT = 0x4d51;
-    private static native void shareResult(int result);
-    private final java.util.concurrent.atomic.AtomicBoolean sharing = new java.util.concurrent.atomic.AtomicBoolean();
-    private android.content.BroadcastReceiver selection;
-    private android.app.PendingIntent selected;
-
-    private void finishShare(int result) {
-        if (selection != null) unregisterReceiver(selection);
-        if (selected != null) selected.cancel();
-        selection = null;
-        selected = null;
-        if (sharing.getAndSet(false) && !isDestroyed() && result >= 0) shareResult(result);
-    }
-
-    private void openShare(String title, String text) {
-        if (isFinishing() || isDestroyed()) { finishShare(0); return; }
-        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain")
-            .putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, text);
-        // Only learn that the user chose something. No receiving app identity is needed.
-        String action = getPackageName() + ".selected." + java.util.UUID.randomUUID();
-        android.content.BroadcastReceiver receiver = new android.content.BroadcastReceiver() {
-            @Override public void onReceive(android.content.Context c, Intent i) {
-                if (action.equals(i.getAction())) finishShare(1);
-            }
-        };
-        try {
-            android.content.IntentFilter filter = new android.content.IntentFilter(action);
-            if (Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, filter, RECEIVER_NOT_EXPORTED);
-            else registerReceiver(receiver, filter);
-            selection = receiver;
-            selected = android.app.PendingIntent.getBroadcast(this, 0,
-                new Intent(action).setPackage(getPackageName()),
-                android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_ONE_SHOT);
-            startActivityForResult(Intent.createChooser(send, title, selected.getIntentSender()), SHARE_TEXT);
-        } catch (RuntimeException unavailable) { finishShare(0); }
-    }
+    private final MoiSharing sharing = new MoiSharing(this);
+    static native void shareResult(int result);
 
     @Override protected void onDestroy() {
         resumed = false;
         syncBack();
         synchronized (this) { closedViews = true; pendingViews = null; }
         if (embedded != null) { embedded.close(); embedded = null; }
-        finishShare(-1);
+        sharing.finishShare(-1);
         super.onDestroy();
     }
 
@@ -455,14 +385,7 @@ public final class MoiActivity extends SDLActivity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (requestCode == SHARE_TEXT) {
-            // The chooser can report RESULT_CANCELED even for a selection.
-            android.content.BroadcastReceiver current = selection;
-            getWindow().getDecorView().postDelayed(() -> {
-                if (current != null && current == selection) finishShare(resultCode == RESULT_OK ? 1 : 2);
-            }, 250);
-            return;
-        }
+        if (sharing.receive(requestCode, resultCode)) return;
         if (documents.receive(requestCode, resultCode, data)) return;
         if (requestCode != GRANT_FOLDER && requestCode != PICK_TREE) {
             super.onActivityResult(requestCode, resultCode, data);
