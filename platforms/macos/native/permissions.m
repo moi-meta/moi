@@ -61,7 +61,7 @@ int moi_notification_permission(int op) {
             dispatch_semaphore_signal(ready);
         }];
         if (dispatch_semaphore_wait(ready, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC)))
-            return MOI_UNAVAILABLE;
+            return 6; // Timed out on the notice worker.
         return result;
     }
     case MOI_NOTICE_REQUEST:

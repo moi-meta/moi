@@ -5,7 +5,7 @@
           (only (moi private preferences) preferences-changed?)
           (moi private timers) (only (moi private workers) with-workers poll-workers! workers-pending? closing?
                                      delivery-owner discard-deliveries!)
-          (prefix (moi private session) session:) (only (moi private reactive) epoch))
+          (prefix (moi private notices) notices:) (prefix (moi private session) session:) (only (moi private reactive) epoch))
 
   (define-record-type failure (fields phase event condition))
   (define-record-type delivery (fields key message))
@@ -47,7 +47,9 @@
                (if failed?
                    (begin (secondary! 'cleanup e) 1)
                    (fail! (make-failure 'cleanup '(stop) e)))])
-      (with-workers (lambda () (drive* args initial update view fail! input)) wake-event)))
+      (dynamic-wind void
+        (lambda () (with-workers (lambda () (drive* args initial update view fail! input)) wake-event))
+        notices:reset!)))
   (define (drive* args initial update view fail! input)
     (define model initial)
     (define dirty? #t)
@@ -175,6 +177,7 @@
         (set! previous time)
         (set! phase 'permission)
         (deliver-permission)
+        (notices:poll!)
         (when (preferences-changed? time (= code 4))
           (set! dirty? #t)
           (handle '(system-changed)))
@@ -223,7 +226,7 @@
           [(and (null? front) (null? back))
            ;; SDL wakes on input. Mailboxes and permissions are polled,
            ;; while timers and requested frames have their own deadlines.
-           (let* ([limit (if (or (workers-pending?) (permission-pending?)) 12 (if (media:listening?) 90 500))]
+           (let* ([limit (if (or (workers-pending?) (permission-pending?) (notices:pending?)) 12 (if (media:listening?) 90 500))]
                   [wait (- (min redraw (next-deadline alarms)) now)]
                   [remaining (- wait (max 0 (- (seconds) time)))])
              (when (positive? remaining)

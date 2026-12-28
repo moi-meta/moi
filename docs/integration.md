@@ -6,23 +6,38 @@ Use [system preferences and permissions](system.md) for OS settings, browser han
 
 Import `moi/notifications` for ordinary alerts. On Android this adds `POST_NOTIFICATIONS` to the app manifest. Music players that only need transport controls can use [media sessions](media-session.md) alone.
 
+Use `query!` for a fresh permission check. Ask for permission with `request!` when the user turns alerts on. A Windows or Linux desktop may accept notifications without exposing its authorization policy.
+
 ```scheme
 (import
   moi/notifications)
 
+(defn posted [result]
+  (printf "Notification result ~a~n" result))
+
 (defn finished [permission]
   (when (memq permission '(granted unknown))
-    (notifications/show! 7 "Export complete" "Your recording is ready.")))
+    (notifications/post! 7 "Export complete" "Your recording is ready." posted)))
 
-;; Ask in response to a user opting in.
+;; In a user action, with the application loop running
 (notifications/request! finished)
-;; Withdraw the alert when the user opens the recording.
-(notifications/cancel! 7)
 ```
 
-- `status` checks access without showing UI. `request!` calls back with `granted`, `denied`, `unknown`, `unavailable` or `busy`, sometimes immediately. A status of `prompt` means the app still needs authorization. After a refusal Android reports `denied` for this session until access is granted. Android 13 and later may require opening system settings after a denial. Never request again in a loop.
-- `show!` accepts IDs 1–65535 and nonempty, NUL-free titles and bodies up to 120 and 4096 characters. Reuse an ID to update a notification. Results include `submitted`, `denied`, `prompt`, `busy`, `unavailable` and `failed`. Only the OS knows what the user actually saw. `cancel!` returns whether the cancellation request was accepted.
-- Android uses a separate Notifications channel. macOS uses the system notification center in an app bundle. Windows uses transient shell balloons, which may shorten long messages. Linux requires a session bus and a desktop notification service. Windows and Linux return `unknown` for permission and track IDs during the current process. The desktop backends are experimental.
+| Call | Meaning |
+| --- | --- |
+| `(notifications/query! reply)` | Checks access without prompting. Expect `granted`, `prompt`, `denied`, `unknown` or `unavailable`. |
+| `(notifications/post! id title body reply)` | Posts or replaces one alert. Expect `submitted`, `denied`, `prompt`, `failed` or `unavailable`. The OS decides whether to display it. |
+| `(notifications/withdraw! id reply)` | Withdraws by notification ID. Expect `withdrawn`, `unavailable` or `failed`. |
+| `(notifications/stop! ticket)` | Stops a pending request by its ticket. Returns true once and delivers `cancelled`. An operation already handed to the OS can still finish. Use `withdraw!` to remove its alert. |
+
+The first three calls return a ticket or `#f` if admission fails. They share one serial worker with 16 slots and a three-second deadline including queue time. A full queue replies `busy` immediately. An unavailable worker replies `unavailable`. Handle `timeout` and `cancelled` as terminal results too. Replies run on the application thread. Pausing delays delivery. Shutdown discards outstanding callbacks. A late reply cannot reach a new request. The deadline covers the service call, excluding time a user spends in the separate OS permission prompt.
+
+Use IDs 1–65535 and nonempty titles and bodies without NUL, up to 120 and 4096 characters respectively. Reusing an ID updates the alert where the service supports it. A request ticket and an alert ID have different lifetimes.
+
+- `status` returns the last observed status, initially `unknown`. Android and macOS schedule a refresh when the last sample is at least half a second old. Use `query!` when your next action depends on the answer.
+- `show!` returns `submitted` for queue admission and can report known denials, `prompt`, `busy` or `unavailable`. `cancel!` returns whether the withdrawal was queued. Use the callback forms to observe the service result.
+- `request!` may call back immediately. Android uses a separate Notifications channel. After refusal it reports `denied` for this session until access is observed again. Android 13 and later may require a trip to system settings. Never request again in a loop.
+- macOS uses the system notification center in an app bundle. Windows uses transient shell balloons, which may shorten long messages. Linux requires a session bus and a desktop notification service. Windows and Linux return `unknown` for permission and track IDs during the current process. The desktop backends are experimental.
 
 ## Sharing text
 

@@ -523,7 +523,7 @@ static void register_api(void) {
     BIND(moi_sensor_axis); BIND(moi_sensor_close);
     BIND(moi_gyro_open); BIND(moi_gyro_axis);
     BIND(moi_request_quit); BIND(moi_keep_awake);
-    BIND(moi_system_action);
+    BIND(moi_system_action); BIND(moi_notice_start); BIND(moi_notice_take);
 #ifdef MOI_EMBEDDED_VIEWS
     BIND(moi_view_scene);
 #elif defined(MOI_DESKTOP_SERVICES)
@@ -704,6 +704,7 @@ int main(int argc, char **argv) {
 #ifdef MOI_EMBEDDED_VIEWS
     moi_view_scene((const unsigned char *)"[]", 2);
 #endif
+    moi_notices_shutdown();
     moi_modules_shutdown();
     SDL_RemoveEventWatch(lifecycle, NULL);
 #ifdef MOI_LINK_SCHEME

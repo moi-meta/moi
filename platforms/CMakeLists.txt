@@ -41,7 +41,7 @@ if(NOT ANDROID)
 endif()
 target_include_directories(main PRIVATE "${shared}/include")
 target_sources(main PRIVATE
-    shared/runtime/main.c shared/runtime/events.c shared/runtime/modules.c
+    shared/runtime/main.c shared/runtime/events.c shared/runtime/modules.c shared/runtime/notices.c
     shared/windowing/windows.c shared/windowing/menus.c
     shared/input/ui.c shared/input/clipboard.c
     shared/rendering/canvas.c shared/rendering/geometry.c shared/rendering/clipping.c shared/rendering/vectors.c

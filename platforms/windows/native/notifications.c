@@ -29,13 +29,22 @@ static void label(WCHAR *dest, size_t count, const char *text) {
     }
 }
 
+// Only the window thread installs the subclass. Shell calls run on the worker.
+static void *notice_window;
+bool moi_prepare_notice(void) {
+    HWND hwnd = moi_primary_handle();
+    if (!hwnd || !SetWindowSubclass(hwnd, notices, 1, 0)) return false;
+    SDL_SetAtomicPointer(&notice_window, hwnd);
+    return true;
+}
+
 int moi_native_notice(int op, int id, const char *title, const char *body) {
-    HWND window = moi_primary_handle();
-    if (!window) return 0;
     if (op == MOI_NOTICE_STATUS) return 5; // No per-app authorization query for shell balloons.
+    HWND window = SDL_GetAtomicPointer(&notice_window);
+    if (!window || !IsWindow(window)) return 0;
     NOTIFYICONDATAW icon = {sizeof(icon), window, (UINT)id};
     if (op == MOI_CANCEL_NOTICE) return Shell_NotifyIconW(NIM_DELETE, &icon);
-    if (op != MOI_NOTIFY || !SetWindowSubclass(window, notices, 1, 0)) return 0;
+    if (op != MOI_NOTIFY) return 0;
     icon.uFlags = NIF_INFO | NIF_ICON | NIF_MESSAGE;
     icon.uCallbackMessage = NOTICE_MESSAGE;
     icon.hIcon = (HICON)GetClassLongPtrW(window, GCLP_HICONSM);

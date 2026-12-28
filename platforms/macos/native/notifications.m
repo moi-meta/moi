@@ -16,9 +16,14 @@ int moi_native_notice(int op, int idNumber, const char *title, const char *body)
             UNMutableNotificationContent *content = [UNMutableNotificationContent new];
             content.title = @(title);
             content.body = @(body);
+            dispatch_semaphore_t ready = dispatch_semaphore_create(0);
+            __block int result = 5;
             [center addNotificationRequest:[UNNotificationRequest requestWithIdentifier:key
-                                        content:content trigger:nil] withCompletionHandler:nil];
-            return 1;
+                                       content:content trigger:nil] withCompletionHandler:^(NSError *error) {
+                result = !error ? 1 : error.code == UNErrorCodeNotificationsNotAllowed ? 2 : 5;
+                dispatch_semaphore_signal(ready);
+            }];
+            return dispatch_semaphore_wait(ready, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC)) ? 6 : result;
         }
         case MOI_CANCEL_NOTICE:
             [center removePendingNotificationRequestsWithIdentifiers:@[key]];

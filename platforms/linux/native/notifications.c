@@ -18,16 +18,18 @@ int moi_native_notice(int op, int id, const char *title, const char *body) {
         g_autoptr(GVariant) result = g_dbus_connection_call_sync(bus, BUS, PATH_NOTICES, BUS,
             "CloseNotification", g_variant_new("(u)", previous), G_VARIANT_TYPE_UNIT,
             G_DBUS_CALL_FLAGS_NONE, 1000, NULL, NULL);
-        g_hash_table_remove(ids, key);
+        if (result) g_hash_table_remove(ids, key);
         return result != NULL;
     }
+    g_autoptr(GError) error = NULL;
     g_autofree char *escaped = g_markup_escape_text(body, -1);
     const char *name = SDL_GetAppMetadataProperty(SDL_PROP_APP_METADATA_NAME_STRING);
     g_autoptr(GVariant) result = g_dbus_connection_call_sync(bus, BUS, PATH_NOTICES, BUS, "Notify",
         g_variant_new("(susss@as@a{sv}i)", name ? name : "moi", previous, "", title, escaped,
             g_variant_new_strv(NULL, 0), g_variant_new_array(G_VARIANT_TYPE("{sv}"), NULL, 0), -1),
-        G_VARIANT_TYPE("(u)"), G_DBUS_CALL_FLAGS_NONE, 1000, NULL, NULL);
-    if (!result) return 0;
+        G_VARIANT_TYPE("(u)"), G_DBUS_CALL_FLAGS_NONE, 1000, NULL, &error);
+    if (!result) return error && (g_error_matches(error, G_IO_ERROR, G_IO_ERROR_TIMED_OUT) ||
+        g_error_matches(error, G_DBUS_ERROR, G_DBUS_ERROR_NO_REPLY)) ? 6 : 0;
     guint assigned = 0;
     g_variant_get(result, "(u)", &assigned);
     if (!assigned) return 5;

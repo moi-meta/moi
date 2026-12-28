@@ -23,6 +23,12 @@ int moi_native_share(SDL_Window *window, const char *title, const char *body);
 int moi_notification_permission(int op);
 #endif
 #endif
+#ifdef _WIN32
+bool moi_prepare_notice(void);
+#endif
+Sint64 moi_notice_start(int op, int id, const char *title, const char *body);
+int moi_notice_take(Sint64 token, int cancel);
+void moi_notices_shutdown(void);
 void moi_menus_register(void);
 void moi_menus_shutdown(void);
 int moi_system_action(int op, int id, const char *first, const char *second);
