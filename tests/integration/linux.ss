@@ -2,6 +2,12 @@
 (load "tests/desktop-release.ss")
 (moi "tools" "test-tar")
 (desktop-setup)
+(let ([probe (tmp "preferences")])
+  (apply ok (env "CC" "gcc") "-O2" "-Wall" "-Iplatforms/shared" "-o" probe "tests/linux-preferences.c"
+         (filter nonempty? (split (trim (ok "pkg-config" "--cflags" "--libs" "gio-2.0")) " ")))
+  (let ([result (ok "dbus-run-session" "--" probe)])
+    (has result "PASS portal settings")
+    (notes "~a" result)))
 (test-release counter "org.moi.counter" "counter" "0.1.0")
 (desktop-fixtures)
 (define client (tmp "access"))

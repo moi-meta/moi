@@ -2,6 +2,7 @@
 #include <SDL3/SDL_main.h>
 #ifdef MOI_LINUX
 #include <SDL3/SDL_opengl.h>
+void moi_preferences_close(void);
 #endif
 #include <scheme.h>
 #include <stdlib.h>
@@ -683,6 +684,9 @@ int main(int argc, char **argv) {
     moi_events_stop();
     moi_documents_shutdown();
     moi_menus_shutdown();
+#ifdef MOI_LINUX
+    moi_preferences_close();
+#endif
     moi_windows_shutdown();
     moi_ui_destroy();
     moi_media_clear();

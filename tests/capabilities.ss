@@ -56,6 +56,8 @@
           result)))
     (expect (system/preference name) => 'unknown)
     (expect (sample -1.0) => 'unknown)
+    (expect (sample +inf.0) => 'unknown)
+    (expect (sample +nan.0) => 'unknown)
     (case name
       [(appearance)
        (expect (sample 0.0) => 'unknown)
@@ -65,7 +67,8 @@
        (expect (sample 0.0) => 'unknown)
        (expect (sample 1.0) => 1.0)
        (expect (sample 1.25) => 1.25)]
-      [else (expect (sample 0.0) => #f) (expect (sample 1.0) => #t)]))
+      [else (expect (sample 0.0) => #f) (expect (sample 1.0) => #t)
+            (expect (sample 2.0) => 'unknown)]))
   '(appearance reduced-motion high-contrast reduced-transparency text-scale) '(0 1 2 3 4))
 (reject (lambda () (system/preference 'camera)))
 (reject (lambda () (system/preference "appearance")))

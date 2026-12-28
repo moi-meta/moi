@@ -91,6 +91,8 @@
 
   (defn check-platform [platform modules rows]
     (check-preferences platform)
+    (when (eq? platform 'android)
+      (moi/log-line (format "CONTRAST ~s" (system/preference 'high-contrast))))
     (check-matrix platform modules rows)
     (check-devices)
     (expect (memq (system/appearance) '(unknown light dark)))

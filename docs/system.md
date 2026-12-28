@@ -53,7 +53,12 @@ You can also call these queries once at startup. Watching is off by default. Whe
 | `locales` | Preferred language tags in OS order with region when available, for example `("fa-IR" "en-US")`. SDL may omit script or region. An empty list means no preferences were reported. |
 | `locale` | The first tag, or `"und"` for an undetermined language. |
 
-An unavailable accessibility preference defaults to `#f`. Windows reads app appearance, system animation and contrast settings, transparency and text scaling. Android uses the current resource configuration, animator settings and increased contrast on API 34 or later. macOS reads the app appearance and workspace accessibility settings. Linux reads available GNOME settings and falls back to SDL for appearance. Other desktop environments may expose fewer settings. Android and Linux have no separate transparency query in this release. macOS reports the default text multiplier.
+An unavailable accessibility preference defaults to `#f`. Keep that fallback separate from any choice the user has saved in the app.
+
+- Windows reads app appearance, system animation, contrast, transparency and text scaling. Missing or invalid settings fall back to the defaults above.
+- Android reads resource configuration, animator settings and increased contrast on API 34 or later. On API 36 or later it also checks [high contrast text](https://developer.android.com/reference/android/view/accessibility/AccessibilityManager#isHighContrastTextEnabled()) when color contrast is inconclusive. Earlier releases do not query hidden interfaces.
+- Linux reads appearance, reduced motion and increased contrast asynchronously from the [desktop settings portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.Settings.html). Values can arrive after startup. Losing the service clears its samples. For missing or unspecified choices, moi checks the active desktop's GNOME, Unity, Cinnamon or MATE settings when available. It can also read a text multiplier from the desktop and use SDL for appearance. Enable `watch!` to follow updates.
+- macOS reads the app appearance and workspace accessibility settings and reports the default text multiplier. Android and Linux have no separate transparency query.
 
 ### Reading a setting without a fallback
 

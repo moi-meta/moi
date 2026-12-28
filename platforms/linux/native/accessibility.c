@@ -302,7 +302,11 @@ void moi_access_publish(SDL_Window *win, const MoiItem *items, int size) {
 // A reader typically makes several synchronous D-Bus calls in sequence.
 // Shorten the wait only during a burst, then return to the idle interval.
 int moi_access_pump(void) {
-    if (!active) return 0;
+    if (!active) {
+        // The settings portal also uses the default GLib context.
+        for (int i = 0; i < 8 && g_main_context_iteration(NULL, FALSE); ++i) {}
+        return 0;
+    }
     bool focused = (SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS) != 0;
     if (focused != frame_active) {
         frame_active = focused;

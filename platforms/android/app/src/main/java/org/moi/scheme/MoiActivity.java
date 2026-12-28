@@ -163,11 +163,7 @@ public final class MoiActivity extends SDLActivity {
                 }
             case 1: return android.animation.ValueAnimator.areAnimatorsEnabled() ? 0 : 1;
             case 2:
-                if (Build.VERSION.SDK_INT >= 34) {
-                    android.app.UiModeManager manager = getSystemService(android.app.UiModeManager.class);
-                    return manager == null ? -1 : (manager.getContrast() > 0 ? 1 : 0);
-                }
-                return -1;
+                return MoiContrast.read(this);
             case 4: return config.fontScale;
             default: return -1;
         }

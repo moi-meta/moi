@@ -12,7 +12,7 @@
   (define (read-preference query name)
     (define (sample key) (if query (query key) -1))
     (define (flag key)
-      (let ([n (sample key)]) (if (negative? n) 'unknown (positive? n))))
+      (let ([n (sample key)]) (cond [(= n 0) #f] [(= n 1) #t] [else 'unknown])))
     (case name
       [(appearance)
        (let ([n (sample 0)]) (cond [(= n 1) 'light] [(= n 2) 'dark] [else 'unknown]))]
@@ -20,7 +20,7 @@
       [(high-contrast) (flag 2)]
       [(reduced-transparency) (flag 3)]
       [(text-scale)
-       (let ([n (sample 4)]) (if (positive? n) n 'unknown))]
+       (let ([n (sample 4)]) (if (and (finite? n) (positive? n)) n 'unknown))]
       [else (error 'preference "unknown system preference" name)]))
   (define (preference name) (read-preference query name))
 
