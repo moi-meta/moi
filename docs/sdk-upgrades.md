@@ -1,5 +1,9 @@
 # Upgrade moi
 
+## Moving to 2.17
+
+Existing labels, paragraphs and text fields keep their signatures. For curved lettering use [`canvas/shape-text` and `canvas/draw-text-path`](canvas.md#text-along-a-path) with SDK 2.17.0 or later. Shape inside the export callback when the target scale differs from the screen. VS Code and Zed 0.66.0 include the updated guides.
+
 ## Moving to 2.16
 
 Existing app manifests and pins need no changes. Authors can add [exact native imports and Scheme-only targets](plugins.md#automatic-native-selection) to a new package version with a minimum SDK of 2.16.0. Use the same imports in VS Code and Zed. The project SDK selects the native implementation during the build.

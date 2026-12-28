@@ -16,7 +16,7 @@
     public java.lang.String folderGrantResult();
     public java.lang.String takeSelectedTree();
     public void chooseDocumentFolder(boolean);
-    public double[] textStops(java.lang.String,java.lang.String,int);
+    public double[] textStops(java.lang.String,java.lang.String,int,int,boolean);
     public int[] renderText(java.lang.String,java.lang.String,int,int,int,boolean);
     public void tapFeedback();
 }

@@ -57,7 +57,7 @@ static void stops(CTLineRef line, NSString *text, int pad, double *out) {
 }
 
 static bool shape(const char *utf8, const char *file, int px, int weight, int units,
-                  double *out, SDL_Surface **result, int foreground) {
+                  double *out, SDL_Surface **result, int foreground, bool run) {
     @autoreleasepool {
         NSString *text = [NSString stringWithUTF8String:utf8];
         NSFont *font = font_for(file, px, weight);
@@ -79,6 +79,21 @@ static bool shape(const char *utf8, const char *file, int px, int weight, int un
             out[0] = w;
             out[1] = h;
             if (units >= 0) stops(line, text, pad, out);
+            if (run) {
+                double *extra = out + 2*units + 2;
+                extra[0] = width;
+                extra[1] = pad;
+                extra[2] = pad + ascent;
+                for (id object in (__bridge NSArray *)CTLineGetGlyphRuns(line)) {
+                    CTRunRef glyphs = (__bridge CTRunRef)object;
+                    CFIndex count = CTRunGetGlyphCount(glyphs);
+                    for (CFIndex j = 0; j < count; ++j) {
+                        CFIndex index;
+                        CTRunGetStringIndices(glyphs, CFRangeMake(j, 1), &index);
+                        if (index >= 0 && index < units) extra[3+index] = 1;
+                    }
+                }
+            }
         }
         if (result) {
             if (w > 8192 || h > 4096 || w * h > 2097152) {
@@ -106,13 +121,16 @@ static bool shape(const char *utf8, const char *file, int px, int weight, int un
 }
 
 bool moi_measure_text(const char *text, const char *file, int px, int weight, double *out) {
-    return shape(text, file, px, weight, -1, out, NULL, 0xffffff);
+    return shape(text, file, px, weight, -1, out, NULL, 0xffffff, false);
+}
+bool moi_text_run(const char *text, const char *file, int px, int weight, int units, double *out) {
+    return shape(text, file, px, weight, units, out, NULL, 0xffffff, true);
 }
 bool moi_text_stops(const char *text, const char *file, int px, int units, double *out) {
-    return shape(text, file, px, 400, units, out, NULL, 0xffffff);
+    return shape(text, file, px, 400, units, out, NULL, 0xffffff, false);
 }
 SDL_Surface *moi_render_text(const char *text, const char *file, int px, int weight, int foreground) {
     SDL_Surface *result = NULL;
-    shape(text, file, px, weight, -1, NULL, &result, foreground);
+    shape(text, file, px, weight, -1, NULL, &result, foreground, false);
     return result;
 }

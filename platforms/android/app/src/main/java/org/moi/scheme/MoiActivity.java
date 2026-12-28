@@ -561,12 +561,41 @@ public final class MoiActivity extends SDLActivity {
                 .setIncludePad(true).build();
     }
 
-    public double[] textStops(String text, String font, int pixels) {
-        StaticLayout layout = shapeLine(text, textPaint(font, pixels, 400));
+    public double[] textStops(String text, String font, int pixels, int weight, boolean run) {
+        TextPaint paint = textPaint(font, pixels, weight);
+        StaticLayout layout = shapeLine(text, paint);
         int pad = 1 + pixels / 8;
-        double[] out = new double[2 * text.length() + 2];
+        int extra = 2 * text.length() + 2;
+        double[] out = new double[extra + (run ? 3 + text.length() : 0)];
         out[0] = layout.getWidth() + 2*pad;
         out[1] = layout.getHeight() + 2*pad;
+        if (run) {
+            if (layout.getLineCount() != 1) return null;
+            // Keep the baseline consistent with the simple Canvas.drawText path.
+            BoringLayout.Metrics metrics = BoringLayout.isBoring(text, paint);
+            if (metrics != null) {
+                out[0] = Math.max(1, metrics.width) + 2*pad;
+                out[1] = metrics.bottom - metrics.top + 2*pad;
+            }
+            out[extra] = layout.getLineWidth(0);
+            out[extra+1] = pad + (metrics == null && layout.getParagraphDirection(0) < 0
+                    ? layout.getWidth() - out[extra] : 0);
+            out[extra+2] = pad + (metrics == null ? layout.getLineBaseline(0) : -metrics.top);
+            // API 26–28 expose caret positions but no per-run advance array.
+            // Keep grapheme boundaries there. Drawing always uses the complete line.
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                char[] chars = text.toCharArray();
+                float[] widths = new float[chars.length];
+                for (int i = 0, end; i < chars.length; i = end) {
+                    boolean reverse = layout.isRtlCharAt(i);
+                    end = i + 1;
+                    while (end < chars.length && layout.isRtlCharAt(end) == reverse) ++end;
+                    paint.getTextRunAdvances(chars, i, end-i, i, end-i, reverse, widths, i);
+                    for (int j = i; j < end; ++j)
+                        out[extra+3+j] = j == i || widths[j] != 0 ? 1 : 0;
+                }
+            } else java.util.Arrays.fill(out, extra+3, out.length, 1);
+        }
         boolean rtl = layout.getParagraphDirection(0) < 0;
         for (int i = 0; i < text.length(); ++i) {
             // At a directional boundary the two logical neighbors may

@@ -98,9 +98,11 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 - [x] [Import selected SharedPreferences](docs/services.md#android-preference-import) from the same app exactly once when no recoverable settings exist. Ship one package. The reader follows the import and Android target automatically. [Check both APKs](docs/testing.md#android-preference-import), retries, recovery and unchanged source values.
 
-### moi 2.17.0 · Shaped text along paths
+### moi 2.17.0 · Positioned text
 
-- [ ] Expose reusable shaped runs, cluster positions and path placement. Preserve joining, ligatures, marks, mixed directions and fallback faces. Compare Persian and Latin samples across hosts.
+- [x] Reuse native line shaping and the existing label cache. Expose [baseline advance, bounds and logical cluster ranges](docs/canvas.md#text-along-a-path). Keep paragraphs, text fields and font lifetimes intact.
+- [x] Draw a connected line along a sampled baseline with alignment, offset and tint. Exercise it in [Characters](examples/characters/), VS Code and Zed.
+- [x] [Compare path draws with clipped slices](docs/testing.md#positioned-text) in release builds. Check Persian, Latin, mixed directions, marks, joined emoji, runtime fonts and straight-path parity on each host. Pixel-identical cross-platform rasterization remains separate.
 
 ### Research · Cross-host typography and Android widgets
 

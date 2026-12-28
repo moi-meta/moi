@@ -181,6 +181,12 @@ exports.run = async function () {
         const links = await run("vscode.executeDefinitionProvider", sample.uri, at(sample, "crypto/sha256-finish!", 10));
         assert.ok(links.some(link => link.uri.path.endsWith("/moi-crypto.sls")), "SHA-256 definition");
     }
+    const characters = await vscode.workspace.openTextDocument(path.resolve(__dirname, "../../../examples/characters/main.moi"));
+    await vscode.window.showTextDocument(characters);
+    await checkHover(characters, "canvas/shape-text", 9, /single line[\s\S]*render thread/);
+    await checkHover(characters, "canvas/draw-text-path", 10, /baseline points[\s\S]*offset/);
+    const pathDefinitions = await run("vscode.executeDefinitionProvider", characters.uri, at(characters, "canvas/draw-text-path", 10));
+    assert.ok(pathDefinitions.some(link => link.uri.path.endsWith("/canvas.sls")), "Path drawing definition");
     if (process.env.MOI_EDITOR_SETTINGS_PROJECT) {
         const sample = await vscode.workspace.openTextDocument(path.join(process.env.MOI_EDITOR_SETTINGS_PROJECT, "main.moi"));
         await vscode.window.showTextDocument(sample);

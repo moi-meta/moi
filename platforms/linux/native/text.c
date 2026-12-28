@@ -44,7 +44,7 @@ static const char *family_for(const char *file) {
 }
 
 static bool shape(const char *text, const char *file, int px, int weight,
-                  SDL_Surface **result, double *out, int units, int foreground) {
+                  SDL_Surface **result, double *out, int units, int foreground, bool run) {
     if (!g_utf8_validate(text, -1, NULL)) return SDL_SetError("Invalid UTF-8 text");
     const char *family = family_for(file);
     if (!family) return SDL_SetError("Cannot load font: %s", file);
@@ -71,6 +71,23 @@ static bool shape(const char *text, const char *file, int px, int weight,
     if (units >= 0) {
         // Pango indexes UTF-8 bytes. moi indexes UTF-16 units, including
         // both halves of a supplementary character at the same position.
+        double *extra = out + 2*units + 2;
+        unsigned char *starts = NULL;
+        if (run) {
+            PangoRectangle logical;
+            pango_layout_get_extents(layout, NULL, &logical);
+            extra[0] = logical.width / (double)PANGO_SCALE;
+            extra[1] = pad + logical.x / (double)PANGO_SCALE;
+            extra[2] = pad + pango_layout_get_baseline(layout) / (double)PANGO_SCALE;
+            // log_clusters points at the logical start even in RTL runs.
+            starts = g_new0(unsigned char, SDL_strlen(text) + 1);
+            PangoLayoutLine *line = pango_layout_get_line_readonly(layout, 0);
+            for (GSList *link = line->runs; link; link = link->next) {
+                PangoGlyphItem *item = link->data;
+                for (int j = 0; j < item->glyphs->num_glyphs; ++j)
+                    starts[item->item->offset + item->glyphs->log_clusters[j]] = 1;
+            }
+        }
         int i = 0;
         for (const char *p = text; *p; p = g_utf8_next_char(p)) {
             PangoRectangle pos;
@@ -78,10 +95,12 @@ static bool shape(const char *text, const char *file, int px, int weight,
             int length = g_utf8_get_char(p) > 0xffff ? 2 : 1;
             if (i + length > units) { ok = false; break; }
             for (int j = 0; j < length; ++j, ++i) {
+                if (run) extra[3+i] = !j && starts[p-text];
                 out[2*i+2] = pad + pos.x / (double)PANGO_SCALE;
                 out[2*i+3] = pad + (pos.x + pos.width) / (double)PANGO_SCALE;
             }
         }
+        g_free(starts);
         ok = ok && i == units;
     }
     if (result) {
@@ -115,13 +134,16 @@ static bool shape(const char *text, const char *file, int px, int weight,
 }
 
 bool moi_measure_text(const char *text, const char *file, int px, int weight, double *out) {
-    return shape(text, file, px, weight, NULL, out, -1, 0xffffff);
+    return shape(text, file, px, weight, NULL, out, -1, 0xffffff, false);
+}
+bool moi_text_run(const char *text, const char *file, int px, int weight, int units, double *out) {
+    return shape(text, file, px, weight, NULL, out, units, 0xffffff, true);
 }
 bool moi_text_stops(const char *text, const char *file, int px, int units, double *out) {
-    return shape(text, file, px, 400, NULL, out, units, 0xffffff);
+    return shape(text, file, px, 400, NULL, out, units, 0xffffff, false);
 }
 SDL_Surface *moi_render_text(const char *text, const char *file, int px, int weight, int foreground) {
     SDL_Surface *result = NULL;
-    shape(text, file, px, weight, &result, NULL, -1, foreground);
+    shape(text, file, px, weight, &result, NULL, -1, foreground, false);
     return result;
 }

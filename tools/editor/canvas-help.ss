@@ -112,6 +112,18 @@
     "No useful value. Draws the text." "(@ 16 24 20 #xffffff \"Today\" #f :medium)")
    (fit-text "Fit one line to a width using the chosen path or theme/font-family and optional weight. Shorten it at a grapheme boundary and append an ellipsis if needed."
     "The fitted string, or an empty string if even the ellipsis would overflow." "(@ title 16 #f 180)")
+   (shape-text "Shape a single line of 1–2048 characters on the render thread. Size is in logical units. Use a font asset, family or #f and an optional :normal, :medium, :semibold or :bold weight. Reshape when the target scale changes."
+    "A reusable shaped line for draw-text-path. The source text is copied. A scoped font must still be active when drawing." "(@ \"سلام 42\" 24 #f :medium)")
+   (shaped-text? "Check whether a value was prepared with canvas/shape-text."
+    "A boolean. This does not check the current render scale or font lifetime." "(@ run)")
+   (text-advance "Read the distance a shaped line occupies along its baseline, including trailing spaces and excluding texture padding."
+    "A nonnegative number in logical units." "(@ run)")
+   (text-bounds "Read the padded layout rectangle relative to the start of the baseline. Use measure-ink for the visible pixels."
+    "A layout rectangle. Add its x and y to the baseline origin to place a matching label." "(@ run)")
+   (text-clusters "Inspect a shaped line in logical order. Each (start end leading trailing) uses zero-based Scheme indices with an exclusive end. The last two values are visual x positions relative to the baseline origin. Right-to-left edges can decrease."
+    "A fresh list. Native clusters can join multiple graphemes. Android 26–28 reports grapheme edges. These are not glyph IDs." "(@ (canvas/shape-text \"سلام\" 22))")
+   (draw-text-path "Draw a shaped line along 2–512 ordered (x y) baseline points. Pass an RGB integer or a list of (align start|center|end), (offset distance) and (color rgb) pairs. Defaults are start, zero and white. Offset advances along the path. Fit the full advance, avoid repeated points, reversals and tight bends."
+    "An unspecified value. Raises for invalid paths, a changed render scale or an expired font. Uses the entire line to preserve joining." "(@ run '((10 56) (140 32) (270 56)) '((align center) (color #x224466)))")
    (layout-text "Measure up to 65536 characters at a logical width and size. Optional font and weight match measure-text. Supply a list of (name value) pairs for wrap, max-lines, line-height, align or overflow. Recreate when width, face or display scale changes."
     "A reusable text layout. A scoped font must still be active when drawing." "(@ body 280 16 #f :normal '((wrap word) (max-lines 3)))")
    (text-lines "Inspect visible lines after wrapping and overflow. Blank lines are empty strings." "A list of strings." "(@ layout)")

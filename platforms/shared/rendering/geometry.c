@@ -113,6 +113,77 @@ bool moi_blit_region(const MoiPaint *p, SDL_Texture *texture, float x, float y, 
     return submit(p, texture, v, 4, indices, 6, false);
 }
 
+// Bend one cached line. Adjacent spans share both vertices at a join,
+// including their UV coordinates, so a connected script has no clip seams.
+// The baseline follows increasing path distance in visual order.
+bool moi_blit_path(const MoiPaint *p, SDL_Texture *texture, int tint, const double *data, int count) {
+    const double scale = data[0], advance = data[1], origin = data[2], baseline = data[3];
+    const double align = data[4], offset = data[5], *xy = data + 6;
+    if (count < 2 || count > 512 || !(scale > 0)) return SDL_SetError("Invalid text path");
+    const double w = texture->w/scale, h = texture->h/scale;
+    double lengths[512], dx[512], dy[512];
+    lengths[0] = 0;
+    for (int i = 1; i < count; ++i) {
+        double x = xy[2*i] - xy[2*i-2], y = xy[2*i+1] - xy[2*i-1];
+        double d = SDL_sqrt(x*x+y*y);
+        if (!(d > 1e-6)) return SDL_SetError("Text path needs distinct adjacent points");
+        lengths[i] = lengths[i-1] + d;
+        dx[i] = x/d;
+        dy[i] = y/d;
+        if (i > 1 && dx[i]*dx[i-1] + dy[i]*dy[i-1] < -0.9)
+            return SDL_SetError("Text path reverses too sharply");
+    }
+    const double spare = lengths[count-1] - advance;
+    const double start = align * spare + offset;
+    if (start < -1e-5 || start > spare + 1e-5)
+        return SDL_SetError("Text advance and offset must fit the path");
+    // Extend only the transparent padding and possible overhang beyond
+    // the endpoints. Position the advance rather than the padded texture.
+    const double from = start - origin, to = from + w;
+    if (count == 2 && dx[1] == 1 && dy[1] == 0) {
+        double x = xy[0]+from, y = xy[1]-baseline;
+        if (p->a == 1 && p->d == 1 && p->b == 0 && p->c == 0) {
+            x = SDL_round((x+p->tx)*scale)/scale-p->tx;
+            y = SDL_round((y+p->ty)*scale)/scale-p->ty;
+        }
+        return moi_blit(p, texture, (float)x, (float)y, (float)w, (float)h, tint);
+    }
+    SDL_Vertex vertices[1024];
+    int indices[6*511], n = 0, m = 0;
+    SDL_FColor ink = color(tint, 1);
+    // Interpolate the normals at cropped endpoints as well as interior
+    // joins. Moving a title past a vertex should not snap its tangent.
+    double nx = -dy[1], ny = dx[1];
+    for (int i = 1; i < count; ++i) {
+        double ex = -dy[i], ey = dx[i];
+        if (i+1 < count) {
+            double length = SDL_sqrt(2+2*(dx[i]*dx[i+1]+dy[i]*dy[i+1]));
+            ex = -(dy[i]+dy[i+1])/length;
+            ey = (dx[i]+dx[i+1])/length;
+        }
+        double a = lengths[i-1], b = lengths[i];
+        if ((i == 1 || a < to) && (i == count-1 || b > from)) {
+            for (int side = n ? 1 : 0; side < 2; ++side) {
+                double d = !side ? from : i == count-1 ? to : SDL_min(to, b);
+                double t = SDL_clamp((d-a)/(b-a), 0.0, 1.0);
+                double x = xy[2*i-2] + dx[i]*(d-a), y = xy[2*i-1] + dy[i]*(d-a);
+                double vx = nx+(ex-nx)*t, vy = ny+(ey-ny)*t;
+                double norm = SDL_sqrt(vx*vx+vy*vy);
+                if (norm < 1e-6) return SDL_SetError("Degenerate text path");
+                float u = (float)SDL_clamp((d-from)/w, 0.0, 1.0);
+                for (int j = 0; j < 2; ++j) {
+                    double distance = (j*h-baseline)/norm;
+                    vertices[n++] = (SDL_Vertex){{(float)(x+distance*vx), (float)(y+distance*vy)}, ink, {u,(float)j}};
+                }
+            }
+            indices[m++] = n-4; indices[m++] = n-2; indices[m++] = n-1;
+            indices[m++] = n-4; indices[m++] = n-1; indices[m++] = n-3;
+        }
+        nx = ex; ny = ey;
+    }
+    return submit(p, texture, vertices, n, indices, m, false);
+}
+
 static float cross(SDL_FPoint a, SDL_FPoint b, SDL_FPoint c) {
     return (b.x-a.x)*(c.y-a.y) - (b.y-a.y)*(c.x-a.x);
 }

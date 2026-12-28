@@ -51,7 +51,7 @@ struct Wide {
 #define CHECK(expr) do { HRESULT hr_ = (expr); if (FAILED(hr_)) return hr_; } while (0)
 
 HRESULT shape(const char *utf8, const char *file, int size, int weight, SDL_Surface **result,
-              int units, double *stops, double *dimensions = nullptr, int foreground = 0xffffff) {
+              int units, double *stops, double *dimensions = nullptr, int foreground = 0xffffff, bool run = false) {
     if (!context) {
         std::unique_ptr<TextContext> next(new (std::nothrow) TextContext());
         if (!next) return E_OUTOFMEMORY;
@@ -124,10 +124,21 @@ HRESULT shape(const char *utf8, const char *file, int size, int weight, SDL_Surf
         if (units != lstrlenW(text.value)) return E_INVALIDARG;
         stops[0] = SDL_ceilf(m.widthIncludingTrailingWhitespace) + 2*pad;
         stops[1] = SDL_ceilf(m.height) + 2*pad;
+        double *extra = stops + 2*units + 2;
+        if (run) {
+            DWRITE_LINE_METRICS line;
+            UINT32 count;
+            CHECK(layout->GetLineMetrics(&line, 1, &count));
+            if (count != 1) return E_INVALIDARG;
+            extra[0] = m.widthIncludingTrailingWhitespace;
+            extra[1] = pad + m.left;
+            extra[2] = pad + line.baseline;
+        }
         for (int i = 0; i < units; ++i) {
             float x, y;
             DWRITE_HIT_TEST_METRICS hit;
             CHECK(layout->HitTestTextPosition(i, FALSE, &x, &y, &hit));
+            if (run) extra[3+i] = hit.textPosition == (UINT32)i;
             stops[2*i+2] = x + pad;
             CHECK(layout->HitTestTextPosition(i, TRUE, &x, &y, &hit));
             stops[2*i+3] = x + pad;
@@ -184,6 +195,10 @@ bool moi_measure_text(const char *utf8, const char *file, int pixels, int weight
     HRESULT hr = shape(utf8, file, pixels, weight, nullptr, 0, nullptr, out);
     if (FAILED(hr)) SDL_SetError("DirectWrite measurement failed (0x%08lx)", (unsigned long)hr);
     return SUCCEEDED(hr);
+}
+
+bool moi_text_run(const char *text, const char *file, int px, int weight, int units, double *out) {
+    return SUCCEEDED(shape(text, file, px, weight, nullptr, units, out, nullptr, 0xffffff, true));
 }
 
 bool moi_text_stops(const char *utf8, const char *file, int pixels, int units, double *out) {

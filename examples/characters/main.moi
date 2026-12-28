@@ -16,10 +16,42 @@
         (canvas/label (- (layout/x box) (or dx 0)) (layout/y box) 15 #x9bf1c9 codes))))
   (view/paint paint (view/label 'codes codes)))
 
+;; Reuse the last prepared line while the result panel moves. The width
+;; changes the fitted string and display scale changes native metrics.
+(defn make-preview []
+  (let [previous #f cached #f]
+    (fn [text width scale]
+      (let [key (list text width scale)]
+        (unless (equal? key previous)
+          (set! cached
+            (and (<= 1 (string-length text) 2048)
+              (not (exists (fn [ch] (memv (char->integer ch) '(0 10 11 12 13 133 8232 8233)))
+                  (string->list text)))
+              (let [short (canvas/fit-text text 24 #f (- width 16) :medium)]
+                (and (not (string=? short ""))
+                  (canvas/shape-text short 24 #f :medium)))))
+          (set! previous key))
+        cached))))
+
+(def prepare (make-preview))
+
+(defview curved-line [page]
+  (defn paint [tree node]
+    (let* [box (view/node-bounds node) w (layout/width box)
+        run (prepare page.text w (canvas/display-scale))]
+      (when (and run (<= (canvas/text-advance run) w))
+        (let [path (map (fn [i]
+                (let [t (/ i 40.0)]
+                  (list (* t w) (+ 34 (* 92 (- t .5) (- t .5))))))
+              (iota 41))]
+          (canvas/with ([clip box] [translate (layout/x box) (layout/y box)])
+            (canvas/draw-text-path run path '((align center) (color #x9bf1c9))))))))
+  (view/paint paint (view/label 'curve page.text)))
+
 (defview view [page area]
   (let* [width (layout/width area) input (layout/anchor (layout/inset area 16) 460 160 :center :start :ltr)
       w (layout/width input)
-      top (max 8 (* .3 (- (layout/height area) 280)))]
+      top (max 8 (* .3 (- (layout/height area) 340)))]
     (view/stack 'root 'center 'start
       (view/offset 0 top
         (view/size w 160
@@ -30,9 +62,10 @@
       (view/slide page.ready?
         [0 (+ top 164) (motion/tween .22 'ease-out)]
         [width (+ top 164) (motion/tween .15 'ease-in)]
-        (view/size w 80
+        (view/size w 154
           (view/column 'result 8 'start
             (view/type-style 'caption (view/label 'count page.summary))
-            (view/size w 32 (code-line page))))))))
+            (view/size w 32 (code-line page))
+            (view/size w 72 (curved-line page))))))))
 
 (view/run-sized initial update view)

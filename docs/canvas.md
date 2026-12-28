@@ -137,6 +137,41 @@ through drawing. A thread reuses up to 24 recent layouts of at most 8,192
 characters each. Larger paragraphs bypass the cache, so retain the result
 when drawing the same artwork repeatedly.
 
+## Text along a path
+
+Use `canvas/shape-text` to prepare one line on the render thread. A run stores the text, face, weight and positions. The renderer reuses its normal label texture cache. Adjacent spans of the curve share an edge on the same textured surface. Persian letters stay joined and the renderer can use fallback faces and color emoji.
+
+```scheme
+(import moi/canvas)
+
+(defn heading [run]
+  (canvas/draw-text-path run
+    '((12 82) (64 62) (120 50) (180 46) (240 50) (296 62) (348 82))
+    '((align center) (offset 4) (color #x224466))))
+
+;; Inside a painter, keep the run for later frames at this scale.
+(heading (canvas/shape-text "سلام 42 fi" 24 #f :medium))
+```
+
+The [Characters painter](../examples/characters/main.moi) fits and caches a line. Use a single line of 1–2,048 characters and the same size, optional font and weight as `measure-text`. The usual label limits on texture dimensions and area apply. Recreate a run after text, size, face, weight or render scale changes. An offscreen bitmap uses scale 1. Prepare the line in the export callback if the screen scale differs. Draw inside the lifetime of a [scoped font](#runtime-typography).
+
+| Call | Result |
+| --- | --- |
+| `(canvas/shaped-text? value)` | Whether the value is a prepared line. |
+| `(canvas/text-advance run)` | Baseline length in logical units, including trailing spaces and excluding texture padding. |
+| `(canvas/text-bounds run)` | Padded layout rectangle relative to the visual left end of the baseline. Add its x and y to that origin when comparing with `canvas/label`. Use `measure-ink` for visible pixels. |
+| `(canvas/text-clusters run)` | A fresh list of `(start end leading trailing)` entries in logical order. Indices are zero-based Scheme string offsets, with an exclusive end. The other two values are visual x positions relative to the baseline origin. |
+
+A cluster can contain several characters. The API keeps graphemes together and combines them where the platform reports a shared cluster. Android API 26–28 reports grapheme edges. A right-to-left cluster can have a leading position greater than its trailing position. Use the original string and source indices for selection. Glyph identities and exact positions vary by platform.
+
+Give `draw-text-path` 2–512 ordered coordinate pairs, as for `stroke-path`. They follow the visual baseline from left to right in the texture, regardless of the paragraph direction. The third argument accepts an RGB integer or a list of unique option pairs.
+
+- `(align start)`, `(align center)` or `(align end)` places the advance at the first point, middle or last point. The default is `start`.
+- `(offset 4)` shifts the starting position four logical units forward after alignment. Negative distances move back. The default is zero.
+- `(color #x224466)` sets the foreground. The default is white.
+
+Fit the entire advance, including the offset, inside the path. Ink can extend beyond its ends. Use `canvas/fit-text` before shaping to shorten a label. Repeated adjacent points, near reversals and insufficient length raise an error. Sample smooth curves at regular intervals and avoid bends tighter than the lettering or outlines may overlap. Use an accessible label for the same text. [Release checks and timings](testing.md#positioned-text) cover the default and accelerated paths.
+
 ## Runtime typography
 
 `(canvas/with-font bytes (fn [face] ...))` temporarily uses a trusted single-face TTF or OTF of up to 8 MiB as the default canvas font. Pass the face to labels and measurements inside the callback, or use the default. The callback result is returned. The SDK checks the table directory, opens a private temporary file, and closes and removes it on exit, including exceptions. The face expires then. Use packaged fonts for regular UI. Only use fonts from a trusted source. The directory check is not a font sanitizer.

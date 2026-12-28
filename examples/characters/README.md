@@ -2,6 +2,8 @@
 
 Type or paste text to compare graphemes with Unicode code points. The opening example includes an e with a combining accent and a hand with a skin tone. Each pair forms a single grapheme. The preview lists up to 20 code points.
 
+In 0.2.0, try `سلام 42 fi` in the curved preview. [The painter](main.moi) fits a single line to the available width, shapes it once and reuses it during motion. It skips multiline input and strings over 2,048 characters. The field and code point readout stay available. See [positioned text](../../docs/canvas.md#text-along-a-path).
+
 ```powershell
 .\moi.cmd test examples/characters
 .\moi.cmd run examples/characters --target windows

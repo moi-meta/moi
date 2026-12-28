@@ -812,6 +812,22 @@ static int moi_carets(const char *text, const char *font, double size, int units
     return ok;
 }
 
+// The last scalar records the raster scale. Bounds and caret coordinates
+// use the same logical units as canvas/label, including its ink padding.
+static int moi_shape_text(const char *text, const char *font, double size, int weight, int units, double *out) {
+    double scale;
+    int px = font_pixels(size, &scale);
+    if (!px || units < 1 || units > 4096) return 0;
+    char *path = font_path(font);
+    bool ok = path && moi_text_run(text, path, px, weight, units, out);
+    SDL_free(path);
+    if (!ok || out[0] > 8192 || out[1] > 4096 || out[0]*out[1] > 2097152)
+        return SDL_SetError("Cannot shape this single line at the requested size");
+    for (int i = 0; i < 2*units + 5; ++i) out[i] /= scale;
+    out[3*units + 5] = scale;
+    return 1;
+}
+
 // Cache the shaped line independent of position. A leading
 // colon cannot occur in image keys. The font path cannot contain one either.
 static char *label_key(const char *text, const char *font, int px, int weight, char *local, size_t capacity) {
@@ -966,6 +982,16 @@ static int moi_label(const MoiPaint *p, const char *text, const char *font,
     return moi_blit(p, t, (float)x, (float)y, (float)(t->w/scale), (float)(t->h/scale), tint);
 }
 
+static int moi_text_path(const MoiPaint *p, const char *text, const char *font,
+                         double size, int weight, int tint, const double *data, int count) {
+    double scale;
+    if (!font_pixels(size, &scale) || scale != data[0])
+        return SDL_SetError("Shape the text again for the current render scale");
+    SDL_Texture *t = label(text, font, size, weight, &scale, &tint);
+    if (!t) return 0;
+    return moi_blit_path(p, t, tint, data, count);
+}
+
 void moi_media_init(SDL_Renderer *ren) {
     media->renderer = ren;
     media->device = SDL_strcmp(SDL_GetRendererName(ren), SDL_GPU_RENDERER) == 0 ? SDL_GetGPURendererDevice(ren) : NULL;
@@ -974,6 +1000,7 @@ void moi_media_init(SDL_Renderer *ren) {
 
 void moi_media_register(void) {
 #define BIND(name) Sforeign_symbol(#name, (void *)name)
+    BIND(moi_shape_text); BIND(moi_text_path);
     BIND(moi_label); BIND(moi_measure); BIND(moi_carets); BIND(moi_ink); BIND(moi_clear_faces);
     BIND(moi_texture_uploads); BIND(moi_retain_image);
     BIND(moi_frame_sampling); BIND(moi_frame_stats);

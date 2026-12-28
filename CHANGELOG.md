@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.17.0 · Positioned text
+
+- Shape a single line once and place it on an ordered baseline with `canvas/draw-text-path`. The renderer bends the whole label, preserving contextual forms, marks and color glyphs.
+- Inspect logical cluster ranges, visual edges, baseline advance and padded bounds. Android API 26–28 exposes grapheme boundaries for inspection. Font metrics remain platform-specific.
+- Try the curved text preview in Characters 0.2.0. VS Code and Zed 0.66.0 document all six additions. The SDK release includes example sources only.
+
 ## 2.16.0 · Automatic native selection
 
 - Package authors can name the libraries that require a plugin in `native.imports`. Direct and transitive imports select the plugin once. Other libraries stay portable.

@@ -12,6 +12,21 @@ Run `moi test` for RFC vectors, every split point through 256 binary values, bot
 
 Both ran on an Intel Xeon E-2176M. The API 35 emulator used 16 KiB pages. The timings cover CPU work before rendering. Run `moi test --suite base64` on desktop or append `--target x86_64 --serial emulator-5588` on a dedicated emulator. Use `--target arm64-v8a` without a serial to check compilation only.
 
+## Positioned text
+
+Run `./moi test --suite offscreen` on desktop. For Android add `--target x86_64 --serial emulator-5554` using the serial from `adb devices`, or use `--target arm64-v8a` for a build-only check. [The probe](../tests/offscreen.ss) compares straight paths pixel for pixel with ordinary labels on the same host. It checks mixed directions, accents, joined emoji, repeated curved draws, clipped opacity, invalid paths, overlong input and scoped font expiry.
+
+The 2.17.0 release probe used a Windows x64 Xeon E-2176M and a 720 × 1280 Android API 35 x86_64 emulator with 16 KiB pages. Times below are microseconds per call after warm-up, rounded. They measure CPU time elapsed while preparing or submitting a draw. They exclude presentation and readback. The clipped comparison approximates the earlier technique, using 48 overlapping clips and rotations of one cached mixed Persian and Latin label. The path uses 48 segments with a shared texture. This is a microbenchmark, not a frame-rate measurement.
+
+| Target | Shape a line, 50 calls | Draw path, 100 calls | Draw slices, 40 calls |
+| --- | ---: | ---: | ---: |
+| Windows Direct3D 11 | 44.26 | 7.64 | 235.30 |
+| Windows software | 44.57 | 11.56 | 771.19 |
+| Windows SDL_GPU Direct3D 12 | 50.96 | 6.99 | 259.15 |
+| Android emulator OpenGL ES 2 | 437.41 | 10.23 | 822.95 |
+
+The line itself costs more to prepare than to reuse. Cache it while animating the path. The Android emulator is useful for correctness and comparison within one run. Physical ARM64 device timing remains unmeasured.
+
 ## Android preference import
 
 Use a checkout of [moi-settings 0.5.0](https://github.com/moi-meta/moi-settings/tree/v0.5.0) beside this SDK checkout. The Android fixture creates two private preference files in a disposable app. Never point it at production data.

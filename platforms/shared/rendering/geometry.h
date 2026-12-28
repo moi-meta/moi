@@ -22,6 +22,7 @@ int moi_fringe(const MoiPaint *, SDL_Vertex *, int, const int *, int *, int, flo
 int moi_vector_finish(const MoiPaint *, SDL_Vertex *, int, const int *, int *, int,
                       float, int, int, int, const double *);
 int moi_stroke(const MoiPaint *, const double *, int, int, int, int, const double *);
+bool moi_blit_path(const MoiPaint *, SDL_Texture *, int tint, const double *data, int count);
 bool moi_blit_region(const MoiPaint *paint, SDL_Texture *texture, float x, float y,
                      float width, float height, int tint, float u, float v, float right, float bottom);
 bool moi_blit(const MoiPaint *paint, SDL_Texture *texture, float x, float y,

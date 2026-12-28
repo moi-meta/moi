@@ -8,6 +8,7 @@
           asset-bytes make-bitmap bitmap? bitmap-rgba image image-size image-region fitted-image masked-image shader-image image-effect svg animation-info animated-image camera-preview
           retain-image! release-image! sample-frames! frame-statistics render-to-bitmap target-supports?
           label measure-text fit-text measure-ink fit-text-size with-font
+          shape-text shaped-text? text-advance text-bounds text-clusters draw-text-path
           layout-text text-lines text-height text-truncated? draw-text)
   (import (chezscheme) (prefix (moi private fonts) f:) (prefix (moi private insets) edge:) (moi private paint-state) (only (moi private instrument) project-clip mark-region note-paint) (prefix (moi layout) l:)
           (prefix (moi private dashes) d:)
@@ -651,6 +652,88 @@
                     (if (fits? s) (search mid hi s) (search lo mid best))))))])]))
   (define (paragraph-width text size font weight)
     (l:width (measure-text size text font weight)))
+  ;; Keep immutable line metrics in logical units. The renderer owns the
+  ;; actual texture and may evict it, so a run never retains a native handle.
+  (define-record-type shaped
+    (fields text size font weight scope data units))
+  (define (shaped-text? value) (shaped? value))
+  (define read-run (foreign-procedure "moi_shape_text" (string string double int int u8*) int))
+  (define paint-run (foreign-procedure "moi_text_path" (u8* string string double int int u8* int) int))
+  (define (run-at run i)
+    (bytevector-ieee-double-native-ref (shaped-data run) (* 8 i)))
+  (define (metric run i)
+    (run-at run (+ 2 (* 2 (shaped-units run)) i)))
+  (define (text-advance run) (metric run 0))
+  (define (text-bounds run)
+    (l:bounds (- (metric run 1)) (- (metric run 2)) (run-at run 0) (run-at run 1)))
+  (define (unit-step text i)
+    (if (> (char->integer (string-ref text i)) #xffff) 2 1))
+  (define shape-text
+    (case-lambda
+      [(text size) (shape-text text size #f)]
+      [(text size font) (shape-text text size font 'normal)]
+      [(text size font weight)
+       (let* ([pixels (label-size size text)] [n (string-length text)]
+              [source (or font (frame-font))])
+         (unless (<= 1 n 2048) (error 'shape-text "expected 1 to 2048 characters"))
+         (let loop ([i 0] [units 0])
+           (if (= i n)
+               (let-values ([(name numeric) (face source weight)])
+                 (let ([data (make-bytevector (* 8 (+ 6 (* 3 units))) 0)])
+                   (check 'shape-text (read-run text name pixels numeric units data))
+                   (make-shaped (string->immutable-string text) pixels (string->immutable-string name)
+                     numeric (and (scoped-font? source) source) data units)))
+               (begin
+                 (when (memv (char->integer (string-ref text i)) '(10 11 12 13 133 8232 8233))
+                   (error 'shape-text "expected a single line"))
+                 (loop (+ i 1) (+ units (unit-step text i)))))))]))
+  (define (text-clusters run)
+    ;; Intersect native shaping boundaries with Unicode grapheme breaks.
+    ;; Keep edges in logical order even when the visual x values decrease.
+    (define text (shaped-text run))
+    (define origin (metric run 1))
+    (let loop ([i 0] [u 0] [start 0] [first 0]
+               [breaks (cdr (grapheme-breaks text))] [result '()])
+      (if (null? breaks) (reverse result)
+          (let ([end (+ i 1)] [next (+ u (unit-step text i))])
+            (cond
+              [(not (= end (car breaks))) (loop end next start first breaks result)]
+              [(and (pair? (cdr breaks)) (zero? (metric run (+ 3 next))))
+               (loop end next start first (cdr breaks) result)]
+              [else
+               (loop end next end next (cdr breaks)
+                 (cons (list start end (- (run-at run (+ 2 (* 2 first))) origin)
+                              (- (run-at run (+ 1 (* 2 next))) origin)) result))])))))
+  (define (draw-text-path run points style)
+    (define color #xffffff)
+    (define align 0)
+    (define offset 0)
+    (unless (shaped? run) (error 'draw-text-path "expected shaped text"))
+    (when (and (shaped-scope run) (not (memq (shaped-scope run) (current-faces))))
+      (error 'draw-text-path "expired font"))
+    (cond
+      [(fixnum? style) (set! color (rgb style))]
+      [(list? style)
+       (let loop ([options style] [seen '()])
+         (unless (null? options)
+           (let ([item (car options)])
+             (unless (and (list? item) (= 2 (length item)) (not (memq (car item) seen)))
+               (error 'draw-text-path "invalid or repeated option" item))
+             (case (car item)
+               [(color) (set! color (rgb (cadr item)))]
+               [(offset) (set! offset (coordinate (cadr item)))]
+               [(align) (set! align (case (cadr item)
+                         [(start) 0] [(center) 0.5] [(end) 1]
+                         [else (error 'draw-text-path "expected start, center or end")]))]
+               [else (error 'draw-text-path "unknown option" item)])
+             (loop (cdr options) (cons (car item) seen)))))]
+      [else (error 'draw-text-path "expected an RGB color or options list")])
+    (let* ([coords (stroke-points 'draw-text-path points 2 512)]
+           [scale (metric run (+ 3 (shaped-units run)))]
+           [data (pack (append (list scale (text-advance run) (metric run 1) (metric run 2) align offset) coords))])
+      (check 'draw-text-path
+        (paint-run (pack-state) (shaped-text run) (shaped-font run) (shaped-size run)
+                   (shaped-weight run) color data (length points)))))
   (define layout-text
     (case-lambda
       [(text width size) (layout-text text width size #f)]

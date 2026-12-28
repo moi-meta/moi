@@ -75,7 +75,7 @@ SDL_Surface *moi_render_text(const char *text, const char *font, int pixels, int
     return surface;
 }
 
-bool moi_text_stops(const char *text, const char *font, int pixels, int units, double *out) {
+static bool stops(const char *text, const char *font, int pixels, int weight, int units, double *out, bool run) {
     JNIEnv *env = (JNIEnv *)SDL_GetAndroidJNIEnv();
     if (!env || (*env)->PushLocalFrame(env, 10) < 0) {
         if (env) (*env)->ExceptionClear(env);
@@ -84,11 +84,12 @@ bool moi_text_stops(const char *text, const char *font, int pixels, int units, d
     jobject app = SDL_GetAndroidActivity();
     jclass cls = app ? (*env)->GetObjectClass(env, app) : NULL;
     jmethodID method = cls ? (*env)->GetMethodID(env, cls, "textStops",
-        "(Ljava/lang/String;Ljava/lang/String;I)[D") : NULL;
+        "(Ljava/lang/String;Ljava/lang/String;IIZ)[D") : NULL;
     jstring label = method ? string(env, text) : NULL;
     jstring path = label ? string(env, font) : NULL;
-    jdoubleArray data = path ? (*env)->CallObjectMethod(env, app, method, label, path, pixels) : NULL;
-    int count = 2*units + 2;
+    jdoubleArray data = path ? (*env)->CallObjectMethod(env, app, method, label, path, pixels,
+        weight, run ? JNI_TRUE : JNI_FALSE) : NULL;
+    int count = 2*units + 2 + (run ? 3 + units : 0);
     bool ok = !(*env)->ExceptionCheck(env) && data && (*env)->GetArrayLength(env, data) == count;
     if (ok) (*env)->GetDoubleArrayRegion(env, data, 0, count, out);
     if ((*env)->ExceptionCheck(env)) {
@@ -97,4 +98,12 @@ bool moi_text_stops(const char *text, const char *font, int pixels, int units, d
     }
     (*env)->PopLocalFrame(env, NULL);
     return ok;
+}
+
+bool moi_text_stops(const char *text, const char *font, int pixels, int units, double *out) {
+    return stops(text, font, pixels, 400, units, out, false);
+}
+
+bool moi_text_run(const char *text, const char *font, int pixels, int weight, int units, double *out) {
+    return stops(text, font, pixels, weight, units, out, true);
 }

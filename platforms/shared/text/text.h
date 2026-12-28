@@ -16,6 +16,10 @@ bool moi_measure_text(const char *utf8, const char *font_file, int pixels, int w
 // UTF-16 code unit. The caller maps grapheme breaks onto this shaped line.
 bool moi_text_stops(const char *utf8, const char *font_file, int pixels, int units, double *out);
 
+// Weighted single line. First the same 2+2*units caret values, then the
+// unpadded advance, x origin, baseline, and a cluster-start flag per unit.
+bool moi_text_run(const char *text, const char *file, int px, int weight, int units, double *out);
+
 #ifdef __cplusplus
 }
 #endif
