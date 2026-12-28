@@ -3768,6 +3768,29 @@
         "android-x86_64"
       ],
       "requires": {}
+    },
+    {
+      "name": "moi-bluetooth",
+      "version": "0.4.0",
+      "summary": "Check connection modes, open Bluetooth settings and request OS-assisted pairing. Use secure Classic RFCOMM with optional discovery and BLE.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-bluetooth",
+      "documentation": "https://github.com/moi-meta/moi-bluetooth/blob/v0.4.0/README.md",
+      "source": "https://github.com/moi-meta/moi-bluetooth/releases/download/v0.4.0/moi-bluetooth-0.4.0.zip",
+      "sha256": "3f18b5659acfb99591e72f90a2f9372380e218228c826cccb3a32967fc440634",
+      "sdk": {
+        "min": "2.10.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "android-arm64-v8a",
+        "android-x86_64"
+      ],
+      "requires": {}
     }
   ]
 }

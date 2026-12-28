@@ -76,6 +76,8 @@ async function test(browser){
     ['moi-network','0.3.0','cost/perform',/unmetered/,'moi-network/cost.sls'],
     ['moi-bluetooth','0.1.0','discovery/scan!',/cancel-service-command!/,'moi-bluetooth/discovery.sls'],
     ['moi-bluetooth','0.2.0','ble/subscribe!',/client configuration descriptor/,'moi-bluetooth/ble.sls'],
+    ['moi-bluetooth','0.4.0','pair!',/user consent/,'moi-bluetooth.sls'],
+    ['moi-bluetooth','0.4.0','capabilities',/paired-rfcomm/,'moi-bluetooth.sls'],
     ['moi-bluetooth','0.3.0','ble/connect!',/CoreBluetooth/,'moi-bluetooth/ble.sls'],
     ['moi-imaging','0.1.0','decode',/EXIF/,'moi-imaging.sls'],
     ['moi-imaging','0.2.0','blur',/alpha-weighted/,'moi-imaging.sls'],

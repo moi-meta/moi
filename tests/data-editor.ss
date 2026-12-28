@@ -21,7 +21,11 @@
 (define b (read-buffer file
   "(import moi-settings:prefs moi-settings/store:store moi-crypto:crypto moi-secure-storage:vault
   moi-csv:csv moi-datetime:dt moi-datetime/zones:zones moi-pdf:pdf moi-pdf/bundled:fonts moi-i18n:locale
-  moi-network/tcp moi-network/cost moi-network/tls)
+  moi-network/tcp moi-network/cost moi-network/tls moi-bluetooth:bluetooth)
+(bluetooth/capabilities! :radio)
+(bluetooth/capabilities reply)
+(bluetooth/open-settings! :radio)
+(bluetooth/pair! :radio address 60000)
 (tls/perform :service \"example.org\" 443 handler '(\"http/1.1\") 15 10 :auto)
 (tls/version client)
 (tls/alpn client)
@@ -61,6 +65,12 @@
        [labels (map (lambda (item) (get item "label")) (vector->list (completions b point)))])
   (for-each (lambda (name) (expect (member name labels)))
     '("locale/ascii-digits" "locale/localize-digits" "locale/parse-number")))
+(let* ([point (+ (pos b "bluetooth/pair!") (string-length "bluetooth/"))]
+       [labels (map (lambda (item) (get item "label")) (vector->list (completions b point)))])
+  (for-each (lambda (name) (expect (member name labels)))
+    '("bluetooth/capabilities!" "bluetooth/capabilities" "bluetooth/open-settings!" "bluetooth/pair!"))
+  (expect (includes? (get (hover b (pos b "bluetooth/pair!")) "contents" "value")
+                     "moi-bluetooth%400.4.0/pair%21")))
 (let ([help (get (hover b (pos b "crypto/seal")) "contents" "value")])
   (for-each (lambda (phrase) (expect (includes? help phrase)))
     '("**Parameters**" "context (bytevector, default empty bytevector)"
@@ -73,10 +83,12 @@
       (expect (includes? (get (hover b use) "contents" "value") phrase))
       (expect (includes? (get (definition-at b use) "uri") ".sls"))))
   '("prefs/defsettings" "prefs/open" "prefs/set!" "store/save" "crypto/seal" "vault/with-secret"
+    "bluetooth/capabilities!" "bluetooth/capabilities" "bluetooth/open-settings!" "bluetooth/pair!"
     "crypto/sha256" "crypto/sha256-port" "crypto/sha256-start" "crypto/sha256-update!" "crypto/sha256-finish!"
     "csv/write-safe-row!" "dt/to-instant" "zones/open" "pdf/write-report" "fonts/load-font"
     "locale/ascii-digits" "locale/localize-digits" "locale/parse-number")
   '("non-secret" "per-field" "in-memory" "dedicated worker" "authenticated context" "consumer"
+    "connection modes" ":paired-rfcomm" "handoff" "user consent"
     "one call" "64 KiB" "opaque" "zero-based slice" "empty message"
     "apostrophe" "skipped" "IANA" "512 pages" "Persian"
     "search keys" "Arabic-Indic for ar" "exact integer or rational"))
@@ -94,6 +106,7 @@
                     (vector->list labels)))))
 (signature-has "crypto/sha256-update!" "state data offset count")
 (signature-has "crypto/sha256-port" "input")
+(signature-has "bluetooth/pair!" "key address timeout-ms")
 (signature-has "pdf/write-report" "next-row")
 (signature-has "dt/to-instant" "overlap")
 (signature-has "csv/write-safe-row!" "delimiter")

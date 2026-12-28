@@ -181,6 +181,14 @@ exports.run = async function () {
         const links = await run("vscode.executeDefinitionProvider", sample.uri, at(sample, "crypto/sha256-finish!", 10));
         assert.ok(links.some(link => link.uri.path.endsWith("/moi-crypto.sls")), "SHA-256 definition");
     }
+    if (process.env.MOI_EDITOR_BLUETOOTH_PROJECT) {
+        const sample = await vscode.workspace.openTextDocument(path.join(process.env.MOI_EDITOR_BLUETOOTH_PROJECT, "main.moi"));
+        await vscode.window.showTextDocument(sample);
+        await checkHover(sample, "bluetooth/pair!", 11, /user consent[\s\S]*BLUETOOTH\\?_CONNECT/);
+        await checkHover(sample, "bluetooth/open-settings!", 13, /handoff/);
+        const links = await run("vscode.executeDefinitionProvider", sample.uri, at(sample, "bluetooth/pair!", 11));
+        assert.ok(links.some(link => link.uri.path.endsWith("/moi-bluetooth.sls")), "Bluetooth pairing definition");
+    }
     if (process.env.MOI_EDITOR_NETWORK_PROJECT) {
         const echo = await vscode.workspace.openTextDocument(path.join(process.env.MOI_EDITOR_NETWORK_PROJECT, "main.moi"));
         await vscode.window.showTextDocument(echo);

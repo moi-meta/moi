@@ -287,6 +287,14 @@ Run `moi test --suite code-image --target windows` or `moi test --suite code-ima
 
 For [Bluetooth 0.2.0](https://github.com/moi-meta/moi-bluetooth/tree/v0.2.0/tests), compare the base, `discovery`, `ble` and `ble,discovery` release APKs. Both Android ABIs passed manifest and provider isolation checks. Only the scanning variants declare scan and legacy location permissions. The Android emulator exercised denied access and Home/resume. JVM tests exercise serial I/O and simulated GATT queue behavior. Before deploying to a peripheral, verify pairing, granted access, reconnect, actual packet sizes and notification delivery with that device.
 
+### Bluetooth pairing
+
+Run the [0.4.0 tests](https://github.com/moi-meta/moi-bluetooth/tree/v0.4.0/tests) with the base service and with `ble,discovery`. Check the modes on each key even when access is denied. Simulated tests cover permission errors, refusal, cancellation and retry. To check a fresh bond, use a consenting test peer, verify the initial paired lists, compare the OS confirmation codes and query both lists again. A settings launch alone cannot establish success.
+
+The ARM64 release probe on a Galaxy A34 (Android 16) exercised denied and granted access, an existing bond and a fresh phone-initiated bond with a Windows PC. Both peers reported the new pairing. Windows and the Android API 35 x86_64 emulator opened settings. The Android probe paused and resumed with the same process ID on return. The Linux tests used a private BlueZ simulation. A physical RFCOMM or BLE data transfer needs a suitable peripheral.
+
+The release [package probe](https://github.com/moi-meta/moi-bluetooth/blob/v0.4.0/tests/probe/main.moi) measures decoding the capability reply and checking for `:paired-rfcomm` after warmup. Median of five batches of 10,000 calls on a Xeon E-2176M host was 103 ns per call on Windows x64 and 106 ns on the Android x86_64 emulator. Each allocated 48 bytes per call. This excludes radio and OS dialog latency.
+
 ### Desktop Bluetooth
 
 The [0.3.0 regression tests](https://github.com/moi-meta/moi-bluetooth/tree/v0.3.0/tests) exercise command framing and three independent mounts. A Windows x64 release with Direct3D 11 reported Classic and BLE ready and enumerated a paired device. Both scans returned zero nearby devices. The WinRT loopback test exercises binary reads, writes, disconnect and backpressure. Ubuntu runs a private D-Bus service that passes a real socket FD and simulates BlueZ device discovery, GATT values, writes and notifications.

@@ -1,5 +1,7 @@
 # Examples
 
+The [Bluetooth pairing example](https://github.com/moi-meta/moi-bluetooth/blob/v0.4.0/tests/pair/main.moi) lives with the package. It shows how to request Android access, pair with a selected Classic device, cancel a pending request and check the bond. Configure a consenting test peer in a private copy.
+
 Use the [current SDK](../README.md#installation) for the examples in this checkout. Darkroom, Daybreak, Folio, Palette, Relay, Sona and Tally use external packages. Run `moi deps examples/sona --target windows` before opening Sona. For SDK 1.1.0 use the [matching examples](https://github.com/moi-meta/moi/tree/v1.1.0/examples).
 
 For an editable practice project, run `moi new Travel --template checklist --pin`, then `moi test Travel`. Compare its keyboard test with [Tasks](tasks/), which builds the same control with two UI APIs. Look up `moi api search --filter ui/checkbox` to see which properties the control accepts. To include package APIs, restore a project’s dependencies and run `moi api search --project examples/daybreak --filter moi-forms/validate-fields` from the SDK checkout.

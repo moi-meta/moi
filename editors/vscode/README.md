@@ -1,5 +1,7 @@
 # moi for VS Code
 
+**moi-bluetooth 0.4.0** · Import `moi-bluetooth:bluetooth` in a project with the package installed. Hover over `bluetooth/capabilities` for the supported modes or [`bluetooth/pair!`](https://moi-meta.github.io/moi/v2.15.0/#moi-bluetooth@0.4.0/pair!) for the address, timeout and cancellation rules. Go to Definition opens the installed source. `bluetooth/open-settings!` reports whether the system settings opened. Refresh `bluetooth/paired!` on return.
+
 **2.15** · Import `moi/base64`. Hover `base64/decode` for the padding rules or `base64/update!` for slice arguments. Try the [streaming loop](https://github.com/moi-meta/moi/blob/v2.15.0/tests/fixtures/base64/main.moi) and navigate to `base64/finish!`.
 
 **2.14** · Hover `on-shortcut` in [Folio](https://github.com/moi-meta/moi/blob/v2.15.0/examples/folio/folio/view.moi) and `view/request-focus` in its update function. Check `canvas/target-supports?` and the optional `:shadow-fallback` policy before exporting a view.

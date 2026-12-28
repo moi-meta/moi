@@ -88,7 +88,7 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 ### moi-bluetooth 0.4.0 · Pairing capabilities
 
-- [ ] Report available connection modes and support opening system settings and OS-assisted pairing where possible. Retain secure defaults. Test cancellation, refusal, permissions and real devices.
+- [x] [Report connection modes](docs/libraries.md#bluetooth-on-desktop-and-android) per service, open system settings and request OS-assisted Classic pairing where supported. Keep RFCOMM restricted to paired devices. [Verify permissions, refusal, cancellation and a fresh Galaxy A34 to Windows bond](docs/testing.md#bluetooth-pairing).
 
 ### moi-settings 0.5.0 · Android preference import
 

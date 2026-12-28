@@ -14,7 +14,7 @@
 
 [Clip artwork and draw dashed paths](docs/canvas.md#shape-clips-and-dashes) in a custom painter. See how [Sona](examples/sona/sona/art.moi) rounds album covers without mask images.
 
-[Render a canvas to a bitmap](docs/canvas.md#exporting-artwork), measure text and load a font for one drawing operation. [Darkroom](examples/darkroom/) uses [moi-imaging 0.3.0](docs/libraries.md#photo-import-and-exact-regions) to fit a large PNG into a preview, adjust colors and copy panels pixel for pixel. [Read barcodes](docs/libraries.md#images-and-barcodes) from bitmaps or camera frames. [Bluetooth](docs/libraries.md#bluetooth-on-desktop-and-android) supports paired Classic devices, secure RFCOMM, discovery and BLE on Windows, Linux, macOS and Android.
+[Render a canvas to a bitmap](docs/canvas.md#exporting-artwork), measure text and load a font for one drawing operation. [Darkroom](examples/darkroom/) uses [moi-imaging 0.3.0](docs/libraries.md#photo-import-and-exact-regions) to fit a large PNG into a preview, adjust colors and copy panels pixel for pixel. [Read barcodes](docs/libraries.md#images-and-barcodes) from bitmaps or camera frames. [Bluetooth 0.4.0](docs/libraries.md#bluetooth-on-desktop-and-android) reports connection modes and lets apps request Classic pairing or open system settings where supported. Secure RFCOMM, optional discovery and BLE are available on Windows, Linux, macOS and Android.
 
 Send [binary service commands](docs/native-views.md#binary-service-commands) with request IDs, cancellation and timeouts. [Scope Android permissions](docs/libraries.md#scoped-permissions) by SDK version and review the selected package features.
 

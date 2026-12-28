@@ -140,15 +140,21 @@ Brightness adds a byte offset. Contrast scales RGB around 127.5. Sharpening pres
 
 ## Bluetooth on desktop and Android
 
-Use [moi-bluetooth 0.3.0](https://github.com/moi-meta/moi-bluetooth/tree/v0.3.0) on moi 2.10 or newer. The base install gives you paired Classic devices and secure RFCOMM. Pair the device in system settings first. SDK 2.8 and 2.9 projects can keep the Android-only 0.2.0 pin.
+Use [moi-bluetooth 0.4.0](https://github.com/moi-meta/moi-bluetooth/tree/v0.4.0) on moi 2.10 or newer. The base install lets you list paired Classic devices, request pairing where supported and open secure RFCOMM connections. SDK 2.8 and 2.9 projects can keep the Android-only 0.2.0 pin.
 
 ```sh
-moi add moi-bluetooth@0.3.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
+moi add moi-bluetooth@0.4.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
 ```
 
 Add `--features discovery` for Classic discovery, `--features ble` for BLE scanning and GATT, or `--features ble,discovery` for both. On Android each scanning feature requires the [location assertion](#scoped-permissions). Only set `"androidNeverForLocation": true` when the app never uses scan results to infer physical location. Check runtime permissions separately.
 
-Mount each service with a distinct key, wait for its ready event, then check adapter status. Match replies to the [command ID](native-views.md#binary-service-commands). A paused or unmounted owner releases its connection. Rediscover services and restore subscriptions after reconnecting. See the [BLE example](https://github.com/moi-meta/moi-bluetooth/blob/v0.3.0/tests/ble/main.moi).
+Mount each service with a distinct key, wait for its ready event, then check adapter status. Match replies to the [command ID](native-views.md#binary-service-commands). A paused or unmounted owner releases its connection. Rediscover services and restore subscriptions after reconnecting. See the [BLE example](https://github.com/moi-meta/moi-bluetooth/blob/v0.4.0/tests/ble/main.moi).
+
+To decide which actions to show, send `(bluetooth/capabilities! :radio)` to the mounted Classic service. Decode its matching successful reply with `(bluetooth/capabilities bytes)`. Classic reports `:paired-rfcomm` and may include `:pair` or `:settings`. The optional services report `:discovery` and `:gatt` on their own keys. Check adapter power and permission separately with `bluetooth/status!`.
+
+- When the user selects a Classic device, stop discovery. If `:pair` is present, use `(bluetooth/pair! :radio address 60000)` to request OS confirmation with a 60-second timeout. The [Android example](https://github.com/moi-meta/moi-bluetooth/blob/v0.4.0/tests/pair/main.moi) shows the request and cancellation flow.
+- When `:settings` is available, offer `(bluetooth/open-settings! :radio)`. A successful handoff only confirms that settings opened. macOS preview uses this path. Android 12+ needs `BLUETOOTH_CONNECT` for direct pairing. On Android 8–11 the base package uses settings unless the app already has `BLUETOOTH_ADMIN`.
+- After returning, cancelling or timing out, refresh `(bluetooth/paired! :radio)`. The OS can finish pairing after the app stops waiting. Confirm the bond before opening a separate RFCOMM connection. See the [provider details](https://github.com/moi-meta/moi-bluetooth/blob/v0.4.0/README.md#pair-a-classic-device).
 
 Windows uses WinRT. Linux requires BlueZ and system bus access. macOS preview uses IOBluetooth and CoreBluetooth. Its BLE scans return opaque UUIDs and the pairing flag is always false. Pass the scan identifier unchanged to `ble/connect!`. Use `bluetooth/status!` on the mounted key to check the adapter. `view/native-views?` describes visual embedding only.
 
