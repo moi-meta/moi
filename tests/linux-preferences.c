@@ -51,6 +51,12 @@ int main(void) {
     g_bus_unown_name(owner);
     wait_value(MOI_HIGH_CONTRAST, MOI_NO_PREFERENCE);
     assert(moi_platform_preference(MOI_REDUCE_MOTION) == MOI_NO_PREFERENCE);
+    // The restarted service has no contrast preference. The previous
+    // owner's positive reading must stay gone after the new snapshot.
+    owner = g_bus_own_name_on_connection(bus, PORTAL, G_BUS_NAME_OWNER_FLAGS_NONE, NULL, NULL, NULL, NULL);
+    wait_value(MOI_REDUCE_MOTION, 1);
+    assert(moi_platform_preference(MOI_HIGH_CONTRAST) == MOI_NO_PREFERENCE);
+    g_bus_unown_name(owner);
     moi_preferences_close();
-    puts("PASS portal settings change and service loss");
+    puts("PASS portal settings change, service loss and recovery");
 }

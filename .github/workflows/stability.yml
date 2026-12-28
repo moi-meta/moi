@@ -121,6 +121,10 @@ jobs:
           ./moi.cmd test --suite build-isolation --target x86_64
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./moi.cmd test --suite file-handlers
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./moi.cmd test --suite links
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./moi.cmd test --suite notices
       - name: Verify the generated project on Windows and Android
         run: ./moi.cmd test --suite projects
       - name: Check package discovery, updates, scope changes and conflict rollback

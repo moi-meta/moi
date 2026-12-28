@@ -12,6 +12,24 @@ Run `moi test` for RFC vectors, every split point through 256 binary values, bot
 
 Both ran on an Intel Xeon E-2176M. The API 35 emulator used 16 KiB pages. The timings cover CPU work before rendering. Run `moi test --suite base64` on desktop or append `--target x86_64 --serial emulator-5588` on a dedicated emulator. Use `--target arm64-v8a` without a serial to check compilation only.
 
+## System integration
+
+Run these suites from the checkout. Use a disposable desktop session for protocol tests. The fixtures use isolated registration data and controlled services.
+
+```sh
+./moi test --suite notices
+./moi test --suite native-services --service windows
+./moi test --suite links
+./moi test --suite file-handlers  # Windows only
+./moi test --suite capabilities
+```
+
+- The [notification fixture](../tests/integration/notices.ss) replaces only the service in a copy of the SDK. It stalls a request for 350 ms against a shortened 250 ms deadline (production uses three seconds). Check admission of 16 requests, immediate rejection of the 17th, cancellation, timeout, reuse after a late answer and shutdown. The native service test queries authorization without asking for permission.
+- In the 2.20 release fixtures, enqueue took under 1 ms on Windows x64 and 1 ms on Ubuntu 24.04 x64 under WSL2. A cached status query averaged 5 ns and 4 ns respectively. The [Linux test](../tests/linux-preferences.c) measured 8.7 ns per cached contrast query over 100,000 reads and exercised a private portal's replies, signals and restart. These CPU measurements exclude notification delivery and rendering.
+- On Linux use a session bus and Xvfb as in the [Linux guide](linux.md). Run `--suite linux` for portal and desktop variation tests. For Android add `--target x86_64 --serial DEVICE_ID` to the capabilities, links, native service and notification probes. Check contrast on both sides of API 34.
+- The [link suite](../tests/integration/links.ss) observes cold and running events separately. A forwarding process exited in 350 ms on Windows and 363 ms on Linux in one local run each. This includes process startup and excludes any guarantee about the frame shown to the user.
+- Before shipping a product, verify real alert permission prompts and display, chooser selection and dismissal, competing handlers and uninstall on each supported desktop. Check Android high contrast text on API 36 or later. The controlled probes do not cover those manual steps.
+
 ## Capability queries
 
 Run `moi test --suite capabilities` on desktop or add `--target x86_64 --serial emulator-5554` on a dedicated Android emulator. With no serial the Android test inspects the release binary only. The core and optional builds both exercise [preference readers](system.md#reading-a-setting-without-a-fallback). The tests check expected missing settings and real readings independently of the catalog, without changing preferences. The [host tests](../tests/capabilities.ss) also supply deterministic off, on, absent and scaled values. Run `moi test --suite native-services --service windows` for the window and notification contract.

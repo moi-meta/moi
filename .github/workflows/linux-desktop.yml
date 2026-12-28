@@ -64,6 +64,8 @@ jobs:
           dbus-run-session -- xvfb-run -a ./moi test --suite capabilities
           dbus-run-session -- xvfb-run -a ./moi test --suite offscreen
           dbus-run-session -- xvfb-run -a ./moi test --suite commands
+          dbus-run-session -- xvfb-run -a ./moi test --suite notices
+          dbus-run-session -- xvfb-run -a ./moi test --suite links
           dbus-run-session -- xvfb-run -a ./moi test --suite desktop-services
           dbus-run-session -- xvfb-run -a ./moi test --suite native-services --service windows
           dbus-run-session -- xvfb-run -a ./moi test --suite native-services --service documents
