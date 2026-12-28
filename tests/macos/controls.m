@@ -50,6 +50,52 @@ static void check_menu(void) {
 void check_input(SDL_Window *, SDL_Renderer *);
 void check_action(int, const char *);
 
+extern int announcements;
+void exercise_form(NSView *);
+void check_progress(double);
+void check_no_action(void);
+
+static void check_form(SDL_Window *win, NSView *view) {
+    MoiItem items[] = {
+        {4, MOI_GROUP, MOI_ENABLED, {0, 0, 400, 300}, "Contact", ""},
+        {5, MOI_FIELD, MOI_ENABLED | MOI_FOCUSED, {20, 10, 90, 30}, "Email", "A🎵אב@x", .parent=4, .start=1, .end=5},
+        {2, MOI_FIELD, MOI_ENABLED | MOI_SECRET, {20, 50, 90, 30}, "PIN", "hidden", .parent=4},
+        {6, MOI_SCROLL, MOI_ENABLED | MOI_FORWARD | MOI_BACKWARD, {20, 90, 90, 30}, "Records", "", .parent=4},
+        {7, MOI_LABEL, MOI_ENABLED | MOI_LIVE, {20, 90, 90, 30}, "Ready", "", .parent=6},
+        {3, MOI_SLIDER, MOI_ENABLED, {20, 130, 90, 30}, "Level", "", 0, 100, 50, .parent=4, .step=7}
+    };
+    moi_access_publish(win, items, 6);
+    exercise_form(view);
+    assert(!announcements);
+    NSAccessibilityElement *group = view.accessibilityChildren.firstObject;
+    NSAccessibilityElement *field = group.accessibilityChildren.firstObject;
+    NSAccessibilityElement *pane = group.accessibilityChildren[2];
+    items[4].name = "Saved";
+    MoiItem swap = items[1]; items[1] = items[2]; items[2] = swap;
+    moi_access_publish(win, items, 6);
+    assert(group.accessibilityChildren[1] == field && field.isAccessibilityFocused);
+    assert(announcements == 1);
+    Uint64 begin = SDL_GetTicksNS();
+    for (int i = 0; i < 1000; ++i) {
+        @autoreleasepool { moi_access_publish(win, items, 6); }
+    }
+    printf("ACCESS AppKit six nodes %llu ns/publish (1000 snapshots)\n",
+           (unsigned long long)((SDL_GetTicksNS() - begin) / 1000));
+    assert(announcements == 1);
+    items[2].flags = MOI_ENABLED | MOI_SECRET;
+    items[3].flags = MOI_ENABLED | MOI_FORWARD;
+    moi_access_publish(win, items, 6);
+    assert(group.accessibilityChildren[1] != field && !field.accessibilityValue);
+    assert(![pane accessibilityPerformDecrement]);
+    field.accessibilityValue = @"ignored";
+    moi_access_publish(win, NULL, 0);
+    assert(![pane accessibilityPerformIncrement] && !pane.accessibilityParent && !pane.accessibilityChildren.count);
+    assert(!group.accessibilityChildren.count && !view.accessibilityChildren.count);
+    check_no_action();
+    printf("VoiceOver active: %d\n", (int)NSWorkspace.sharedWorkspace.voiceOverEnabled);
+    puts("PASS AppKit hierarchy, replacement, selection, privacy, step, scroll, live announcement and retirement");
+}
+
 int main(void) {
     @autoreleasepool {
         assert(SDL_Init(SDL_INIT_VIDEO));
@@ -92,11 +138,12 @@ int main(void) {
         [pin setAccessibilityFocused:YES];
         check_action(2, "focus");
         assert([volume accessibilityPerformIncrement]);
-        check_action(3, "set-progress");
+        check_action(3, "set-progress"); check_progress(55);
         items[0].flags = 0;
         moi_access_publish(win, items, 1);
         assert(window.contentView.accessibilityChildren.firstObject == play);
         assert(![play accessibilityPerformPress] && ![volume accessibilityPerformIncrement]);
+        check_form(win, window.contentView);
         moi_ui_destroy();
         moi_text_clear();
         SDL_DestroyRenderer(ren);

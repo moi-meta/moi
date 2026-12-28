@@ -32,8 +32,18 @@ void check_input(SDL_Window *win, SDL_Renderer *ren) {
 
 void check_action(int id, const char *expected) {
     SDL_Event e;
-    assert(SDL_PeepEvents(&e, 1, SDL_GETEVENT, action_event, action_event + 3) == 1);
+    assert(SDL_PeepEvents(&e, 1, SDL_GETEVENT, action_event, action_event + 5) == 1);
     assert(moi_ui_event(&e) == 6 && !SDL_strcmp(moi_ui_kind(), expected));
     assert(moi_ui_target() == id);
-    if (!SDL_strcmp(expected, "set-progress")) assert(moi_ui_progress() == 55);
+}
+
+void check_progress(double expected) { assert(moi_ui_progress() == expected); }
+void check_edit(const char *text, int start, int end) {
+    check_action(5, start < 0 ? "set-text" : "set-selection");
+    assert(!SDL_strcmp(moi_ui_text(), text));
+    assert(moi_ui_edit_start() == start && moi_ui_edit_length() == end - start);
+}
+void check_no_action(void) {
+    SDL_Event e;
+    assert(!SDL_PeepEvents(&e, 1, SDL_PEEKEVENT, action_event, action_event + 5));
 }

@@ -43,5 +43,21 @@
 (desktop-build counter)
 (when (option 'with-examples) (check-mascot))
 (desktop-fixtures)
+;; Only use a pre-authorized client. Hosted runners still exercise the public
+;; AppKit protocol through tests/macos/client.m without a TCC grant.
+(let ([reader (tmp "reader")] [form (tmp "Contact")])
+  (ok "xcrun" "clang" "-O2" "-fobjc-arc" "-framework" "AppKit" "-framework" "ApplicationServices"
+      "-o" reader "tests/macos/reader.m")
+  (if (equal? (trim (ok reader)) "trusted")
+      (begin
+        (moi "new" form "--id" "org.moi.contact")
+        (copy "tests/accessibility.moi" (path form "main.moi"))
+        (test-release form "org.moi.contact" "contact" "0.1.0")
+        (let ([job (spawn (list (program "contact")) (tmp "contact.log") "" 'merged)])
+          (dynamic-wind void
+            (lambda ()
+              (parameterize ([limit-ms 60000]) (notes "~a" (ok reader (number->string job)))))
+            (lambda () (finish-job job)))))
+      (notes "External AX client unavailable without prior permission. Running the AppKit protocol checks separately.")))
 (moi "tools" "test-plugin")
 (check-effects)
