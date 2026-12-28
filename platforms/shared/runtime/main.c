@@ -187,7 +187,9 @@ static void moi_wait(int ms) {
     ms = moi_desktop_poll(ms);
 #endif
 #ifdef MOI_LINUX
-    if (moi_menu_pump() || moi_access_pump()) ms = SDL_min(ms, 40);
+    int access_ms = moi_access_pump();
+    if (access_ms) ms = SDL_min(ms, access_ms);
+    if (moi_menu_pump()) ms = SDL_min(ms, 40);
 #endif
 #ifdef MOI_DEVELOPMENT
     ms = SDL_min(ms, 12);

@@ -32,7 +32,9 @@
   (ui/column (options (gap 6))
     (ui/scroll-view
       (ui/column (options (gap 6) (semantic-group "Contact"))
-        (ui/text "Contact" (decorative #t))
+        ;; Expose one extra sibling without moving any visual bounds. A client
+        ;; holding Email must retain its identity when its child index changes.
+        (ui/text (if model.active? "Alerts enabled" "Contact") (decorative (not model.active?)))
         (ui/field "Email" (value model.email) (validation-error error)
           (accessible-description "For receipts") (on-change (state/event-fn :edit)))
         (ui/field "PIN" (value "secret") (input-mode :password) (on-change (fn [s] '(ignore))))
