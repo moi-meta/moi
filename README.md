@@ -247,7 +247,7 @@ moi repl --target windows
 
 [Tally](examples/tally/) counts CSV records and exports a dated report. Install [moi-csv](https://github.com/moi-meta/moi-csv), [moi-datetime](https://github.com/moi-meta/moi-datetime) or [moi-pdf](https://github.com/moi-meta/moi-pdf) independently. The [reporting guide](docs/reports.md) shows how to stream measurements into a PDF with Persian text and Jalali dates.
 
-Use [moi-settings](docs/services.md#recoverable-settings) for preferences and [moi-secure-storage](docs/services.md#credentials-and-encrypted-data) for tokens. [moi-crypto](https://github.com/moi-meta/moi-crypto) adds authenticated encryption and [streaming SHA-256 checksums](docs/services.md#file-checksums). Each package is optional.
+Use [moi-settings](docs/services.md#recoverable-settings) for preferences, including [one-time Android imports](docs/services.md#android-preference-import), and [moi-secure-storage](docs/services.md#credentials-and-encrypted-data) for tokens. [moi-crypto](https://github.com/moi-meta/moi-crypto) adds authenticated encryption and [streaming SHA-256 checksums](docs/services.md#file-checksums). Each package is optional.
 
 Packages can also [teach the editors new forms](docs/extensions.md). Try `forms/validate-fields` in [Daybreak](examples/daybreak/day/model.moi) or `channels/select` in [Relay](examples/relay/tests/count.moi). Restore pins with `moi deps .` to enable hover, completion, formatting and diagnostics.
 

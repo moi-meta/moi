@@ -96,7 +96,7 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 ### moi-settings 0.5.0 · Android preference import
 
-- [ ] Opt into read-only import of selected names and keys using Android SharedPreferences in the same sandbox. Preserve the portable default and verify interrupted imports, retries and recovery without changing old values.
+- [x] [Import selected SharedPreferences](docs/services.md#android-preference-import) from the same app exactly once when no recoverable settings exist. Ship one package. The reader follows the import and Android target automatically. [Check both APKs](docs/testing.md#android-preference-import), retries, recovery and unchanged source values.
 
 ### moi 2.17.0 · Shaped text along paths
 

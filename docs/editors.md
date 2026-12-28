@@ -1,5 +1,7 @@
 # Editing moi applications
 
+**Settings 0.5** · Run `moi deps .` and import `moi-settings/shared-preferences:legacy`. Hover over `legacy/read!` for the worker contract and desktop fallback. Go to Definition opens the pinned source. The build selects the reader automatically on Android. See the [startup example](https://github.com/moi-meta/moi-settings/blob/v0.5.0/examples/import/main.moi).
+
 **2.16** · [Automatic native selection](https://github.com/moi-meta/moi/blob/v2.16.0/docs/plugins.md#automatic-native-selection) follows imports and the build target. Hover and Go to Definition still use the same installed Scheme sources. Run `moi deps .` after updating a pin.
 
 **moi-bluetooth 0.4.0** · Import `moi-bluetooth:bluetooth` in a project with the package installed. Hover over `bluetooth/capabilities` for the supported modes or [`bluetooth/pair!`](https://moi-meta.github.io/moi/v2.16.0/#moi-bluetooth@0.4.0/pair!) for the address, timeout and cancellation rules. Go to Definition opens the installed source. `bluetooth/open-settings!` reports whether the system settings opened. Refresh `bluetooth/paired!` on return.

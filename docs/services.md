@@ -30,7 +30,7 @@ Run `moi test --suite native-services --service files --target windows` or subst
 
 ### Recoverable settings
 
-For ordinary preferences install `moi add moi-settings@0.4.0`. A declaration gives the defaults and validators in one place. Reading a field tracks just that field. Each session belongs to its creating thread.
+For ordinary preferences use SDK 2.16 or later and run `moi add moi-settings@0.5.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json`. A declaration gives the defaults and validators in one place. Reading a field tracks just that field. Each session belongs to its creating thread.
 
 ```scheme
 (import
@@ -54,7 +54,26 @@ For ordinary preferences install `moi add moi-settings@0.4.0`. A declaration giv
 
 Read with `(prefs/get preferences :theme)`. Return the effect from `change-theme` in update and handle worker failures. The setter changes memory only. The effect captures a detached snapshot before starting I/O. Use a distinct worker key per file, debounce frequent input and flush on shutdown. Restore once during startup or send validated ordinary entries from a worker.
 
-The [settings package](https://github.com/moi-meta/moi-settings/tree/v0.4.0) stores a versioned plaintext association list. `prefs/versioned` takes the schema, current positive revision and a migration procedure accepting the old revision and payload. Revision zero covers older untagged files. Return all fields, including new defaults. Loading never writes. A newer revision raises even when the previous file is readable. On unrecoverable errors, use a temporary session and leave both files alone. [Sona](../examples/sona/sona/settings.moi) migrates two legacy layouts and uses the lower-level `store/save!` on its existing worker.
+The [settings package](https://github.com/moi-meta/moi-settings/tree/v0.5.0) stores a versioned plaintext association list. `prefs/versioned` takes the schema, current positive revision and a migration procedure accepting the old revision and payload. Revision zero covers older untagged files. Return all fields, including new defaults. Loading never writes. A newer revision raises even when the previous file is readable. On unrecoverable errors, use a temporary session and leave both files alone. [Sona](../examples/sona/sona/settings.moi) migrates two legacy layouts and uses the lower-level `store/save!` on its existing worker.
+
+#### Android preference import
+
+Upgrading an existing Android app can mean reading settings it wrote before adopting moi. Use the same package and app data. A fresh install has no old values to read. The [complete startup example](https://github.com/moi-meta/moi-settings/blob/v0.5.0/examples/import/main.moi) restores the moi snapshot first. Only a missing snapshot on Android starts a read.
+
+```scheme
+(import moi-settings/shared-preferences:legacy)
+
+(def selection
+  (list
+    (legacy/field "reader" "night" :night?)
+    (legacy/field "music" "gain" :volume (fn [percent] (/ percent 100.0)))))
+```
+
+Mount `(legacy/service :reader content)` and wait for its ready event. Call `(legacy/read! :reader selection)`, match its request ID and pass a successful reply to `legacy/import-once` with the same selection. The worker applies conversions and checks both files again under the save lock. Current or recovered settings win. Empty input writes nothing. A damaged store without a valid backup or a newer revision raises. The source preferences stay untouched.
+
+For a different source, `prefs/with-defaults` validates partial entries and fills absent fields, preserving explicit `#f`. Use `store/import-once!` on a worker to commit them. Restrict writes to one process. Keep secrets in [secure storage](#credentials-and-encrypted-data).
+
+Desktop builds keep the content and return `#f` from `read!`. Importing only `moi-settings` or `moi-settings/store` leaves the reader out even on Android. No feature flag or extra permission is needed.
 
 #### Custom snapshot formats
 

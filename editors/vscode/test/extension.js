@@ -181,6 +181,14 @@ exports.run = async function () {
         const links = await run("vscode.executeDefinitionProvider", sample.uri, at(sample, "crypto/sha256-finish!", 10));
         assert.ok(links.some(link => link.uri.path.endsWith("/moi-crypto.sls")), "SHA-256 definition");
     }
+    if (process.env.MOI_EDITOR_SETTINGS_PROJECT) {
+        const sample = await vscode.workspace.openTextDocument(path.join(process.env.MOI_EDITOR_SETTINGS_PROJECT, "main.moi"));
+        await vscode.window.showTextDocument(sample);
+        await checkHover(sample, "legacy/read!", 8, /selected preferences[\s\S]*desktop/);
+        await checkHover(sample, "legacy/import-once", 9, /Never writes Android preferences/);
+        const links = await run("vscode.executeDefinitionProvider", sample.uri, at(sample, "legacy/field", 8));
+        assert.ok(links.some(link => link.uri.path.endsWith("/moi-settings/shared-preferences.sls")), "SharedPreferences definition");
+    }
     if (process.env.MOI_EDITOR_BLUETOOTH_PROJECT) {
         const sample = await vscode.workspace.openTextDocument(path.join(process.env.MOI_EDITOR_BLUETOOTH_PROJECT, "main.moi"));
         await vscode.window.showTextDocument(sample);

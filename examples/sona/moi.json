@@ -9,16 +9,13 @@
   "windowsIcon": "icon.ico",
   "dependencies": {
     "moi-settings": {
-      "version": "0.4.0",
-      "source": "https://github.com/moi-meta/moi-settings/releases/download/v0.4.0/moi-settings-0.4.0.zip",
-      "sha256": "b0bd3cb1f43a3b6617f166906adae763fdec6f79a052abc42915656ab0139a88",
+      "version": "0.5.0",
+      "source": "https://github.com/moi-meta/moi-settings/releases/download/v0.5.0/moi-settings-0.5.0.zip",
+      "sha256": "d12eb95676d2b5f85b6a9ff5a6989d30e154c7378b8fca2e5cd802308e69c46c",
       "constraints": {
         "sdk": {
-          "min": "2.0.0-beta.1",
-          "before": "3.0.0",
-          "candidates": [
-            "2.0.0-rc.1"
-          ]
+          "min": "2.16.0",
+          "before": "3.0.0"
         },
         "targets": [
           "windows-x64",

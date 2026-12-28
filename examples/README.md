@@ -1,5 +1,7 @@
 # Examples
 
+The [settings import example](https://github.com/moi-meta/moi-settings/blob/v0.5.0/examples/import/main.moi) restores a snapshot before reading selected Android SharedPreferences. [Sona](sona/sona/settings.moi) uses just the portable store.
+
 The [Bluetooth pairing example](https://github.com/moi-meta/moi-bluetooth/blob/v0.4.0/tests/pair/main.moi) lives with the package. It shows how to request Android access, pair with a selected Classic device, cancel a pending request and check the bond. Configure a consenting test peer in a private copy.
 
 Use the [current SDK](../README.md#installation) for the examples in this checkout. Darkroom, Daybreak, Folio, Palette, Relay, Sona and Tally use external packages. Run `moi deps examples/sona --target windows` before opening Sona. For SDK 1.1.0 use the [matching examples](https://github.com/moi-meta/moi/tree/v1.1.0/examples).

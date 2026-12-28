@@ -12,6 +12,28 @@ Run `moi test` for RFC vectors, every split point through 256 binary values, bot
 
 Both ran on an Intel Xeon E-2176M. The API 35 emulator used 16 KiB pages. The timings cover CPU work before rendering. Run `moi test --suite base64` on desktop or append `--target x86_64 --serial emulator-5588` on a dedicated emulator. Use `--target arm64-v8a` without a serial to check compilation only.
 
+## Android preference import
+
+Use a checkout of [moi-settings 0.5.0](https://github.com/moi-meta/moi-settings/tree/v0.5.0) beside this SDK checkout. The Android fixture creates two private preference files in a disposable app. Never point it at production data.
+
+```sh
+./moi test --suite settings-import --source ../moi-settings --target windows
+./moi test --suite settings-import --source ../moi-settings --target arm64-v8a
+./moi test --suite settings-import --source ../moi-settings --target x86_64 --serial emulator-5554
+```
+
+Use the serial from `adb devices`. Omit it for a build-only Android check. The suite inspects the release module list and Android DEX, then rebuilds the same project with only the store. A connected emulator also verifies import, a force-stop, recovery on restart and unchanged preferences. Windows checks both the desktop fallback and the portable store. The package probe covers damaged files, retries and preserving a newer save.
+
+Release measurements for moi 2.16.0 and moi-settings 0.5.0 on an Intel Xeon E-2176M are medians of five batches. The Android emulator ran API 35 x86_64 with 16 KiB pages and OpenGL ES 2. These measure Scheme and local file operations, independent of frame rendering.
+
+| Operation | Windows x64 | Android emulator | Calls per batch |
+| --- | ---: | ---: | ---: |
+| Fill and validate defaults | 256 ns | 709 ns | 10,000 |
+| Retry with existing snapshot, including file I/O | 304 µs | 43 µs | 50 |
+| Decode seven selected fields | Android only | 3.52 µs | 1,000 |
+
+The decode measurement excludes Android storage and service round trips. ARM64 passed release build and inclusion checks only. These timings do not predict phone performance.
+
 ## Keyboard commands and snapshots
 
 Run `moi test` for focused and nested shortcuts, inert ancestors, duplicate keys, modal entry and exit, keyboard traversal, IME composition and accessibility activation. Run `moi test examples/folio` and `moi test examples/folio --screenshots` for the model and the real search view in the software test host.

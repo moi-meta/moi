@@ -19,9 +19,16 @@
       (let ([j (+ i (string-length key))])
         (and (<= j (string-length s)) (or (string=? key (substring s i j)) (loop (+ i 1))))))))
 (define b (read-buffer file
-  "(import moi-settings:prefs moi-settings/store:store moi-crypto:crypto moi-secure-storage:vault
+  "(import moi-settings:prefs moi-settings/store:store moi-settings/shared-preferences:legacy moi-crypto:crypto moi-secure-storage:vault
   moi-csv:csv moi-datetime:dt moi-datetime/zones:zones moi-pdf:pdf moi-pdf/bundled:fonts moi-i18n:locale
   moi-network/tcp moi-network/cost moi-network/tls moi-bluetooth:bluetooth)
+(prefs/with-defaults Options items)
+(store/import-once! Options root filename items)
+(legacy/service :reader content)
+(legacy/field name source destination)
+(legacy/read! :reader selection)
+(legacy/entries selection bytes)
+(legacy/import-once :import Options root filename selection bytes)
 (bluetooth/capabilities! :radio)
 (bluetooth/capabilities reply)
 (bluetooth/open-settings! :radio)
@@ -84,11 +91,15 @@
       (expect (includes? (get (definition-at b use) "uri") ".sls"))))
   '("prefs/defsettings" "prefs/open" "prefs/set!" "store/save" "crypto/seal" "vault/with-secret"
     "bluetooth/capabilities!" "bluetooth/capabilities" "bluetooth/open-settings!" "bluetooth/pair!"
+    "prefs/with-defaults" "store/import-once!" "legacy/service" "legacy/field"
+    "legacy/read!" "legacy/entries" "legacy/import-once"
     "crypto/sha256" "crypto/sha256-port" "crypto/sha256-start" "crypto/sha256-update!" "crypto/sha256-finish!"
     "csv/write-safe-row!" "dt/to-instant" "zones/open" "pdf/write-report" "fonts/load-font"
     "locale/ascii-digits" "locale/localize-digits" "locale/parse-number")
   '("non-secret" "per-field" "in-memory" "dedicated worker" "authenticated context" "consumer"
     "connection modes" ":paired-rfcomm" "handoff" "user consent"
+    "Fill missing fields" "save lock" "read-only SharedPreferences" "single key"
+    "selected preferences" "512 KiB" "Never writes Android preferences"
     "one call" "64 KiB" "opaque" "zero-based slice" "empty message"
     "apostrophe" "skipped" "IANA" "512 pages" "Persian"
     "search keys" "Arabic-Indic for ar" "exact integer or rational"))
@@ -107,6 +118,8 @@
 (signature-has "crypto/sha256-update!" "state data offset count")
 (signature-has "crypto/sha256-port" "input")
 (signature-has "bluetooth/pair!" "key address timeout-ms")
+(signature-has "legacy/read!" "key fields")
+(signature-has "legacy/import-once" "schema root snapshot fields")
 (signature-has "pdf/write-report" "next-row")
 (signature-has "dt/to-instant" "overlap")
 (signature-has "csv/write-safe-row!" "delimiter")
