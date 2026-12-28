@@ -8,12 +8,14 @@
   moi/theme
   moi/system)
 
-(defstruct Form {.email "" .sent? #f .level 3 .active? #f .row #f})
+(defstruct Form {.email "" .sent? #f .level 3 .active? #f .row #f .pin-edited? #f})
 (def rows (list->vector (iota 10000)))
 
 (defevent update [model event]
   (on :edit [text]
     => (Form-update model {.email text .sent? #f}))
+  (on :pin-edit []
+    => (Form-update model {.pin-edited? #t}))
   (on :toggle []
     => (Form-update model {.active? (not model.active?)}))
   (on :level [amount]
@@ -37,7 +39,8 @@
         (ui/text (if model.active? "Alerts enabled" "Contact") (decorative (not model.active?)))
         (ui/field "Email" (value model.email) (validation-error error)
           (accessible-description "For receipts") (on-change (state/event-fn :edit)))
-        (ui/field "PIN" (value "secret") (input-mode :password) (on-change (fn [s] '(ignore))))
+        (ui/field (if model.pin-edited? "PIN edited" "PIN") (value "secret") (input-mode :password)
+          (on-change (fn [s] '(pin-edit))))
         (ui/switch "Alerts" (checked model.active?) (on-change '(toggle)))
         (ui/slider "Level" (min 0) (max 10) (step 1) (value model.level)
           (on-change (state/event-fn :level)))

@@ -187,7 +187,7 @@ void moi_access_publish(SDL_Window *window, const MoiItem *items, int count) {
             node.host = view;
             // Groups and scroll containers precede their descendants.
             NSNumber *parent = groups[@(item->parent)] ? @(item->parent) : @0;
-            node.accessibilityParent = next[parent] ?: view;
+            node.accessibilityParent = (id)next[parent] ?: view;
             [groups[parent] addObject:node];
             if (item->role == MOI_GROUP || item->role == MOI_SCROLL) groups[key] = [NSMutableArray array];
             node.accessibilityRole = role_for(item);

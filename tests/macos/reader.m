@@ -29,7 +29,9 @@ static BOOL set(id node, CFStringRef name, id value) {
                                                 (__bridge CFTypeRef)value) == kAXErrorSuccess;
 }
 #define CHECK(expr) do { if (!(expr)) { fprintf(stderr, "AX check failed: %s\n", #expr); return 1; } } while (0)
-#define AWAIT(expr) do { int i = 0; while (!(expr)) { CHECK(++i < 100); usleep(50000); } } while (0)
+#define AWAIT(expr) do { int i = 0; while (!(expr)) { \
+    if (++i >= 100) { fprintf(stderr, "AX timed out: %s\n", #expr); return 1; } \
+    usleep(50000); } } while (0)
 
 int main(int argc, char **argv) {
     @autoreleasepool {
@@ -45,9 +47,14 @@ int main(int argc, char **argv) {
         CHECK([attribute(group, kAXRoleAttribute) isEqual:NSAccessibilityGroupRole]);
         id pin = find(group, @"PIN", 3);
         CHECK(pin && ![attribute(pin, kAXValueAttribute) isEqual:@"secret"]);
-        CHECK(!set(pin, kAXValueAttribute, @"ignored"));
+        // A successful AX call may only mean the void setter was dispatched.
+        // The form latches any attempted PIN change. Wait for a later edit
+        // to be processed before inspecting the result.
+        set(pin, kAXValueAttribute, @"ignored");
         CHECK(set(field, kAXValueAttribute, @"A🎵אב@x"));
         AWAIT([attribute(field, kAXValueAttribute) isEqual:@"A🎵אב@x"]);
+        CHECK(find(group, @"PIN", 3) && !find(group, @"PIN edited", 3));
+        CHECK(![attribute(pin, kAXValueAttribute) isEqual:@"ignored"]);
         CFRange range = CFRangeMake(1, 4);
         id selection = CFBridgingRelease(AXValueCreate(kAXValueCFRangeType, &range));
         CHECK(set(field, kAXSelectedTextRangeAttribute, selection));
@@ -66,7 +73,18 @@ int main(int argc, char **argv) {
         CHECK(act(find(group, @"Save", 3), kAXPressAction));
         AWAIT(find(win, @"Close", 9));
         CHECK(!find(win, @"Email", 9));
-        CHECK(!set(field, kAXValueAttribute, @"retired"));
+        set(field, kAXValueAttribute, @"retired");
+        CHECK(act(find(win, @"Close", 9), kAXPressAction));
+        id restored = nil;
+        AWAIT((restored = find(win, @"Email", 9)));
+        CHECK([attribute(restored, kAXValueAttribute) isEqual:@"A🎵אב@x"]);
+        // Once the same semantic ID is mounted again the old AX reference
+        // must still be inert. A subsequent slider update drains the queue.
+        set(field, kAXValueAttribute, @"retired");
+        id nextLevel = find(win, @"Level", 9);
+        CHECK(act(nextLevel, kAXDecrementAction));
+        AWAIT([attribute(nextLevel, kAXValueAttribute) doubleValue] == 3);
+        CHECK([attribute(restored, kAXValueAttribute) isEqual:@"A🎵אב@x"]);
         puts("PASS independent macOS AX process");
         return 0;
     }

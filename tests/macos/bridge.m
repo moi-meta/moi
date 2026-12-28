@@ -3,7 +3,7 @@
 #include <assert.h>
 
 int announcements;
-static void observe(id element, NSAccessibilityNotification name, NSDictionary *info) {
+static void observe(id element, NSAccessibilityNotificationName name, NSDictionary *info) {
     if ([name isEqual:NSAccessibilityAnnouncementRequestedNotification]) {
         assert([element isKindOfClass:NSWindow.class]);
         assert([info[NSAccessibilityAnnouncementKey] isEqual:@"Saved"]);
