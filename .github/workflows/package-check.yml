@@ -5,7 +5,7 @@ on:
       sdk:
         description: SDK release commit used for packaging and host tests
         type: string
-        default: 3f66681e9b1af941b66627991e57717839aa1445 # 2.15.0
+        default: 48edbb19eb76937ebed7fa7cd884f448bcd546d8 # 2.16.0
 
 permissions:
   contents: read
