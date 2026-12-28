@@ -95,7 +95,15 @@ To send a web link to another application, use [system/open-url!](system.md#open
 
 Set `"linkScheme": "moi-notes"` in `moi.json` to register a custom URI scheme for an Android project. Use a lowercase name specific to your application. Build and install it again after changing the manifest setting. Projects without this setting do not register a URI filter.
 
-Android starts the app or forwards an intent to the existing top activity. On Windows, Linux and macOS, launch the executable with `--open moi-notes://note/42`. Desktop protocol registration is up to your installer. All targets deliver `(open-url "moi-notes://note/42")` on the application thread after `start`. The host queues up to eight links while starting or paused. Keep URLs to 2,048 printable ASCII characters without spaces.
+Android starts the app or forwards an intent to the existing top activity. All targets deliver `(open-url "moi-notes://note/42")` on the application thread after `start`. The host queues up to eight pending links and file opens together. Validate the scheme, route, IDs and permissions before acting on a link. Other applications can send arbitrary URLs.
+
+For desktop registration, add `"desktopLinks": true` next to `"linkScheme": "moi-notes"` in [moi.json](projects.md). Use a unique lowercase scheme of at least three characters. Declaring a scheme alone leaves desktop registration off. The executable still accepts an explicit `--open moi-notes://note/42` argument.
+
+- On Windows and Linux, offer registration after installing the app in its final location. With user consent, run the installed executable once with `--register-links`. Run that same copy with `--unregister-links` before moving or uninstalling it. Windows uses the current user's protocol key. Linux installs a per-user desktop entry. The OS or user chooses the default handler. Registration of file types is separate.
+- Run the opted-in executable with `--open moi-notes://note/42` twice on Windows or Linux. The first call opens a window and the second forwards the URL to the running app. Use at most 2,048 printable ASCII characters. Percent-encode spaces, quotes, backslashes and angle brackets. Use two hexadecimal digits after each percent sign.
+- On macOS, the opted-in bundle declares the scheme in `CFBundleURLTypes`. Launch Services manages registration when the user installs or removes the app. Use `open -a /path/to/Notes.app moi-notes://note/42` to test startup and delivery to an open window.
+
+See [Folio](../examples/folio/) for a complete example.
 
 ```scheme
 [(open-url)

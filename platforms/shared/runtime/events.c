@@ -113,22 +113,24 @@ void moi_finish_wait(int ms) {
 
 // Cold intents can arrive before SDL_Init. Keep their type beside the
 // string so Unicode document paths never pass through the Scheme reader.
-static void queue_intent(const char *text, int code) {
+static bool queue_intent(const char *text, int code) {
     SDL_LockSpinlock(&lock);
     unsigned tail = (intents.head + intents.count) % intents.capacity;
-    if (put(&intents, text)) {
+    bool accepted = put(&intents, text);
+    if (accepted) {
         intent_codes[tail] = code;
 #ifdef __ANDROID__
         if (running) moi_notify_input();
 #endif
     }
     SDL_UnlockSpinlock(&lock);
+    return accepted;
 }
-void moi_queue_link(const char *uri) {
-    if (!uri || !*uri || SDL_strlen(uri) > MOI_LINK_LENGTH) return;
+bool moi_queue_link(const char *uri) {
+    if (!uri || !*uri || SDL_strlen(uri) > MOI_LINK_LENGTH) return false;
     for (const unsigned char *p = (const unsigned char *)uri; *p; ++p)
-        if (*p < 33 || *p > 126) return;
-    queue_intent(uri, 7);
+        if (*p < 33 || *p > 126) return false;
+    return queue_intent(uri, 7);
 }
 void moi_queue_document(const char *locator) {
     if (locator && *locator && SDL_strlen(locator) < sizeof(current_link)) queue_intent(locator, 11);

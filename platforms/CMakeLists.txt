@@ -36,7 +36,7 @@ target_sources(main PRIVATE
     "${adapter}/preferences.${native_ext}" "${adapter}/clipboard.${native_ext}"
     "${adapter}/accessibility.${ui_ext}" "${adapter}/text.${ui_ext}")
 if(NOT ANDROID)
-    target_sources(main PRIVATE shared/runtime/desktop_actions.c
+    target_sources(main PRIVATE shared/runtime/desktop_actions.c "${adapter}/links.${native_ext}"
         "${adapter}/notifications.${native_ext}" "${adapter}/menus.${native_ext}")
 endif()
 target_include_directories(main PRIVATE "${shared}/include")

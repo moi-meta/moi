@@ -34,10 +34,17 @@
   (validate-project dir (read-json (path dir "moi.json"))))
 (define (validate-project dir c)
   (let ([file (path dir "moi.json")])
-    (validate-keys c '("name" "id" "androidIcon" "windowsIcon" "macosIcon" "renderer" "linkScheme" "fileTypes"
+    (validate-keys c '("name" "id" "androidIcon" "windowsIcon" "macosIcon" "renderer" "linkScheme" "desktopLinks" "fileTypes"
                        "version" "versionCode" "executable" "dependencies" "androidReleaseExclude" "flavors"
                        "androidRepositories" "androidTargetSdk" "androidOptimization" "androidNeverForLocation") file)
     (validate-android-optimization! c)
+    (ensure (boolean? (ref c "desktopLinks" #f)) "desktopLinks must be a boolean")
+    (when (ref c "desktopLinks")
+      (let ([scheme (ref c "linkScheme")])
+        (ensure (and (string? scheme) (>= (len scheme) 3)
+                     (not (member scheme '("mailto" "tel" "sms" "ftp" "ftps" "ssh" "ws" "wss" "blob"
+                                            "about" "shell" "news" "urn" "sftp" "ldap" "market" "ms-settings"))))
+                "desktopLinks requires an app-specific linkScheme of at least three characters.")))
     (validate-file-types! (ref c "fileTypes" empty))
     (repositories! (ref c "androidRepositories" empty))
     (ensure (memv (ref c "androidTargetSdk" 35) '(35 36)) "Use androidTargetSdk 35 or 36")

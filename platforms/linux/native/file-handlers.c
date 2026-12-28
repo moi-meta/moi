@@ -1,6 +1,6 @@
 // Register the actual unpacked executable for this user, without changing defaults.
 #include "moi-title.h"
-#ifdef MOI_FILE_APP
+#if defined(MOI_FILE_APP) || defined(MOI_LINK_APP)
 #include <SDL3/SDL.h>
 #include <errno.h>
 #include <limits.h>
@@ -8,8 +8,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <fcntl.h>
+#include <sys/stat.h>
 
-int moi_register_files(bool enable) {
+static int install_handler(bool enable, const char *id, const char *mimes, const char *arguments) {
     const char *base = SDL_getenv("XDG_DATA_HOME");
     const char *home = SDL_getenv("HOME");
     bool xdg = base && *base == '/';
@@ -17,7 +19,7 @@ int moi_register_files(bool enable) {
     char dir[PATH_MAX], path[PATH_MAX], tmp[PATH_MAX], exe[PATH_MAX];
     if (snprintf(dir, sizeof(dir), "%s%s/applications", xdg ? base : home,
                  xdg ? "" : "/.local/share") >= (int)sizeof(dir) ||
-        snprintf(path, sizeof(path), "%s/%s.desktop", dir, MOI_FILE_APP) >= (int)sizeof(path) ||
+        snprintf(path, sizeof(path), "%s/%s.desktop", dir, id) >= (int)sizeof(path) ||
         snprintf(tmp, sizeof(tmp), "%s.XXXXXX", path) >= (int)sizeof(tmp)) return 1;
     // Compare the exact encoded launch command before uninstalling. A
     // relocated copy may already have registered this application ID.
@@ -34,14 +36,22 @@ int moi_register_files(bool enable) {
     }
     *outp = 0;
     char command[sizeof(encoded) + 32];
-    snprintf(command, sizeof(command), "Exec=\"%s\" --open-file %%f\n", encoded);
-    const char marker[] = "[Desktop Entry]\nX-moi-Handler=" MOI_FILE_APP "\n";
-    FILE *old = fopen(path, "r");
-    if (old) {
+    snprintf(command, sizeof(command), "Exec=\"%s\" %s\n", encoded, arguments);
+    char marker[1024];
+    int length = snprintf(marker, sizeof(marker), "[Desktop Entry]\nX-moi-Handler=%s\n", id);
+    if (length <= 0 || length >= (int)sizeof(marker)) return 1;
+    int previous = open(path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
+    if (previous >= 0) {
+        struct stat info;
+        if (fstat(previous, &info) || !S_ISREG(info.st_mode)) { close(previous); return 1; }
+        FILE *old = fdopen(previous, "r");
+        if (!old) { close(previous); return 1; }
         char header[sizeof(marker)];
-        bool ours = fread(header, 1, sizeof(marker) - 1, old) == sizeof(marker) - 1 &&
-                    !memcmp(header, marker, sizeof(marker) - 1);
-        if (ours && !enable) {
+        bool ours = fread(header, 1, (size_t)length, old) == (size_t)length &&
+                    !memcmp(header, marker, (size_t)length);
+        // A protocol handler belongs to this installation, even on a
+        // repeated registration. Keep the existing file-handler update rule.
+        if (ours && (!enable || !strcmp(arguments, "--open %u"))) {
             char line[sizeof(command)];
             ours = false;
             while (fgets(line, sizeof(line), old))
@@ -63,7 +73,7 @@ int moi_register_files(bool enable) {
             if (*p == '\\') fputc('\\', out);
             fputc(*p, out);
         }
-        fputs("\nMimeType=" MOI_FILE_MIMES "\n", out);
+        fprintf(out, "\nMimeType=%s\n", mimes);
         fputs(command, out);
         fputs("Terminal=false\n", out);
         bool failed = ferror(out);
@@ -76,5 +86,16 @@ int moi_register_files(bool enable) {
         SDL_DestroyProcess(process);
     }
     return 0;
+}
+#endif
+#ifdef MOI_FILE_APP
+int moi_register_files(bool enable) {
+    return install_handler(enable, MOI_FILE_APP, MOI_FILE_MIMES, "--open-file %f");
+}
+#endif
+#ifdef MOI_LINK_APP
+int moi_register_links(bool enable) {
+    return install_handler(enable, MOI_LINK_APP ".links." MOI_LINK_SCHEME,
+                           "x-scheme-handler/" MOI_LINK_SCHEME ";", "--open %u");
 }
 #endif

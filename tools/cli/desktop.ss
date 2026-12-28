@@ -45,6 +45,9 @@
   (when windows? (save-changed (path resources "moi.ico") (bytes (project-icon "windowsIcon" "assets/moi.ico"))))
   (save-changed (path resources "moi-title.h") (cat "#define MOI_TITLE \"" (apply cat (map (lambda (n) (format "\\x~2,'0x" n))
                                           (bytevector->u8-list (string->utf8 (cfg "name"))))) "\"\n"
+    (if (cfg "desktopLinks")
+        (format "#define MOI_LINK_APP \"~a\"\n#define MOI_LINK_SCHEME \"~a\"\n" (cfg "id") (cfg "linkScheme"))
+        "")
     (file-header (cfg "fileTypes" empty) (cfg "id"))))
   (if (and windows? cache? (not plugins?) (not (and project (dir? (path project "shaders"))))
            (file? stamp) (equal? signature (text stamp))
@@ -126,6 +129,12 @@
                   (opt (file? (path plugins "bluetooth")) (cons "NSBluetoothAlwaysUsageDescription"
                     (cat (cfg "name") " uses Bluetooth to find and communicate with nearby devices.")))
                   (opt (module? "camera") (cons "NSCameraUsageDescription" (cat (cfg "name") " uses the camera for capture and preview.")))) ))
+        (if (cfg "desktopLinks")
+            (cat "<key>CFBundleURLTypes</key><array><dict>"
+                 "<key>CFBundleURLName</key><string>" (xml (cfg "id")) "</string>"
+                 "<key>CFBundleTypeRole</key><string>Viewer</string>"
+                 "<key>CFBundleURLSchemes</key><array><string>" (cfg "linkScheme")
+                 "</string></array></dict></array>\n") "")
         (file-plist (cfg "fileTypes" empty))
         "<key>NSHighResolutionCapable</key><true/>\n</dict></plist>\n"))
       (run "plutil" "-lint" plist)

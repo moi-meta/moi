@@ -2,6 +2,7 @@
   "name": "Folio",
   "id": "org.moi.folio",
   "linkScheme": "moi-folio",
+  "desktopLinks": true,
   "dependencies": {
     "moi-i18n": {
       "version": "0.7.0",

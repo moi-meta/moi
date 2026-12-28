@@ -110,7 +110,8 @@ The generator writes `moi.json`. This example adds the optional `renderer` setti
 | `androidIcon`, `windowsIcon` | Optional PNG and ICO paths relative to `moi.json`. Omit a key to use the framework icon on that platform. |
 | `macosIcon` | Optional square PNG for the app bundle, relative to `moi.json`. Defaults to `androidIcon` or the framework mascot. |
 | `fileTypes` | Optional map of [document MIME types and extensions](#open-files-from-the-operating-system) for an app that accepts files. |
-| `linkScheme` | Optional lowercase custom URI scheme for [Android deep links](navigation.md#platform-delivery), such as `moi-folio`. |
+| `linkScheme` | Optional lowercase custom URI scheme for [deep links](navigation.md#platform-delivery), such as `moi-folio`. This declares the Android intent filter. |
+| `desktopLinks` | Boolean, default false. Enable desktop handling for the same app-specific scheme (minimum three characters). Windows and Linux require a separate user-approved registration step. macOS uses the bundle declaration. |
 | `version` | Application SemVer, initially `0.1.0` for a new project. Used as the Android version name. macOS uses the three numeric components as the short version. |
 | `versionCode` | Independent Android integer from 1 to 2100000000. Also used for the macOS bundle build number. New projects start at 1. Increase it on each release. |
 | `executable` | Optional desktop release executable name without an extension. Defaults to the last part of the application ID. Use up to 63 ASCII letters, digits, underscores or hyphens, beginning with a letter or digit. |

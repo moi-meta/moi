@@ -26,6 +26,7 @@ void moi_preferences_close(void);
 #include "accessibility/access.h"
 #ifndef __ANDROID__
 #include "moi-title.h"
+#include "runtime/links.h"
 #if defined(MOI_FILE_APP) && !defined(MOI_MACOS)
 int moi_register_files(bool enable);
 #endif
@@ -334,6 +335,9 @@ static bool poll_event(SDL_Event *event) {
 // Return normalized events to Scheme. Convert touch coordinates through the
 // same logical viewport as mouse clicks and ignore SDL's synthetic clicks.
 static int moi_next(void) {
+#if defined(MOI_LINK_SCHEME) && !defined(MOI_MACOS)
+    moi_links_pump();
+#endif
 #ifdef MOI_DESKTOP_SERVICES
     moi_desktop_poll(0);
 #endif
@@ -621,7 +625,21 @@ int main(int argc, char **argv) {
     SDL_SetAtomicInt(&transitions, 0);
     handled = 0;
 #ifndef __ANDROID__
+    bool registration = argc >= 2 && (!SDL_strcmp(argv[1], "--register-links") ||
+                                      !SDL_strcmp(argv[1], "--unregister-links"));
+#ifdef MOI_LINK_SCHEME
+#if !defined(MOI_MACOS)
+    if (registration && argc == 2) return moi_register_links(!SDL_strcmp(argv[1], "--register-links"));
+#endif
+    const char *uri = NULL;
+    if (argc >= 2 && !SDL_strcmp(argv[1], "--open")) {
+        if (argc != 3 || !moi_link_valid(argv[2])) return 1;
+        uri = argv[2];
+    }
+#else
     if (argc == 3 && !SDL_strcmp(argv[1], "--open")) moi_queue_link(argv[2]);
+#endif
+    if (registration) return 1;
 #ifdef MOI_FILE_APP
 #ifndef MOI_MACOS
     if (argc == 2 && !SDL_strcmp(argv[1], "--register")) return moi_register_files(true);
@@ -630,6 +648,13 @@ int main(int argc, char **argv) {
     if (argc == 3 && !SDL_strcmp(argv[1], "--open-file")) moi_queue_document(argv[2]);
     else if (argc == 2 && argv[1][0] != '-') moi_queue_document(argv[1]);
 #endif
+#endif
+#ifdef MOI_LINK_SCHEME
+    if (!smoke) {
+        int result = moi_links_start(uri);
+        if (result >= 0) return result;
+        if (uri) moi_queue_link(uri);
+    }
 #endif
 #ifdef _WIN32
     SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON, "1");
@@ -681,6 +706,9 @@ int main(int argc, char **argv) {
 #endif
     moi_modules_shutdown();
     SDL_RemoveEventWatch(lifecycle, NULL);
+#ifdef MOI_LINK_SCHEME
+    if (!smoke) moi_links_close();
+#endif
     moi_events_stop();
     moi_documents_shutdown();
     moi_menus_shutdown();
