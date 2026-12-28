@@ -10,9 +10,9 @@
   (else => selection))
 
 (defview view [selection]
-  (ui/column (options (gap 8))
+  (ui/column (options (gap 8) (semantic-group "Row selection"))
     (ui/text (if selection (format "Selected ~d" selection) "Choose a row") (live-region #t))
-    (ui/lazy-column items (key :list) (item-key values)
+    (ui/lazy-column items (key :list) (item-key values) (accessible-name "Records")
       (render (fn [item]
           (ui/inset
             (ui/button (format "Row ~d" item)

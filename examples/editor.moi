@@ -37,6 +37,8 @@
                 (view/accessible-description "Use an address with an @ sign" (entry 1 "Email" 'email))))
             (entry 2 "Number" 'number)
             (entry 3 "Password" 'password)
+            (view/live-region #t (view/label 'status
+                (if (string=? (vector-ref model 0) "") "Empty note" "Local draft")))
             (view/button 'reset "Reset draft" '(reset))))))))
 
 (view/run initial update view)

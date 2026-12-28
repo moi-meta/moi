@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.19.0 · Desktop accessibility
+
+- Linux AT-SPI and macOS AppKit expose nested groups and stable controls. Plain fields support replacement and a logical text selection. Retired controls reject actions and secret fields expose neither text nor ranges.
+- Page through lists, adjust sliders by the declared step and announce changes to live labels. Check the five experimental desktop operations with `system/capability-status`. The plugin ABI and public signatures are unchanged.
+- The Linux event loop shortens its wait during a burst of accessibility queries. VS Code and Zed 0.68.0 explain groups, live updates and platform status. See the Editor and List examples.
+
 ## 2.18.0 · Native capabilities
 
 - Check eleven individual operations with `system/capability-status` and `system/supports?`, including accessible text selection, native preference readers, notification authorization and share results.

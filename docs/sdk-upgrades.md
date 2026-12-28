@@ -1,5 +1,11 @@
 # Upgrade moi
 
+## Moving to 2.19
+
+Linux and macOS now return `'experimental` for `accessibility-hierarchy`, `accessibility-text-edit`, `accessibility-text-selection`, `accessibility-scroll` and `accessibility-live-regions`. The corresponding `system/supports?` calls return true. A bridge can be linked even when the accessibility bus or a reader is absent. Existing public signatures and plugin ABI 2 are unchanged.
+
+Use stable keys for dynamic rows. An automation client should descend through [groups and scroll panes](ui.md#accessibility) and reacquire a retired row or a control restored after a modal. Remove any application workaround that announces the same status twice. The SDK picks up the new Linux text source automatically. Custom builds should reconfigure from `platforms`.
+
 ## Moving to 2.18
 
 Existing preference getters keep their fallback values. Use [`system/preference`](system.md#reading-a-setting-without-a-fallback) when an explicit off setting should override an app default but a missing reading should leave it alone. Compare with `'unknown` explicitly. The watcher also reports a change between an unknown and an observed setting.

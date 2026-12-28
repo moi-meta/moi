@@ -112,9 +112,10 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 ### moi 2.19.0 · Desktop accessibility
 
-- [ ] Carry parent relationships and stable child identity into Linux AT-SPI and macOS accessibility. Preserve focus and detach stale nodes when a list or dialog changes.
-- [ ] Implement replacement, selection, scrolling, live announcements and explicit slider steps using the existing snapshot and action queues. Protect secret fields and test mixed-direction selections.
-- [ ] Drive each action from an independent accessibility client. Check Orca and VoiceOver, report the tested environments and promote individual capabilities only after verification.
+- [x] Publish [nested controls](docs/ui.md#accessibility) on Linux AT-SPI and macOS AppKit. Retain identity and focus across sibling changes and detach retired rows and modal backgrounds.
+- [x] Use the existing event queues for plain-text replacement, logical selection, paging and explicit slider steps. Announce changed live labels once. Reject stale actions, secret field edits and invalid ranges.
+- [x] Add [independent client checks and benchmarks](docs/testing.md#assistive-technology) for both adapters. Measure Linux bus round trips and AppKit publication separately. Keep the five desktop capabilities experimental.
+- [ ] Listen to Orca and VoiceOver on physical desktops. Verify focus return, one spoken update, password privacy and mixed-direction selections before promoting any operation to supported.
 
 ### moi 2.20.0 · System integration
 

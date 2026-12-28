@@ -224,11 +224,11 @@
     "The element with an accessible name." "(@ \"Delete draft\" remove-button)")
    (accessible-description "Give a control additional help without changing its name or drawing a tooltip. Use a nonempty string."
     "An element with assistive help." "(@ \"For receipts\" email-field)")
-   (semantic-group "Name a layout container for screen reader navigation. Its children keep their own names and actions."
+   (semantic-group "Name a layout container for screen reader navigation. Its children keep their own names and actions. Nested groups are experimental on Linux AT-SPI and macOS AppKit."
     "A named group with unchanged layout." "(@ \"Contact\" (%column :contact 8 :start email phone))")
    (decorative "Pass a boolean to omit a redundant label or progress indicator from the reading order. Interactive elements cannot be decorative."
     "An element that still draws normally." "(@ #t (%label :repeat \"Contact\"))")
-   (live-region "Pass a boolean to announce a label's changed text politely on Windows and Android. Keep the same key between updates."
+   (live-region "Pass a boolean to request a polite announcement when a label changes. Keep the same key between updates. Linux AT-SPI and macOS AppKit are experimental."
     "A label that reports changes without taking focus." "(@ #t (%label :status message))")
    (tooltip "Supply a nonempty hint for hover, keyboard focus and press. It also contributes to the accessible label."
     "The element with a tooltip." "(@ \"Save this draft\" save-button)")))

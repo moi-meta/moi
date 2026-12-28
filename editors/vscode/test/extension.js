@@ -89,6 +89,10 @@ exports.run = async function () {
         assert.ok(links.some(link => link.uri.fsPath === vscode.Uri.file(mpv).fsPath), "pinned mpv");
         await checkHover(app, "mpv/set-player-muted!", 5, /Mute or unmute audio/);
     }
+    const editor = await vscode.workspace.openTextDocument(path.resolve(__dirname, "../../../examples/editor.moi"));
+    await vscode.window.showTextDocument(editor);
+    await checkHover(editor, "view/semantic-group", 9, /AT-SPI.*AppKit/);
+    await checkHover(editor, "view/live-region", 9, /announcement.*experimental/);
     const collection = await vscode.workspace.openTextDocument(path.join(sona, "collection.moi"));
     await vscode.window.showTextDocument(collection);
     await checkHover(collection, "ui/lazy-column", 6, /visible rows[\s\S]*item-key/);

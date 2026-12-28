@@ -96,7 +96,7 @@
 (document! "system"
  '((platform "Identify the target running this app." "windows, android, linux or macos, or #f outside a moi host." "(@)")
    (capabilities "List all known capability names, including unimplemented ones." "A fresh list of symbols for capability-status or supports?." "(@)")
-   (capability-status "Check a target independently of imports and hardware. Use operation names such as accessibility-text-selection, accessibility-scroll, text-scale, reduced-transparency, notification-permission and share-result for partial services." "supported, experimental, unavailable or unimplemented. Unknown names raise an error." "(@ 'accessibility-text-selection 'macos)")
+   (capability-status "Check a target independently of imports and hardware. Use operation names such as accessibility-text-selection, accessibility-scroll, text-scale, reduced-transparency, notification-permission and share-result for partial services. Linux and macOS accessibility actions are experimental." "supported, experimental, unavailable or unimplemented. Unknown names raise an error." "(@ 'accessibility-text-selection 'macos)")
    (linked-modules "Inspect optional native modules compiled into this app, excluding core services and package names." "A fresh list of module symbols, empty outside a moi host." "(@)")
    (supports? "Check whether the app includes a supported or experimental implementation. For example, share-result checks chooser feedback separately from share-sheet. Use preference for a live setting. This does not check hardware or grant permissions." "#t if implemented and linked, otherwise #f. Unknown names raise an error." "(@ 'haptics)")))
 

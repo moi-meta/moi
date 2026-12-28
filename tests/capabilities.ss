@@ -40,7 +40,7 @@
     names))
 (check-backends '(accessibility-hierarchy accessibility-text-edit accessibility-text-selection
                   accessibility-scroll accessibility-live-regions)
-                '(supported supported unimplemented unimplemented))
+                '(supported supported experimental experimental))
 (check-backends '(high-contrast reduced-motion) '(supported supported supported supported))
 (check-backends '(text-scale) '(supported supported supported unimplemented))
 (check-backends '(reduced-transparency) '(supported unimplemented unimplemented supported))

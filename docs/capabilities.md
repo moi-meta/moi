@@ -74,11 +74,11 @@ Use symbols exactly as listed. Unknown capabilities and explicit unknown targets
 | `playback` | playback | supported | supported | experimental | experimental |
 | `media-metadata` | metadata | supported | supported | experimental | experimental |
 | `cover-art` | metadata | supported | supported | experimental | experimental |
-| `accessibility-hierarchy` | core | supported | supported | unimplemented | unimplemented |
-| `accessibility-text-edit` | core | supported | supported | unimplemented | unimplemented |
-| `accessibility-text-selection` | core | supported | supported | unimplemented | unimplemented |
-| `accessibility-scroll` | core | supported | supported | unimplemented | unimplemented |
-| `accessibility-live-regions` | core | supported | supported | unimplemented | unimplemented |
+| `accessibility-hierarchy` | core | supported | supported | experimental | experimental |
+| `accessibility-text-edit` | core | supported | supported | experimental | experimental |
+| `accessibility-text-selection` | core | supported | supported | experimental | experimental |
+| `accessibility-scroll` | core | supported | supported | experimental | experimental |
+| `accessibility-live-regions` | core | supported | supported | experimental | experimental |
 | `reduced-motion` | core | supported | supported | supported | supported |
 | `high-contrast` | core | supported | supported | supported | supported |
 | `reduced-transparency` | core | supported | unimplemented | unimplemented | supported |
@@ -90,7 +90,7 @@ Use symbols exactly as listed. Unknown capabilities and explicit unknown targets
 
 Keep the broad `accessibility` and `accessibility-preferences` checks for the service family. Use the more specific names above when an operation matters. These checks do not prompt or query the desktop.
 
-- `accessibility-hierarchy` reports nested controls. The other accessibility operations cover editing nonsecret fields, setting a text selection, requesting a scroll and announcing live regions through assistive technology. These rows describe the native bridge. Ordinary keyboard and pointer operations are independent.
+- `accessibility-hierarchy` reports nested controls. The other accessibility operations cover editing nonsecret fields, setting a text selection, requesting a scroll and announcing live regions through assistive technology. Linux and macOS report these five operations as experimental. `system/supports?` includes experimental implementations. Compare `system/capability-status` with `'supported` if a stable adapter is required. These rows describe the native bridge, independent of whether a screen reader is running. Ordinary keyboard and pointer operations are independent.
 - For an actual setting use [`system/preference`](system.md#reading-a-setting-without-a-fallback). A target can implement a setting even when the running environment supplies no value.
 - `notification-permission` covers an explicit authorization status. Windows and Linux accept notification requests but report `'unknown` for authorization.
 - `share-result` means that the chooser reports a selection or cancellation. A selection does not confirm delivery. Windows can open the picker without reporting its result. Linux has no share sheet. See [desktop and mobile integration](integration.md#sharing-text).
