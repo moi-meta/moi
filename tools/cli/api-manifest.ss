@@ -1,5 +1,5 @@
 ;; Freeze the public contract independently of prose, machine paths or caches.
-(define baseline "api/2.19.0.scm")
+(define baseline "api/2.20.0.scm")
 (define (generate-contract)
   (define out (open-output-string))
   (define (emit . row) (write row out) (newline out))
@@ -29,7 +29,7 @@
       (let ([s (trim line)])
         (unless (or (starts? s "//") (equal? s "")) (emit 'native file s))))
       (lines (path "platforms/shared/include" file))))
-  (emit 'manifest 1 'baseline "2.19.0")
+  (emit 'manifest 1 'baseline "2.20.0")
   (display (replace (capture scheme "--libdirs" "scheme" "--script" "tools/editor.ss" "manifest") "\r" "") out)
   (for-each validators
     '("tools/cli/project.ss" "tools/cli/flavors.ss" "tools/cli/libraries.ss" "tools/cli/features.ss"
@@ -64,6 +64,8 @@
       (event input (tap x y) (system-changed))
       (event timer (timer key active-seconds))
       (event activation (open-file path) (open-url url))
+      (event share (share selected) (share cancelled) (share failed))
+      (notification-queue 16 3000)
       (event window (window id kind a b) (drop window-id kind data))
       (event menu (menu bar id) (menu context id-or-cancelled) (menu tray id))
       (event media (media command value) (media tick #f))

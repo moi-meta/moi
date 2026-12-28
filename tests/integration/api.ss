@@ -12,6 +12,8 @@
 (has (moi "api" "show" "moi/view/on-shortcut") "chord message el" "primary" "repeat")
 (has (moi "api" "show" "moi/view/request-focus") "after layout" "moi/with-effects")
 (has (moi "api" "show" "moi/view/focus-key!") "tree key" "ambiguous")
+(has (moi "api" "show" "moi/notifications/post!") "post! id title body callback" "16 requests")
+(has (moi "api" "show" "moi/share/offer!") "offer! title text fallback" "copied")
 (has (moi "api" "show" "moi/system/preference") "preference name" "text-scale" "unknown" "setting is off")
 (has (moi "api" "show" "moi/system/capability-status") "accessibility-text-selection" "share-result")
 (has (moi "api" "show" "moi/canvas/shape-text") "text size font weight" "single line")

@@ -4,6 +4,8 @@ Use the status of the **import** to choose an interface. In VS Code or Zed, hove
 
 ## Library inventory
 
+The [2.20 contract](../api/2.20.0.scm) retains all 2.19 exports and plugin ABI 2. It adds four notification operations, `share/offer!`, the `desktopLinks` project setting and experimental Windows selection feedback. Review [notification timing changes](sdk-upgrades.md#moving-to-220) when upgrading.
+
 The [2.19 contract](../api/2.19.0.scm) retains all 2.18 exports. Five [desktop accessibility operations](sdk-upgrades.md#moving-to-219) now report experimental support on Linux and macOS.
 
 The [2.18 contract](../api/2.18.0.scm) adds `system/preference` and eleven [operation-level queries](capabilities.md#platform-matrix). All 2.17 calls and capability names remain valid.
@@ -47,7 +49,7 @@ Compare the [2.0 contract](../api/2.0.0.scm) against the [1.1 contract](https://
 ```sh
 moi tools api-manifest
 moi tools api-manifest --output build/proposed.scm
-git diff --no-index api/2.19.0.scm build/proposed.scm
+git diff --no-index api/2.20.0.scm build/proposed.scm
 moi test --suite contract
 ```
 

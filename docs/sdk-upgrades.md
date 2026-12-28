@@ -1,5 +1,14 @@
 # Upgrade moi
 
+## Moving to 2.20
+
+Rebuild your app with the new runtime. Existing imports, procedure arities, package locks and native plugin ABI 2 remain valid.
+
+- If you decide whether to send an alert from `notifications/status`, switch to `notifications/query!` for a fresh result. The cached answer can start at `unknown`. `show!` and `cancel!` report admission. Use `post!` and `withdraw!` to get the [service response](integration.md#local-notifications). Handle an immediate rejection and a three-second timeout. `stop!` cancels a ticket, while `withdraw!` removes a notification by ID.
+- Windows may deliver `(share selected)`. Never wait for a dismissal or count a selection as delivery. Keep `share/text!` for sheet-only actions. Use [`share/offer!`](integration.md#sharing-text) when the label also tells the user about a fallback.
+- Setting `linkScheme` alone keeps the existing Android behavior. To handle links on desktop, enable `desktopLinks` and follow the [installation steps](navigation.md#platform-delivery). [Folio](../examples/folio/) demonstrates both paths.
+- On Linux, preference values can arrive after startup. Enable [system watching](system.md) to react to updates while preserving any explicit app overrides.
+
 ## Moving to 2.19
 
 Linux and macOS now return `'experimental` for `accessibility-hierarchy`, `accessibility-text-edit`, `accessibility-text-selection`, `accessibility-scroll` and `accessibility-live-regions`. The corresponding `system/supports?` calls return true. A bridge can be linked even when the accessibility bus or a reader is absent. Existing public signatures and plugin ABI 2 are unchanged.

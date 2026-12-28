@@ -101,7 +101,7 @@
    (supports? "Check whether the app includes a supported or experimental implementation. For example, share-result checks chooser feedback separately from share-sheet. Use preference for a live setting. This does not check hardware or grant permissions." "#t if implemented and linked, otherwise #f. Unknown names raise an error." "(@ 'haptics)")))
 
 (document! "system"
- '((preference "Read one system setting on the app thread. Pass appearance, reduced-motion, high-contrast, reduced-transparency or text-scale as a symbol. Compare explicitly with 'unknown, which is truthy."
+ '((preference "Read one system setting on the app thread. Pass appearance, reduced-motion, high-contrast, reduced-transparency or text-scale as a symbol. Linux portal values can arrive after startup. Enable watch! and handle system-changed. Compare explicitly with 'unknown, which is truthy."
     "Light or dark symbols, a boolean or a positive scale. Returns 'unknown for a missing reading, including outside an app. #f means the setting is off. Unknown names raise an error." "(@ 'reduced-transparency)")
    (appearance "Read the preferred application color scheme on the app thread."
     "The symbol light, dark or unknown if no preference is available." "(@)")
@@ -492,18 +492,28 @@
     "#t if released, #f if unsupported or denied." "(@ item 'read)")))
 
 (document! "notifications"
- '((status "Check system notification access without prompting. A prompt may still require a trip to system settings after denial."
+ '((status "Read cached notification access without blocking. Android and macOS refresh in the background. Use query! for a fresh result. The first call can return unknown."
     "Returns granted, prompt, denied, busy, unknown or unavailable." "(@)")
    (request! "Ask the system for notification permission. The callback receives a status symbol and can run immediately."
     "Returns an unspecified value. Handle denied and unavailable without retry loops." "(@ handle-access)")
    (show! "Submit or replace a local notification. Use an integer ID from 1 to 65535, a title up to 120 characters and a body up to 4096. Check permission first."
-    "Returns submitted, denied, prompt, busy, unavailable or failed. The OS decides whether to display it." "(@ 7 \"Export\" \"Your file is ready\")")
+    "Submitted means queued. Other immediate results include denied, prompt, busy and unavailable. Use post! for the service result." "(@ 7 \"Export\" \"Your file is ready\")")
    (cancel! "Ask the system to withdraw a notification by its integer ID."
-    "Returns true if the system accepted the cancellation." "(@ 7)")))
+    "Returns true if the withdrawal was queued. Use withdraw! for the service result." "(@ 7)")
+   (query! "Read notification access on the worker without prompting. The app-thread callback receives granted, prompt, denied, busy, unavailable, unknown, cancelled or timeout. Windows and Linux report unknown."
+    "A request ticket for stop! or #f on rejection. A rejected request calls back immediately." "(@ handle-access)")
+   (post! "Post a local notification on the worker. Use an ID from 1 to 65535, a title up to 120 characters and a body up to 4096. The callback receives submitted, denied, prompt, unavailable, failed, busy, timeout or cancelled. Submission does not guarantee display."
+    "A ticket for stop! or #f on immediate rejection. The queue holds 16 requests. The deadline is three seconds." "(@ 7 \"Export\" \"Ready\" handle-result)")
+   (withdraw! "Ask the OS to withdraw a notification by ID. The callback receives withdrawn, unavailable, busy, failed, cancelled or timeout. To stop a pending request by ticket, use stop!."
+    "A ticket or #f on immediate rejection." "(@ 7 handle-result)")
+   (stop! "Stop an outstanding query!, post! or withdraw! using its ticket. Delivers cancelled once on the app thread. An OS action already in progress may still finish. Use withdraw! to remove a visible notification."
+    "#t for a stopped request, #f for a stale ticket." "(@ ticket)")))
 
 (document! "share"
- '((text! "Open the system share sheet with a title and plain text. Android and macOS report selection or cancellation in a share event."
+ '((text! "Open the system share sheet with a title and plain text. Android and macOS report selection or cancellation in a share event. Windows reports selection only."
     "Returns opened, busy or unavailable. Opening a sheet does not confirm delivery." "(@ \"Notes\" \"Meet at six\")")
+   (offer! "Open the share sheet. Only if unavailable, use the explicit fallback symbol copy, email or none. Obtain consent before copying. Email needs a single-line subject and up to 4096 characters of text. Busy or cancellation never triggers fallback."
+    "Returns opened, copied, drafted, unavailable or busy. A handoff does not guarantee delivery." "(@ \"Notes\" summary 'copy)")
    (email! "Open a draft in the default email client with a single-line subject and a body. The user chooses recipients and sends it."
     "Returns true if the system accepted the draft URL." "(@ \"Schedule\" \"Meet at six\")")))
 

@@ -1,5 +1,13 @@
 # Release notes
 
+## 2.20.0 · System integration
+
+- Query, post and withdraw local notifications off the application thread. The new callbacks distinguish service results, queue saturation, cancellation and timeout. Existing synchronous calls now report cached permission or queue admission.
+- Offer an explicit copy or email fallback if the share sheet is unavailable. Windows can report selection of a target. An opened sheet or a selection does not guarantee delivery.
+- Set `desktopLinks` alongside `linkScheme` to opt in to desktop URL handling. Windows and Linux support per-user registration and forwarding to a running app. macOS declares the scheme in the app bundle.
+- Linux tracks the desktop settings portal and reads fallback settings for the active desktop. Android checks public contrast settings by API level. Both editors document the new calls.
+- See the [upgrade guide](docs/sdk-upgrades.md#moving-to-220) and [release measurements](docs/testing.md#system-integration). Plugin ABI 2 is unchanged.
+
 ## 2.19.0 · Desktop accessibility
 
 - Linux AT-SPI and macOS AppKit expose nested groups and stable controls. Plain fields support replacement and a logical text selection. Retired controls reject actions and secret fields expose neither text nor ranges.

@@ -89,6 +89,9 @@ exports.run = async function () {
         assert.ok(links.some(link => link.uri.fsPath === vscode.Uri.file(mpv).fsPath), "pinned mpv");
         await checkHover(app, "mpv/set-player-muted!", 5, /Mute or unmute audio/);
     }
+    const sharing = await vscode.workspace.openTextDocument(path.resolve(__dirname, "../../../examples/reading.moi"));
+    await vscode.window.showTextDocument(sharing);
+    await checkHover(sharing, "share/offer!", 8, /fallback.*copy.*email/);
     const editor = await vscode.workspace.openTextDocument(path.resolve(__dirname, "../../../examples/editor.moi"));
     await vscode.window.showTextDocument(editor);
     await checkHover(editor, "view/semantic-group", 9, /AT-SPI.*AppKit/);

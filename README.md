@@ -6,9 +6,11 @@
 
 **Build native apps with Chez Scheme and SDL3.** Describe a screen, send events to an update function and let moi draw the result. Edit a running app, jump from a control to its source, then package the saved program with the same CLI.
 
-[Install](#installation) · [Build from source](#build-from-source) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.19.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
+[Install](#installation) · [Build from source](#build-from-source) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.20.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
 
-**[moi 2.19.0](docs/sdk-upgrades.md#moving-to-219)** brings nested controls, text editing, selection, scrolling and live updates to the experimental [Linux and macOS accessibility bridges](docs/ui.md#accessibility). Try the [editor](examples/editor.moi) and [10,000-row list](examples/list.moi).
+**[moi 2.20.0](docs/sdk-upgrades.md#moving-to-220)** adds [asynchronous notifications and sharing fallbacks](docs/integration.md), [desktop deep links](docs/navigation.md#platform-delivery) and better [system preference discovery](docs/system.md). Try [Folio](examples/folio/) or the [reading log](examples/reading.moi).
+
+[moi 2.19.0](docs/sdk-upgrades.md#moving-to-219) brings nested controls, text editing, selection, scrolling and live updates to the experimental [Linux and macOS accessibility bridges](docs/ui.md#accessibility). Try the [editor](examples/editor.moi) and [10,000-row list](examples/list.moi).
 
 [moi 2.18.0](docs/sdk-upgrades.md#moving-to-218) reports [individual platform operations](docs/capabilities.md#platform-matrix). Check whether an accessibility bridge can select text or a share sheet reports a result. The [reading log](examples/reading.moi) reads the system text scale and handles missing settings.
 

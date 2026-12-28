@@ -119,9 +119,9 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 ### moi 2.20.0 · System integration
 
-- [ ] Improve preference discovery where the host exposes settings. Test availability changes, desktop variations and Android API levels without inventing user choices.
-- [ ] Move notification queries and delivery off the UI thread. Bound requests, cancellation and late callbacks. Exercise unavailable and stalled services.
-- [ ] Improve sharing feedback and fallbacks. Add explicit desktop protocol registration for declared link schemes, with opt-in installation, safe removal and cold and running delivery tests.
+- [x] Discover [system preferences](docs/system.md) through the Linux settings portal and matching desktop schemas. Track service loss and recovery, distinguish missing values and check Android contrast by API level.
+- [x] Move [notification](docs/integration.md#local-notifications) queries, delivery and withdrawal to a bounded worker. Test stalls, capacity, timeouts, cancellation, slot reuse and shutdown with a controlled service.
+- [x] Report Windows share selections and let apps offer explicit copy or email fallbacks. Opt in to [desktop protocol handlers](docs/navigation.md#platform-delivery) with ownership checks and cold and running delivery tests. See [release measurements and manual checks](docs/testing.md#system-integration).
 
 ### moi 2.21.0 · Desktop interaction and file opening
 
