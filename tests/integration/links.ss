@@ -10,12 +10,16 @@
 (with-project (app "Links" "--name" "moi link test" "--id" id)
   (define cfg (path app "moi.json"))
   (define entry (path app "main.ss"))
+  (define receipt (tmp "cold-link.txt"))
   (write-json cfg (with (read-json cfg) "linkScheme" "https"))
   (bad #f "check" app)
   (write-json cfg (with (with (read-json cfg) "desktopLinks" #t) "linkScheme" "mailto"))
   (bad "desktoplinks" "check" app)
   (write-json cfg (with (with (read-json cfg) "linkScheme" "moi-test") "executable" "Links"))
   (copy "tests/link-receiver.ss" entry)
+  (when (and mac? (not serial))
+    (save entry (replace (text entry) "(define cold-receipt #f)"
+                         (format "(define cold-receipt ~s)" receipt))))
   (when serial (moi "build" entry "--target" abi))
   (if serial
       (with-apk id apk (lambda ()
@@ -41,7 +45,12 @@
                          (putenv "SDL_VIDEODRIVER" "dummy")]
               [mac? (ok "ditto" "-x" "-k" file dir)
                     (has (text (path bundle "Contents/Info.plist")) "CFBundleURLSchemes" "moi-test")
-                    (ok "codesign" "--verify" "--strict" bundle)]
+                    (ok "codesign" "--verify" "--strict" bundle)
+                    ;; Launch Services supplies the cold URL as an Apple event,
+                    ;; not a command-line argument. The fixture exits on receipt.
+                    (parameterize ([limit-ms 30000])
+                      (ok "open" "-n" "-W" "-a" bundle "moi-test://note/40"))
+                    (expect (text receipt) => "moi-test://note/40")]
               [else
                (ok "tar" "-xzf" file "-C" dir)
                (let* ([home (tmp "isolated")] [env (cat "XDG_DATA_HOME=" home)]

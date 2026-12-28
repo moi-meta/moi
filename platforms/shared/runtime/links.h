@@ -20,6 +20,10 @@ static inline bool moi_link_valid(const char *text) {
 int moi_register_links(bool enable);
 // -1 continues normal startup. Other values finish a forwarded invocation.
 int moi_links_start(const char *uri);
+#ifdef MOI_MACOS
+void moi_links_ready(void);
+#else
 void moi_links_pump(void);
+#endif
 void moi_links_close(void);
 #endif

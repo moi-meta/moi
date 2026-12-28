@@ -675,6 +675,9 @@ int main(int argc, char **argv) {
         return 1;
     }
     moi_events_start();
+#if defined(MOI_MACOS) && defined(MOI_LINK_SCHEME)
+    if (!smoke) moi_links_ready();
+#endif
     SDL_AddEventWatch(lifecycle, NULL);
 #ifdef MOI_MACOS
     if (smoke) SDL_Log("moi: video driver %s", SDL_GetCurrentVideoDriver());
