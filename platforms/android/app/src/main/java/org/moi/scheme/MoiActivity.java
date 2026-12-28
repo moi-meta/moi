@@ -151,7 +151,7 @@ public final class MoiActivity extends SDLActivity {
         if (token == 0) super.onBackPressed();
         else if (acceptsBack()) commitBack(token);
     }
-    // Keep the numeric keys in sync with MoiPreference in platform.h.
+    // Keep the numeric keys in sync with MoiPreference in services/system.h.
     public double systemPreference(int kind) {
         android.content.res.Configuration config = getResources().getConfiguration();
         switch (kind) {
@@ -161,14 +161,15 @@ public final class MoiActivity extends SDLActivity {
                     case android.content.res.Configuration.UI_MODE_NIGHT_NO: return 1;
                     default: return 0;
                 }
+            case 1: return android.animation.ValueAnimator.areAnimatorsEnabled() ? 0 : 1;
             case 2:
                 if (Build.VERSION.SDK_INT >= 34) {
                     android.app.UiModeManager manager = getSystemService(android.app.UiModeManager.class);
-                    return manager != null && manager.getContrast() > 0 ? 1 : 0;
+                    return manager == null ? -1 : (manager.getContrast() > 0 ? 1 : 0);
                 }
-                return 0;
+                return -1;
             case 4: return config.fontScale;
-            default: return 0;
+            default: return -1;
         }
     }
 

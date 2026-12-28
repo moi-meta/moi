@@ -12,6 +12,8 @@
 (has (moi "api" "show" "moi/view/on-shortcut") "chord message el" "primary" "repeat")
 (has (moi "api" "show" "moi/view/request-focus") "after layout" "moi/with-effects")
 (has (moi "api" "show" "moi/view/focus-key!") "tree key" "ambiguous")
+(has (moi "api" "show" "moi/system/preference") "preference name" "text-scale" "unknown" "setting is off")
+(has (moi "api" "show" "moi/system/capability-status") "accessibility-text-selection" "share-result")
 (has (moi "api" "show" "moi/canvas/shape-text") "text size font weight" "single line")
 (has (moi "api" "show" "moi/canvas/text-clusters") "start end leading trailing" "logical order")
 (has (moi "api" "show" "moi/canvas/draw-text-path") "run points style" "offset" "baseline")

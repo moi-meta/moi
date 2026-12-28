@@ -20,19 +20,6 @@ static SDL_Sensor *accelerometer, *gyroscope;
 static bool sensor_init_failed;
 static float axes[3], rotation[3];
 
-double moi_system_preference(int kind) {
-    if (kind == MOI_REDUCE_MOTION) return moi_ui_reduced();
-    double value = moi_platform_preference(kind);
-    if (kind == MOI_APPEARANCE && !value) {
-        switch (SDL_GetSystemTheme()) {
-        case SDL_SYSTEM_THEME_LIGHT: return 1;
-        case SDL_SYSTEM_THEME_DARK: return 2;
-        default: return 0;
-        }
-    }
-    return kind == MOI_TEXT_SCALE && !(value > 0) ? 1 : value;
-}
-
 // SDL owns the strings in one allocation. Copy complete tags in preference
 // order before releasing it. Scheme copies the result on the app thread.
 const char *moi_preferred_locales(void) {

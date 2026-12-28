@@ -74,6 +74,36 @@ Use symbols exactly as listed. Unknown capabilities and explicit unknown targets
 | `playback` | playback | supported | supported | experimental | experimental |
 | `media-metadata` | metadata | supported | supported | experimental | experimental |
 | `cover-art` | metadata | supported | supported | experimental | experimental |
+| `accessibility-hierarchy` | core | supported | supported | unimplemented | unimplemented |
+| `accessibility-text-edit` | core | supported | supported | unimplemented | unimplemented |
+| `accessibility-text-selection` | core | supported | supported | unimplemented | unimplemented |
+| `accessibility-scroll` | core | supported | supported | unimplemented | unimplemented |
+| `accessibility-live-regions` | core | supported | supported | unimplemented | unimplemented |
+| `reduced-motion` | core | supported | supported | supported | supported |
+| `high-contrast` | core | supported | supported | supported | supported |
+| `reduced-transparency` | core | supported | unimplemented | unimplemented | supported |
+| `text-scale` | core | supported | supported | supported | unimplemented |
+| `notification-permission` | core | unavailable | supported | unavailable | experimental |
+| `share-result` | core | unimplemented | supported | unavailable | experimental |
+
+### Choosing the right query
+
+Keep the broad `accessibility` and `accessibility-preferences` checks for the service family. Use the more specific names above when an operation matters. These checks do not prompt or query the desktop.
+
+- `accessibility-hierarchy` reports nested controls. The other accessibility operations cover editing nonsecret fields, setting a text selection, requesting a scroll and announcing live regions through assistive technology. These rows describe the native bridge. Ordinary keyboard and pointer operations are independent.
+- For an actual setting use [`system/preference`](system.md#reading-a-setting-without-a-fallback). A target can implement a setting even when the running environment supplies no value.
+- `notification-permission` covers an explicit authorization status. Windows and Linux accept notification requests but report `'unknown` for authorization.
+- `share-result` means that the chooser reports a selection or cancellation. A selection does not confirm delivery. Windows can open the picker without reporting its result. Linux has no share sheet. See [desktop and mobile integration](integration.md#sharing-text).
+
+```scheme
+(import moi/system)
+
+(defn share-feedback []
+  (cond
+    (when (system/supports? 'share-result) => 'wait-for-selection)
+    (when (system/supports? 'share-sheet) => 'opened-only)
+    (else => 'offer-copy)))
+```
 
 ## Operational limits
 
@@ -93,8 +123,8 @@ The suite checks native symbols in both builds. A compressed core probe must fit
 
 CI runs the desktop probes and inspects the Android x86-64 binary and permissions. To run the same release checks **inside Android**, supply a dedicated [test emulator](testing.md) with `moi test --suite capabilities --target x86_64 --serial emulator-5554`. Substitute the emulator's serial and supported ABI. An absent sensor reading is a hardware observation. A missing backend is tracked as `unimplemented` in the matrix. Neither test simulates a user's permission grant or asserts that a physical device exists.
 
-## Compatibility in 0.50.0
+## Package boundaries
 
 The [native plugin headers](../platforms/shared/include/) retain ABI 2. Media packages must be pinned explicitly. See the [2.0 migration guide](sdk-upgrades.md#moving-to-20).
 
-The remaining implementation gaps are device haptics on Windows, sensor readings and device haptics on Linux, and sensor readings on macOS. Android media sessions remain Android-specific. A missing provider requires a different fallback from a denied permission or a temporarily disconnected device.
+Android media sessions remain Android-specific. A missing provider requires a different fallback from a denied permission or a temporarily disconnected device.

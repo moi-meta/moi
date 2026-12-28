@@ -1,6 +1,7 @@
 # Always available. All hosts use SDL for local files. Pickers and
 # content URIs use exactly one backend.
-target_sources(main PRIVATE shared/services/system.c shared/services/documents/documents.c)
+target_sources(main PRIVATE shared/services/system.c shared/services/preferences.c
+    shared/services/documents/documents.c)
 if(ANDROID)
     target_sources(main PRIVATE "${adapter}/documents.c")
 else()

@@ -181,6 +181,11 @@ exports.run = async function () {
         const links = await run("vscode.executeDefinitionProvider", sample.uri, at(sample, "crypto/sha256-finish!", 10));
         assert.ok(links.some(link => link.uri.path.endsWith("/moi-crypto.sls")), "SHA-256 definition");
     }
+    const reading = await vscode.workspace.openTextDocument(path.resolve(__dirname, "../../../examples/reading.moi"));
+    await vscode.window.showTextDocument(reading);
+    await checkHover(reading, "system/preference", 9, /text-scale[\s\S]*unknown[\s\S]*setting is off/);
+    const preferenceDefs = await run("vscode.executeDefinitionProvider", reading.uri, at(reading, "system/preference", 9));
+    assert.ok(preferenceDefs.some(link => link.uri.path.endsWith("/system.sls")), "System preference definition");
     const characters = await vscode.workspace.openTextDocument(path.resolve(__dirname, "../../../examples/characters/main.moi"));
     await vscode.window.showTextDocument(characters);
     await checkHover(characters, "canvas/shape-text", 9, /single line[\s\S]*render thread/);

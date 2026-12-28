@@ -71,8 +71,12 @@
       ((if optional? has lacks) permissions "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
                                            "android.permission.WAKE_LOCK")
       (lacks permissions "android.permission.POST_NOTIFICATIONS")))
-  (probe-release package (lambda (data) (inspect data optional?))
-    (format "PASS native capabilities ~a ~s" os optional?)))
+  (let ([log (probe-release package (lambda (data) (inspect data optional?))
+               (format "PASS native capabilities ~a ~s" os optional?))])
+    (when (and (not optional?) (or (not mobile?) serial))
+      (has log "CAPABILITY target " "CAPABILITY linked " "CAPABILITY native " "ns/op")
+      (for-each (lambda (line) (when (find-at line "CAPABILITY ") (display line) (newline)))
+                (split log "\n")))))
 
 (for-each (lambda (optional?)
   (save (path app "main.moi") (source optional?))

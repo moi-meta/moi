@@ -24,11 +24,11 @@
     (for-each
       (fn [row]
         (let* [name (car row) owner (cadr row) status (caddr row)
-               enabled? (and (memq status '(supported experimental))
-                              (or (eq? owner 'core) (memq owner modules)) #t)]
+            enabled? (and (memq status '(supported experimental))
+              (or (eq? owner 'core) (memq owner modules)) #t)]
           (unless (and (eq? status (system/capability-status name))
-                       (eq? status (system/capability-status name platform))
-                       (eq? enabled? (system/supports? name)))
+              (eq? status (system/capability-status name platform))
+              (eq? enabled? (system/supports? name)))
             (error 'capabilities "release differs from docs/capabilities.md" platform row modules))))
       rows))
 
@@ -41,7 +41,7 @@
           (let [reading (sample)]
             (if reading
               (expect (and (vector? reading) (= 3 (vector-length reading))
-                           (for-all real? (vector->list reading))))
+                  (for-all real? (vector->list reading))))
               (moi/log-line (format "No hardware reading for ~a" feature))))))
       '(accelerometer gyroscope) (list device/accelerometer device/gyroscope))
     (device/close-sensor)
@@ -54,7 +54,43 @@
         ((permissions/request 'camera) (fn [value] (set! event value)))
         (expect event => '(permission camera unavailable)))))
 
+  ;; Verify actual adapter responses before looking at the catalog. None
+  ;; of these probes modifies OS settings, opens dialogs or needs a device.
+  (defn check-preferences [platform]
+    (expect (memq (system/preference 'appearance) '(unknown light dark)))
+    (expect-raises condition? (system/preference 'notifications))
+    (for-each
+      (fn [key]
+        (let [value (system/preference key)]
+          (expect (or (eq? value 'unknown) (boolean? value)))))
+      '(reduced-motion high-contrast reduced-transparency))
+    (let [scale (system/preference 'text-scale)]
+      (expect (or (eq? scale 'unknown) (and (real? scale) (positive? scale))))
+      (when (eq? platform 'macos)
+        (expect scale => 'unknown)
+        (expect (= 1 (system/text-scale))))
+      (when (eq? platform 'android) (expect (number? scale))))
+    (when (memq platform '(linux android))
+      (expect (system/preference 'reduced-transparency) => 'unknown)
+      (expect (not (system/reduced-transparency?))))
+    (when (memq platform '(windows macos android))
+      (expect (boolean? (system/preference 'reduced-motion))))
+    (when (memq platform '(windows macos))
+      (expect (boolean? (system/preference 'high-contrast))))
+    (when (eq? platform 'macos)
+      (expect (boolean? (system/preference 'reduced-transparency)))))
+
+  (defn benchmark [label count read-value]
+    (read-value)
+    (let [start (current-time 'time-monotonic)]
+      (do ([i 0 (+ i 1)]) ((= i count)) (read-value))
+      (let [elapsed (time-difference (current-time 'time-monotonic) start)]
+        (moi/log-line
+          (format "CAPABILITY ~a ~a ns/op" label
+            (quotient (+ (* 1000000000 (time-second elapsed)) (time-nanosecond elapsed)) count))))))
+
   (defn check-platform [platform modules rows]
+    (check-preferences platform)
     (check-matrix platform modules rows)
     (check-devices)
     (expect (memq (system/appearance) '(unknown light dark)))
@@ -66,6 +102,10 @@
     (expect (string? (system/locale)))
     (expect (system/web-url? "https://example.org"))
     (expect (not (system/open-url! "file:///no-launch")))
+    (when (null? modules)
+      (benchmark "target" 100000 (fn [] (system/capability-status 'accessibility-text-selection 'linux)))
+      (benchmark "linked" 100000 (fn [] (system/supports? 'share-result)))
+      (benchmark "native" 100 (fn [] (system/preference 'reduced-motion))))
     (system/watch! #t)
     (let [main (window/primary) monitor (display/primary)]
       (expect (positive? main))
@@ -82,7 +122,7 @@
     (expect-raises condition? (clipboard/write-text! (string #\nul)))
     (expect (not (documents/selection)))
     (let [root (files/open-root "moi-contract-test")
-          name (format "report-~x-~x.txt" (get-process-id) (random 999999))]
+        name (format "report-~x-~x.txt" (get-process-id) (random 999999))]
       (expect-raises condition? (files/resolve root "../outside"))
       (files/write-text! root name "moi · سلام")
       (expect (files/read-text root name) => "moi · سلام")

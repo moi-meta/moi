@@ -46,7 +46,19 @@
       (media-session       session  unavailable   supported     unavailable   unavailable)
       (playback            playback supported     supported     experimental  experimental)
       (media-metadata      metadata supported     supported     experimental  experimental)
-      (cover-art           metadata supported     supported     experimental  experimental)))
+      (cover-art           metadata supported     supported     experimental  experimental)
+      ;; Operation rows refine the broad service contracts without changing them.
+      (accessibility-hierarchy      core     supported      supported      unimplemented  unimplemented)
+      (accessibility-text-edit      core     supported      supported      unimplemented  unimplemented)
+      (accessibility-text-selection core     supported      supported      unimplemented  unimplemented)
+      (accessibility-scroll         core     supported      supported      unimplemented  unimplemented)
+      (accessibility-live-regions   core     supported      supported      unimplemented  unimplemented)
+      (reduced-motion               core     supported      supported      supported      supported)
+      (high-contrast                core     supported      supported      supported      supported)
+      (reduced-transparency         core     supported      unimplemented  unimplemented  supported)
+      (text-scale                   core     supported      supported      supported      unimplemented)
+      (notification-permission      core     unavailable    supported      unavailable    experimental)
+      (share-result                 core     unimplemented  supported      unavailable    experimental)))
 
   (define (names) (map car catalog))
   (define modules
@@ -55,26 +67,33 @@
                     (if (or (eq? module 'core) (memq module acc)) acc (cons module acc))))
                 '() catalog))
 
+  ;; The index is private and immutable once initialized. Public lists stay fresh.
+  (define index
+    (let ([table (make-eq-hashtable)])
+      (for-each (lambda (row) (hashtable-set! table (car row) row)) catalog)
+      (hashtable-copy table #f)))
   (define (lookup name)
-    (or (assq name catalog) (error 'capability-status "unknown capability" name)))
-  (define (status name platform)
-    (let ([row (lookup name)])
-      (let loop ([targets platforms] [states (cddr row)])
-        (cond [(null? targets) (error 'capability-status "unknown platform" platform)]
-              [(eq? (car targets) platform) (car states)]
-              [else (loop (cdr targets) (cdr states))]))))
+    (or (hashtable-ref index name #f) (error 'capability-status "unknown capability" name)))
+  (define (row-status row platform)
+    (case platform
+      [(windows) (caddr row)]
+      [(android) (cadddr row)]
+      [(linux) (list-ref row 4)]
+      [(macos) (list-ref row 5)]
+      [else (error 'capability-status "unknown platform" platform)]))
+  (define (status name platform) (row-status (lookup name) platform))
   (define (current-status name platform)
     (if platform (status name platform)
         (begin (lookup name) 'unavailable)))
-  (define (implemented? name platform)
-    (case (status name platform)
+  (define (implemented? row platform)
+    (case (row-status row platform)
       [(supported experimental) #t]
       [else #f]))
   (define (module-implemented? module platform)
     (exists (lambda (row)
-              (and (eq? (cadr row) module) (implemented? (car row) platform)))
+              (and (eq? (cadr row) module) (implemented? row platform)))
             catalog))
   (define (enabled? name platform linked)
-    (let ([module (cadr (lookup name))])
-      (and platform (implemented? name platform)
+    (let* ([row (lookup name)] [module (cadr row)])
+      (and platform (implemented? row platform)
            (or (eq? module 'core) (and (memq module linked) #t))))))

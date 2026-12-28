@@ -10,12 +10,28 @@
 
 (defsignal dark? #f)
 (defsignal awake? #f)
+(defsignal type-scale 1.0)
+
+(defn sync-type-scale! []
+  (let [scale (system/preference 'text-scale)]
+    (reactive/set-value! type-scale (if (eq? scale 'unknown) 1.0 scale))))
+
 (defsignal pages 8)
 (defsignal minutes 15)
 (defn amount [mode] (if (eq? mode 'pages) pages minutes))
 (defn goal [mode] (if (eq? mode 'pages) 30 60))
 
 (defevent update [mode event]
+  (on :start []
+    => (system/watch! #t)
+       (sync-type-scale!)
+       mode)
+  (on :system-changed []
+    => (sync-type-scale!)
+       mode)
+  (on :stop []
+    => (system/watch! #f)
+       mode)
   (on :theme []
     => (reactive/update! dark? not)
        mode)
@@ -55,7 +71,7 @@
       (layout/height safe)))
   (def bottom (max 0 (- height (layout/height safe))))
   (view/system-bars! (not night?) (not night?))
-  (view/themed (if night? theme/night theme/day)
+  (view/themed (theme/scale-text (if night? theme/night theme/day) @type-scale)
     (view/stack 'page 'start 'start
       (view/at (layout/x safe) top (layout/width safe) height
         (view/content-padding 18 18 18 (+ 18 bottom)

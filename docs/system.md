@@ -55,6 +55,26 @@ You can also call these queries once at startup. Watching is off by default. Whe
 
 An unavailable accessibility preference defaults to `#f`. Windows reads app appearance, system animation and contrast settings, transparency and text scaling. Android uses the current resource configuration, animator settings and increased contrast on API 34 or later. macOS reads the app appearance and workspace accessibility settings. Linux reads available GNOME settings and falls back to SDL for appearance. Other desktop environments may expose fewer settings. Android and Linux have no separate transparency query in this release. macOS reports the default text multiplier.
 
+### Reading a setting without a fallback
+
+`(system/preference name)` reads one setting on the app thread. It returns `'unknown` when the setting is unavailable, the OS query fails or the program runs in plain Chez. Unknown names raise an error. Read it at startup and after `(system-changed)` instead of querying the OS from every frame. The watcher compares the actual readings, including transitions between missing and observed values.
+
+```scheme
+(import moi/system)
+
+(defn use-opaque-surfaces? [app-default]
+  (let [choice (system/preference 'reduced-transparency)]
+    (if (eq? choice 'unknown) app-default choice)))
+```
+
+A boolean result of `#f` means the OS reported the preference off. The symbol `'unknown` is truthy in Scheme. Use the existing boolean getters if the default should always be false.
+
+- `'appearance` returns `'light`, `'dark` or `'unknown`. SDL can supply the theme if the host setting is absent.
+- `'reduced-motion`, `'high-contrast` and `'reduced-transparency` return booleans or `'unknown`.
+- `'text-scale` returns a positive multiplier or `'unknown`. See the [reading log](../examples/reading.moi) for a live example.
+
+The [capability matrix](capabilities.md#platform-matrix) describes target implementations. For example, Android has a contrast adapter, but a device below API 34 returns `'unknown`. A missing registry key or desktop schema can also yield `'unknown` on a supported host.
+
 ## Open a web link
 
 ```scheme

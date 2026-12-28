@@ -1,6 +1,6 @@
 (library (moi system)
   (export platform capabilities capability-status linked-modules supports?
-          appearance reduced-motion? high-contrast? reduced-transparency? text-scale
+          preference appearance reduced-motion? high-contrast? reduced-transparency? text-scale
           locales locale watch! web-url? open-url! keep-awake!)
   (import (chezscheme) (moi private awake) (prefix (moi private preferences) pref:) (prefix (moi private capabilities) catalog:))
 
@@ -35,11 +35,13 @@
            (let ([apply-policy (foreign-procedure "moi_keep_awake" (int) int)])
              (lambda (enabled?) (not (zero? (apply-policy (if enabled? 1 0)))))))))
 
-  (define (appearance) (pref:preference 'appearance))
-  (define (reduced-motion?) (pref:preference 'motion))
-  (define (high-contrast?) (pref:preference 'contrast))
-  (define (reduced-transparency?) (pref:preference 'transparency))
-  (define (text-scale) (pref:preference 'scale))
+  (define (preference name) (pref:preference name))
+  (define (appearance) (preference 'appearance))
+  (define (reduced-motion?) (eq? #t (preference 'reduced-motion)))
+  (define (high-contrast?) (eq? #t (preference 'high-contrast)))
+  (define (reduced-transparency?) (eq? #t (preference 'reduced-transparency)))
+  (define (text-scale)
+    (let ([value (preference 'text-scale)]) (if (eq? value 'unknown) 1.0 value)))
   (define (locales) (pref:preferred-locales))
   (define (locale)
     (let ([tags (locales)]) (if (pair? tags) (car tags) "und")))

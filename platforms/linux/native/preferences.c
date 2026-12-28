@@ -20,19 +20,18 @@ double moi_platform_preference(int kind) {
         const char *s = g_variant_get_string(value, NULL);
         return g_str_equal(s, "prefer-dark") ? 2 : g_str_equal(s, "prefer-light") ? 1 : 0;
     }
+    case MOI_REDUCE_MOTION: {
+        g_autoptr(GVariant) value = read_setting(interface, "enable-animations");
+        return value ? !g_variant_get_boolean(value) : MOI_NO_PREFERENCE;
+    }
     case MOI_HIGH_CONTRAST: {
         g_autoptr(GVariant) value = read_setting("org.gnome.desktop.a11y.interface", "high-contrast");
-        return value && g_variant_get_boolean(value);
+        return value ? g_variant_get_boolean(value) : MOI_NO_PREFERENCE;
     }
     case MOI_TEXT_SCALE: {
         g_autoptr(GVariant) value = read_setting(interface, "text-scaling-factor");
-        return value ? g_variant_get_double(value) : 1;
+        return value ? g_variant_get_double(value) : MOI_NO_PREFERENCE;
     }
-    default: return 0;
+    default: return MOI_NO_PREFERENCE;
     }
-}
-
-int moi_ui_reduced(void) {
-    g_autoptr(GVariant) value = read_setting("org.gnome.desktop.interface", "enable-animations");
-    return value && !g_variant_get_boolean(value);
 }

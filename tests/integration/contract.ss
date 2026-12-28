@@ -1,5 +1,5 @@
 ;; Compare whole snapshots, independently of the docs-only api export.
-(define baseline "api/2.17.0.scm")
+(define baseline "api/2.18.0.scm")
 (define copy (tmp "candidate.scm"))
 (define original (replace (text baseline) "\r" ""))
 (define (compare) (moi "tools" "api-manifest" "--source" copy))
@@ -29,7 +29,7 @@
       (exports (cat "api/" version ".scm")
         (lambda (key old)
           (ensure (compatible? old (hashtable-ref rows key #f)) "Changed ~a export ~s" version old))))
-    '("2.0.0" "2.2.0" "2.3.0" "2.4.0" "2.5.0" "2.6.0" "2.7.0" "2.8.0" "2.9.0" "2.10.0" "2.11.0" "2.12.0" "2.13.0" "2.14.0" "2.15.0" "2.16.0")))
+    '("2.0.0" "2.2.0" "2.3.0" "2.4.0" "2.5.0" "2.6.0" "2.7.0" "2.8.0" "2.9.0" "2.10.0" "2.11.0" "2.12.0" "2.13.0" "2.14.0" "2.15.0" "2.16.0" "2.17.0")))
 (has original "(package native imports exact-libraries schemeOnly explicit-target)")
 (has original "(library \"moi/base64\" stable" "\"update!\" procedure (2 4)" "\"decode\" procedure (1 2)")
 (has original "\"on-shortcut\"" "(on-shortcut (2)" "\"focus-key!\"" "\"request-focus\""
@@ -37,6 +37,7 @@
 (has original "\"call-with-response\"" "\"download!\"" "\"download\"" "\"copy!\"" "\"copy\""
      "\"call-with-input\"" "\"call-with-output!\"")
 (has original "\"clip-rounded\"" "\"clip-circle\"" "\"dash-pattern\"" "\"dashed-path\"" "\"for-each-dash\"")
+(has original "(export \"moi/system\" \"preference\" procedure (1)")
 (has original "\"shape-text\"" "\"shaped-text?\"" "\"text-advance\"" "\"text-bounds\"" "\"text-clusters\"" "\"draw-text-path\"")
 (has original "\"layout-text\"" "\"paragraph\"" "\"draw-text\"" "(max-lines (1)" "(line-height (1)" "(overflow (1)")
 (has original "androidNeverForLocation" "maxSdkVersion" "usesPermissionFlags")

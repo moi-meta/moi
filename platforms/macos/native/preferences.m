@@ -10,13 +10,10 @@ double moi_platform_preference(int kind) {
                                @[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]];
             return !match ? 0 : [match isEqualToString:NSAppearanceNameDarkAqua] ? 2 : 1;
         }
+        case MOI_REDUCE_MOTION: return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
         case MOI_HIGH_CONTRAST: return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldIncreaseContrast;
         case MOI_REDUCE_TRANSPARENCY: return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceTransparency;
-        default: return 0;
+        default: return MOI_NO_PREFERENCE;
         }
     }
-}
-
-int moi_ui_reduced(void) {
-    return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
 }

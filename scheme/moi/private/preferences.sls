@@ -1,5 +1,5 @@
 (library (moi private preferences)
-  (export preference preferred-locales watch-preferences! preferences-changed? glass-allowed?)
+  (export preference read-preference preferred-locales watch-preferences! preferences-changed? glass-allowed?)
   (import (chezscheme))
 
   ;; Keep plain Chez usable for offline capability queries and tooling.
@@ -7,14 +7,22 @@
                      (foreign-procedure "moi_system_preference" (int) double)))
   (define tags (and (foreign-entry? "moi_preferred_locales")
                     (foreign-procedure "moi_preferred_locales" () string)))
-  (define (preference kind)
-    (case kind
+  ;; Query once. In particular 0 is an observed "off", distinct from
+  ;; a missing host, missing setting or unsupported version of the OS.
+  (define (read-preference query name)
+    (define (sample key) (if query (query key) -1))
+    (define (flag key)
+      (let ([n (sample key)]) (if (negative? n) 'unknown (positive? n))))
+    (case name
       [(appearance)
-       (case (and query (inexact->exact (query 0))) [(1) 'light] [(2) 'dark] [else 'unknown])]
-      [(motion) (and query (positive? (query 1)))]
-      [(contrast) (and query (positive? (query 2)))]
-      [(transparency) (and query (positive? (query 3)))]
-      [(scale) (if query (query 4) 1.0)]))
+       (let ([n (sample 0)]) (cond [(= n 1) 'light] [(= n 2) 'dark] [else 'unknown]))]
+      [(reduced-motion) (flag 1)]
+      [(high-contrast) (flag 2)]
+      [(reduced-transparency) (flag 3)]
+      [(text-scale)
+       (let ([n (sample 4)]) (if (positive? n) n 'unknown))]
+      [else (error 'preference "unknown system preference" name)]))
+  (define (preference name) (read-preference query name))
 
   ;; SDL supplies language and optional region, without a guarantee of
   ;; script information. Preserve order and discard empty entries.
@@ -31,7 +39,7 @@
           [else (loop (+ i 1) start out)]))))
 
   (define (snapshot)
-    (cons (preferred-locales) (map preference '(appearance motion contrast transparency scale))))
+    (cons (preferred-locales) (map preference '(appearance reduced-motion high-contrast reduced-transparency text-scale))))
   (define previous #f)
   (define deadline 0)
   (define (watch-preferences! enabled?)
@@ -52,6 +60,7 @@
   (define (glass-allowed?)
     (let ([now (real-time)])
       (when (>= now refresh-at)
-        (set! glass? (not (or (preference 'transparency) (preference 'contrast))))
+        (set! glass? (not (or (eq? #t (preference 'reduced-transparency))
+                             (eq? #t (preference 'high-contrast)))))
         (set! refresh-at (+ now 500)))
       glass?)))

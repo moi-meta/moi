@@ -4,7 +4,7 @@ find_package(SDL3 REQUIRED CONFIG)
 set(native "${CMAKE_CURRENT_SOURCE_DIR}/../../platforms/shared")
 set(adapter "${CMAKE_CURRENT_SOURCE_DIR}/../../platforms/macos/native")
 add_executable(controls controls.m input.c "${adapter}/accessibility.m" "${adapter}/text.m"
-    "${adapter}/preferences.m" "${adapter}/titlebar.m" "${adapter}/menus.m")
+    "${native}/services/preferences.c" "${adapter}/preferences.m" "${adapter}/titlebar.m" "${adapter}/menus.m")
 target_compile_definitions(controls PRIVATE MOI_MACOS)
 target_compile_options(controls PRIVATE -UNDEBUG "$<$<COMPILE_LANGUAGE:OBJC>:-fobjc-arc>")
 target_include_directories(controls PRIVATE "${native}" "${HOST}/boot/${MACHINE}")

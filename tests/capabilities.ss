@@ -1,5 +1,6 @@
 (import (chezscheme) (only (moi test) expect expect-raises) (prefix (moi system) system/)
         (prefix (moi private capabilities) catalog:)
+        (prefix (moi private preferences) preferences:)
         (prefix (moi private media-events) events:)
         (prefix (moi media-session) player:))
 
@@ -30,7 +31,49 @@
                 [(and (> (string-length line) 3) (string=? (substring line 0 3) "| `"))
                  (loop (cons line acc))]
                 [else (loop acc)]))))))
+;; Expectations come from the individual host protocols, independent of docs.
+(define (check-backends names expected)
+  (for-each
+    (lambda (name)
+      (expect (map (lambda (target) (system/capability-status name target))
+                   catalog:platforms) => expected))
+    names))
+(check-backends '(accessibility-hierarchy accessibility-text-edit accessibility-text-selection
+                  accessibility-scroll accessibility-live-regions)
+                '(supported supported unimplemented unimplemented))
+(check-backends '(high-contrast reduced-motion) '(supported supported supported supported))
+(check-backends '(text-scale) '(supported supported supported unimplemented))
+(check-backends '(reduced-transparency) '(supported unimplemented unimplemented supported))
+(check-backends '(notification-permission) '(unavailable supported unavailable experimental))
+(check-backends '(share-result) '(unimplemented supported unavailable experimental))
+(for-each
+  (lambda (name key)
+    (define (sample value)
+      (let ([seen '()])
+        (let ([result (preferences:read-preference
+                        (lambda (id) (set! seen (cons id seen)) value) name)])
+          (expect seen => (list key))
+          result)))
+    (expect (system/preference name) => 'unknown)
+    (expect (sample -1.0) => 'unknown)
+    (case name
+      [(appearance)
+       (expect (sample 0.0) => 'unknown)
+       (expect (sample 1.0) => 'light)
+       (expect (sample 2.0) => 'dark)]
+      [(text-scale)
+       (expect (sample 0.0) => 'unknown)
+       (expect (sample 1.0) => 1.0)
+       (expect (sample 1.25) => 1.25)]
+      [else (expect (sample 0.0) => #f) (expect (sample 1.0) => #t)]))
+  '(appearance reduced-motion high-contrast reduced-transparency text-scale) '(0 1 2 3 4))
+(reject (lambda () (system/preference 'camera)))
+(reject (lambda () (system/preference "appearance")))
 (define names (system/capabilities))
+(let loop ([remaining names])
+  (unless (null? remaining)
+    (expect (not (memq (car remaining) (cdr remaining))))
+    (loop (cdr remaining))))
 (expect (not (system/platform)))
 (expect (null? (system/linked-modules)))
 (expect catalog:platforms => '(windows android linux macos))

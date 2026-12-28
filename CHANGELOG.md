@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.18.0 · Native capabilities
+
+- Check eleven individual operations with `system/capability-status` and `system/supports?`, including accessible text selection, native preference readers, notification authorization and share results.
+- Read a setting with `system/preference`. A missing value returns `'unknown` and an observed off setting returns `#f`. Existing getters keep their defaults. The reading log responds to system text scaling.
+- Organize native adapters by responsibility across all four hosts. The public plugin ABI stays at 2. VS Code and Zed 0.67.0 include updated help and signature handling before quoted arguments.
+
 ## 2.17.0 · Positioned text
 
 - Shape a single line once and place it on an ordered baseline with `canvas/draw-text-path`. The renderer bends the whole label, preserving contextual forms, marks and color glyphs.

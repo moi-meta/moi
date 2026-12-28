@@ -1,5 +1,13 @@
 # Upgrade moi
 
+## Moving to 2.18
+
+Existing preference getters keep their fallback values. Use [`system/preference`](system.md#reading-a-setting-without-a-fallback) when an explicit off setting should override an app default but a missing reading should leave it alone. Compare with `'unknown` explicitly. The watcher also reports a change between an unknown and an observed setting.
+
+The [capability list](capabilities.md#platform-matrix) grows by eleven entries. Match symbols instead of positions or a fixed length. Existing broad queries keep their meaning. For example, check `'accessibility-text-selection` for selection through assistive technology. Ordinary keyboard selection is independent.
+
+Reconfigure custom CMake builds that name private host files. The [new adapter layout](../platforms/README.md#finding-a-backend) preserves public plugin ABI 2 and requires no package manifest changes. The CLI handles this automatically.
+
 ## Moving to 2.17
 
 Existing labels, paragraphs and text fields keep their signatures. For curved lettering use [`canvas/shape-text` and `canvas/draw-text-path`](canvas.md#text-along-a-path) with SDK 2.17.0 or later. Shape inside the export callback when the target scale differs from the screen. VS Code and Zed 0.66.0 include the updated guides.

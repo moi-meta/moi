@@ -12,6 +12,20 @@ Run `moi test` for RFC vectors, every split point through 256 binary values, bot
 
 Both ran on an Intel Xeon E-2176M. The API 35 emulator used 16 KiB pages. The timings cover CPU work before rendering. Run `moi test --suite base64` on desktop or append `--target x86_64 --serial emulator-5588` on a dedicated emulator. Use `--target arm64-v8a` without a serial to check compilation only.
 
+## Capability queries
+
+Run `moi test --suite capabilities` on desktop or add `--target x86_64 --serial emulator-5554` on a dedicated Android emulator. With no serial the Android test inspects the release binary only. The core and optional builds both exercise [preference readers](system.md#reading-a-setting-without-a-fallback). The tests check expected missing settings and real readings independently of the catalog, without changing preferences. The [host tests](../tests/capabilities.ss) also supply deterministic off, on, absent and scaled values. Run `moi test --suite native-services --service windows` for the window and notification contract.
+
+The core probe performs one warmup, then measures elapsed monotonic time per call over 100,000 catalog lookups or 100 native reads. These are averages from one 2.18.0 release run on a Xeon E-2176M. The emulator used API 35, x86-64, 16 KiB pages and a 720 × 1280 display. Rendering is outside the timed section.
+
+| Operation | Windows x64 | Android emulator |
+| --- | ---: | ---: |
+| Named target, accessibility selection | 16 ns | 39 ns |
+| Linked implementation, share result | 15 ns | 75 ns |
+| Current reduced motion setting | 2,896 ns | 633 ns |
+
+These numbers describe the cost of each query in its own environment. The emulator cannot predict physical ARM64 timing. Avoid polling the OS during a draw. Use `system/watch!` and keep settings in application state.
+
 ## Positioned text
 
 Run `./moi test --suite offscreen` on desktop. For Android add `--target x86_64 --serial emulator-5554` using the serial from `adb devices`, or use `--target arm64-v8a` for a build-only check. [The probe](../tests/offscreen.ss) compares straight paths pixel for pixel with ordinary labels on the same host. It checks mixed directions, accents, joined emoji, repeated curved draws, clipped opacity, invalid paths, overlong input and scoped font expiry.

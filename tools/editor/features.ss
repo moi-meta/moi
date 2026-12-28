@@ -286,7 +286,9 @@
        (let* ([last (car (last-pair params))] [n (string-length last)])
          (and (>= n 3) (equal? (substring last (- n 3) n) "...")))))
 (define (signatures b pos)
-  (let* ([forms (ancestors b pos)]
+  ;; A caret immediately before 'name still belongs to the argument slot.
+  ;; Once inside the quoted data we must suppress signature help.
+  (let* ([forms (filter (lambda (a) (< (start a) pos)) (ancestors b pos))]
          [call (find (lambda (a) (and (symbol? (head a)) (< (start a) pos (end a)))) forms)]
          [name (and call (symbol->string (head call)))]
          [scope (and name (not (exists literal? forms)) (canvas-scope b call forms))]

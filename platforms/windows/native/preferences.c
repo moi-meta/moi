@@ -15,18 +15,21 @@ double moi_platform_preference(int kind) {
         double light = setting(theme, L"AppsUseLightTheme", -1);
         return light < 0 ? 0 : light ? 1 : 2;
     }
+    case MOI_REDUCE_MOTION: {
+        BOOL enabled = TRUE;
+        return SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &enabled, 0)
+            ? !enabled : MOI_NO_PREFERENCE;
+    }
     case MOI_HIGH_CONTRAST: {
         HIGHCONTRASTW contrast = {sizeof(contrast)};
         return SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(contrast), &contrast, 0)
-            && (contrast.dwFlags & HCF_HIGHCONTRASTON);
+            ? !!(contrast.dwFlags & HCF_HIGHCONTRASTON) : MOI_NO_PREFERENCE;
     }
-    case MOI_REDUCE_TRANSPARENCY: return !setting(theme, L"EnableTransparency", 1);
-    case MOI_TEXT_SCALE: return setting(L"Software\\Microsoft\\Accessibility", L"TextScaleFactor", 100) / 100;
-    default: return 0;
+    case MOI_REDUCE_TRANSPARENCY: {
+        double enabled = setting(theme, L"EnableTransparency", MOI_NO_PREFERENCE);
+        return enabled < 0 ? MOI_NO_PREFERENCE : !enabled;
     }
-}
-
-int moi_ui_reduced(void) {
-    BOOL enabled = TRUE;
-    return SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &enabled, 0) && !enabled;
+    case MOI_TEXT_SCALE: return setting(L"Software\\Microsoft\\Accessibility", L"TextScaleFactor", 0) / 100;
+    default: return MOI_NO_PREFERENCE;
+    }
 }

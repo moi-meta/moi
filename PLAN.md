@@ -104,6 +104,39 @@ These are independent releases. Keep editing tools, printer commands, document f
 - [x] Draw a connected line along a sampled baseline with alignment, offset and tint. Exercise it in [Characters](examples/characters/), VS Code and Zed.
 - [x] [Compare path draws with clipped slices](docs/testing.md#positioned-text) in release builds. Check Persian, Latin, mixed directions, marks, joined emoji, runtime fonts and straight-path parity on each host. Pixel-identical cross-platform rasterization remains separate.
 
+### moi 2.18.0 · Native adapters and capability reporting
+
+- [x] Give mandatory [host adapters](platforms/README.md#finding-a-backend) common source names and one CMake contract. Split combined services by responsibility. Preserve the shared SDL implementations and keep private host headers out of the plugin ABI.
+- [x] Keep the existing service families. Add [operation-level capability rows](docs/capabilities.md#platform-matrix) for accessibility, preferences, notification access and sharing feedback. Expose a single-read preference query that distinguishes missing values from disabled settings.
+- [x] Check real host responses independently of the catalog, including absent preferences and disabled services. [Benchmark](docs/testing.md#capability-queries) hot lookups and native reads separately. Use the reading example to show how to handle a missing value.
+
+### moi 2.19.0 · Desktop accessibility
+
+- [ ] Carry parent relationships and stable child identity into Linux AT-SPI and macOS accessibility. Preserve focus and detach stale nodes when a list or dialog changes.
+- [ ] Implement replacement, selection, scrolling, live announcements and explicit slider steps using the existing snapshot and action queues. Protect secret fields and test mixed-direction selections.
+- [ ] Drive each action from an independent accessibility client. Check Orca and VoiceOver, report the tested environments and promote individual capabilities only after verification.
+
+### moi 2.20.0 · System integration
+
+- [ ] Improve preference discovery where the host exposes settings. Test availability changes, desktop variations and Android API levels without inventing user choices.
+- [ ] Move notification queries and delivery off the UI thread. Bound requests, cancellation and late callbacks. Exercise unavailable and stalled services.
+- [ ] Improve sharing feedback and fallbacks. Add explicit desktop protocol registration for declared link schemes, with opt-in installation, safe removal and cold and running delivery tests.
+
+### moi 2.21.0 · Desktop interaction and file opening
+
+- [ ] Exercise menu and tray replacement, loss of a desktop service, keyboard navigation and fallback actions. Verify custom frames on multiple displays and window managers.
+- [ ] Test app associations, launch, reopen and drag-and-drop independently. In particular, verify that disabling drop events leaves Finder Open delivery intact. Preserve competing installations during upgrades and removal.
+
+### moi 2.22.0 · Device validation
+
+- [ ] Check cameras, controllers, sensors and feedback against hardware where available. Exercise denial, busy, hotplug, backgrounding and reconnect. Keep controller rumble independent of device haptics.
+- [ ] Separate missing adapters from missing devices and transient failures. Publish a tested hardware matrix alongside synthetic probes before promoting experimental backends.
+
+### moi-media-session 0.1.0 · System playback controls
+
+- [ ] Design an optional package for Android MediaSession, Windows System Media Transport Controls, Linux MPRIS and macOS Now Playing and remote commands. Keep playback and queue policy in the app.
+- [ ] Validate metadata, artwork, command routing, background transitions, competing players, teardown and builds without the package. Migrate Sona while preserving the existing Android contract through the current SDK major version.
+
 ### Research · Cross-host typography and Android widgets
 
 - [ ] Assess a deterministic raster option with pinned fonts, shaping and hinting. Measure size, speed, legibility and compatibility with native accessibility settings before committing to a backend.
