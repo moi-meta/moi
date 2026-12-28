@@ -1,5 +1,9 @@
 # Upgrade moi
 
+## Moving to 2.16
+
+Existing app manifests and pins need no changes. Authors can add [exact native imports and Scheme-only targets](plugins.md#automatic-native-selection) to a new package version with a minimum SDK of 2.16.0. Use the same imports in VS Code and Zed. The project SDK selects the native implementation during the build.
+
 ## Moving to 2.15
 
 Existing applications, package manifests and lock files need no migration. Import [`moi/base64`](async.md#base64) for padded standard or URL-safe data. If a protocol uses unpadded tokens or folded lines, review its format before replacing a decoder. Both editors 0.64.0 use the SDK for the new signatures and examples.

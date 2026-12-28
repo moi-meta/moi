@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.16.0 · Automatic native selection
+
+- Package authors can name the libraries that require a plugin in `native.imports`. Direct and transitive imports select the plugin once. Other libraries stay portable.
+- Explicit `schemeOnly` targets let a single package support desktop and Android without empty plugins or platform flags. Missing targets still fail. Existing manifests retain package-wide selection.
+- VS Code and Zed 0.65.0 document automatic selection. Run `moi test --suite package-features` to verify manifest rejection and selection behavior.
+
 ## 2.15.0 · Base64 and Android library integration
 
 - Import `moi/base64` to encode bytevectors and decode strict, padded strings. Choose `:standard` or `:url`. Use `encoder`, `decoder`, `update!` and `finish!` for sliced buffers and streams. Live deployment and inspector snapshots share this encoder.

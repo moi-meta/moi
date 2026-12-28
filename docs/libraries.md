@@ -4,6 +4,10 @@
 
 Use packages to share Chez Scheme libraries, UI components and optional native plugins between projects. A package is a ZIP of source libraries, a manifest and an optional `LICENSE`. The consuming project records the exact versions and hashes. You can keep archives alongside your project or host them at HTTPS URLs.
 
+## Automatic platform support
+
+As of moi 2.16, one package can ship native code for selected operating systems and Scheme implementations for the others. Install it once. Import the library you need. The SDK follows transitive imports and the build target to select the implementation. A package author can [declare exact native imports and Scheme-only targets](plugins.md#automatic-native-selection). A missing target still fails the build.
+
 ## Package features
 
 Since moi 2.4, packages can ship optional libraries, assets and native code in one verified ZIP. Features start disabled. Run `moi info moi-network` for descriptions from the bundled reference. From your project, choose one of these commands.

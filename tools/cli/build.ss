@@ -82,7 +82,7 @@
           (expand-libraries project pins d)
           (putenv "MOI_LIBRARY_ROOT" d)
           (putenv "MOI_ASSET_NAMES" (join (names (path d ".assets")) " "))
-          (putenv "MOI_NATIVE_NAMES" (join (names (path d ".native")) " "))
+          (putenv "MOI_NATIVE_NAMES" (native-selectors d (platform target)))
           (proc)))))
 (define (execute)
   (case action

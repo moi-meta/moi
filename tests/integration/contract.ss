@@ -1,5 +1,5 @@
 ;; Compare whole snapshots, independently of the docs-only api export.
-(define baseline "api/2.15.0.scm")
+(define baseline "api/2.16.0.scm")
 (define copy (tmp "candidate.scm"))
 (define original (replace (text baseline) "\r" ""))
 (define (compare) (moi "tools" "api-manifest" "--source" copy))
@@ -29,7 +29,8 @@
       (exports (cat "api/" version ".scm")
         (lambda (key old)
           (ensure (compatible? old (hashtable-ref rows key #f)) "Changed ~a export ~s" version old))))
-    '("2.0.0" "2.2.0" "2.3.0" "2.4.0" "2.5.0" "2.6.0" "2.7.0" "2.8.0" "2.9.0" "2.10.0" "2.11.0" "2.12.0" "2.13.0" "2.14.0")))
+    '("2.0.0" "2.2.0" "2.3.0" "2.4.0" "2.5.0" "2.6.0" "2.7.0" "2.8.0" "2.9.0" "2.10.0" "2.11.0" "2.12.0" "2.13.0" "2.14.0" "2.15.0")))
+(has original "(package native imports exact-libraries schemeOnly explicit-target)")
 (has original "(library \"moi/base64\" stable" "\"update!\" procedure (2 4)" "\"decode\" procedure (1 2)")
 (has original "\"on-shortcut\"" "(on-shortcut (2)" "\"focus-key!\"" "\"request-focus\""
      "\"render-to-bitmap\" procedure (3 4)" "\"target-supports?\"")

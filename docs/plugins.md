@@ -16,6 +16,35 @@ Each directory has `moi-package.json`, `src/<name>.sls`, `README.md` and a place
 
 All three templates include a [package-specific `AGENTS.md`](../tools/templates/package-agents.md) for coding assistants. It covers Scheme library conventions, public exports, target support and testing a consumer. Run `moi docs package-agents` to view the same guidance for an existing package. Customize the file in your repository. It stays outside the published ZIP.
 
+## Automatic native selection
+
+In moi 2.16 and later, use `native.imports` when only specific libraries need the native implementation. A direct or transitive import of **any exact path** in the list selects the plugin once. Sibling libraries do not select it. Omit the list to keep the usual package-wide behavior. An explicit project `plugins` entry still requests the implementation.
+
+Declare `{"schemeOnly": true}` as the entire target description where the Scheme code runs without a plugin. Omitting a target still means unsupported. Give the app a useful fallback on Scheme-only systems. Do not call missing foreign procedures there. The same dependency pin and import can be used across builds.
+
+For example, this fragment keeps a reader out of desktop binaries and out of Android apps that use only `reader` or `reader/store`. The implementation lives in the package. Consumers need no feature flags.
+
+```json
+{
+  "native": {
+    "abi": 2,
+    "sdk": {"min": "2.16.0", "before": "3.0.0"},
+    "imports": ["reader/preferences"],
+    "targets": {
+      "windows-x64": {"schemeOnly": true},
+      "linux-x64": {"schemeOnly": true},
+      "macos-arm64": {"schemeOnly": true},
+      "macos-x64": {"schemeOnly": true},
+      "android-arm64-v8a": {"sources": ["android/java/demo/Reader.java"]},
+      "android-x86_64": {"sources": ["android/java/demo/Reader.java"]}
+    },
+    "android": {"views": {"reader-preferences": "demo.Reader"}}
+  }
+}
+```
+
+Every import path must name a shipped base library. Declare at least one implemented target. Use [features](#declare-package-features) for capabilities a consumer chooses independently of the platform. Keep package declarations and the registry minimum at 2.16.0 or later.
+
 ## Declare package features
 
 Set the minimum SDK to `2.4.0` or later in the registry and any native manifest. Add a `features` map to `moi-package.json`. This example shows a fragment of a hypothetical studio package.

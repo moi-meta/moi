@@ -1,5 +1,5 @@
 ;; Freeze the public contract independently of prose, machine paths or caches.
-(define baseline "api/2.15.0.scm")
+(define baseline "api/2.16.0.scm")
 (define (generate-contract)
   (define out (open-output-string))
   (define (emit . row) (write row out) (newline out))
@@ -29,7 +29,7 @@
       (let ([s (trim line)])
         (unless (or (starts? s "//") (equal? s "")) (emit 'native file s))))
       (lines (path "platforms/shared/include" file))))
-  (emit 'manifest 1 'baseline "2.15.0")
+  (emit 'manifest 1 'baseline "2.16.0")
   (display (replace (capture scheme "--libdirs" "scheme" "--script" "tools/editor.ss" "manifest") "\r" "") out)
   (for-each validators
     '("tools/cli/project.ss" "tools/cli/flavors.ss" "tools/cli/libraries.ss" "tools/cli/features.ss"
@@ -48,7 +48,8 @@
   (for-each header '("moi_plugin.h" "moi_playback.h" "moi_service.h"))
   ;; Behavioral promises have explicit rows and executable companion tests.
   (for-each (lambda (row) (apply emit row))
-    '((grammar import "library/path[:alias]" "(open library/path)")
+    '((package native imports exact-libraries schemeOnly explicit-target)
+      (grammar import "library/path[:alias]" "(open library/path)")
       (grammar definitions def defn defstruct defevent defview defsignal defcomputed defmemo)
       (grammar fields "{.required .optional default}" "Type-new" "Type-update" "object.field")
       (grammar event "(on :tag [pattern ...] [when guard] => body ...)" "(else => body ...)")

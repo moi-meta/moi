@@ -90,11 +90,15 @@ These are independent releases. Keep editing tools, printer commands, document f
 
 - [x] [Report connection modes](docs/libraries.md#bluetooth-on-desktop-and-android) per service, open system settings and request OS-assisted Classic pairing where supported. Keep RFCOMM restricted to paired devices. [Verify permissions, refusal, cancellation and a fresh Galaxy A34 to Windows bond](docs/testing.md#bluetooth-pairing).
 
+### moi 2.16.0 · Automatic native selection
+
+- [x] [Select native code by target and imported library](docs/plugins.md#automatic-native-selection). Allow explicit Scheme-only targets without placeholder native implementations. Keep existing packages and feature flags working. Test sibling imports, missing targets, invalid declarations and duplicate selection.
+
 ### moi-settings 0.5.0 · Android preference import
 
 - [ ] Opt into read-only import of selected names and keys using Android SharedPreferences in the same sandbox. Preserve the portable default and verify interrupted imports, retries and recovery without changing old values.
 
-### moi 2.16.0 · Shaped text along paths
+### moi 2.17.0 · Shaped text along paths
 
 - [ ] Expose reusable shaped runs, cluster positions and path placement. Preserve joining, ligatures, marks, mixed directions and fallback faces. Compare Persian and Latin samples across hosts.
 
