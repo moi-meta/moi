@@ -67,13 +67,26 @@ int test_input_sequence(SDL_WindowID id, int sequence) {
     case 7:
         e.type = SDL_EVENT_WILL_ENTER_BACKGROUND;
         return SDL_PushEvent(&e);
-    case 9:
-        e.type = SDL_EVENT_DID_ENTER_FOREGROUND;
-        return SDL_PushEvent(&e);
     case 8:
         e.type = SDL_EVENT_WINDOW_FOCUS_GAINED;
         e.window.windowID = id;
         return SDL_PushEvent(&e);
+    case 9:
+        e.type = SDL_EVENT_DID_ENTER_FOREGROUND;
+        return SDL_PushEvent(&e);
+    case 10: {
+        // A hidden smoke window must never steal a windowless click.
+        bool focused = SDL_GetMouseFocus() == SDL_GetWindowFromID(id);
+        e.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
+        e.button.button = SDL_BUTTON_RIGHT;
+        e.button.down = true;
+        e.button.x = -12345;
+        if (!SDL_PushEvent(&e)) return 0;
+        e.type = SDL_EVENT_MOUSE_BUTTON_UP;
+        e.button.down = false;
+        if (!SDL_PushEvent(&e)) return 0;
+        return focused ? 2 : 1;
+    }
     default: return 0;
     }
 }

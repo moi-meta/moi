@@ -38,6 +38,19 @@ static Watch *find_watch(SDL_WindowID id) {
 }
 bool moi_input_watched(SDL_WindowID id) { return find_watch(id) != NULL; }
 
+// X11 can queue a press with ID zero and stale coordinates when the mouse
+// re-enters after capture ends outside a window. By dispatch time SDL has
+// established mouse focus. Never guess from keyboard focus or the primary ID.
+void moi_input_resolve_button(SDL_Event *e) {
+    if (!watches || paused || e->button.windowID || e->button.which == SDL_TOUCH_MOUSEID) return;
+    SDL_Window *window = SDL_GetMouseFocus();
+    if (!window) return;
+    SDL_WindowID id = SDL_GetWindowID(window);
+    if (!find_watch(id)) return;
+    e->button.windowID = id;
+    SDL_GetMouseState(&e->button.x, &e->button.y);
+}
+
 static void release_pointer(Watch *w) {
 #ifndef __ANDROID__
     if (w->captured) SDL_CaptureMouse(false);

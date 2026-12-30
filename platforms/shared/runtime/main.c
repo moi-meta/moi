@@ -410,6 +410,10 @@ static int moi_next(void) {
             e.type == SDL_EVENT_WINDOW_HIDDEN || e.type == SDL_EVENT_WINDOW_SHOWN)
             update_awake(display_foreground());
 #endif
+#ifdef MOI_INPUT
+        if (e.type == SDL_EVENT_MOUSE_BUTTON_DOWN || e.type == SDL_EVENT_MOUSE_BUTTON_UP)
+            moi_input_resolve_button(&e);
+#endif
         int route = moi_windows_event(&e);
         if (route > 0) return route;
         if (!route) continue;

@@ -374,7 +374,7 @@ Linux and macOS release probes run the Classic-only and combined packages. Andro
 
 Run `moi test` for coordinate mapping, letterbox margins, fractional scale, resize and invalid geometry. The [native plugin fixture](../tests/services/plugin.ss) exercises the real SDL dispatcher in a desktop release. Use `moi test --suite native-services --service plugin --target windows` on Windows. The fixture injects events into its own queue. It checks physical and logical keys, simultaneous holds, repeats, short clicks, wheel direction, plugin interception, overflow, focus loss, suspend and resume, shortcut routing, text composition and secondary window isolation.
 
-Run `moi test --suite capabilities` with and without a target to check release linkage and the platform matrix. Android targets without a serial check packaging only. For a manual desktop check, run [Ink](../examples/ink/), draw outside each edge and release. Check drag cancellation on focus loss and repeat after resizing. Check a text field and a shortcut in observe mode. Desktop capture and relative mouse behavior depend on the window manager.
+Run `moi test --suite capabilities` with and without a target to check release linkage and the platform matrix. Android targets without a serial check packaging only. For a manual desktop check, run [Ink](../examples/ink/), draw outside each edge and release. Return directly to the canvas and clear with one right click. On X11 the first button event after re-entry can lack a window ID. Only a watched window with mouse focus should receive that click. Check drag cancellation on focus loss and repeat after resizing. Check a text field and a shortcut in observe mode. Desktop capture and relative mouse behavior depend on the window manager.
 
 ## Touch input
 
