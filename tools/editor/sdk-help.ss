@@ -145,6 +145,28 @@
     "A repeating timer effect." "(%with-effects model (@ :tick 1))")
    (cancel "Stop a scheduled timer by its symbol key." "A cancellation effect." "(%with-effects model (@ :tick))")))
 
+(document! "private/frames"
+ '((request "Request one `(frame key now dt)` update with a symbol key. Requests for the same key coalesce. The first delta measures active seconds since registration."
+    "A one-shot frame effect. Request again from the handler for another frame." "(moi/with-effects model (@ :preview))")
+   (every "Subscribe a symbol key to `(frame key now dt)` updates. Both times are in active seconds. Vsync paces presentation, with a 60 Hz fallback."
+    "A recurring frame effect. A repeated subscription keeps its clock." "(moi/with-effects model (@ :world))")
+   (cancel "Cancel a frame by symbol key, including a due callback that has yet to run. Timers use separate keys."
+    "A frame cancellation effect. Missing keys are harmless." "(moi/with-effects model (@ :world))")
+   (redraw (()) "Request a paint even if the model is unchanged. Redraws in one loop iteration share one presentation."
+    "A paint effect. No frame event or subscription is created." "(moi/with-effects model (@))")))
+
+(document! "frame"
+ '((advance "Compute fixed steps from a positive exact integer rate in Hz, a positive integer catch-up limit, remaining seconds and elapsed active seconds. Start with zero carry. Pass less than one step of carry."
+    "An immutable batch. Excess whole steps are discarded. No simulation or effects run." "(@ 60 4 carry dt)")
+   (batch? (("value")) "Check for the result of frame/advance." "A boolean." "(@ batch)")
+   (steps (("batch")) "Read the number of fixed steps due in a batch." "An exact integer from zero through the catch-up limit." "(@ batch)")
+   (remaining (("batch")) "Read the unused fraction of a step in seconds. Pass it as carry to the next frame/advance."
+    "Nonnegative seconds below one fixed step." "(@ batch)")
+   (alpha (("batch")) "Interpolate the previous and current simulation states when drawing. Do not feed interpolation back into simulation."
+    "The fraction of a step remaining, from zero up to but excluding one." "(@ batch)")
+   (discarded (("batch")) "Inspect whole-step time skipped by the catch-up limit. Do not add it back to carry."
+    "Nonnegative seconds discarded in this batch alone." "(@ batch)")))
+
 (document! "private/loop"
  '((run "Start the drawing loop. The update function takes the model and event. The view draws the model directly. An optional error handler receives a failure."
     "Registers the application entry point." "(@ initial update draw)")

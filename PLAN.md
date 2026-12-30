@@ -19,9 +19,11 @@ See [moi/input](docs/input.md), [Ink](examples/ink/) and the [verification steps
 
 ### moi 2.22.0 · Frame scheduling and fixed simulation steps
 
-- [ ] Offer cancellable frame events with monotonic active time alongside [existing timers](docs/runtime.md#effects-and-timers). Coalesce redraw requests, suspend on backgrounding and resume without accumulating paused time. Verify idle sleep and cancellation during an update.
-- [ ] Provide a Scheme helper that returns the number of fixed steps due, remaining time and interpolation fraction. Bound catch-up after a stall and report discarded time. Let the app choose the step rate and limit. Keep simulation and effects in updates so extra paints cannot advance the world or replay sounds.
-- [ ] Replay synthetic timestamps at 30, 60, 120 and 144 Hz, including jitter, stalls and resume. Check elapsed time, drift and step counts. Retain a short press across frames with zero steps and consume it once across multiple steps. Test held movement throughout catch-up.
+- [x] Offer cancellable frame events with monotonic active time alongside [existing timers](docs/runtime.md#effects-and-timers). Coalesce redraw requests, suspend on backgrounding and resume without accumulating paused time. Verify idle sleep and cancellation during an update.
+- [x] Provide a Scheme helper that returns the number of fixed steps due, remaining time and interpolation fraction. Bound catch-up after a stall and report discarded time. Let the app choose the step rate and limit. Keep simulation and effects in updates so extra paints cannot advance the world or replay sounds.
+- [x] Replay synthetic timestamps at 30, 60, 120 and 144 Hz, including jitter, stalls and resume. Check elapsed time, drift and step counts. Retain a short press across frames with zero steps and consume it once across multiple steps. Test held movement throughout catch-up.
+
+See [moi/frame](docs/frames.md), [Stride](examples/stride/) and the [verification steps](docs/testing.md#frame-scheduling). The clock tests cover scheduling and drift. Actual display pacing and hardware suspend behavior require separate platform checks.
 
 ### moi 2.23.0 · Canvas resources, shader builds and profiling
 

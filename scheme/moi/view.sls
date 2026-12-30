@@ -31,7 +31,7 @@
           (prefix (moi private embedded) embedded:)
           (only (moi private editor) reject-pending! preedit upstream?)
           (prefix (moi private field) f:) (prefix (moi clipboard) clip:)
-          (only (moi private native) clear pointer-x pointer-y) (only (moi private paint-state) frame-origin panel-boundary panel-projection panel-box)
+          (only (moi private native) clear pointer-x pointer-y frame-interval) (only (moi private paint-state) frame-origin panel-boundary panel-projection panel-box)
           (prefix (moi layout) l:) (prefix (moi canvas) c:) (prefix (moi theme) t:))
 
   (define-syntax paint-local
@@ -47,7 +47,6 @@
          element)]))
 
   (define inset-revision (foreign-procedure "moi_inset_revision" () unsigned-32))
-  (define frame-interval (foreign-procedure "moi_ui_interval" () double))
   (define bars (foreign-procedure "moi_ui_bars" (int) void))
   (define (system-bars! dark-status? dark-navigation?)
     (unless (and (boolean? dark-status?) (boolean? dark-navigation?))

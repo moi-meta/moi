@@ -1,5 +1,5 @@
 ;; Freeze the public contract independently of prose, machine paths or caches.
-(define baseline "api/2.21.0.scm")
+(define baseline "api/2.22.0.scm")
 (define (generate-contract)
   (define out (open-output-string))
   (define (emit . row) (write row out) (newline out))
@@ -29,7 +29,7 @@
       (let ([s (trim line)])
         (unless (or (starts? s "//") (equal? s "")) (emit 'native file s))))
       (lines (path "platforms/shared/include" file))))
-  (emit 'manifest 1 'baseline "2.21.0")
+  (emit 'manifest 1 'baseline "2.22.0")
   (display (replace (capture scheme "--libdirs" "scheme" "--script" "tools/editor.ss" "manifest") "\r" "") out)
   (for-each validators
     '("tools/cli/project.ss" "tools/cli/flavors.ss" "tools/cli/libraries.ss" "tools/cli/features.ss"
@@ -64,6 +64,7 @@
       (event input (tap x y) (system-changed))
       (event watched-input (input window-id) (modes observe consume off) (queue 256))
       (event timer (timer key active-seconds))
+      (event frame (frame key active-seconds elapsed-seconds))
       (event activation (open-file path) (open-url url))
       (event share (share selected) (share cancelled) (share failed))
       (notification-queue 16 3000)
@@ -73,6 +74,7 @@
       (effect update (model event) (next-model) (next-model ordered-effects))
       (effect procedure (send!) after-model-commit)
       (effect timer after every cancel)
+      (effect frame request every cancel redraw)
       (native-abi 2 (moi.playback 1) (moi.playback.host 1) (moi.metadata 1))))
   (get-output-string out))
 (define (check-contract file actual)

@@ -4,7 +4,9 @@ Use the status of the **import** to choose an interface. In VS Code or Zed, hove
 
 ## Library inventory
 
-The [2.21 contract](../api/2.21.0.scm) adds [moi/input](input.md) and opt-in window input notifications. It retains all 2.20 exports and plugin ABI 2. There are now 41 stable libraries and three experimental ones.
+The [2.22 contract](../api/2.22.0.scm) adds [moi/frame](frames.md), frame effects and active-time events. It retains all 2.21 exports and plugin ABI 2. There are now 42 stable libraries and three experimental ones.
+
+The [2.21 contract](../api/2.21.0.scm) adds [moi/input](input.md) and opt-in window input notifications. It retains all 2.20 exports and plugin ABI 2.
 
 The [2.20 contract](../api/2.20.0.scm) retains all 2.19 exports and plugin ABI 2. It adds four notification operations, `share/offer!`, the `desktopLinks` project setting and experimental Windows selection feedback. Review [notification timing changes](sdk-upgrades.md#moving-to-220) when upgrading.
 
@@ -16,7 +18,7 @@ The [2.17 contract](../api/2.17.0.scm) adds six [positioned text operations](can
 
 | Stable interfaces | Imports |
 | --- | --- |
-| Models and runtime | `moi`, `moi/async`, `moi/build`, `moi/reactive`, `moi/state` |
+| Models and runtime | `moi`, `moi/async`, `moi/build`, `moi/frame`, `moi/reactive`, `moi/state` |
 | Views and controls | `moi/controls`, `moi/fields`, `moi/layout`, `moi/motion`, `moi/navigation`, `moi/navigation/ui`, `moi/theme`, `moi/ui`, `moi/view`, `moi/view/tree` |
 | Rendering and text | `moi/canvas`, `moi/draw`, `moi/text` |
 | Data and communication | `moi/base64`, `moi/database`, `moi/files`, `moi/http`, `moi/json`, `moi/storage`, `moi/websocket` |
@@ -51,7 +53,7 @@ Compare the [2.0 contract](../api/2.0.0.scm) against the [1.1 contract](https://
 ```sh
 moi tools api-manifest
 moi tools api-manifest --output build/proposed.scm
-git diff --no-index api/2.21.0.scm build/proposed.scm
+git diff --no-index api/2.22.0.scm build/proposed.scm
 moi test --suite contract
 ```
 

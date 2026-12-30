@@ -180,7 +180,7 @@ static void moi_text(int left, int top, int scale, int rgb, const char *s) {
 }
 static int moi_x(void) { return x; }
 static int moi_y(void) { return y; }
-static double moi_seconds(void) { return SDL_GetTicks() / 1000.0; }
+static double moi_seconds(void) { return SDL_GetTicksNS() / 1e9; }
 static void moi_delay(int ms) { SDL_Delay(ms); }
 
 // Keep events queued for moi_next. Live commands and plugin redraw callbacks

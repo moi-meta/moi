@@ -1,5 +1,7 @@
 # moi documentation
 
+New in 2.22 · [Schedule frame events and fixed simulation steps](frames.md). Try [Stride](../examples/stride/) with Space or a mouse.
+
 New in 2.21 · [Read keyboard and mouse input](input.md) from a watched window. Try [Ink](../examples/ink/) with a mouse.
 
 New in 2.16 · [Choose native implementations by platform and import](plugins.md#automatic-native-selection) while keeping a shared application manifest.

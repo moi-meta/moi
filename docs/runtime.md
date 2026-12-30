@@ -54,6 +54,7 @@ The loop calls `(update model event)` on the SDL thread. Dispatch on the first s
 | `(pause)` | The app enters the background. Drawing stops. moi releases the camera, gamepads and sensors. |
 | `(resume)` | Foreground operation resumes with the previous model. Android also repaints when the window is restored, shown or regains focus, even if the model and surface size stayed the same. |
 | `(timer key dt)` | A deadline was reached. The last argument gives elapsed active seconds. |
+| `(frame key now dt)` | A [frame request or subscription](frames.md) is due. The last two arguments give active time and elapsed seconds for the key. |
 | `(stop)` | Normal shutdown. No further frame or queued message will run. Use [async/flush](async.md#finishing-a-write-on-exit) to finish an essential write. |
 
 Process death can skip shutdown. In-memory state starts fresh on the next launch. Save important changes when they happen.
@@ -114,6 +115,7 @@ Return either one model or `(moi/with-effects next-model effect ...)`. The latte
 - `(moi/after key seconds)` schedules one event. `(moi/every key seconds)` repeats. Keys are symbols. Reusing one replaces its previous timer. `(moi/cancel key)` removes it. Intervals must be finite and at least 0.001 seconds.
 - Timers measure active time. A late repeating timer sends one event with the actual elapsed time since the preceding tick or registration. Missed intervals are skipped. Use `dt` for animation and simulation. The interval requests a cadence and does not guarantee frame timing.
 - Import `moi/state:moi` in a model library to use these effects without SDL. This lets ordinary Scheme tests exercise state changes.
+- Use [moi/frame](frames.md) for a one-shot or recurring update before presentation. Its fixed-step helper separates simulation speed from the display rate.
 
 ### Composing updates
 
@@ -164,6 +166,7 @@ Use `moi/ui` for controls with named properties and `moi/view` for the applicati
 | --- | --- | --- |
 | `(moi syntax)` | [Opt-in definitions, destructuring, pipelines and views](syntax.md) | [Equivalent reducers](../tests/animation.ss) |
 | `moi/state` | Pure [model updates](#immutable-models), [event matching](#matching-messages), [timers and effects](#effects-and-timers) | [Starter model](../tools/starter/app/model.moi) |
+| `moi/frame` | [Frame events, redraws and fixed simulation steps](frames.md) | [Stride](../examples/stride/main.moi) |
 | `moi/async` | [Conditional workers](async.md#conditional-work), cancellation, deadlines and progress | [Characters](../examples/characters/characters/model.moi) |
 | `moi-playback:playback`, `moi-mpv:mpv` | [Platform playback](services.md#audio-and-video) and an [optional libmpv backend](services.md#optional-movie-codecs) | [Sona](../examples/sona) |
 | `moi/reactive` | [Signals and memoized readers](reactive.md) | [Signals](../examples/signals.moi) |

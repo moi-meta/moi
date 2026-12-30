@@ -1,0 +1,66 @@
+(library (stride model)
+  (export
+    initial advance reset-input position presses
+    distance pending? discarded)
+  (import moi/frame)
+
+  (defstruct Runner {
+    .previous 0
+    .distance 0
+    .presses 0
+    .pending? #f
+    .carry 0
+    .alpha 0
+    .discarded 0
+  })
+
+  ;;; Start at the top of the track with no pending press or elapsed time.
+  ;;; **Example**  `(model/distance model/initial)`
+  (def initial (Runner-new {}))
+
+  ;;; Count the presses already consumed by a simulation step.
+  ;;; **Example**  `(model/presses state)`
+  (defn presses [s] s.presses)
+
+  ;;; Read the total distance in track units, including completed laps.
+  ;;; **Example**  `(model/distance state)`
+  (defn distance [s] s.distance)
+
+  ;;; Check whether the next step should count a short press.
+  ;;; **Example**  `(model/pending? state)`
+  (defn pending? [s] s.pending?)
+
+  ;;; Read the total seconds skipped by the catch-up limit.
+  ;;; **Example**  `(model/discarded state)`
+  (defn discarded [s] s.discarded)
+
+  ;;; Forget a pending press after losing focus while retaining simulation time.
+  ;;; **Example**  `(model/reset-input state)`
+  (defn reset-input [s] (Runner-update s {.pending? #f}))
+
+  ;; Motion uses every step. A latched press belongs to just the first one.
+  (defn step [s held?]
+    (Runner-update s {
+        .previous s.distance
+        .distance (+ s.distance (if held? 3 1))
+        .presses (if s.pending? (+ 1 s.presses) s.presses)
+        .pending? #f
+      }))
+
+  ;;; Advance by active seconds with up to four 60 Hz steps. Latch a press until a step runs.
+  ;;; **Example**  `(model/advance state dt #t #f)`
+  (defn advance [s dt held? pressed?]
+    (def batch (frame/advance 60 4 s.carry dt))
+    (def next (Runner-update s {
+          .carry (frame/remaining batch)
+          .alpha (frame/alpha batch)
+          .discarded (+ s.discarded (frame/discarded batch))
+          .pending? (or s.pending? pressed?)
+        }))
+    (let loop [state next n (frame/steps batch)]
+      (if (zero? n) state (loop (step state held?) (- n 1)))))
+
+  ;;; Interpolate the unwrapped distance for drawing so a lap never jumps backwards.
+  ;;; **Example**  `(model/position state)`
+  (defn position [s]
+    (+ s.previous (* s.alpha (- s.distance s.previous)))))

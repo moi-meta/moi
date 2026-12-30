@@ -52,7 +52,7 @@
   (for-each (lambda (name)
     (run scheme "--libdirs" (cat (if (memq name '(changes picker motion-lab)) "tools/live" "tests/mocks") sep "scheme")
          "--script" (format "tests/~a.ss" name)))
-    '(testing services capabilities input runtime syntax bindings layout geometry motion theme ui views scroll unicode editor editor-tools
+    '(testing services capabilities input frame runtime syntax bindings layout geometry motion theme ui views scroll unicode editor editor-tools
       navigation async base64 json reactive components controls changes picker motion-lab))
   (run scheme "--libdirs" "scheme" "--script" "tests/toolchain.ss")
   (run-suite "tests/history.ss" '("tools/live" "scheme" "examples/folio"))

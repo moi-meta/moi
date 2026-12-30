@@ -1,0 +1,28 @@
+(import
+  (open moi/test)
+  stride/model)
+
+(test "A short press survives two zero-step frames and counts once during catch-up"
+  (def a (model/advance model/initial 1/240 #f #t))
+  (def b (model/advance a 1/240 #f #f))
+  (expect (model/pending? b))
+  (expect (model/presses b) => 0)
+  (def c (model/advance b 1/20 #f #f))
+  (expect (model/distance c) => 3)
+  (expect (model/position c) => 5/2)
+  (expect (model/presses c) => 1)
+  (expect (not (model/pending? c))))
+
+(test "Holding accelerates all four steps without replaying a press"
+  (def a (model/advance model/initial 1 #t #t))
+  (expect (model/distance a) => 12)
+  (expect (model/discarded a) => 14/15)
+  (def b (model/advance a 1/60 #t #f))
+  (expect (model/distance b) => 15)
+  (expect (model/presses b) => 1))
+
+(test "Focus loss clears a pending press before the next step"
+  (def a (model/advance model/initial 1/120 #f #t))
+  (def b (model/advance (model/reset-input a) 1/120 #f #f))
+  (expect (model/presses b) => 0)
+  (expect (model/distance b) => 1))

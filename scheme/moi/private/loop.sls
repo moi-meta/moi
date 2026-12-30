@@ -3,7 +3,8 @@
   (import (chezscheme) (moi private input-batch) (prefix (moi private trace) trace:) (moi private diagnostics) (moi private native) (moi private permissions)
           (prefix (moi private media-events) media:) (only (moi private locations) with-locations)
           (only (moi private preferences) preferences-changed?)
-          (moi private timers) (only (moi private workers) with-workers poll-workers! workers-pending? closing?
+          (moi private timers) (prefix (moi private frames) frames:)
+          (only (moi private workers) with-workers poll-workers! workers-pending? closing?
                                      delivery-owner discard-deliveries!)
           (prefix (moi private notices) notices:) (prefix (moi private session) session:) (only (moi private reactive) epoch))
 
@@ -64,6 +65,7 @@
     (define owned 0)
     (define overflow? #f)
     (define alarms '())
+    (define frames (frames:make-schedule))
     (define now 0.0)
     (define previous #f)
     (define redraw +inf.0)
@@ -109,11 +111,12 @@
     (define (invalidate!) (set! dirty? #t))
     (define (apply-effect effect)
       (cond [(timer? effect) (set! alarms (schedule alarms now effect))]
+            [(frames:command? effect) (frames:schedule! frames now effect invalidate!)]
             [(procedure? effect)
              (parameterize ([discard-deliveries! discard!]
                             [invalidate-view! invalidate!])
                (effect (session:guard-send send!)))]
-            [else (error 'with-effects "expected a timer command or procedure" effect)]))
+            [else (error 'with-effects "expected a timer, frame command or procedure" effect)]))
 
     (define (commit! next)
       (unless (eq? model next) (set! dirty? #t))
@@ -172,9 +175,16 @@
                 (append fields (list ((foreign-procedure "moi_drop_data" () string))))
                 fields))))
 
+    (define (handle-frame event)
+      (invalidate!)
+      (handle event))
+
     (define (deliver! code time)
-        (when previous (set! now (+ now (max 0 (- time previous)))))
-        (set! previous time)
+      (when previous (set! now (+ now (max 0 (- time previous)))))
+      (set! previous (if previous (max previous time) time))
+      (dispatch! code time (frames:due frames now)))
+
+    (define (dispatch! code time due)
         (set! phase 'permission)
         (deliver-permission)
         (notices:poll!)
@@ -191,7 +201,8 @@
         (let ([full? (= queued capacity)])
           (unless full? (poll-producers! #f))
           (tick)
-          (drain full?)))
+          (drain full?))
+        (frames:deliver! frames due now handle-frame frame-interval))
 
     (define (frame code)
       (session:poll! model send!
@@ -199,6 +210,7 @@
         (lambda () (stop!) (set! stopped? #f))
         (lambda ()
           (set! front '()) (set! back '()) (set! queued 0) (set! owned 0) (set! alarms '())
+          (set! frames (frames:make-schedule))
           (set! overflow? #f) (set! previous #f)))
       (trace:begin-frame!)
       (let ([time (seconds)])
@@ -227,7 +239,7 @@
            ;; SDL wakes on input. Mailboxes and permissions are polled,
            ;; while timers and requested frames have their own deadlines.
            (let* ([limit (if (or (workers-pending?) (permission-pending?) (notices:pending?)) 12 (if (media:listening?) 90 500))]
-                  [wait (- (min redraw (next-deadline alarms)) now)]
+                  [wait (- (min redraw (next-deadline alarms) (frames:deadline frames)) now)]
                   [remaining (- wait (max 0 (- (seconds) time)))])
              (when (positive? remaining)
                (wait-event (exact (ceiling (min limit (* 1000 remaining)))))))])))

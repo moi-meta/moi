@@ -96,6 +96,12 @@ exports.run = async function () {
     await vscode.window.showTextDocument(ink);
     await checkHover(ink, "input/watch!", 8, /observe.*consume/);
     await checkHover(ink, "input/snapshot!", 8, /held state/);
+    const stride = await vscode.workspace.openTextDocument(path.resolve(__dirname, "../../../examples/stride/main.moi"));
+    await vscode.window.showTextDocument(stride);
+    await checkHover(stride, "frame/every", 7, /active seconds/);
+    const simulation = await vscode.workspace.openTextDocument(path.resolve(__dirname, "../../../examples/stride/stride/model.moi"));
+    await vscode.window.showTextDocument(simulation);
+    await checkHover(simulation, "frame/advance", 8, /catch-up limit/);
     const editor = await vscode.workspace.openTextDocument(path.resolve(__dirname, "../../../examples/editor.moi"));
     await vscode.window.showTextDocument(editor);
     await checkHover(editor, "view/semantic-group", 9, /AT-SPI.*AppKit/);

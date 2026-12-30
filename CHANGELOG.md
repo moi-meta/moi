@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.22.0 · Frame scheduling and fixed simulation steps
+
+- Import [`moi/frame`](docs/frames.md) for one-shot or repeating frame events, cancellation and coalesced redraws. The active clock uses SDL's high-resolution time source and excludes background time.
+- Advance a fixed-rate simulation with a catch-up limit. Read the step count, remainder, interpolation fraction and discarded seconds from each batch.
+- [Stride](examples/stride/) demonstrates short presses, held movement and interpolation. VS Code and Zed 0.71.0 include frame API help. See [upgrading](docs/sdk-upgrades.md#moving-to-222).
+
 ## 2.21.0 · Keyboard and mouse input
 
 - Import [`moi/input`](docs/input.md) to watch primary or secondary windows in core. Read ordered events and snapshots of held, pressed and released controls. Short clicks survive between reads.

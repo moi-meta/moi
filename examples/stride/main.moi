@@ -1,0 +1,75 @@
+(import
+  moi
+  moi/canvas
+  moi/frame
+  moi/input
+  moi/layout
+  moi/window
+  stride/model)
+
+(def space (input/scancode "Space"))
+(def escape (input/scancode "Escape"))
+(defn reset-event? [event]
+  (memq (input/event-kind event) '(focus-lost suspend overflow)))
+
+(defn sample [state dt]
+  (def keys (input/snapshot! (window/primary)))
+  (if keys
+    (begin
+      (when (input/pressed? keys escape) (moi/request-quit!))
+      (model/advance
+        (if (exists reset-event? (input/events keys)) (model/reset-input state) state)
+        dt
+        (or (input/held? keys space) (input/held? keys :left))
+        (or (input/pressed? keys space) (input/pressed? keys :left))))
+    (model/advance state dt #f #f)))
+
+(defevent update [state event]
+  (on :start []
+    => (input/watch! (window/primary) :consume #f)
+       (moi/with-effects state (frame/every :track)))
+  (on :frame [:track now dt]
+    => (sample state dt))
+  (on :tap [x y]
+    => (model/advance state 0 #f #t))
+  (on :pause []
+    => (model/reset-input state))
+  (else => state))
+
+(def paper #xf5f2e8)
+(def lime #xc6f478)
+(def muted #x97b1af)
+(defn dot [angle radius size color]
+  (def x (+ 180 (* (sin angle) radius)))
+  (def y (- 273 (* (cos angle) radius)))
+  (canvas/rounded-rect (layout/bounds (- x size) (- y size) (* 2 size) (* 2 size)) size color))
+
+(defn center [y size color text]
+  (def width (layout/width (canvas/measure-text size text)))
+  (canvas/label (- 180 (/ width 2)) y size color text))
+
+(defn paint [state]
+  (def turn (* 2 (acos -1)))
+  (def angle (* turn (/ (model/position state) 240)))
+  (moi/clear #x10242a)
+  (canvas/label 28 32 30 paper "Stride")
+  (canvas/label 240 45 14 lime "60 Hz sim")
+  (canvas/line 28 88 332 88 1 #x365256)
+  (for-each
+    (fn [i]
+      (dot (* turn (/ i 120)) 125 (if (zero? (modulo i 10)) 3 1.5) #x537270))
+    (iota 120))
+  (for-each
+    (fn [i] (dot (- angle (* i .054)) 125 (- 6 (* .39 i)) lime))
+    (iota 14))
+  (dot angle 125 11 lime)
+  (center 220 54 paper (number->string (model/presses state)))
+  (center 297 14 muted "PRESSES")
+  (center 457 19 paper "Hold Space or click and hold")
+  (center 488 15 muted "Hold to speed up. Tap to count once.")
+  (canvas/line 28 552 332 552 1 #x365256)
+  (canvas/label 28 576 14 muted "Skipped time")
+  (canvas/label 240 576 14 lime
+    (format "~a ms" (exact (round (* 1000 (model/discarded state)))))))
+
+(moi/run model/initial update paint)

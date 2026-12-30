@@ -370,6 +370,12 @@ The [0.3.0 regression tests](https://github.com/moi-meta/moi-bluetooth/tree/v0.3
 
 Linux and macOS release probes run the Classic-only and combined packages. Android release APKs built for ARM64 and x86-64. The API 35 x86-64 emulator exercised denied and granted access and Home/resume. These checks do not verify a physical RFCOMM or GATT peripheral. Before deployment, exercise a paired serial echo device, a known read/write characteristic, notification delivery, adapter power loss and reconnect on the intended systems.
 
+## Frame scheduling
+
+Run `moi test` to replay the [frame tests](../tests/frame.ss) through the production Scheme loop using a scripted native clock. They cover idle waits, cancellation from input and timers, one-shot rearming, redraws with an unchanged model, missed frames and background time. Ten seconds of jittered presentation at each of 30, 60, 120 and 144 Hz should produce 300 steps at 30 Hz and 600 at 60 Hz.
+
+Run `moi test examples/stride` for short presses, held movement during catch-up and focus reset. Build [Stride](../examples/stride/) with `moi build examples/stride --target windows --release` or the matching target. Check that the marker moves, holding Space accelerates it and a quick press counts once. Background and resume on a device and check the skipped-time counter. The scripted clock tests verify accounting independently of display pacing.
+
 ## Keyboard and mouse input
 
 Run `moi test` for coordinate mapping, letterbox margins, fractional scale, resize and invalid geometry. The [native plugin fixture](../tests/services/plugin.ss) exercises the real SDL dispatcher in a desktop release. Use `moi test --suite native-services --service plugin --target windows` on Windows. The fixture injects events into its own queue. It checks physical and logical keys, simultaneous holds, repeats, short clicks, wheel direction, plugin interception, overflow, focus loss, suspend and resume, shortcut routing, text composition and secondary window isolation.

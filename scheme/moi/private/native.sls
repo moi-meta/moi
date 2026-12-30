@@ -1,6 +1,6 @@
 (library (moi private native)
   (export log-line clear rect text present poll link-url pointer-x pointer-y active seconds delay-ms wait-event wake-event
-          haptic power open-sensor axis open-gyro gyro-axis close-sensor start-permission permission-result)
+          frame-interval haptic power open-sensor axis open-gyro gyro-axis close-sensor start-permission permission-result)
   (import (chezscheme))
 
   (define log-line (foreign-procedure "moi_log" (string) void))
@@ -14,6 +14,7 @@
   (define pointer-y (foreign-procedure "moi_y" () int))
   (define active (foreign-procedure "moi_active" () int))
   (define seconds (foreign-procedure "moi_seconds" () double))
+  (define frame-interval (foreign-procedure "moi_ui_interval" () double))
   (define delay-ms (foreign-procedure "moi_delay" (int) void))
   (define wake-event (foreign-procedure "moi_wake" () void))
   (define wait-event (foreign-procedure "moi_wait" (int) void))

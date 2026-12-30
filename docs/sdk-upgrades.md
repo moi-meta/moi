@@ -1,5 +1,11 @@
 # Upgrade moi
 
+## Moving to 2.22
+
+Import [`moi/frame`](frames.md) to request a frame or subscribe to presentation updates. Existing timers and custom messages keep their behavior. If you already dispatch a custom `frame` message, give it a distinct name before subscribing. Remove the old simulation timer when switching to frames to avoid advancing twice.
+
+Keep the remainder from `frame/advance` in your model. [Stride](../examples/stride/) demonstrates interpolation, bounded catch-up and input handling. Rebuild with the SDK to use the higher-resolution SDL clock. Existing package pins and plugin ABI 2 remain compatible.
+
 ## Moving to 2.21
 
 Existing applications keep their input routing. Import [`moi/input`](input.md) and rebuild the native host to watch a window. Start in `observe` mode for a UI app. When replacing a canvas plugin, remove its key and mouse interception as you enable `consume`. A native plugin can still intercept primary events first.

@@ -6,9 +6,11 @@
 
 **Build native apps with Chez Scheme and SDL3.** Describe a screen, send events to an update function and let moi draw the result. Edit a running app, jump from a control to its source, then package the saved program with the same CLI.
 
-[Install](#installation) · [Build from source](#build-from-source) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.21.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
+[Install](#installation) · [Build from source](#build-from-source) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.22.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
 
-**[moi 2.21.0](docs/sdk-upgrades.md#moving-to-221)** adds [keyboard and mouse input](docs/input.md) to the SDK. Watch a window for ordered events or poll a snapshot for held keys and short clicks. Draw a stroke in [Ink](examples/ink/) and release the mouse outside the window.
+**[moi 2.22.0](docs/sdk-upgrades.md#moving-to-222)** adds [frame scheduling and fixed simulation steps](docs/frames.md). Try [Stride](examples/stride/) to see short presses and held movement at a fixed 60 Hz simulation rate.
+
+[moi 2.21.0](docs/sdk-upgrades.md#moving-to-221) adds [keyboard and mouse input](docs/input.md) to the SDK. Watch a window for ordered events or poll a snapshot for held keys and short clicks. Draw a stroke in [Ink](examples/ink/) and release the mouse outside the window.
 
 [moi 2.20.0](docs/sdk-upgrades.md#moving-to-220) adds [asynchronous notifications and sharing fallbacks](docs/integration.md), [desktop deep links](docs/navigation.md#platform-delivery) and better [system preference discovery](docs/system.md). Try [Folio](examples/folio/) or the [reading log](examples/reading.moi).
 
