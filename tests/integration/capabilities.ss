@@ -13,7 +13,7 @@
        (filter (lambda (s) (starts? s "| `")) (lines "docs/capabilities.md"))))
 (copy "tests/services/contracts.moi" (path app "probe/contracts.moi"))
 (define (source optional?)
-  (define modules (if optional? (append '(gamepad database)
+  (define modules (if optional? (append '(gamepad input database)
     (cond [mac? '(camera)] [mobile? '(session)] [else '()])) '()))
   (format "(import
   (open moi/test)
@@ -25,11 +25,14 @@
 ~a~a
 (moi/log-line \"PASS native capabilities ~a ~s\")
 (view/run 0 (fn [model event] model) (fn [model] (view/label :title \"Probe\")))
-" (if optional? (cat "\n  moi/files\n  moi/gamepad\n  moi/database"
+" (if optional? (cat "\n  moi/files\n  moi/gamepad\n  moi/input\n  moi/window\n  moi/database"
       (cond [mac? "\n  moi/camera"] [mobile? "\n  moi/media-session"] [else ""])) "")
   os modules rows
   (if optional?
     "(expect (list? (gamepad/devices)))
+(expect (input/watch! (window/primary) 'observe))
+(expect (input/snapshot? (input/snapshot! (window/primary))))
+(expect (input/watch! (window/primary) 'off))
 (let [root (files/open-root \"moi-contract-test\")
       file (format \"probe-~x-~x.db\" (get-process-id) (random 999999))]
   (database/with-database root file '()
@@ -44,7 +47,7 @@
     (ensure (find-at s "moi_system_info") "Missing capability binding")
     (for-each (lambda (name)
       (ensure (eq? (and (find-at s name) #t) optional?) "Incorrect linkage of ~a" name))
-      '("moi_db_open" "moi_pad_count"))
+      '("moi_db_open" "moi_pad_count" "moi_input_watch"))
     (for-each (lambda (name) (ensure (not (find-at s name)) "Unexpected linkage of ~a" name))
       '("moi_net_create" "moi_player_call" "moi_sound_load"
         "moi_crypto_entropy" "moi_crypto_seal" "moi_vault_access" "moi_vault_erase"))

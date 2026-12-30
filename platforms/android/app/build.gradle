@@ -67,6 +67,7 @@ android {
                 arguments "-DMOI_SESSION=${modules.contains('session') ? 'ON' : 'OFF'}"
                 arguments "-DMOI_CAMERA=${live || modules.contains('camera') ? 'ON' : 'OFF'}"
                 arguments "-DMOI_GAMEPAD=${live || modules.contains('gamepad') ? 'ON' : 'OFF'}"
+                arguments "-DMOI_INPUT=${live || modules.contains('input') ? 'ON' : 'OFF'}"
                 arguments "-DMOI_NETWORK=${modules.contains('network') ? 'ON' : 'OFF'}"
                 arguments "-DMOI_IMAGES=${modules.contains('images') ? 'ON' : 'OFF'}"
                 arguments "-DMOI_DATABASE=${modules.contains('database') ? 'ON' : 'OFF'}"

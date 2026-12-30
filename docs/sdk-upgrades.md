@@ -1,5 +1,11 @@
 # Upgrade moi
 
+## Moving to 2.21
+
+Existing applications keep their input routing. Import [`moi/input`](input.md) and rebuild the native host to watch a window. Start in `observe` mode for a UI app. When replacing a canvas plugin, remove its key and mouse interception as you enable `consume`. A native plugin can still intercept primary events first.
+
+Read each snapshot once per update. Keep a press until your next simulation step and cancel pending actions on focus loss, suspension or overflow. [Ink](../examples/ink/main.moi) shows capture and cleanup during a drag. Existing package pins and plugin ABI 2 remain compatible.
+
 ## Moving to 2.20
 
 Rebuild your app with the new runtime. Existing imports, procedure arities, package locks and native plugin ABI 2 remain valid.

@@ -12,6 +12,8 @@
 (has (moi "api" "show" "moi/view/on-shortcut") "chord message el" "primary" "repeat")
 (has (moi "api" "show" "moi/view/request-focus") "after layout" "moi/with-effects")
 (has (moi "api" "show" "moi/view/focus-key!") "tree key" "ambiguous")
+(has (moi "api" "show" "moi/input/watch!") "watch! id mode" "notify?" "observe" "consume")
+(has (moi "api" "show" "moi/input/content-point") "viewport width height px py" "letterbox")
 (has (moi "api" "show" "moi/notifications/post!") "post! id title body callback" "16 requests")
 (has (moi "api" "show" "moi/share/offer!") "offer! title text fallback" "copied")
 (has (moi "api" "show" "moi/system/preference") "preference name" "text-scale" "unknown" "setting is off")

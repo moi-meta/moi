@@ -65,6 +65,10 @@ Use symbols exactly as listed. Unknown capabilities and explicit unknown targets
 | `camera-permission` | camera | unavailable | supported | unavailable | supported |
 | `camera` | camera | supported | supported | experimental | experimental |
 | `gamepad` | gamepad | supported | supported | experimental | experimental |
+| `input` | input | supported | experimental | experimental | experimental |
+| `pointer-capture` | input | supported | unavailable | experimental | experimental |
+| `relative-mouse` | input | supported | unavailable | experimental | experimental |
+| `cursor-visibility` | input | supported | unavailable | experimental | experimental |
 | `database` | database | supported | supported | supported | supported |
 | `svg` | images | supported | supported | supported | supported |
 | `gif` | images | supported | supported | supported | supported |

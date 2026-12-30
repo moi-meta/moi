@@ -1,4 +1,5 @@
 (library (test-plugin)
-  (export answer)
+  (export answer push-input!)
   (import (chezscheme))
-  (define answer (foreign-procedure "test_plugin_answer" (int) int)))
+  (define answer (foreign-procedure "test_plugin_answer" (int) int))
+  (define push-input! (foreign-procedure "test_input_sequence" (unsigned-32 int) int)))

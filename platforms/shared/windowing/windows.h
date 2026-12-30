@@ -7,3 +7,4 @@ void moi_windows_shutdown(void);
 int moi_windows_pending(void);
 int moi_windows_event(const SDL_Event *event);
 SDL_Window *moi_primary_window(void);
+SDL_Window *moi_window_lookup(SDL_WindowID id);

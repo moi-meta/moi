@@ -289,6 +289,59 @@
    (save! "Save the current PNG to a relative filename in a `files/open-root` directory."
     "No useful value. Raises on failure." "(@ root \"photo.png\")")))
 
+(document! "input"
+ '((watch! (("id" "mode") ("id" "mode" "notify?"))
+    "Watch a window on the app thread. Use 'observe to preserve normal routing, 'consume to own keyboard and mouse input or 'off to clear the watch. Notifications default to (input id)."
+    "True on success. Pass #f for notify? to poll from updates instead." "(@ id 'observe)")
+   (snapshot! "Read a watched window on the app thread. Drain events and edges once, keeping held state for the next update."
+    "An independent snapshot or #f for an unwatched or closed window." "(@ id)")
+   (snapshot? (("value")) "Check for a window input snapshot." "A boolean." "(@ sample)")
+   (events (("sample")) "Read the snapshot's ordered events. Adjacent motion from one device may merge."
+    "A list of input events, empty on an idle read." "(@ sample)")
+   (dropped (("sample")) "Count records discarded on overflow since the preceding snapshot. Cancel pending gestures on overflow."
+    "A nonnegative integer." "(@ sample)")
+   (focused? (("sample")) "Check keyboard focus for this window at sampling time." "A boolean." "(@ sample)")
+   (x (("sample")) "Read the last pointer x in logical canvas coordinates. It can be outside the canvas." "A number." "(@ sample)")
+   (y (("sample")) "Read the last pointer y in logical canvas coordinates. It can be outside the canvas." "A number." "(@ sample)")
+   (held? "Check a physical scancode or a mouse button such as 'left, 'middle, 'right, 'x1 or 'x2."
+    "True if still down at the end of the sample." "(@ sample 'left)")
+   (pressed? "Check for a new press since the last read. A repeating key does not count again."
+    "True even if the same control was released before the read." "(@ sample 'right)")
+   (released? "Check a physical scancode or mouse button for a release since the last read."
+    "True even if the same control was pressed again." "(@ sample 'left)")
+   (scancode "Look up a physical key by SDL name on the app thread. Cache it for repeated checks."
+    "A positive integer or #f for an unknown name." "(@ \"Left Shift\")")
+   (event? (("value")) "Recognize one event returned by events." "A boolean." "(@ e)")
+   (event-kind (("event")) "Identify key-down, key-up, button-down, button-up, motion, wheel, focus-lost, focus-gained, suspend or overflow."
+    "A symbol." "(@ e)")
+   (event-time (("event")) "Read the SDL timestamp in seconds since initialization. Coalesced motion uses the last timestamp."
+    "An inexact number." "(@ e)")
+   (event-scancode (("event")) "Read the physical key location independently of the keyboard layout."
+    "A scancode or #f for an unknown or non-key event." "(@ e)")
+   (event-key (("event")) "Read the logical SDL keycode. Use text controls for composed text."
+    "An unsigned integer for a key event, otherwise #f." "(@ e)")
+   (event-repeat? (("event")) "Check whether a key event came from auto-repeat." "A boolean." "(@ e)")
+   (event-modifiers (("event")) "Read active modifiers. Mouse events use SDL state at dispatch."
+    "A list drawn from shift, ctrl, alt, gui, num, caps, mode and scroll." "(@ e)")
+   (event-button (("event")) "Identify the mouse button on a down or up event."
+    "A button symbol or #f for other events." "(@ e)")
+   (event-clicks (("event")) "Read the SDL click count for the button. A double-click reports 2."
+    "An integer or #f for other events." "(@ e)")
+   (event-x (("event")) "Read the logical canvas x coordinate at this event." "A number." "(@ e)")
+   (event-y (("event")) "Read the logical canvas y coordinate at this event." "A number." "(@ e)")
+   (event-dx (("event")) "Read horizontal motion in canvas units or horizontal wheel steps, positive right."
+    "A number, zero on unrelated events." "(@ e)")
+   (event-dy (("event")) "Read vertical motion in canvas units, positive down, or wheel steps, positive up."
+    "A number, zero on unrelated events." "(@ e)")
+   (capture! "Ask the focused desktop window to keep receiving pointer events outside its bounds during a drag."
+    "True on success. Release with #f when the drag ends." "(@ id #t)")
+   (relative! "Enable or disable relative mouse mode for a watched desktop window. Enabling requires focus."
+    "True on success, #f if unavailable." "(@ id #t)")
+   (cursor-visible! "Show or hide the desktop cursor for a watched window with focus. Release on focus loss."
+    "True on success, #f if unavailable." "(@ id #f)")
+   (content-point "Map a logical point into width by height content centered and fitted to a nonempty layout viewport."
+    "An (x . y) pair without clamping. Points in the letterbox remain outside." "(@ viewport 1280 720 x y)")))
+
 (document! "gamepad"
  '((devices "Enumerate the connected gamepads."
     "A list of gamepad descriptors." "(@)")

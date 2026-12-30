@@ -1,4 +1,5 @@
 #include "windowing/windows.h"
+#include "input/input.h"
 #include "windowing/titlebar.h"
 #include "runtime/integration.h"
 #include "runtime/events.h"
@@ -28,7 +29,19 @@ static Viewport *others, *drawing;
 static bool watch, drops;
 static char *drop_data;
 static char message[MOI_ACTION_SIZE];
-int moi_windows_pending(void) { return moi_events_next(message); }
+int moi_windows_pending(void) {
+    int action = moi_events_next(message);
+#ifdef MOI_INPUT
+    if (!action) {
+        SDL_WindowID id = moi_input_pending(true);
+        if (id) {
+            SDL_snprintf(message, sizeof(message), "(input %u)", id);
+            return 8;
+        }
+    }
+#endif
+    return action;
+}
 
 SDL_Window *moi_primary_window(void) { return primary; }
 static Uint32 moi_window_primary(void) { return SDL_GetWindowID(primary); }
@@ -37,7 +50,7 @@ static Viewport *find_view(SDL_Window *window) {
         if (p->window == window) return p;
     return NULL;
 }
-static SDL_Window *lookup(Uint32 id) {
+SDL_Window *moi_window_lookup(SDL_WindowID id) {
     SDL_Window *window = SDL_GetWindowFromID(id);
     return window && (window == primary || find_view(window)) ? window : NULL;
 }
@@ -75,7 +88,7 @@ static int moi_window_titlebar(Uint32 id, int height, int left, int right) {
     (void)id; (void)height; (void)left; (void)right;
     return 0;
 #else
-    SDL_Window *window = lookup(id);
+    SDL_Window *window = moi_window_lookup(id);
     if (!window || drawing || (SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN)) return 0;
     MoiTitlebar *bar = window == primary ? &primary_bar : &find_view(window)->bar;
     MoiTitlebar previous = *bar;
@@ -141,6 +154,9 @@ static int moi_window_close(Uint32 id) {
     Viewport *p = *slot;
     if (!p || drawing) return 0;
     *slot = p->next;
+#ifdef MOI_INPUT
+    moi_input_close(id);
+#endif
     if (p->media) moi_media_destroy(p->media);
     SDL_DestroyRenderer(p->renderer);
     SDL_DestroyWindow(p->window);
@@ -176,6 +192,9 @@ static int moi_window_end(int commit) {
 void moi_windows_shutdown(void) {
     if (drawing) moi_window_end(0);
     while (others) moi_window_close(SDL_GetWindowID(others->window));
+#ifdef MOI_INPUT
+    if (primary) moi_input_close(moi_window_primary());
+#endif
     SDL_free(drop_data);
     drop_data = NULL;
     drops = false;
@@ -188,7 +207,7 @@ void moi_windows_shutdown(void) {
 }
 
 static int moi_window_info(Uint32 id, double *out) {
-    SDL_Window *win = lookup(id);
+    SDL_Window *win = moi_window_lookup(id);
     if (!win) return 0;
     int x = 0, y = 0, w, h, pw, ph;
     SDL_GetWindowPosition(win, &x, &y);
@@ -206,11 +225,11 @@ static int moi_window_info(Uint32 id, double *out) {
     return 1;
 }
 static const char *moi_window_title(Uint32 id) {
-    SDL_Window *win = lookup(id);
+    SDL_Window *win = moi_window_lookup(id);
     return win ? SDL_GetWindowTitle(win) : NULL;
 }
 static int moi_window_command(Uint32 id, int op, int a, int b, const char *title) {
-    SDL_Window *win = lookup(id);
+    SDL_Window *win = moi_window_lookup(id);
     if (!win || drawing) return 0;
     if (op == 0) return SDL_SetWindowFullscreen(win, a != 0);
 #ifdef __ANDROID__
@@ -285,6 +304,12 @@ static int emit(const char *topic, Uint32 id, const char *kind, int a, int b) {
 }
 
 int moi_windows_event(const SDL_Event *e) {
+#ifdef MOI_INPUT
+    // Lifecycle changes must clear capture even when window/watch! handles
+    // the event here or a native plugin consumes it before UI dispatch.
+    if (e->type >= SDL_EVENT_WINDOW_FIRST && e->type <= SDL_EVENT_WINDOW_LAST)
+        moi_input_event(e);
+#endif
     if (e->type >= SDL_EVENT_DROP_FILE && e->type <= SDL_EVENT_DROP_COMPLETE) {
 #if defined(MOI_MACOS) && defined(MOI_FILE_APP)
         // SDL's Cocoa delegate sends Finder Open events without a drop target.
@@ -360,6 +385,9 @@ int moi_windows_event(const SDL_Event *e) {
         return emit("window", id, kind, e->window.data1, e->window.data2);
     }
     if (!p) return -1;
+#ifdef MOI_INPUT
+    if (moi_input_event(e)) return 0;
+#endif
     Uint32 id = SDL_GetWindowID(window);
     switch (e->type) {
     case SDL_EVENT_MOUSE_BUTTON_DOWN:

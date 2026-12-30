@@ -1,4 +1,5 @@
 #include "input/ui.h"
+#include "input/input.h"
 #include "rendering/canvas.h"
 #include "services/system.h"
 #include "accessibility/access.h"
@@ -687,6 +688,10 @@ bool moi_ui_retry_drag(void) {
 #endif
 
 static void moi_ui_latest_drag(void) {
+#ifdef MOI_INPUT
+    // Let the normal dispatcher see each mouse delta on observed windows.
+    if (capture == MOUSE && moi_input_watched(SDL_GetWindowID(window))) return;
+#endif
     if ((capture == FINGER && (contact_count != 1 || touch == SDL_PEN_TOUCHID)) ||
         (capture == MOUSE && motion_mouse == SDL_PEN_MOUSEID) || capture == NONE) return;
     SDL_Event batch[32];

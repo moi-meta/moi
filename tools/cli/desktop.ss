@@ -36,7 +36,7 @@
               (cmake-def "MOI_RENDER_BENCHMARK" (on-off? (enabled? "MOI_RENDER_BENCHMARK")))))
     (map (lambda (k)
            (cmake-def (cat "MOI_" (string-upcase k))
-             (on-off? (or (module? k) (and development? (member k '("camera" "gamepad")))))))
+             (on-off? (or (module? k) (and development? (member k '("camera" "gamepad" "input")))))))
          available)))
   (define source (path root "platforms"))
   (define stamp (path native "moi-config.txt"))

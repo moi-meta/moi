@@ -92,6 +92,10 @@ exports.run = async function () {
     const sharing = await vscode.workspace.openTextDocument(path.resolve(__dirname, "../../../examples/reading.moi"));
     await vscode.window.showTextDocument(sharing);
     await checkHover(sharing, "share/offer!", 8, /fallback.*copy.*email/);
+    const ink = await vscode.workspace.openTextDocument(path.resolve(__dirname, "../../../examples/ink/main.moi"));
+    await vscode.window.showTextDocument(ink);
+    await checkHover(ink, "input/watch!", 8, /observe.*consume/);
+    await checkHover(ink, "input/snapshot!", 8, /held state/);
     const editor = await vscode.workspace.openTextDocument(path.resolve(__dirname, "../../../examples/editor.moi"));
     await vscode.window.showTextDocument(editor);
     await checkHover(editor, "view/semantic-group", 9, /AT-SPI.*AppKit/);

@@ -80,7 +80,7 @@
 (expect (not (system/platform)))
 (expect (null? (system/linked-modules)))
 (expect catalog:platforms => '(windows android linux macos))
-(expect catalog:modules => '(camera gamepad database images network session playback metadata))
+(expect catalog:modules => '(camera gamepad input database images network session playback metadata))
 (expect (= (length names) (length rows)))
 (for-each
  (lambda (name line)

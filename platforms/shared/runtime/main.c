@@ -23,6 +23,7 @@ void moi_preferences_close(void);
 #endif
 #include "rendering/effects.h"
 #include "input/ui.h"
+#include "input/input.h"
 #include "accessibility/access.h"
 #ifndef __ANDROID__
 #include "moi-title.h"
@@ -185,6 +186,9 @@ static void moi_delay(int ms) { SDL_Delay(ms); }
 // Keep events queued for moi_next. Live commands and plugin redraw callbacks
 // can arrive outside SDL, so keep their existing polling bound.
 static void moi_wait(int ms) {
+#ifdef MOI_INPUT
+    if (moi_input_pending(false)) return;
+#endif
 #ifdef MOI_DESKTOP_SERVICES
     ms = moi_desktop_poll(ms);
 #endif
@@ -354,6 +358,9 @@ static int moi_next(void) {
         moi_desktop_active((handled & 1) == 0);
 #endif
 #endif
+#ifdef MOI_INPUT
+        moi_input_active((handled & 1) == 0);
+#endif
         if (handled & 1) {
             moi_devices_close();
             moi_ui_suspend();
@@ -410,6 +417,10 @@ static int moi_next(void) {
             moi_modules_device_removed(&e);
 #ifdef MOI_PLUGINS
         if (moi_plugins_event(&e)) continue;
+#endif
+#ifdef MOI_INPUT
+        if ((e.type < SDL_EVENT_WINDOW_FIRST || e.type > SDL_EVENT_WINDOW_LAST) &&
+            moi_active() && moi_input_event(&e)) continue;
 #endif
         int input = moi_ui_event(&e);
         if (input > 0) return input;
@@ -497,6 +508,9 @@ static int moi_replace_file(const char *from, const char *to) {
 
 static void register_api(void) {
     moi_windows_register(window);
+#ifdef MOI_INPUT
+    moi_input_register();
+#endif
     moi_menus_register();
     moi_documents_register();
     moi_modules_register();

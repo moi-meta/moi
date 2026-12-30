@@ -370,6 +370,12 @@ The [0.3.0 regression tests](https://github.com/moi-meta/moi-bluetooth/tree/v0.3
 
 Linux and macOS release probes run the Classic-only and combined packages. Android release APKs built for ARM64 and x86-64. The API 35 x86-64 emulator exercised denied and granted access and Home/resume. These checks do not verify a physical RFCOMM or GATT peripheral. Before deployment, exercise a paired serial echo device, a known read/write characteristic, notification delivery, adapter power loss and reconnect on the intended systems.
 
+## Keyboard and mouse input
+
+Run `moi test` for coordinate mapping, letterbox margins, fractional scale, resize and invalid geometry. The [native plugin fixture](../tests/services/plugin.ss) exercises the real SDL dispatcher in a desktop release. Use `moi test --suite native-services --service plugin --target windows` on Windows. The fixture injects events into its own queue. It checks physical and logical keys, simultaneous holds, repeats, short clicks, wheel direction, plugin interception, overflow, focus loss, suspend and resume, shortcut routing, text composition and secondary window isolation.
+
+Run `moi test --suite capabilities` with and without a target to check release linkage and the platform matrix. Android targets without a serial check packaging only. For a manual desktop check, run [Ink](../examples/ink/), draw outside each edge and release. Check drag cancellation on focus loss and repeat after resizing. Check a text field and a shortcut in observe mode. Desktop capture and relative mouse behavior depend on the window manager.
+
 ## Touch input
 
 Run `moi test --suite multitouch` on Windows or append `--target x86_64 --serial emulator-5584` for an Android emulator. With `--target arm64-v8a` alone the suite checks a release build. The [fixture](../tests/multitouch/native/contacts.c) injects two distinct 64-bit SDL finger IDs, expands the distance, cancels one finger and reuses an ID for a tap. It measures 10,000 view-tree moves separately from rendering. Device-generated contacts and trackpad behavior require a hardware check.

@@ -1,0 +1,70 @@
+(import
+  moi
+  moi/canvas
+  moi/input
+  moi/window)
+
+;; Hold the left mouse button to draw. Right-click or press C to clear.
+(defstruct Ink {
+  .previous '()
+  .strokes '()
+  .last #f
+  .count 0
+})
+
+(defn draw-point [ink e]
+  (def point (cons (input/event-x e) (input/event-y e)))
+  (def start (or ink.last point))
+  (def segment (list (car start) (cdr start) (car point) (cdr point)))
+  ;; Keep the last full block while filling the next one.
+  (def full? (= ink.count 1024))
+  (Ink-update ink {
+      .last point
+      .previous (if full? ink.strokes ink.previous)
+      .strokes (cons segment (if full? '() ink.strokes))
+      .count (if full? 1 (+ ink.count 1))
+    }))
+
+(defn handle [id ink e]
+  (case (input/event-kind e)
+    [(button-down)
+      (case (input/event-button e)
+        [(left) (input/capture! id #t) (draw-point ink e)]
+        [(right) (input/capture! id #f) (Ink-new {})]
+        [else ink])]
+    [(motion) (if ink.last (draw-point ink e) ink)]
+    [(button-up)
+      (if (and ink.last (eq? (input/event-button e) :left))
+        (begin (input/capture! id #f) (Ink-update (draw-point ink e) {.last #f}))
+        ink)]
+    [(key-down)
+      (when (eqv? (input/event-scancode e) (input/scancode "Escape"))
+        (moi/request-quit!))
+      (if (eqv? (input/event-scancode e) (input/scancode "C"))
+        (begin (input/capture! id #f) (Ink-new {}))
+        ink)]
+    [(focus-lost suspend overflow) (Ink-update ink {.last #f})]
+    [else ink]))
+
+(defevent update [ink event]
+  (on :start []
+    => (input/watch! (window/primary) :consume)
+       ink)
+  (on :input [id]
+    => (let [sample (input/snapshot! id)]
+         (if sample
+           (fold-left (fn [model e] (handle id model e)) ink (input/events sample))
+           ink)))
+  (else => ink))
+
+(defn line [s]
+  (canvas/line (car s) (cadr s) (caddr s) (cadddr s) 4 #x174737))
+
+(defn paint [ink]
+  (moi/clear #xf6f2e7)
+  (for-each line ink.previous)
+  (for-each line ink.strokes)
+  (canvas/label 16 16 15 #x174737 "Drag to draw. Right-click or C to clear."))
+
+(canvas/responsive!)
+(moi/run (Ink-new {}) update paint)

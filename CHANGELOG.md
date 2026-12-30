@@ -1,5 +1,12 @@
 # Release notes
 
+## 2.21.0 · Keyboard and mouse input
+
+- Import [`moi/input`](docs/input.md) to watch primary or secondary windows in core. Read ordered events and snapshots of held, pressed and released controls. Short clicks survive between reads.
+- Observe existing UI routing or consume keyboard and mouse input on a canvas. Focus loss, suspension and overflow cancel outstanding gestures. Native plugins retain first refusal on primary key and mouse events.
+- Map pointers into letterboxed content and request desktop capture, relative motion or cursor visibility. [Ink](examples/ink/) demonstrates drawing outside the window. Android hardware input remains experimental and desktop pointer controls return false there.
+- VS Code and Zed 0.70.0 include input help. Existing applications keep their routing and plugin ABI 2. See [upgrading](docs/sdk-upgrades.md#moving-to-221) and [input tests](docs/testing.md#keyboard-and-mouse-input).
+
 ## 2.20.0 · System integration
 
 - Query, post and withdraw local notifications off the application thread. The new callbacks distinguish service results, queue saturation, cancellation and timeout. Existing synchronous calls now report cached permission or queue admission.

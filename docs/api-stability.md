@@ -4,13 +4,15 @@ Use the status of the **import** to choose an interface. In VS Code or Zed, hove
 
 ## Library inventory
 
+The [2.21 contract](../api/2.21.0.scm) adds [moi/input](input.md) and opt-in window input notifications. It retains all 2.20 exports and plugin ABI 2. There are now 41 stable libraries and three experimental ones.
+
 The [2.20 contract](../api/2.20.0.scm) retains all 2.19 exports and plugin ABI 2. It adds four notification operations, `share/offer!`, the `desktopLinks` project setting and experimental Windows selection feedback. Review [notification timing changes](sdk-upgrades.md#moving-to-220) when upgrading.
 
 The [2.19 contract](../api/2.19.0.scm) retains all 2.18 exports. Five [desktop accessibility operations](sdk-upgrades.md#moving-to-219) now report experimental support on Linux and macOS.
 
 The [2.18 contract](../api/2.18.0.scm) adds `system/preference` and eleven [operation-level queries](capabilities.md#platform-matrix). All 2.17 calls and capability names remain valid.
 
-The [2.17 contract](../api/2.17.0.scm) adds six [positioned text operations](canvas.md#text-along-a-path) and retains the [2.16 exports](../api/2.16.0.scm). The [2.16 contract](../api/2.16.0.scm) adds automatic native selection and retains the [2.15 exports](../api/2.15.0.scm) across 43 SDK libraries. [Base64](async.md#base64) is additive and retains all [2.14 exports](../api/2.14.0.scm). Keyboard commands, focus requests and snapshot policies retain the [2.13 signatures](../api/2.13.0.scm). Streaming transfers preserve all [2.12 exports](../api/2.12.0.scm). Shape clips and dashes retain the [2.11 exports](../api/2.11.0.scm). Multiline labels and canvas paragraphs preserve the [2.10 exports](../api/2.10.0.scm). The table covers 40 stable interfaces. Three remain experimental. Offscreen export and service commands retain the [2.8](../api/2.8.0.scm) and [2.7](../api/2.7.0.scm) exports. The multi-touch additions retain the [2.6 exports](../api/2.6.0.scm). Font families and slider mapping retain the [2.5 exports](../api/2.5.0.scm). The new strokes, picking and pointer APIs preserve the [2.4 exports](../api/2.4.0.scm). The 2.4 CLI and manifest additions retain the [2.3 exports](../api/2.3.0.scm). The 2.3 additions preserve the exported call shapes in the [2.2](../api/2.2.0.scm) and [2.0](../api/2.0.0.scm) contracts.
+The [2.17 contract](../api/2.17.0.scm) adds six [positioned text operations](canvas.md#text-along-a-path) and retains the [2.16 exports](../api/2.16.0.scm). The [2.16 contract](../api/2.16.0.scm) adds automatic native selection and retains the [2.15 exports](../api/2.15.0.scm) across 43 SDK libraries. [Base64](async.md#base64) is additive and retains all [2.14 exports](../api/2.14.0.scm). Keyboard commands, focus requests and snapshot policies retain the [2.13 signatures](../api/2.13.0.scm). Streaming transfers preserve all [2.12 exports](../api/2.12.0.scm). Shape clips and dashes retain the [2.11 exports](../api/2.11.0.scm). Multiline labels and canvas paragraphs preserve the [2.10 exports](../api/2.10.0.scm). Offscreen export and service commands retain the [2.8](../api/2.8.0.scm) and [2.7](../api/2.7.0.scm) exports. The multi-touch additions retain the [2.6 exports](../api/2.6.0.scm). Font families and slider mapping retain the [2.5 exports](../api/2.5.0.scm). The new strokes, picking and pointer APIs preserve the [2.4 exports](../api/2.4.0.scm). The 2.4 CLI and manifest additions retain the [2.3 exports](../api/2.3.0.scm). The 2.3 additions preserve the exported call shapes in the [2.2](../api/2.2.0.scm) and [2.0](../api/2.0.0.scm) contracts.
 
 | Stable interfaces | Imports |
 | --- | --- |
@@ -18,7 +20,7 @@ The [2.17 contract](../api/2.17.0.scm) adds six [positioned text operations](can
 | Views and controls | `moi/controls`, `moi/fields`, `moi/layout`, `moi/motion`, `moi/navigation`, `moi/navigation/ui`, `moi/theme`, `moi/ui`, `moi/view`, `moi/view/tree` |
 | Rendering and text | `moi/canvas`, `moi/draw`, `moi/text` |
 | Data and communication | `moi/base64`, `moi/database`, `moi/files`, `moi/http`, `moi/json`, `moi/storage`, `moi/websocket` |
-| Platform services | `moi/android`, `moi/camera`, `moi/clipboard`, `moi/device`, `moi/display`, `moi/documents`, `moi/gamepad`, `moi/menus`, `moi/notifications`, `moi/permissions`, `moi/share`, `moi/system`, `moi/window` |
+| Platform services | `moi/android`, `moi/camera`, `moi/clipboard`, `moi/device`, `moi/display`, `moi/documents`, `moi/gamepad`, `moi/input`, `moi/menus`, `moi/notifications`, `moi/permissions`, `moi/share`, `moi/system`, `moi/window` |
 | Host tests | `moi/test`, `moi/test/screen` |
 
 Three **experimental** interfaces need more experience before we promise their complete behavior. Check [release notes](../CHANGELOG.md) when using the diagnostics payload in `moi/diagnostics`, the Android service lifecycle in `moi/media-session` or the explicit Scheme macro library `(moi syntax)`. The ordinary [.moi application grammar](language.md) is part of the stable surface. Importing the optional Scheme library and using the app language are separate choices.
@@ -49,7 +51,7 @@ Compare the [2.0 contract](../api/2.0.0.scm) against the [1.1 contract](https://
 ```sh
 moi tools api-manifest
 moi tools api-manifest --output build/proposed.scm
-git diff --no-index api/2.20.0.scm build/proposed.scm
+git diff --no-index api/2.21.0.scm build/proposed.scm
 moi test --suite contract
 ```
 

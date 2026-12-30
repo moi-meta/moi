@@ -10,10 +10,12 @@ Desktop interaction and device validation follow these SDK changes in 2.24.0 and
 
 ### moi 2.21.0 · Keyboard and pointer input in core
 
-- [ ] Expose ordered events and per-window snapshots from the existing SDL input loop. Report physical keys, logical keys, modifiers, repeat, held state, presses and releases. Preserve a press and release between polls. Distinguish a held button from a fresh click.
-- [ ] Support multiple mouse buttons, click counts, wheel deltas, pointer capture, relative motion and cursor visibility. Map window coordinates to logical canvas and letterboxed content coordinates. Test resizing, fractional scaling and dragging outside the window.
-- [ ] Define when an application observes or consumes an event. Preserve [shortcuts and focus](docs/ui.md#keyboard-commands-and-focus), text composition, accessibility, touch, Android Back, secondary windows and existing plugin interception. Reuse `moi/gamepad` for controllers. Require no package installation or extra polling in idle apps.
-- [ ] Bound the queue, coalesce adjacent motion safely and report overflow. Clear held state and release capture on focus loss, suspension and window closure. Test rapid taps, simultaneous keys, repeat, lost releases and recovery in a drawing app and in native probes. Document supported operations per target.
+- [x] Expose ordered events and per-window snapshots from the existing SDL input loop. Report physical keys, logical keys, modifiers, repeat, held state, presses and releases. Preserve a press and release between polls. Distinguish a held button from a fresh click.
+- [x] Support multiple mouse buttons, click counts, wheel deltas, pointer capture, relative motion and cursor visibility. Map window coordinates to logical canvas and letterboxed content coordinates. Test resizing, fractional scaling and dragging outside the window.
+- [x] Define when an application observes or consumes an event. Preserve [shortcuts and focus](docs/ui.md#keyboard-commands-and-focus), text composition, accessibility, touch, Android Back, secondary windows and existing plugin interception. Reuse `moi/gamepad` for controllers. Require no package installation or extra polling in idle apps.
+- [x] Bound the queue, coalesce adjacent motion safely and report overflow. Clear held state and release capture on focus loss, suspension and window closure. Test rapid taps, simultaneous keys, repeat, lost releases and recovery in a drawing app and in native probes. Document supported operations per target.
+
+See [moi/input](docs/input.md), [Ink](examples/ink/) and the [verification steps](docs/testing.md#keyboard-and-mouse-input). Windows release probes inject SDL events, including an out-of-bounds release. Android release checks cover packaging for both ABIs. Physical input and window-manager behavior still need hands-on verification.
 
 ### moi 2.22.0 · Frame scheduling and fixed simulation steps
 

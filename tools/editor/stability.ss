@@ -4,7 +4,7 @@
   '("moi" "moi/android" "moi/async" "moi/base64" "moi/build" "moi/camera" "moi/canvas"
     "moi/clipboard" "moi/controls" "moi/database" "moi/device" "moi/display"
     "moi/documents" "moi/draw" "moi/fields" "moi/files" "moi/gamepad"
-    "moi/http" "moi/json" "moi/layout" "moi/menus" "moi/motion"
+    "moi/http" "moi/input" "moi/json" "moi/layout" "moi/menus" "moi/motion"
     "moi/navigation" "moi/navigation/ui" "moi/notifications" "moi/permissions"
     "moi/reactive" "moi/share" "moi/state" "moi/storage" "moi/system"
     "moi/test" "moi/test/screen" "moi/text" "moi/theme" "moi/ui"

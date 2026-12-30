@@ -40,6 +40,9 @@ static const char *system_info(void) {
 #ifdef MOI_GAMEPAD
         " gamepad"
 #endif
+#ifdef MOI_INPUT
+        " input"
+#endif
 #ifdef MOI_DATABASE
         " database"
 #endif

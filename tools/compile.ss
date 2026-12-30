@@ -78,6 +78,7 @@
         (display "session\n" p))
       (when (member '(moi camera) (library-list)) (display "camera\n" p))
       (when (member '(moi gamepad) (library-list)) (display "gamepad\n" p))
+      (when (member '(moi input) (library-list)) (display "input\n" p))
       (when (member '(moi private network) (library-list)) (display "network\n" p))
       (when (member '(moi database) (library-list)) (display "database\n" p)))
     'replace)

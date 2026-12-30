@@ -2,6 +2,7 @@
         (prefix (moi build) build/)
         (prefix (moi ui) ui/) (prefix (moi system) system/)
         (prefix (moi window) window/) (prefix (moi display) display/)
+        (prefix (moi input) input/)
         (prefix (moi documents) documents/) (prefix (moi permissions) permissions/)
         (prefix (moi menus) menus/)
         (prefix (moi share) share/)

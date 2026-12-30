@@ -50,6 +50,7 @@ The loop calls `(update model event)` on the SDL thread. Dispatch on the first s
 | --- | --- |
 | `(start)` | Once before the first frame. Schedule work here. |
 | `(tap x y)` | A press in logical canvas coordinates. UI apps route input to controls, which send their own messages. |
+| `(input id)` | A watched window has [keyboard or mouse samples](input.md). Drain them with `input/snapshot!` in the update. |
 | `(pause)` | The app enters the background. Drawing stops. moi releases the camera, gamepads and sensors. |
 | `(resume)` | Foreground operation resumes with the previous model. Android also repaints when the window is restored, shown or regains focus, even if the model and surface size stayed the same. |
 | `(timer key dt)` | A deadline was reached. The last argument gives elapsed active seconds. |
@@ -109,7 +110,7 @@ Return either one model or `(moi/with-effects next-model effect ...)`. The latte
   (else => distance))
 ```
 
-- `(moi/dispatch '(reset))` enqueues a custom event. Use a nonempty proper list starting with a symbol outside the six reserved tags above. Queued events run in FIFO order without reentering the current update. The loop processes at most 64 queued messages per poll so SDL input can still get through.
+- `(moi/dispatch '(reset))` enqueues a custom event. Use a nonempty proper list. The reserved tags are `start`, `stop`, `pause`, `resume`, `tap` and `timer`. Avoid `input` for custom messages when watching a window. Queued events run in FIFO order without reentering the current update. The loop processes at most 64 queued messages per poll so SDL input can still get through.
 - `(moi/after key seconds)` schedules one event. `(moi/every key seconds)` repeats. Keys are symbols. Reusing one replaces its previous timer. `(moi/cancel key)` removes it. Intervals must be finite and at least 0.001 seconds.
 - Timers measure active time. A late repeating timer sends one event with the actual elapsed time since the preceding tick or registration. Missed intervals are skipped. Use `dt` for animation and simulation. The interval requests a cadence and does not guarantee frame timing.
 - Import `moi/state:moi` in a model library to use these effects without SDL. This lets ordinary Scheme tests exercise state changes.
@@ -182,6 +183,7 @@ Use `moi/ui` for controls with named properties and `moi/view` for the applicati
 | `moi/files`, `moi/storage`, `moi/database` | [Persistence](services.md) in the app’s writable directory | [SQLite tests](../tests/services/database.ss) |
 | `moi/system` | [Platform and native module queries](capabilities.md) | [Capability tests](../tests/capabilities.ss) |
 | `moi/device`, `moi/android` | [Sensors, battery and haptics](services.md#sensors-power-and-haptics), Android permissions | [Permission fixture](../tests/permission.ss) |
+| `moi/input` | [Watch keyboard and mouse events or poll held state](input.md) | [Ink](../examples/ink/) |
 | `moi/camera`, `moi/clipboard`, `moi/gamepad` | [Camera preview](services.md#camera), [clipboard and controller input](services.md#clipboard-and-controllers) | [Capture a photo](../examples/camera.moi) |
 
 ### Choosing a helper
