@@ -6,22 +6,22 @@
 
 Exoshell runs a 30 Hz strategy simulation. Grimfall runs a 60 Hz arena shooter. Both use the moi canvas for their interfaces and private SDL plugins for input and instanced 3D drawing. The goal is to build both games from application code, assets and shaders without maintaining a private native host.
 
-The SDK milestones follow the planned 2.21.0 and 2.22.0 work. Input belongs in the SDK as `moi/input`. The only new package proposed for the migration is `moi-gpu`. SDK, package and game versions are independent [SemVer targets](README.md#versioning). Recheck each against the combined changes since its last release. Measurements and documentation alone require no release.
+Desktop interaction and device validation follow these SDK changes in 2.24.0 and 2.25.0. Input belongs in the SDK as `moi/input`. The only new package proposed for the migration is `moi-gpu`. SDK, package and game versions are independent [SemVer targets](README.md#versioning). Recheck each against the combined changes since its last release. Measurements and documentation alone require no release.
 
-### moi 2.23.0 · Keyboard and pointer input in core
+### moi 2.21.0 · Keyboard and pointer input in core
 
 - [ ] Expose ordered events and per-window snapshots from the existing SDL input loop. Report physical keys, logical keys, modifiers, repeat, held state, presses and releases. Preserve a press and release between polls. Distinguish a held button from a fresh click.
 - [ ] Support multiple mouse buttons, click counts, wheel deltas, pointer capture, relative motion and cursor visibility. Map window coordinates to logical canvas and letterboxed content coordinates. Test resizing, fractional scaling and dragging outside the window.
 - [ ] Define when an application observes or consumes an event. Preserve [shortcuts and focus](docs/ui.md#keyboard-commands-and-focus), text composition, accessibility, touch, Android Back, secondary windows and existing plugin interception. Reuse `moi/gamepad` for controllers. Require no package installation or extra polling in idle apps.
 - [ ] Bound the queue, coalesce adjacent motion safely and report overflow. Clear held state and release capture on focus loss, suspension and window closure. Test rapid taps, simultaneous keys, repeat, lost releases and recovery in a drawing app and in native probes. Document supported operations per target.
 
-### moi 2.24.0 · Frame scheduling and fixed simulation steps
+### moi 2.22.0 · Frame scheduling and fixed simulation steps
 
 - [ ] Offer cancellable frame events with monotonic active time alongside [existing timers](docs/runtime.md#effects-and-timers). Coalesce redraw requests, suspend on backgrounding and resume without accumulating paused time. Verify idle sleep and cancellation during an update.
 - [ ] Provide a Scheme helper that returns the number of fixed steps due, remaining time and interpolation fraction. Bound catch-up after a stall and report discarded time. Let the app choose the step rate and limit. Keep simulation and effects in updates so extra paints cannot advance the world or replay sounds.
 - [ ] Replay synthetic timestamps at 30, 60, 120 and 144 Hz, including jitter, stalls and resume. Check elapsed time, drift and step counts. Retain a short press across frames with zero steps and consume it once across multiple steps. Test held movement throughout catch-up.
 
-### moi 2.25.0 · Canvas resources, shader builds and profiling
+### moi 2.23.0 · Canvas resources, shader builds and profiling
 
 - [ ] Add configurable limits and usage queries for the [ordinary and retained texture pools](docs/canvas.md#shared-layout-and-retained-images). Preserve current defaults. Exercise reservation failure, eviction, replacement, renderer reset and shutdown with alternating large scenes and frequently drawn sprites.
 - [ ] Extend [project shader builds](docs/canvas.md#project-shaders) to vertex and fragment stages with declared entry points and resources. Validate bindings, cache by source and toolchain, package matching DXIL, SPIR-V or Metal variants and diagnose missing compilers or variants. Preserve existing image shaders and builds without shaders.
@@ -31,7 +31,7 @@ The SDK milestones follow the planned 2.21.0 and 2.22.0 work. Input belongs in t
 
 ### moi-gpu 0.1.0 · Optional desktop GPU rendering
 
-- [ ] Build on moi 2.25.0. Provide vertex and index buffers, samplers, uniforms, explicit vertex layouts, reusable pipelines and batched instanced draws. Accept packed instance data with checked offsets, strides and counts. Exercise both games' mesh layouts and 16-bit and 32-bit indices.
+- [ ] Build on moi 2.23.0. Provide vertex and index buffers, samplers, uniforms, explicit vertex layouts, reusable pipelines and batched instanced draws. Accept packed instance data with checked offsets, strides and counts. Exercise both games' mesh layouts and 16-bit and 32-bit indices.
 - [ ] Render into color and depth targets with optional multisampling and resolve. Composite opaque and transparent layers directly on the canvas without CPU readback. Test a scene under ordinary controls and a second shader pass between HUD layers.
 - [ ] Query driver, shader formats, sample counts and resource limits. Handle unsupported renderers, failed allocation and invalid handles. Release owned resources on replacement, reset and close. Recreate after recovery and leave the host device under SDK ownership.
 - [ ] Verify Direct3D 12 and Vulkan on Windows, Vulkan on Linux and Metal on both Mac architectures. Exercise software fallback diagnostics and a non-game mesh viewer. Record untested combinations explicitly. Evaluate Android separately after desktop parity.
@@ -46,7 +46,7 @@ The SDK milestones follow the planned 2.21.0 and 2.22.0 work. Input belongs in t
 
 - [ ] For each SDK and package change, update public contracts, examples, [capabilities](docs/capabilities.md#platform-matrix), upgrade notes and VS Code and Zed help. Follow the [independent package workflow](docs/plugins.md#publishing-independently). Verify exact pins, minimum SDKs and release builds with and without each optional dependency. Preserve published archives.
 - [ ] Before replacing either plugin, preserve a runnable baseline for each game. Retain Exoshell's `tools/workload.moi` and check Grimfall's scripted stress driver into its repository. Keep benchmark controls out of player builds. Record revisions, pins, seeds, input traces, assets, warm-up, sample lengths and expected simulation outcomes.
-- [ ] Pin moi 2.25.0 in each migration branch. Run the existing plugins on the new SDK first to isolate SDK regressions. Migrate input and timing, rendering and audio in separately testable commits. Replace each private event handler when its core equivalent takes over to avoid double delivery.
+- [ ] Pin moi 2.23.0 in each migration branch. Run the existing plugins on the new SDK first to isolate SDK regressions. Migrate input and timing, rendering and audio in separately testable commits. Replace each private event handler when its core equivalent takes over to avoid double delivery.
 
 ### Exoshell 0.3.0 · Migrate the skirmish
 
@@ -200,12 +200,12 @@ These are independent releases. Keep editing tools, printer commands, document f
 - [x] Move [notification](docs/integration.md#local-notifications) queries, delivery and withdrawal to a bounded worker. Test stalls, capacity, timeouts, cancellation, slot reuse and shutdown with a controlled service.
 - [x] Report Windows share selections and let apps offer explicit copy or email fallbacks. Opt in to [desktop protocol handlers](docs/navigation.md#platform-delivery) with ownership checks and cold and running delivery tests. See [release measurements and manual checks](docs/testing.md#system-integration).
 
-### moi 2.21.0 · Desktop interaction and file opening
+### moi 2.24.0 · Desktop interaction and file opening
 
 - [ ] Exercise menu and tray replacement, loss of a desktop service, keyboard navigation and fallback actions. Verify custom frames on multiple displays and window managers.
 - [ ] Test app associations, launch, reopen and drag-and-drop independently. In particular, verify that disabling drop events leaves Finder Open delivery intact. Preserve competing installations during upgrades and removal.
 
-### moi 2.22.0 · Device validation
+### moi 2.25.0 · Device validation
 
 - [ ] Check cameras, controllers, sensors and feedback against hardware where available. Exercise denial, busy, hotplug, backgrounding and reconnect. Keep controller rumble independent of device haptics.
 - [ ] Separate missing adapters from missing devices and transient failures. Publish a tested hardware matrix alongside synthetic probes before promoting experimental backends.
