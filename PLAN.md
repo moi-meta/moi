@@ -2,6 +2,83 @@
 
 [SDK 1.0.0](https://github.com/moi-meta/moi/releases/tag/v1.0.0) starts the 1.x compatibility commitment. See the [API inventory](docs/api-stability.md), [upgrade instructions](docs/sdk-upgrades.md), [validation evidence](docs/testing.md#stable-release-coverage) and [release notes](CHANGELOG.md). Unchecked items are planned work.
 
+## Real-time applications after Exoshell and Grimfall
+
+Exoshell runs a 30 Hz strategy simulation. Grimfall runs a 60 Hz arena shooter. Both use the moi canvas for their interfaces and private SDL plugins for input and instanced 3D drawing. The goal is to build both games from application code, assets and shaders without maintaining a private native host.
+
+The SDK milestones follow the planned 2.21.0 and 2.22.0 work. Input belongs in the SDK as `moi/input`. The only new package proposed for the migration is `moi-gpu`. SDK, package and game versions are independent [SemVer targets](README.md#versioning). Recheck each against the combined changes since its last release. Measurements and documentation alone require no release.
+
+### moi 2.23.0 · Keyboard and pointer input in core
+
+- [ ] Expose ordered events and per-window snapshots from the existing SDL input loop. Report physical keys, logical keys, modifiers, repeat, held state, presses and releases. Preserve a press and release between polls. Distinguish a held button from a fresh click.
+- [ ] Support multiple mouse buttons, click counts, wheel deltas, pointer capture, relative motion and cursor visibility. Map window coordinates to logical canvas and letterboxed content coordinates. Test resizing, fractional scaling and dragging outside the window.
+- [ ] Define when an application observes or consumes an event. Preserve [shortcuts and focus](docs/ui.md#keyboard-commands-and-focus), text composition, accessibility, touch, Android Back, secondary windows and existing plugin interception. Reuse `moi/gamepad` for controllers. Require no package installation or extra polling in idle apps.
+- [ ] Bound the queue, coalesce adjacent motion safely and report overflow. Clear held state and release capture on focus loss, suspension and window closure. Test rapid taps, simultaneous keys, repeat, lost releases and recovery in a drawing app and in native probes. Document supported operations per target.
+
+### moi 2.24.0 · Frame scheduling and fixed simulation steps
+
+- [ ] Offer cancellable frame events with monotonic active time alongside [existing timers](docs/runtime.md#effects-and-timers). Coalesce redraw requests, suspend on backgrounding and resume without accumulating paused time. Verify idle sleep and cancellation during an update.
+- [ ] Provide a Scheme helper that returns the number of fixed steps due, remaining time and interpolation fraction. Bound catch-up after a stall and report discarded time. Let the app choose the step rate and limit. Keep simulation and effects in updates so extra paints cannot advance the world or replay sounds.
+- [ ] Replay synthetic timestamps at 30, 60, 120 and 144 Hz, including jitter, stalls and resume. Check elapsed time, drift and step counts. Retain a short press across frames with zero steps and consume it once across multiple steps. Test held movement throughout catch-up.
+
+### moi 2.25.0 · Canvas resources, shader builds and profiling
+
+- [ ] Add configurable limits and usage queries for the [ordinary and retained texture pools](docs/canvas.md#shared-layout-and-retained-images). Preserve current defaults. Exercise reservation failure, eviction, replacement, renderer reset and shutdown with alternating large scenes and frequently drawn sprites.
+- [ ] Extend [project shader builds](docs/canvas.md#project-shaders) to vertex and fragment stages with declared entry points and resources. Validate bindings, cache by source and toolchain, package matching DXIL, SPIR-V or Metal variants and diagnose missing compilers or variants. Preserve existing image shaders and builds without shaders.
+- [ ] Define how a package borrows the active GPU device and composites a texture at a chosen point in a canvas draw. Preserve transforms, clips, opacity, draw order and ownership across resize and reset. Keep [plugin ABI 2](docs/plugins.md#plugin-descriptor) compatible and renderer selection in the app.
+- [ ] Support an explicit screenshot request for the completed canvas, including GPU layers and overlaid controls. Verify the captured pixels, cancellation and reset. Avoid readback during ordinary frames and keep PNG encoding off the UI thread.
+- [ ] Extend [frame statistics](docs/profile.md) with separate canvas and package counters for draw calls, instances, upload bytes and resident resources. Report GPU timings asynchronously where supported. Distinguish unavailable readings from zero and application presents from display timing. Measure overhead with sampling on and off.
+
+### moi-gpu 0.1.0 · Optional desktop GPU rendering
+
+- [ ] Build on moi 2.25.0. Provide vertex and index buffers, samplers, uniforms, explicit vertex layouts, reusable pipelines and batched instanced draws. Accept packed instance data with checked offsets, strides and counts. Exercise both games' mesh layouts and 16-bit and 32-bit indices.
+- [ ] Render into color and depth targets with optional multisampling and resolve. Composite opaque and transparent layers directly on the canvas without CPU readback. Test a scene under ordinary controls and a second shader pass between HUD layers.
+- [ ] Query driver, shader formats, sample counts and resource limits. Handle unsupported renderers, failed allocation and invalid handles. Release owned resources on replacement, reset and close. Recreate after recovery and leave the host device under SDK ownership.
+- [ ] Verify Direct3D 12 and Vulkan on Windows, Vulkan on Linux and Metal on both Mac architectures. Exercise software fallback diagnostics and a non-game mesh viewer. Record untested combinations explicitly. Evaluate Android separately after desktop parity.
+
+### moi-sound 0.5.0 · Effect banks and voice management
+
+- [ ] Extend [short sound effects](docs/libraries.md#short-sound-effects) with PCM bytevector loading, explicit sample format, rate, channel count and ownership. Prepare bounded banks off the audio callback. Support sequential and seeded random variations. Keep synthesis, recording edits and gameplay cues in each app.
+- [ ] Configure mixer capacity and per-group voice limits. Allow an app to stop a whole group, assign priorities and choose which voices to replace when full. Protect loops, invalidate replaced handles and report active, rejected and replaced voices. Preserve 0.4.0 defaults and existing WAV calls.
+- [ ] Test malformed PCM, deterministic variation, overload, clipping, mute, pause, backgrounding, device loss and unloading during playback. Measure cue latency and mixer cost under load. Keep music on `moi-playback` and `moi-mpv`.
+
+### Release preparation and migration baselines
+
+- [ ] For each SDK and package change, update public contracts, examples, [capabilities](docs/capabilities.md#platform-matrix), upgrade notes and VS Code and Zed help. Follow the [independent package workflow](docs/plugins.md#publishing-independently). Verify exact pins, minimum SDKs and release builds with and without each optional dependency. Preserve published archives.
+- [ ] Before replacing either plugin, preserve a runnable baseline for each game. Retain Exoshell's `tools/workload.moi` and check Grimfall's scripted stress driver into its repository. Keep benchmark controls out of player builds. Record revisions, pins, seeds, input traces, assets, warm-up, sample lengths and expected simulation outcomes.
+- [ ] Pin moi 2.25.0 in each migration branch. Run the existing plugins on the new SDK first to isolate SDK regressions. Migrate input and timing, rendering and audio in separately testable commits. Replace each private event handler when its core equivalent takes over to avoid double delivery.
+
+### Exoshell 0.3.0 · Migrate the skirmish
+
+- [ ] Start from Exoshell 0.2.0 with `exo-scene` 0.1.0. Adopt `moi/input`, `moi/window` and the fixed-step helper. Verify box selection, Shift orders, control groups, middle-button pan, cursor-centered zoom, minimap input, fullscreen, screenshots and focus loss. Preserve 30 Hz combat independently of presentation.
+- [ ] Pin `moi-gpu` 0.1.0 and `moi-sound` 0.5.0. Port terrain, shadows, articulated units, colonies and level-of-detail selection to batched draws. Check all 27 clips, movement and forest loops, stereo positioning, mute and saved volumes. Keep navigation, AI, combat and artwork in Exoshell.
+- [ ] Run the 12 original skirmish tests and new migration regressions. Compare formation and combat captures, selection overlays, unit counts and victory conditions on Windows Direct3D 12. Complete the paired performance checks below before removing `exo-scene` and its build scripts.
+
+### Grimfall 0.8.0 · Migrate the arena
+
+- [ ] Start from Grimfall 0.7.0 with `grimfall-host` 0.6.0. Move held movement, aiming, short clicks, weapon selection, dash and reload to `moi/input` and 60 Hz fixed steps. Check letterboxing, fullscreen, pause and focus recovery. Preserve one plasma shot per press during catch-up.
+- [ ] Pin `moi-gpu` 0.1.0 for the instanced cast, fallen actors, shadows and separate health shader. Verify depth, layer order, camera edges and retained floor swaps. Move all 21 cues with three variations each to `moi-sound` 0.5.0. Check overlapping tails, blade impacts, timed reload cancellation and music continuity.
+- [ ] Run the 52 original model tests, including the six-level replay with 562 enemies. Port the native input and mixer regressions. Compare captures and packaged behavior on Windows, Linux and macOS. Complete the paired performance checks below before removing `grimfall-host` and its build scripts.
+
+### Performance verification after each migration
+
+The 2026-12-31 reference runs used moi 2.20.0 (checkout `1d868dc`), Exoshell `9ff5918` and Grimfall `d4e3cb6`. Three short Windows x64 release runs used a Xeon E-2176M, Quadro P3200, SDL GPU Direct3D 12, 4× MSAA and dummy SDL audio. Each range spans three runs. These are historical application timings. Remeasure both versions together before deciding parity.
+
+| Workload | Intervals per run | App FPS | P95 frame interval |
+| --- | ---: | ---: | ---: |
+| Exoshell formation, 128 animated units without combat | 180 | 59.99 | 17.10–17.72 ms |
+| Exoshell combat, 128 down to 107 units | 180 | 60.01–60.32 | 18.33–23.05 ms |
+| Grimfall stress, 150 starting enemies | 89 | 59.92–59.95 | 17.72–17.98 ms |
+
+- [ ] Run each original and migrated workload in at least three [paired release comparisons](docs/profile.md#comparing-builds). Alternate order on the same machine. Match CPU, GPU, OS, driver, renderer, resolution, scaling, refresh rate, MSAA, audio route and workload. Repeat on each supported backend with an available baseline. Report new targets separately.
+- [ ] Add sustained combat, scene changes and repeated pause, resize and reset cycles. Record app FPS, p50/p95/p99 intervals, long frames, update and draw time, allocations, peak memory, uploads and evictions. Separate GPU timings from CPU submission. Check actual controls and audible output separately from scripted runs.
+- [ ] Set and record tolerances from baseline variation before testing the candidate. For each scenario, compare the median p95 across runs, then do the same for p99. Investigate long frames even at 60 FPS. Require equivalent gameplay and rendering, no repeated eviction and reupload of the same assets, no unbounded resource growth and no repeatable regression beyond the recorded limits.
+- [ ] Publish the before/after tables, reproduction steps, failed checks and untested hardware in each game's repository. Link the results here. Retain the previous implementation until its checks pass, then remove the private archive and bindings and verify a clean release build from the new pins.
+
+### Research · Shared 3D scene APIs
+
+- [ ] After both migrations, review remaining duplication in mesh loading, transforms, cameras, materials and animation. Prototype `moi-3d` 0.1.0 only if the games and a non-game example share a useful contract above `moi-gpu`. Leave game rules, physics, entity management and level editing outside these milestones.
+
 ## General APIs after the Spool review
 
 These are independent releases. Keep editing tools, printer commands, document formats and update policies in applications. Reuse an existing library whenever it already owns the behavior.
