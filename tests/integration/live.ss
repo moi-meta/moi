@@ -408,8 +408,11 @@
   (when (and desktop application?)
     (edit shader-file "pixel.bgra" "pixel.q")
     (eventually 17000 "shader diagnostic" (lambda () (find-at (log) "Invalid swizzle")))
+    ;; An idle app must repaint without a tap or an application source edit.
+    (remove-file (tmp "report"))
     (edit shader-file "pixel.q" "pixel.rgba")
-    (eventually 17000 "shader recovery" (lambda () (find-at (log) "Reloaded shaders"))))
+    (eventually 17000 "shader recovery" (lambda () (find-at (log) "Reloaded shaders")))
+    (paint "First 0 " ""))
   (tap!)
   (let* ([key (caddr (split (paint "First 1 " " #t") " "))] [focus (cat " " key " #t")]
          [model (text model-file)] [updated (if application? (replace model "state.count 1" "state.count 10")

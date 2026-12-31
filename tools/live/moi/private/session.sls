@@ -81,6 +81,9 @@
                    (unless (positive? ((foreign-procedure "moi_reload_shaders" (utf-8) int) (path command)))
                      (error 'reload "GPU rejected shader update, retaining previous programs"))
                    (set! changed #t)
+                   ;; Shader-only edits do not replace the application, but
+                   ;; even an otherwise idle canvas needs one new frame.
+                   (accept model)
                    (reply "Reloaded shaders")]
                   [(equal? command "reload") (reply (reload "update.so" model accept))]
                   [(equal? command "replace") (reply (reload "trial.so" model accept))]
