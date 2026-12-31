@@ -29,9 +29,9 @@
       }
     },
     "moi-sound": {
-      "version": "0.4.0",
-      "source": "https://github.com/moi-meta/moi-sound/releases/download/v0.4.0/moi-sound-0.4.0.zip",
-      "sha256": "1b36d6d7ec800f257f0aa9673549d86ff341a0fce82ccfd3ff4a83060e073fde",
+      "version": "0.5.0",
+      "source": "https://github.com/moi-meta/moi-sound/releases/download/v0.5.0/moi-sound-0.5.0.zip",
+      "sha256": "0e68bb39adab22cb3ff3d9c1e11dc4113243a4439f5cb598528629bcad36fa4c",
       "constraints": {
         "sdk": {
           "min": "2.0.0-beta.1",

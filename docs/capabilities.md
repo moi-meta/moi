@@ -29,6 +29,8 @@ Use symbols exactly as listed. Unknown capabilities and explicit unknown targets
 
 ## Platform matrix
 
+The [input](input.md) and [frame](frames.md) libraries are part of the core event loop. Device availability and window focus determine which input events arrive. [Desktop GPU layers](libraries.md#desktop-gpu-layers) use an independent package on Windows, Linux and macOS. Check the actual driver at runtime. [Short sound effects](libraries.md#short-sound-effects) support the four desktop targets and both Android ABIs. These package capabilities are separate from the service names accepted by `system/supports?`.
+
 **Supported** means moi provides the backend. **Experimental** means an adapter exists with limited validation or behavior. **Unavailable** means the operation does not apply to the target. **Unimplemented** marks a missing backend, including placeholder functions. These states describe the SDK's implementations. An optional module must also be selected by the app's imports or assets. An unsupported import can fail the build even inside an unreachable branch.
 
 | Capability | Module | windows | android | linux | macos |

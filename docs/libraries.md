@@ -33,7 +33,7 @@ From a generated project, run the following for the [short sound effects package
 
 ```sh
 moi info moi-sound
-moi add moi-sound@0.4.0
+moi add moi-sound@0.5.0
 moi deps
 ```
 
@@ -419,6 +419,16 @@ On moi 0.64.0, keep the 0.1.0 Adivery pin. When upgrading to 0.65.0, select 0.2.
 Make sure each selected build can resolve its imports. Keep Android-only libraries out of shared desktop code. Myket needs an explicit `androidRepositories` entry for `ir.myket` at `https://maven.myket.ir`. Its billing SDK includes an advertising ID dependency even without a banner provider. Review the [dependency locks](distribution.md#android-dependency-locks) and merged permissions for each release.
 
 Both billing packages use a keyed `billing/session` in a root stack. Send numbered requests from user actions and handle [native view events](native-views.md) in the reducer. Treat events as notifications and verify transactions independently before granting access. Use test accounts, test placements and vendor-specific consent flows when evaluating the samples.
+
+## Desktop GPU layers
+
+On moi 2.23.0 or later in the 2.x series, add [moi-gpu 0.1.0](https://github.com/moi-meta/moi-gpu/blob/v0.1.0/README.md) to a desktop project using `"renderer": "gpu"`.
+
+```sh
+moi add moi-gpu@0.1.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
+```
+
+Import `moi-gpu:gpu`. Check the driver and sample counts in `(gpu/capabilities)` before allocating a target. If the driver is unavailable, keep a fallback view. The [Facet viewer](https://github.com/moi-meta/moi-gpu/tree/v0.1.0/examples/viewer) builds [pipeline shaders](canvas.md#pipeline-shaders-for-packages), draws instances into a depth target and places the result between canvas layers. Rebuild stale resources after a reset and release owned handles on close. The SDK owns the device.
 
 ## Short sound effects
 

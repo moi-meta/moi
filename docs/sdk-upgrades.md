@@ -2,6 +2,10 @@
 
 ## Moving to 2.23
 
+The new [desktop GPU package](libraries.md#desktop-gpu-layers) requires 2.23.0. Test existing native renderers on the new SDK before porting them. Keep one owner for input and frame updates during the transition. [moi-sound 0.5.0](libraries.md#short-sound-effects) can be upgraded independently. Existing WAV calls keep the 32-voice limit and reject new starts when full.
+
+For Android, [Café Bazaar Billing 0.5.0](https://github.com/moi-meta/moi-cafebazaar-billing/blob/v0.5.0/README.md) and [Myket Billing 0.6.0](https://github.com/moi-meta/moi-myket-billing/blob/v0.6.0/README.md) add `purchase-for` for orders issued by your server. Both work from SDK 2.3.0. Keep each store in its own flavor. Existing purchase and restore commands remain available.
+
 Keep the current project settings and package pins to retain existing behavior. The [texture pools](canvas.md#shared-layout-and-retained-images) still default to 8 MiB each. Existing image shaders continue to use top-level files. Reserve `shaders/pipelines.json` for the [new pipeline manifest](canvas.md#pipeline-shaders-for-packages).
 
 Packages using the [GPU layer functions](plugins.md#gpu-layers) need a minimum SDK of 2.23.0. Keep native ABI 2 and leave renderer selection to the app. Existing frame fields remain available. Read the nested `canvas` and `package` records for [additional counters](profile.md#in-app-measurements). Use a dedicated async key for each [screenshot](canvas.md#capturing-the-completed-canvas).
