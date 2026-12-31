@@ -1,5 +1,7 @@
 # moi for VS Code
 
+**2.24** · Open `shaders/ripple.moi` in a project. Hover over `defshader`, `uniforms` and `sample`, complete vector operations and try an invalid `uv.z` to see the compiler's diagnostic.
+
 **2.23** · In [Proof](https://github.com/moi-meta/moi/blob/v2.23.0/examples/proof.moi), hover over `canvas/screenshot` for cancellation and worker events. Inspect `canvas/texture-budgets!` and `canvas/texture-usage` for per-renderer limits and reservations.
 
 **2.22** · In [Stride](https://github.com/moi-meta/moi/blob/v2.23.0/examples/stride/main.moi), hover over `frame/every` for timing and cancellation. Follow `frame/advance` in the [simulation](https://github.com/moi-meta/moi/blob/v2.23.0/examples/stride/stride/model.moi) for catch-up limits and interpolation.

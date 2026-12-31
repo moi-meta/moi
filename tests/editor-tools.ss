@@ -150,6 +150,22 @@
         (when (equal? (id a) name) (set! positions (cons (start a) positions)))))
     (reverse positions)))
 (define (hover-text b pos) (get (hover b pos) "contents" "value"))
+(let* ([file (path+ sdk-root "shaders/tint.moi")]
+       [b (read-buffer file "(defshader tint :fragment [source uv color]
+  (uniforms {.gain float})
+  (let [p (sample source uv)] (* gain p color)))")]
+       [sample (car (identifier-offsets b "sample"))]
+       [prefix "(defshader tint :fragment [source uv color]\n  (* color "]
+       [bad (read-buffer file (string-append prefix "uv.z))"))])
+  (expect (null? (diagnostics b)))
+  (expect (starts? (hover-text b 2) "```scheme\n(defshader "))
+  (expect (starts? (hover-text b sample) "```scheme\n(sample source uv)"))
+  (expect (lookup (at-bindings b (car (identifier-offsets b "gain"))) "gain"))
+  (expect (lookup (at-bindings b (car (last-pair (identifier-offsets b "p")))) "p"))
+  (expect (exists (lambda (x) (equal? (json:ref x "label") "sample"))
+                  (vector->list (completions b (+ sample 3)))))
+  (expect (issue-from (car (diagnostics bad))) => (string-length prefix))
+  (expect (starts? (issue-message (car (diagnostics bad))) "Invalid swizzle")))
 (let* ([b (parse (string-append "(import moi/canvas:draw) (defn clip-rounded [local] local) "
                                 "(draw/with ([clip-rounded box 5] [clip-circle 1 2 3]) (clip-rounded box)) "
                                 "(draw/dashed-path ps 2 0 (draw/dash-pattern 4 2)) (draw/for-each-dash ps pat #f draw)"))]

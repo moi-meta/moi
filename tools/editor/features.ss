@@ -86,6 +86,7 @@
              (resolve xs (read-name name read?) read?)
              (find (lambda (d) (memq (decl-token d) path)) (map cdr xs))))))
 (include "tools/editor/help.ss")
+(include "tools/editor/shader-help.ss")
 (include "tools/editor/stability.ss")
 ;; A scope keyword is owned by canvas/with even when the caller uses
 ;; a different import prefix or has a local variable with the same name.
@@ -189,6 +190,7 @@
           [(list? (raw (car rest))) (list (raw (car rest)))]
           [else '()]))
   (cond
+    [(eq? (head f) 'defshader) (params (list-tail xs (min 3 (length xs))))]
     [(memq (head f) '(defn defevent defview defmemo)) (params (cddr xs))]
     [(type? d) (list (map raw (decl-fields d)))]
     [(and (pair? (raw name)) (memq (head f) '(define define-control define-painter define-component)))
@@ -369,6 +371,10 @@
   (cond
     [(or (not (id (nth forms 0)))
          (exists literal? (if operator? (cddr forms) forms))) 'null]
+    [(and (shader-path? (buffer-path b))
+          (or operator? (equal? name ":fragment") (exists (lambda (a) (eq? 'uniforms (head a))) forms))
+          (assoc name shader-help))
+     => (lambda (entry) (apply show (cdr entry)))]
     [(let ([clauses (extension-clauses b forms)]) (and clauses (json:ref clauses name)))
      => (lambda (spec) (show (clause-label name spec) (clause-description spec)))]
     [(clause-marker forms)
@@ -432,6 +438,11 @@
         (and info (item name 10 (label name (list (car info))) (markdown (cadr info)))))) keys))
   (cond
     [(exists literal? forms) '#()]
+    [(shader-path? (buffer-path b))
+     (list->vector
+       (append
+         (filter-map (lambda (x) (item (car x) 6 "Shader binding" (markdown ""))) xs)
+         (filter-map (lambda (x) (item (car x) 3 (cadr x) (markdown (caddr x)))) shader-help)))]
     [(and (pair? call-path)
           (eq? (car call-path) (nth (children (nth call-path 1)) 0))
           (canvas-group? b (cdr call-path)))

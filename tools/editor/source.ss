@@ -1,5 +1,9 @@
 ;; Source offsets in this file are Unicode scalar offsets, including CRs.
 ;; Keep delimiters, comments and literal text in the original buffer.
+(include "tools/cli/shader-language.ss")
+(define (shader-path? path)
+  (and (equal? (path-extension path) "moi")
+       (equal? (path-last (path-parent path)) "shaders")))
 (define (string-map proc s) (list->string (map proc (string->list s))))
 (define (filter-map proc xs) (filter values (map proc xs)))
 (define (starts? s prefix)
@@ -66,7 +70,7 @@
                               [where (if (annotation? a) a x)])
                          (set! errors (cons (make-issue (start where) (end where) (message e)) errors))
                          grouped)])
-              (lower-application-form grouped text)))))
+              (if (shader-path? path) grouped (lower-application-form grouped text))))))
     (let loop ([fp 0] [forms '()])
       (guard (e [else
                  (let ([at (min (string-length text) (max fp (- (port-position p) 1)))])
@@ -80,7 +84,8 @@
   (let ([first (nth (buffer-forms b) 0)]) (and (eq? (head first) 'library) first)))
 (define (imports b)
   (let ([lib (library-form b)])
-    (if lib (nth (children lib) 3) (nth (buffer-forms b) 0))))
+    (and (not (shader-path? (buffer-path b)))
+         (if lib (nth (children lib) 3) (nth (buffer-forms b) 0)))))
 (define (body b)
   (let ([lib (library-form b)])
     (cond [lib (let ([xs (children lib)]) (if (< (length xs) 4) '() (list-tail xs 4)))]

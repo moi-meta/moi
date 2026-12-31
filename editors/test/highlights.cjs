@@ -71,6 +71,10 @@ async function run() {
         tree.delete();
     }
 
+    check("(defshader ripple :fragment [source uv color] (uniforms {.time float}) color)",
+          [["defshader", "keyword.declaration", "keyword"], ["ripple", "entity.name.function", "function"],
+           [":fragment", "constant.language", "constant"], ["uv", "variable.parameter", "variable"],
+           ["uniforms", "keyword.control", "keyword"]], "ripple");
     const args = ["count", "event"].map(s => [s, "variable.parameter", "variable"]);
     for (const form of ["defevent", "defview", "defmemo", "defn"]) {
         const roles = [[form, "keyword.declaration", "keyword"],

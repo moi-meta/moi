@@ -104,7 +104,7 @@
     "No useful value. Draws the fitted image." "(@ \"art/cover.png\" box :cover)")
    (masked-image "Apply a mask asset to the source image or bitmap. Use the mask's `:alpha` channel by default or choose `:luminance`."
     "No useful value. Draws the masked image." "(@ cover \"mask.png\" box :alpha)")
-   (shader-image "Draw an image asset with a named shader and a list of four numeric uniform values."
+   (shader-image "Draw an image with a project shader such as shaders/swap.moi. Pack four floats in uniform declaration order. An unavailable shader draws the original image."
     "`:gpu` or `:fallback`." "(@ \"tiles.png\" box \"swap\" '(1 1 0.5 1))")
    (image-effect "Apply `:grayscale` or `:invert` to an image asset while drawing."
     "`:gpu` or `:cpu`." "(@ \"art/cover.png\" box :grayscale)")

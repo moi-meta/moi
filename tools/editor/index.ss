@@ -90,7 +90,7 @@
          (and fields (map (lambda (a) (if (id a) a (nth (children a) 1))) (cdr (children fields)))))]
       [else #f])))
 (define (definition b a)
-  (and (memq (head a) '(def defn defstruct defview defevent defsignal defcomputed defmemo define
+  (and (memq (head a) '(def defn defshader defstruct defview defevent defsignal defcomputed defmemo define
                        define-component define-control define-painter define-syntax define-record-type))
        (let* ([xs (children a)] [target (nth xs 1)]
               ;; A dotted rest parameter makes the signature an improper
@@ -202,7 +202,8 @@
   (or (hashtable-ref namespaces b #f)
       (let* ([root (project-root b)]
              [xs (append (own-bindings b) (import-bindings b root)
-                         (if (equal? "moi" (path-extension (buffer-path b)))
+                         (if (and (equal? "moi" (path-extension (buffer-path b)))
+                                  (not (shader-path? (buffer-path b))))
                              (append (import-set root '(moi syntax))
                                      (import-set root (car application-prelude))) '()))])
         (hashtable-set! namespaces b xs)
@@ -271,6 +272,16 @@
            (let* ([xs (children form)] [tag (head form)]
                   [second (nth xs 1)] [third (nth xs 2)])
              (cond
+               [(eq? tag 'defshader)
+                (let* ([block (nth xs 4)]
+                       [fields (and (eq? (head block) 'uniforms) (nth (children block) 1))])
+                  (append (params (children (nth xs 3)))
+                    (filter-map
+                      (lambda (a)
+                        (let ([s (id a)])
+                          (and s (starts? s ".") (> (string-length s) 1)
+                               (cons (substring s 1 (string-length s)) (make-decl b a #f #f #f #f)))))
+                      (children fields))))]
                [(memq tag '(defn defevent defview defmemo fn lambda))
                 (let* ([i (if (memq tag '(lambda fn)) 1 2)]
                        [p (if (string? (raw (nth xs i))) (nth xs (+ 1 i)) (nth xs i))])
@@ -301,6 +312,13 @@
                     (map (lambda (pair)
                            (if (> pos (end pair)) (pattern (nth (children pair) 0)) '()))
                          (reverse (children second)))))]
+               [(and (memq tag '(let let*)) (shader-path? (buffer-path b)))
+                (let loop ([pairs (children second)] [found '()])
+                  (if (or (null? pairs) (null? (cdr pairs))) found
+                      (let ([d (and (or (inside? (car pairs) pos) (> pos (end second))
+                                        (and (eq? tag 'let*) (> pos (end (cadr pairs)))))
+                                    (local (car pairs) (cadr pairs)))])
+                        (loop (cddr pairs) (if d (cons d found) found)))))]
                [(memq tag '(let let* letrec letrec*))
                 (let* ([named? (and (eq? tag 'let) (id second))]
                        [pairs (if named? third second)])
@@ -452,4 +470,12 @@
                           (format "~a has no field ~a" (id (decl-token type)) (car parts))) result)))))))))
   (reverse result))
 (define (diagnostics b)
-  (append (frontend-issues b) (field-issues b)))
+  (let ([path (buffer-path b)])
+    (cond
+      [(not (shader-path? path)) (append (frontend-issues b) (field-issues b))]
+      [(pair? (buffer-errors b)) (buffer-errors b)]
+      [else
+       (guard (e [(shader-language-error? e)
+                  (list (make-issue (shader-error-start e) (shader-error-end e) (shader-error-message e)))])
+         (read-canvas-shader (path-root (path-last path)) (buffer-text b))
+         '())])))
