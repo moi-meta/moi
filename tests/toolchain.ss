@@ -426,6 +426,25 @@
       (expect (not (restore slot (list object))))
       (expect (text object) => "initial")))))
 
+(test "transient cache publication failures retry only a complete private group"
+  (scratch (under root "build/scratch")
+    (lambda (d)
+      (define from (path d "new"))
+      (define to (path d "final"))
+      (define attempts 0)
+      (define (locked a b)
+        (set! attempts (+ attempts 1))
+        (if (= attempts 3) (rename-file a b) (raise (make-i/o-filename-error a))))
+      (save (path from "hashes") "complete")
+      (publish-cache-dir from to locked '(1 1))
+      (expect attempts => 3)
+      (expect (text (path to "hashes")) => "complete")
+      (mkdirs from)
+      (expect-raises i/o-error? (publish-cache-dir from to locked '(1 1)))
+      (expect attempts => 4)
+      (expect-raises i/o-error? (publish-cache-dir from (path d "other") locked '(1)))
+      (expect attempts => 6))))
+
 (load "tools/cli/reference.ss")
 (test "archived API pages require exact identity and never supply current editor metadata"
   (let* ([pages (force archived-pages)] [pkg (car pages)])

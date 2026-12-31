@@ -6,6 +6,7 @@
 - Link [vertex and fragment stages](docs/shaders.md#graphics-pipelines) and compile [compute kernels](docs/shaders.md#compute) with bounded storage access. GPU execution for explicit pipelines belongs to the optional desktop package `moi-gpu`.
 - Share shader libraries, specialize macros, inspect generated code with `moi check . --show-shaders` and reload shaders in development. Release applications ship native bytecode.
 - VS Code and Zed 0.73.0 add diagnostics, completion and highlighting. See [upgrading](docs/sdk-upgrades.md#moving-to-224).
+- Windows briefly retries cache publication if a newly compiled shader or Scheme object is locked. Failed groups stay out of the cache.
 
 ## 2.23.0 · Canvas resources, shader builds and profiling
 

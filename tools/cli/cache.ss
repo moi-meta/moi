@@ -8,6 +8,14 @@
     (and hashes (= (length hashes) (length src))
          (for-all (lambda (f h) (and (file? (safe! f)) (string-ci=? (hash-file f) h))) src hashes)
          (begin (for-each copy src files) (hash-strings hashes)))))
+;; A Windows scanner can hold a just-written object open without delete
+;; sharing. Only retry publication of a complete private directory, under
+;; the existing writer lock. Never copy individual files into a live key.
+(define (publish-cache-dir from to move delays)
+  (guard (e [(and (pair? delays) (i/o-error? e) (dir? from) (not (file-exists? to)))
+             (sleep (make-time 'time-duration (* (car delays) 1000000) 0))
+             (publish-cache-dir from to move (cdr delays))])
+    (move from to)))
 (define (store-group dir files)
   (scratch (parent dir) (lambda (temp)
     (let ([hashes (map (lambda (f i)
@@ -15,7 +23,7 @@
                       (copy f dest) (string-upcase (hash-file dest)))) files (iota (length files)))])
       (save (path temp "hashes") (join hashes "\n"))
       (when (dir? (safe! dir)) (rename-file dir (cat dir ".bad." (fresh))))
-      (rename-file temp dir)
+      (publish-cache-dir temp dir rename-file (if windows? '(10 25 50 100 200 400) '()))
       (hash-strings hashes)))))
 (define-record-type node (fields id source files deps sha input))
 (define (compiler-workers stage missing args)
