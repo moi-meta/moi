@@ -4,7 +4,7 @@
 
 ## Real-time applications after Exoshell and Grimfall
 
-Exoshell runs a 30 Hz strategy simulation. On its 0.3.0 migration branch, all application code is in `.moi` files. The game supplies its assets and HLSL shaders. Grimfall still uses a private SDL plugin for input and instanced 3D drawing in its 60 Hz arena shooter. Both games use the moi canvas for their interfaces.
+Exoshell 0.3.0 runs a 30 Hz strategy simulation. Grimfall 0.8.0 runs a 60 Hz arena shooter. On both migration branches, the application code is entirely in `.moi` files. The games supply their own assets and shaders, use `moi-gpu` for instanced drawing and draw their interfaces with the moi canvas.
 
 Desktop interaction and device validation follow these SDK changes in 2.24.0 and 2.25.0. Input belongs in the SDK as `moi/input`. The only new package for the migration is `moi-gpu`. SDK, package and game versions are independent [SemVer targets](README.md#versioning). Recheck each against the combined changes since its last release. Measurements and documentation alone require no release.
 
@@ -107,9 +107,21 @@ Combat on the control varied substantially. The result supports parity at 60 FPS
 
 ### Grimfall 0.8.0 · Migrate the arena
 
-- [ ] Start from Grimfall 0.7.0 with `grimfall-host` 0.6.0. Move held movement, aiming, short clicks, weapon selection, dash and reload to `moi/input` and 60 Hz fixed steps. Check letterboxing, fullscreen, pause and focus recovery. Preserve one plasma shot per press during catch-up.
-- [ ] Pin `moi-gpu` 0.1.1 for the instanced cast, fallen actors, shadows and separate health shader. Verify depth, layer order, camera edges and retained floor swaps. Move all 21 cues with three variations each to `moi-sound` 0.5.0. Check overlapping tails, blade impacts, timed reload cancellation and music continuity.
-- [ ] Run the 52 original model tests, including the six-level replay with 562 enemies. Port the native input and mixer regressions. Compare captures and packaged behavior on Windows, Linux and macOS. Complete the paired performance checks below before removing `grimfall-host` and its build scripts.
+- [x] Move held movement, aiming, short clicks, weapon selection, dash and reload to `moi/input` and 60 Hz fixed steps with `moi/frame`. Check letterboxing, fullscreen, pause and focus recovery. Preserve one plasma shot per press during catch-up.
+- [x] Pin `moi-gpu` 0.1.1 for the instanced cast, fallen actors, shadows and separate health shader. Check depth, layer order, camera edges and retained floor swaps. Move all 21 cues with three variations each to `moi-sound` 0.5.0. Check overlapping voices, blade impacts, reload cancellation and music continuity.
+- [x] Run all 52 original model tests, including the six-level replay with 562 enemies, and seven new input and mesh tests. Compare release captures and test voice limits in the packaged probe. After the first three pairs passed, remove `grimfall-host` 0.6.0, its bindings, six vendored archives and the manual shader build. Repeat with a clean export.
+- [ ] Play with physical controls and listen to overlapping effects on hardware. Automated checks used injected SDL events and dummy audio. The package mixer can produce different peaks from the original combined limiter.
+
+The [Grimfall 0.8.0 report](https://github.com/Borderliner/grimfall/blob/f554da667727eb3d6fd18f59b4fd745005f45e70/benchmarks/migration-080.md) in the private game repository includes all seven scenes, raw measurements and reproduction steps. Both three-pair Windows x64 release comparisons passed independently. The 150-enemy replay finished with the same 137 survivors, 13 kills, 22 shots and 23 marks every time.
+
+| Windows x64, median across six pairs | 0.7.0 | 0.8.0 |
+| --- | ---: | ---: |
+| Stress app FPS | 60.00 | 60.00 |
+| Stress P95 | 17.641 ms | 17.538 ms |
+| Stress P99 | 18.303 ms | 18.121 ms |
+| Sampled peak working set across seven scenes | 162.26 MiB | 191.89 MiB |
+
+A five-minute run kept 15 GPU resources across 96 battles with pauses, resizes and floor changes. No canvas evictions occurred and none of the 17,280 combat intervals exceeded 25 ms. Median peak working set fell from 193.21 MiB in the first 16 battles to 179.25 MiB in the last 16. Windows Direct3D 12 and Linux software Vulkan passed both reset checks and the three-pose comparison. The packaged Metal checks passed before and after removal on Intel and Apple silicon Macs. These Mac and Linux checks establish functional coverage only.
 
 ### Performance verification after each migration
 
@@ -121,10 +133,11 @@ The 2026-12-31 reference runs used moi 2.20.0 (checkout `1d868dc`), Exoshell `9f
 | Exoshell combat, 128 down to 107 units | 180 | 60.01–60.32 | 18.33–23.05 ms |
 | Grimfall stress, 150 starting enemies | 89 | 59.92–59.95 | 17.72–17.98 ms |
 
-- [ ] Run each original and migrated workload in at least three [paired release comparisons](docs/profile.md#comparing-builds). Alternate order on the same machine. Match CPU, GPU, OS, driver, renderer, resolution, scaling, refresh rate, MSAA, audio route and workload. Repeat on each supported backend with an available baseline. Report new targets separately.
-- [ ] Add sustained combat, scene changes and repeated pause, resize and reset cycles. Record app FPS, p50/p95/p99 intervals, long frames, update and draw time, allocations, peak memory, uploads and evictions. Separate GPU timings from CPU submission. Check actual controls and audible output separately from scripted runs.
-- [ ] Set and record tolerances from baseline variation before testing the candidate. For each scenario, compare the median p95 across runs, then do the same for p99. Investigate long frames even at 60 FPS. Require equivalent gameplay and rendering, no repeated eviction and reupload of the same assets, no unbounded resource growth and no repeatable regression beyond the recorded limits.
-- [ ] Publish the before/after tables, reproduction steps, failed checks and untested hardware in each game's repository. Link the results here. Retain the previous implementation until its checks pass, then remove the private archive and bindings and verify a clean release build from the new pins.
+- [x] Run each original and migrated workload in at least three [paired release comparisons](docs/profile.md#comparing-builds) on the calibrated Windows Direct3D 12 machine. Alternate order and match CPU, GPU, OS, driver, renderer, resolution, scaling, refresh rate, MSAA, audio route and workload.
+- [ ] Establish comparable hardware baselines for other supported backends before claiming timing parity. Both games still need a physical Linux GPU. The original Grimfall 0.7.0 replay lost its device on Windows Vulkan, so that comparison stopped before testing the candidate.
+- [x] Exercise sustained combat, scene changes and repeated pause, resize and reset cycles. Record app FPS, p50/p95/p99 intervals, long frames, update and draw time, allocations, peak memory, uploads and evictions where available. Separate CPU submission from GPU execution and identify missing counters.
+- [x] Set tolerances from baseline variation before testing each candidate. Compare median P95 and P99 across runs for the calibrated workloads. Check long frames, gameplay and rendering, repeated uploads, resource growth and repeatable regressions against the recorded limits.
+- [x] Publish the before/after tables, reproduction steps, failed checks and untested hardware in each game's repository. Link the results here. Retain the previous implementation until its paired checks pass, then remove the private archive and bindings and verify a clean release build from the new pins.
 
 ### Research · Shared 3D scene APIs
 
