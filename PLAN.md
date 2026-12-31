@@ -169,11 +169,13 @@ On 2026-12-31, three alternating Windows Direct3D 12 release pairs per game isol
 
 | Scene | P95 ms before → after | P99 ms before → after |
 | --- | ---: | ---: |
-| [Exoshell 0.3.1](https://github.com/Borderliner/exoshell/blob/7c621acd23d834f931de8c985403d07f2449f35d/benchmarks/batching.md) formation | 17.176 → 17.149 | 17.460 → 17.418 |
+| [Exoshell 0.3.1](https://github.com/Borderliner/exoshell/blob/32f20e6c7fdfc8b8d91ace06c205c4877a015712/benchmarks/batching.md) formation | 17.176 → 17.149 | 17.460 → 17.418 |
 | Exoshell combat | 17.770 → 18.093 | 18.896 → 19.421 |
-| [Grimfall 0.8.1](https://github.com/Borderliner/grimfall/blob/8545f4e0678887a32ae9f03b00b9ee283012ed7f/benchmarks/batching.md) stress | 17.833 → 17.622 | 19.239 → 17.958 |
+| [Grimfall 0.8.1](https://github.com/Borderliner/grimfall/blob/f6edbe7e5a6a953f9916722768cd0266ba648f0f/benchmarks/batching.md) stress | 17.833 → 17.622 | 19.239 → 17.958 |
 
-Both games held about 60 app FPS. No candidate interval exceeded 25 ms in 5,898 samples. Canvas evictions stayed at zero. Grimfall's three captures matched byte for byte. Exoshell's mean RGB differences stayed below 0.001 per channel on a 0–255 scale, with small differences even between control launches. A separate Chez 10.4.1 Windows x64 host diagnostic measured 16 allocated bytes per grouping call at both capacities over 10,000 calls after warm-up. The games reuse the record storage across frames.
+Both games held about 60 app FPS. None of the 5,898 candidate intervals in the short comparisons exceeded 25 ms. Canvas evictions stayed at zero. Grimfall's three captures matched byte for byte. Exoshell's mean RGB differences stayed below 0.001 per channel on a 0–255 scale, with small differences even between control launches. A separate Chez 10.4.1 Windows x64 host diagnostic measured 16 allocated bytes per grouping call at both capacities over 10,000 calls after warm-up. The games reuse the record storage across frames.
+
+In a separate endurance test, Exoshell 0.3.1 recorded 14 intervals over 25 ms in its first battle. Three follow-up pairs recorded 22 such intervals on 0.3.0 and 15 on 0.3.1, all in the first battle after launch. None occurred in the 42 subsequent battles. The cause of the first-battle spikes remains open. Grimfall recorded no intervals over 25 ms in eight battles. Both games kept stable resource counts and had no canvas evictions.
 
 ## General APIs after the Spool review
 
