@@ -281,6 +281,8 @@ Declare [package assets](libraries.md#package-assets) explicitly and test each t
 
 ## Publishing independently
 
+For official moi packages, release the required SDK first. Verify the public SDK downloads and test the package with a clean installation of the declared minimum version on each supported target. Keep the package local or in draft until users can install that SDK. Repeat the check before merging its [registry entry](https://github.com/moi-meta/moi-registry).
+
 1. Set the SemVer version and exact `requires` in the manifest. Choose your own distribution terms in `LICENSE`. Document imports, dependencies, supported targets, example usage and any permission requirements in `README.md`.
 2. Run `moi publish host-info --output out`. This local command checks the manifest, paths, documentation and license, then writes `host-info-0.1.0.zip` and `host-info-0.1.0.zip.sha256`. The default destination is `build/publish` in the SDK. It refuses to overwrite a different archive for that version. It does not upload anything.
 3. Try `moi add out/host-info-0.1.0.zip --project TestApp`. Import `(host-info)`, then build and run on every advertised target. Validate shutdown, window changes and error paths. Call `moi deps TestApp --target windows` to verify pins and compatibility. Use `moi update path/to/new.zip` to test upgrades.

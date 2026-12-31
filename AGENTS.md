@@ -49,7 +49,7 @@ Use the [CI guide](docs/testing.md#github-actions) to distinguish review checks 
 - Separate unrelated fixes, refactors and formatting changes. Each commit should build and be independently reviewable and reversible.
 - Stage only the intended changes. Review the staged diff, run the relevant checks and describe the change in the commit subject.
 - Use the maintainer's configured Git identity and signing settings. Keep generated builds, SDKs and local credentials out of Git.
-- Push completed changes to the agreed branch and verify its remote commit. Keep commits in different repositories separate.
+- Push every completed task. Keep commits in different repositories separate. For each repository, integrate verified work into `main` and push it unless the maintainer explicitly requests a branch-only handoff. A feature branch is a checkpoint. Verify that every intended commit is reachable from the fetched remote `main` and report its commit ID.
 
 ## Releases
 
@@ -59,4 +59,6 @@ Use the [CI guide](docs/testing.md#github-actions) to distinguish review checks 
 - Never move a published release tag or replace artifacts for a released version. Issue a new version for changes.
 - Verify the signed tag points to the tested commit. Check the release manifest and signature, archive contents, all uploaded digests and Android certificate continuity for any APKs. See [release packaging](docs/testing.md#release-packages).
 - Default to SDK-only releases. Compile and publish example apps, including the mascot, only on explicit request. Keep the example workflows manual. Follow [release packaging](docs/testing.md#release-packages), generate the matching download guide and sign the complete checksum list.
-- Publish a requested release after verification. Documentation-only work stays on the branch without a new tag or replacement assets.
+- Publish each requested version after verification. Before starting the next version, check the remote branch, the signed tag's peeled commit, the public GitHub release and its downloads, the versioned API reference and the reusable package workflow's SDK pin. A local `dist` directory, a draft or a version in `VERSION` cannot satisfy these checks. Documentation-only work still goes to `main` without a new tag or replacement assets.
+- **Release the SDK before dependent packages.** Before publishing a package or merging a registry entry, verify that its declared minimum SDK has a public release with working installer downloads and that a clean install of that SDK can resolve and build the package on the advertised targets. Use local archives or draft releases during development. Never lower a real minimum to bypass this check.
+- At the start and end of versioned work, reconcile `VERSION`, the changelog, outstanding release branches, published SDKs and package requirements. Resolve any gap before advancing. If verification or publication is blocked, report the exact version, repository, missing step and blocker. Keep dependent releases on hold until the gap is closed.
