@@ -6,7 +6,9 @@
 
 **Build native apps with Chez Scheme and SDL3.** Describe a screen, send events to an update function and let moi draw the result. Edit a running app, jump from a control to its source, then package the saved program with the same CLI.
 
-[Install](#installation) · [Build from source](#build-from-source) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.23.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
+[Install](#installation) · [Build from source](#build-from-source) · [First project](#create-a-project) · [Guides](docs/README.md) · [API reference](https://moi-meta.github.io/moi/v2.24.0/) · [Packages](https://moi-meta.github.io/moi-registry/) · [Stable downloads](https://github.com/moi-meta/moi/releases/latest) · [Release notes](CHANGELOG.md)
+
+**[moi 2.24.0](docs/shaders.md)** lets you write canvas effects, vertex and fragment pipelines and compute kernels in moi. Start with [Ripple](examples/shaders/ripple.moi) and inspect the GPU code with `moi check . --show-shaders`.
 
 **[moi 2.23.0](docs/sdk-upgrades.md#moving-to-223)** adds [texture budgets and screenshots](docs/canvas.md#shared-layout-and-retained-images), [package GPU layers](docs/plugins.md#gpu-layers) and [frame counters](docs/profile.md#in-app-measurements). Try [Proof](examples/proof.moi) to capture a frame in memory.
 

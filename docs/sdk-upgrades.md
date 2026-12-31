@@ -1,5 +1,9 @@
 # Upgrade moi
 
+## Moving to 2.24
+
+Existing canvas shaders and pipeline manifests continue to work. The SDK now treats `.moi` files in `shaders/` and `shaders/pipelines/` as [GPU programs](shaders.md). Move unrelated files outside these directories. Choose unique names for generated and handwritten programs. Use VS Code or Zed 0.73.0 for shader help. Canvas effects need no package. Explicit compute jobs require the separate desktop package `moi-gpu` 0.3.0.
+
 ## Moving to 2.23
 
 The new [desktop GPU package](libraries.md#desktop-gpu-layers) requires 2.23.0. Test existing native renderers on the new SDK before porting them. Keep one owner for input and frame updates during the transition. [moi-sound 0.5.0](libraries.md#short-sound-effects) can be upgraded independently. Existing WAV calls keep the 32-voice limit and reject new starts when full.

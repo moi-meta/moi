@@ -1,5 +1,12 @@
 # Release notes
 
+## 2.24.0 · Write GPU shaders in moi
+
+- Write [canvas image filters](docs/shaders.md) in `.moi` with typed vectors, texture sampling, uniform fields and helpers. Existing handwritten shaders and software fallback keep working.
+- Link [vertex and fragment stages](docs/shaders.md#graphics-pipelines) and compile [compute kernels](docs/shaders.md#compute) with bounded storage access. GPU execution for explicit pipelines belongs to the optional desktop package `moi-gpu`.
+- Share shader libraries, specialize macros, inspect generated code with `moi check . --show-shaders` and reload shaders in development. Release applications ship native bytecode.
+- VS Code and Zed 0.73.0 add diagnostics, completion and highlighting. See [upgrading](docs/sdk-upgrades.md#moving-to-224).
+
 ## 2.23.0 · Canvas resources, shader builds and profiling
 
 - Configure ordinary and retained [texture budgets](docs/canvas.md#shared-layout-and-retained-images) per renderer. The original 8 MiB defaults remain. Read live usage even with frame sampling disabled.
