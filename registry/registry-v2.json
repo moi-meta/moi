@@ -3899,6 +3899,27 @@
         "android-x86_64"
       ],
       "requires": {}
+    },
+    {
+      "name": "moi-gpu",
+      "version": "0.1.1",
+      "summary": "Draw instanced meshes into offscreen color and depth targets and composite them on a desktop moi canvas.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-gpu",
+      "documentation": "https://github.com/moi-meta/moi-gpu/blob/v0.1.1/README.md",
+      "source": "https://github.com/moi-meta/moi-gpu/releases/download/v0.1.1/moi-gpu-0.1.1.zip",
+      "sha256": "2b0c426f0234f80970a28dd9e50b591eacb97ebb7ffad29808c35212fc636f85",
+      "sdk": {
+        "min": "2.23.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64"
+      ],
+      "requires": {}
     }
   ]
 }
