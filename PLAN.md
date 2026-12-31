@@ -4,7 +4,7 @@
 
 ## Real-time applications after Exoshell and Grimfall
 
-Exoshell runs a 30 Hz strategy simulation. Grimfall runs a 60 Hz arena shooter. Both use the moi canvas for their interfaces and private SDL plugins for input and instanced 3D drawing. The goal is to build both games from application code, assets and shaders without maintaining a private native host.
+Exoshell runs a 30 Hz strategy simulation. On its 0.3.0 migration branch, all application code is in `.moi` files. The game supplies its assets and HLSL shaders. Grimfall still uses a private SDL plugin for input and instanced 3D drawing in its 60 Hz arena shooter. Both games use the moi canvas for their interfaces.
 
 Desktop interaction and device validation follow these SDK changes in 2.24.0 and 2.25.0. Input belongs in the SDK as `moi/input`. The only new package for the migration is `moi-gpu`. SDK, package and game versions are independent [SemVer targets](README.md#versioning). Recheck each against the combined changes since its last release. Measurements and documentation alone require no release.
 
@@ -42,7 +42,13 @@ See [canvas verification](docs/testing.md#canvas-resources-and-capture), [sampli
 - [x] Query driver, shader formats, sample counts and resource limits. Handle unsupported renderers, failed allocation and invalid handles. Release owned resources on replacement, reset and close. Recreate after recovery and leave the host device under SDK ownership.
 - [x] Verify Direct3D 12 and Vulkan on Windows, Vulkan on Linux and Metal on both Mac architectures. Exercise software fallback diagnostics and a non-game mesh viewer. Record untested combinations explicitly. Evaluate Android separately after desktop parity.
 
-See the [moi-gpu source](https://github.com/moi-meta/moi-gpu), [Facet mesh viewer](https://github.com/moi-meta/moi-gpu/tree/main/examples/viewer) and [render tests](https://github.com/moi-meta/moi-gpu/blob/main/tests/render.moi). Windows x64 release builds passed on Direct3D 12 and Vulkan. Windows tests also covered software recovery after simulated device loss and builds with and without the package. [Package CI](https://github.com/moi-meta/moi-gpu/actions/runs/52877099219) verified the same archive using Metal on Intel and Apple silicon Macs and Vulkan on Ubuntu x64. Both Ubuntu and WSL used llvmpipe. Physical Linux GPU testing, Android evaluation and both games' migration benchmarks remain separate.
+See the [moi-gpu source](https://github.com/moi-meta/moi-gpu), [Facet mesh viewer](https://github.com/moi-meta/moi-gpu/tree/main/examples/viewer) and [render tests](https://github.com/moi-meta/moi-gpu/blob/main/tests/render.moi). Windows x64 release builds passed on Direct3D 12 and Vulkan. Windows tests also covered software recovery after simulated device loss and builds with and without the package. [Package CI](https://github.com/moi-meta/moi-gpu/actions/runs/52877099219) verified the same archive using Metal on Intel and Apple silicon Macs and Vulkan on Ubuntu x64. Both Ubuntu and WSL used llvmpipe. Physical Linux GPU testing and Android evaluation remain open.
+
+### moi-gpu 0.1.1 · First-frame texture uploads
+
+- [x] Submit sampled texture uploads before the first draw. Exoshell exposed a black first frame when the renderer sampled its terrain immediately. Check the first capture and repeat after target and device resets.
+
+The [signed patch release](https://github.com/moi-meta/moi-gpu/releases/tag/v0.1.1) passed [desktop checks](https://github.com/moi-meta/moi-gpu/actions/runs/52888477782). The [registry update](https://github.com/moi-meta/moi-registry/pull/28) retains 0.1.0 and brings the SDK snapshot to 172 releases across 31 packages.
 
 ### moi-sound 0.5.0 · Effect banks and voice management
 
@@ -65,11 +71,11 @@ On 2026-12-31 the [native benchmark](https://github.com/moi-meta/moi-sound/blob/
 - [x] Preserve a runnable baseline for each game on moi 2.20.0. Keep Exoshell's `tools/workload.moi` and check Grimfall's seven-scene stress driver into its repository. Keep benchmark controls out of player builds. Record revisions, pins, seeds, input traces, assets, warm-up, sample lengths, expected outcomes and tolerances in each game's `benchmarks/` directory.
 - [x] Pin moi 2.23.0 on separate migration branches and run the original private plugins before changing dependencies. Keep the 2.20.0 baseline commits available for comparison.
 
-[Registry update](https://github.com/moi-meta/moi-registry/pull/27) and [moi-sound registration](https://github.com/moi-meta/moi-registry/pull/26) bring the 2.23.0 snapshot to 171 releases of 31 packages. [moi-gpu 0.1.0](https://github.com/moi-meta/moi-gpu/releases/tag/v0.1.0) requires the [2.23.0 SDK](https://github.com/moi-meta/moi/tree/cc270c1cc91ec3c1bfdae26b7580a8dd7856e7b0). The [desktop checks](https://github.com/moi-meta/moi-gpu/actions/runs/52883437043) and Windows runs tested the signed archive. [moi-sound 0.5.0](docs/libraries.md#short-sound-effects) also works with earlier 2.x SDKs. The Android billing releases in the same snapshot are independent of the games.
+[Registry update](https://github.com/moi-meta/moi-registry/pull/27) and [moi-sound registration](https://github.com/moi-meta/moi-registry/pull/26) brought the initial 2.23.0 snapshot to 171 releases of 31 packages. [moi-gpu 0.1.0](https://github.com/moi-meta/moi-gpu/releases/tag/v0.1.0) requires the [2.23.0 SDK](https://github.com/moi-meta/moi/tree/cc270c1cc91ec3c1bfdae26b7580a8dd7856e7b0). The [desktop checks](https://github.com/moi-meta/moi-gpu/actions/runs/52883437043) and Windows runs tested the signed archive. [moi-sound 0.5.0](docs/libraries.md#short-sound-effects) also works with earlier 2.x SDKs. The Android billing releases in the same snapshot are independent of the games.
 
 #### SDK comparison with the original plugins
 
-The baseline commits are Exoshell `94ffb3f` and Grimfall `e17a367`. Each game's `migration/moi-2.23` branch keeps the player code, workload and dependency pins unchanged. On 2026-12-31 both SDKs passed all 12 skirmish and 52 arena tests. Windows release builds passed package verification and Direct3D 12 launches. Grimfall also launched on Vulkan.
+The baseline commits are Exoshell `94ffb3f` and Grimfall `e17a367`. The first SDK-only comparison on each `migration/moi-2.23` branch kept the player code, workload and dependency pins unchanged. On 2026-12-31 both SDKs passed all 12 skirmish and 52 arena tests. Windows release builds passed package verification and Direct3D 12 launches. Grimfall also launched on Vulkan.
 
 Three alternating pairs used the same Windows 11 PC, Xeon E-2176M, Quadro P3200, Direct3D 12, 4× MSAA, 60 Hz and dummy audio. Values are medians of the per-run percentiles in milliseconds. Each increase was within the limits recorded before the SDK change. The probes reported no texture evictions.
 
@@ -79,20 +85,30 @@ Three alternating pairs used the same Windows 11 PC, Xeon E-2176M, Quadro P3200,
 | Exoshell combat | 17.892 | 17.867 | 22.438 | 20.788 |
 | Grimfall stress | 17.660 | 17.688 | 18.877 | 18.025 |
 
-Exoshell finished with 107 units at tick 90. Its captures varied slightly even between launches of the same executable. Grimfall finished the stress scene with 137 enemies, 13 kills, 22 shots and 23 marks. Its three Windows captures matched byte for byte. After three more pairs with reversed launch order, the six-pair stress P95 medians were 17.678 and 17.674 ms. Both Linux release probes completed all seven scenes with matching captures on Vulkan under llvmpipe. The game repositories contain the per-run data and reproduction steps. The full migration and hardware checks remain open.
+Exoshell finished with 107 units at tick 90. Its captures varied slightly even between launches of the same executable. Grimfall finished the stress scene with 137 enemies, 13 kills, 22 shots and 23 marks. Its three Windows captures matched byte for byte. After three more pairs with reversed launch order, the six-pair stress P95 medians were 17.678 and 17.674 ms. Both Linux release probes completed all seven scenes with matching captures on Vulkan under llvmpipe. The game repositories contain the per-run data and reproduction steps.
 
-For each game, migrate input and timing, rendering and audio in separately testable commits. Replace each private event handler when its core equivalent takes over to avoid double delivery.
+Keep input, timing, rendering and audio changes independently testable. Replace each private event handler when its core equivalent takes over to avoid double delivery.
 
 ### Exoshell 0.3.0 · Migrate the skirmish
 
-- [ ] Start from Exoshell 0.2.0 with `exo-scene` 0.1.0. Adopt `moi/input`, `moi/window` and the fixed-step helper. Verify box selection, Shift orders, control groups, middle-button pan, cursor-centered zoom, minimap input, fullscreen, screenshots and focus loss. Preserve 30 Hz combat independently of presentation.
-- [ ] Pin `moi-gpu` 0.1.0 and `moi-sound` 0.5.0. Port terrain, shadows, articulated units, colonies and level-of-detail selection to batched draws. Check all 27 clips, movement and forest loops, stereo positioning, mute and saved volumes. Keep navigation, AI, combat and artwork in Exoshell.
-- [ ] Run the 12 original skirmish tests and new migration regressions. Compare formation and combat captures, selection overlays, unit counts and victory conditions on Windows Direct3D 12. Complete the paired performance checks below before removing `exo-scene` and its build scripts.
+- [x] Move from Exoshell 0.2.0 and `exo-scene` 0.1.0 to `moi/input`, `moi/window` and 30 Hz fixed steps with bounded catch-up. Check box selection, Shift orders, control groups, middle-button pan, cursor-centered zoom, minimap input, fullscreen, screenshots and focus loss.
+- [x] Pin `moi-gpu` 0.1.1 and `moi-sound` 0.5.0. Batch terrain, shadows, articulated units, colonies and detail levels. Check loading all 27 clips, movement and forest loops, stereo positioning, mute and saved volumes. Keep navigation, AI, combat and artwork in Exoshell.
+- [x] Run all 12 original skirmish cases and 12 new tests. Compare Windows Direct3D 12 captures, selection overlays, unit counts and victory conditions. Remove the private plugin, archive, bindings and build scripts after the paired checks. Rebuild and repeat from a clean Git export.
+- [ ] Play a full match with physical controls and verify audible mixing on hardware. Automated checks used injected SDL events and dummy audio.
+
+The [Exoshell 0.3.0 report](https://github.com/Borderliner/exoshell/blob/21aeb6248215f9626c5c9b168916b00008033ed5/benchmarks/migration-030.md) in the private game repository includes all runs and reproduction steps. The first timer-based port exceeded the combat P95 limit. The final probe followed the player's frame schedule, retaining the calibrated simulation, sample sizes and thresholds. Three Windows release pairs before removal and three after removal passed independently.
+
+| Windows x64, median across six pairs | 0.2.0 P95 | 0.3.0 P95 | 0.2.0 P99 | 0.3.0 P99 |
+| --- | ---: | ---: | ---: | ---: |
+| Formation | 17.173 ms | 17.131 ms | 17.370 ms | 17.312 ms |
+| Combat | 19.256 ms | 17.741 ms | 21.674 ms | 18.108 ms |
+
+Combat on the control varied substantially. The result supports parity at 60 FPS. Median sampled peak working set increased from 184.73 to 230.62 MiB. Eight repeated battles with pauses and resizes kept 13 GPU resources and had no canvas evictions. Target and device resets passed on Windows Direct3D 12 and Linux software Vulkan. Forcing Vulkan on the Windows Quadro caused device loss even during diagnostic capture. Exoshell requires Direct3D 12 on Windows.
 
 ### Grimfall 0.8.0 · Migrate the arena
 
 - [ ] Start from Grimfall 0.7.0 with `grimfall-host` 0.6.0. Move held movement, aiming, short clicks, weapon selection, dash and reload to `moi/input` and 60 Hz fixed steps. Check letterboxing, fullscreen, pause and focus recovery. Preserve one plasma shot per press during catch-up.
-- [ ] Pin `moi-gpu` 0.1.0 for the instanced cast, fallen actors, shadows and separate health shader. Verify depth, layer order, camera edges and retained floor swaps. Move all 21 cues with three variations each to `moi-sound` 0.5.0. Check overlapping tails, blade impacts, timed reload cancellation and music continuity.
+- [ ] Pin `moi-gpu` 0.1.1 for the instanced cast, fallen actors, shadows and separate health shader. Verify depth, layer order, camera edges and retained floor swaps. Move all 21 cues with three variations each to `moi-sound` 0.5.0. Check overlapping tails, blade impacts, timed reload cancellation and music continuity.
 - [ ] Run the 52 original model tests, including the six-level replay with 562 enemies. Port the native input and mixer regressions. Compare captures and packaged behavior on Windows, Linux and macOS. Complete the paired performance checks below before removing `grimfall-host` and its build scripts.
 
 ### Performance verification after each migration
