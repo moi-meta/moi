@@ -1,5 +1,13 @@
 # Testing moi
 
+## Shader checks
+
+Run `moi tools test-cli` for layout, linkage, lexical expansion, type errors and storage guards. Run `moi test --suite graphics --target windows --renderer gpu` with Direct3D 12 and again with `SDL_GPU_DRIVER=vulkan`. Compare with `--renderer software`. The test samples the image produced by generated and handwritten shaders and checks the contents of the application archive. The macOS suite also compiles the graphics and compute examples. Run `moi test --suite live --target windows --application` to test an invalid edit followed by recovery.
+
+Run `scheme --script tests/shader-benchmark.ss` with Chez 10.4.1 from the checkout. On Windows x64, a run of 2,000 iterations took 54 ms to parse and check Ripple, 72 ms to emit all three canvas sources from a checked program, 204 ms to check and emit the Sprite pipeline and 52 ms for Scale. These are host costs, excluding driver compilation and GPU execution. With `MOI_BUILD_TRACE=1`, four Windows release builds of the same three-filter fixture showed six cache hits on the unchanged build, two recompilations after changing one expression, then six hits after restoring it.
+
+The desktop `moi-gpu` release probe compares 65 vec4 records to a CPU calculation, including a partial final workgroup. Run with both `--smoke` and `--renderer-reset` to check cleanup and stale jobs. Production code should poll once per frame. Only the test waits for a bounded interval to collect its result.
+
 ## Base64
 
 Run `moi test` for RFC vectors, every split point through 256 binary values, both alphabets, noncanonical tails, empty slices, mutable inputs and terminal errors. The release probe uses a 1 MiB bytevector, one warmup, then five measured runs. The stream round trip uses 65,537-byte slices, discards decoded chunks and counts the bytes. The allocation column includes the output. Chez strings use four bytes per character.

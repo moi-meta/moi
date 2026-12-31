@@ -77,6 +77,11 @@
                          (abandon!)
                          (guard (e [else (log-line "History branch subscription cleanup failed")])
                            (abandon-workers!)))))]
+                  [(member command '("shaders-a" "shaders-b"))
+                   (unless (positive? ((foreign-procedure "moi_reload_shaders" (utf-8) int) (path command)))
+                     (error 'reload "GPU rejected shader update, retaining previous programs"))
+                   (set! changed #t)
+                   (reply "Reloaded shaders")]
                   [(equal? command "reload") (reply (reload "update.so" model accept))]
                   [(equal? command "replace") (reply (reload "trial.so" model accept))]
                   [(equal? command "profile") (reply (trace:snapshot))]

@@ -18,6 +18,9 @@ void moi_effects_clear(void);
 void moi_program_clear(MoiProgram *program);
 bool moi_program_bind(MoiProgram *program, const float *values, int count);
 bool moi_program_end(void);
+#ifdef MOI_DEVELOPMENT
+int moi_effects_reload(void);
+#endif
 bool moi_custom_bind(const char *name, const double *values);
 
 int moi_backdrop_begin(int rgb, Uint64 id);

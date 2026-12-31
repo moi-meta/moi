@@ -13,6 +13,10 @@
 (define (edit file from to)
   (let ([s (text file)]) (has s from) (save file (replace s from to))))
 (copy-tree (if application? "tests/live-app" "tests/live") project-dir)
+(define shader-file (path project-dir "shaders/swap-moi.moi"))
+(when (and desktop application?)
+  (mkdirs (parent shader-file))
+  (copy "tests/shaders/swap-moi.moi" shader-file))
 (write-json config (obj (cons "id" id) '("name" . "Live test") '("executable" . "Rehearsal")
                        '("version" . "1.0.0") '("versionCode" . 1)))
 ;; Every source swapped into the watcher must retain its native imports.
@@ -401,6 +405,11 @@
   (when (option 'cinema) (expect (raw "(import (prefix (moi-mpv) v:)) (not (v:player-action))") => "#t"))
   (when (option 'network) (expect (raw "(import (prefix (moi websocket) ws:)) (procedure? ws:perform)") => "#t"))
   (when application? (preview-test))
+  (when (and desktop application?)
+    (edit shader-file "pixel.bgra" "pixel.q")
+    (eventually 17000 "shader diagnostic" (lambda () (find-at (log) "Invalid swizzle")))
+    (edit shader-file "pixel.q" "pixel.rgba")
+    (eventually 17000 "shader recovery" (lambda () (find-at (log) "Reloaded shaders"))))
   (tap!)
   (let* ([key (caddr (split (paint "First 1 " " #t") " "))] [focus (cat " " key " #t")]
          [model (text model-file)] [updated (if application? (replace model "state.count 1" "state.count 10")

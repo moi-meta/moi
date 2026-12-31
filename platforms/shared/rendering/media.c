@@ -468,8 +468,28 @@ SDL_Texture *moi_white_texture(void) {
     return moi_texture_put(":white", surface);
 }
 
+#ifdef MOI_DEVELOPMENT
+// Only the development host can publish a complete shader directory.
+static char shader_root[4096];
+static int moi_reload_shaders(const char *root) {
+    char previous[sizeof(shader_root)];
+    if (!root || SDL_strlen(root) >= sizeof(shader_root)) return 0;
+    SDL_strlcpy(previous, shader_root, sizeof(previous));
+    SDL_strlcpy(shader_root, root, sizeof(shader_root));
+    if (moi_effects_reload()) return 1;
+    SDL_strlcpy(shader_root, previous, sizeof(shader_root));
+    return 0;
+}
+#endif
+
 char *moi_asset_path(const char *name) {
     char *path = NULL;
+#ifdef MOI_DEVELOPMENT
+    if (*shader_root && !SDL_strncmp(name, "shaders/", 8)) {
+        if (SDL_asprintf(&path, "%s/%s", shader_root, name) < 0) return NULL;
+        return path;
+    }
+#endif
 #ifndef __ANDROID__
     const char *root = SDL_GetBasePath();
     if (!root) return NULL;
@@ -1152,6 +1172,9 @@ void moi_media_register(void) {
     BIND(moi_texture_uploads); BIND(moi_retain_image);
     BIND(moi_texture_budgets); BIND(moi_texture_usage); BIND(moi_gpu_layer);
     BIND(moi_frame_sampling); BIND(moi_frame_stats);
+#ifdef MOI_DEVELOPMENT
+    BIND(moi_reload_shaders);
+#endif
 #ifdef MOI_RENDER_BENCHMARK
     BIND(moi_cache_stat);
 #endif

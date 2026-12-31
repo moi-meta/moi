@@ -149,6 +149,27 @@ static bool load_custom(MoiProgram *program, const char *name) {
     return ok;
 }
 
+#ifdef MOI_DEVELOPMENT
+int moi_effects_reload(void) {
+    if (!fx->format) return 1;
+    MoiProgram next[SDL_arraysize(fx->custom)] = {0};
+    bool ok = SDL_FlushRenderer(fx->renderer);
+    for (int i = 0; ok && i < SDL_arraysize(fx->custom); ++i) {
+        Custom *item = &fx->custom[i];
+        if (item->name && !load_custom(&next[i], item->name) && item->program.state) ok = false;
+    }
+    for (int i = 0; i < SDL_arraysize(fx->custom); ++i) {
+        if (ok) {
+            moi_program_clear(&fx->custom[i].program);
+            fx->custom[i].program = next[i];
+        } else {
+            moi_program_clear(&next[i]);
+        }
+    }
+    return ok;
+}
+#endif
+
 bool moi_custom_bind(const char *name, const double *values) {
     if (!fx->format) return false;
     Custom *slot = &fx->custom[0];
