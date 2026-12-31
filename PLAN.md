@@ -46,9 +46,18 @@ See the [moi-gpu source](https://github.com/moi-meta/moi-gpu), [Facet mesh viewe
 
 ### moi-sound 0.5.0 · Effect banks and voice management
 
-- [ ] Extend [short sound effects](docs/libraries.md#short-sound-effects) with PCM bytevector loading, explicit sample format, rate, channel count and ownership. Prepare bounded banks off the audio callback. Support sequential and seeded random variations. Keep synthesis, recording edits and gameplay cues in each app.
-- [ ] Configure mixer capacity and per-group voice limits. Allow an app to stop a whole group, assign priorities and choose which voices to replace when full. Protect loops, invalidate replaced handles and report active, rejected and replaced voices. Preserve 0.4.0 defaults and existing WAV calls.
-- [ ] Test malformed PCM, deterministic variation, overload, clipping, mute, pause, backgrounding, device loss and unloading during playback. Measure cue latency and mixer cost under load. Keep music on `moi-playback` and `moi-mpv`.
+- [x] Extend [short sound effects](docs/libraries.md#short-sound-effects) with PCM bytevector loading, explicit sample format, rate, channel count and ownership. Prepare bounded banks off the audio callback. Support sequential and seeded random variations. Keep synthesis, recording edits and gameplay cues in each app.
+- [x] Configure mixer capacity and per-group voice limits. Allow an app to stop a whole group, assign priorities and choose which voices to replace when full. Protect loops, invalidate replaced handles and report active, rejected and replaced voices. Preserve 0.4.0 defaults and existing WAV calls.
+- [x] Test malformed PCM, deterministic variation, overload, clipping, mute, pause, backgrounding, device loss and unloading during playback. Measure cue latency and mixer cost under load. Keep music on `moi-playback` and `moi-mpv`.
+
+The [0.5.0 release](https://github.com/moi-meta/moi-sound/releases/tag/v0.5.0) passed the [package probe](https://github.com/moi-meta/moi-sound/blob/v0.5.0/tests/probe/main.moi) on Windows x64, [Linux x64 and both macOS architectures](https://github.com/moi-meta/moi-sound/actions/runs/52880675308), and Android using an x86-64 emulator and ARM64 translation. The probe covers existing WAV calls, 63 PCM variations plus one WAV clip, deterministic selection and overload. The [native tests](https://github.com/moi-meta/moi-sound/blob/v0.5.0/tests/audio.c) simulate output loss and verify recovery. Physical device routing and speaker latency remain unmeasured.
+
+On 2026-12-31 the [native benchmark](https://github.com/moi-meta/moi-sound/blob/v0.5.0/tests/measure.h) ran three times on Windows x64, Xeon E-2176M, Clang 23.1.3 `-O2`, SDL 3.4.22. Each row gives the ranges of the three run medians and 95th percentiles. Mixer cost covers 1,000 blocks of 256 stereo frames at 48 kHz after 100 warm-ups. Cue timing covers 60 starts after five warm-ups, from native play request to the first SDL dummy-device postmix block containing the cue, with the other voices looping silently.
+
+| Voices | Mix median | Mix P95 | Cue median | Cue P95 |
+| ---: | ---: | ---: | ---: | ---: |
+| 32 | 52–74 µs | 54–96 µs | 13.80–14.06 ms | 19.93–20.01 ms |
+| 128 | 203–305 µs | 363–419 µs | 14.72–15.89 ms | 21.09–21.39 ms |
 
 ### Release preparation and migration baselines
 

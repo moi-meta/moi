@@ -437,6 +437,16 @@ Run `moi add moi-sound` and place a short WAV file at `assets/sounds/complete.wa
 
 Each call starts a separate voice. Keep the handle to stop or fade a loop, and use `(sound/mute! effects)` to silence the group. Loading and playback can return `#f`, so the UI should still work when audio is unavailable. Use `(sound/unload! clip)` when the clip is no longer needed. [Daybreak](../examples/daybreak/main.moi) loads on opt-in and releases the clip on opt-out.
 
+[moi-sound 0.5.0](https://github.com/moi-meta/moi-sound/blob/v0.5.0/README.md) also accepts interleaved PCM. If your SDK snapshot predates this release, install it from the live registry.
+
+```sh
+moi add moi-sound@0.5.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
+```
+
+For example, `(sound/load-pcm samples :f32le 32000 2)` copies a bytevector of little-endian stereo floats. Use `(sound/bank clips)` to cycle through a list of loaded clips or `(sound/bank clips :random 42)` for reproducible selection. Keep the clips loaded while using the bank. Only successful calls to `play!` advance it.
+
+The default mixer rejects new starts when all 32 voices are busy. Use `(sound/capacity! 64)` and `(sound/limit! effects 12)` to adjust global and group limits. An incoming cue can opt into replacement with `:priority 10 :replace :lowest-priority`. Higher priorities, loops and paused voices are protected. Inspect `(sound/voice-statistics effects)` for active, rejected and replaced counts. To freeze a group, call `(sound/pause! effects)` and pass a second argument of `#f` to resume. Use `(sound/stop! effects)` to end the whole group.
+
 ## Upgrading native plugins
 
 From SDK 0.73.0, all native packages must use [plugin ABI 2](plugins.md#migrating-a-native-plugin). The active catalog excludes older Spectrum and Swatches versions. Use a named update for the direct dependency, since a batch update skips versions absent from the catalog.
