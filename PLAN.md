@@ -6,7 +6,7 @@
 
 Exoshell 0.3.0 runs a 30 Hz strategy simulation. Grimfall 0.8.0 runs a 60 Hz arena shooter. On both migration branches, the application code is entirely in `.moi` files. The games supply their own assets and shaders, use `moi-gpu` for instanced drawing and draw their interfaces with the moi canvas.
 
-The [shader language](docs/shaders.md) shipped in [moi 2.24.0](https://github.com/moi-meta/moi/releases/tag/v2.24.0). Desktop interaction and device validation follow in 2.25.0 and 2.26.0. Input belongs in the SDK as `moi/input`. The only new package for the migration is `moi-gpu`. SDK, package and game versions are independent [SemVer targets](README.md#versioning). Recheck each against the combined changes since its last release. Measurements and documentation alone require no release.
+The [shader language](docs/shaders.md) shipped in [moi 2.24.0](https://github.com/moi-meta/moi/releases/tag/v2.24.0). [moi-gpu 0.3.0](https://github.com/moi-meta/moi-gpu/releases/tag/v0.3.0) adds asynchronous compute on desktop. Desktop interaction and device validation follow in 2.25.0 and 2.26.0. Input belongs in the SDK as `moi/input`. The only new package for the migration is `moi-gpu`. SDK, package and game versions are independent [SemVer targets](README.md#versioning). Recheck each against the combined changes since its last release. Measurements and documentation alone require no release.
 
 ### moi 2.21.0 · Keyboard and pointer input in core
 

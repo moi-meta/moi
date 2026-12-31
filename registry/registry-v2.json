@@ -3941,6 +3941,27 @@
         "macos-x64"
       ],
       "requires": {}
+    },
+    {
+      "name": "moi-gpu",
+      "version": "0.3.0",
+      "summary": "Draw instanced meshes, compose depth layers and submit asynchronous compute jobs with typed moi shaders.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-gpu",
+      "documentation": "https://github.com/moi-meta/moi-gpu/blob/v0.3.0/README.md",
+      "source": "https://github.com/moi-meta/moi-gpu/releases/download/v0.3.0/moi-gpu-0.3.0.zip",
+      "sha256": "54d3cf8519b4d4b381ddb64cb616c7b5ee5aafc3b1048fc3d84660d54ddc647c",
+      "sdk": {
+        "min": "2.24.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64"
+      ],
+      "requires": {}
     }
   ]
 }
