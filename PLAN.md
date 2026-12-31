@@ -37,10 +37,12 @@ See [canvas verification](docs/testing.md#canvas-resources-and-capture), [sampli
 
 ### moi-gpu 0.1.0 · Optional desktop GPU rendering
 
-- [ ] Build on moi 2.23.0. Provide vertex and index buffers, samplers, uniforms, explicit vertex layouts, reusable pipelines and batched instanced draws. Accept packed instance data with checked offsets, strides and counts. Exercise both games' mesh layouts and 16-bit and 32-bit indices.
-- [ ] Render into color and depth targets with optional multisampling and resolve. Composite opaque and transparent layers directly on the canvas without CPU readback. Test a scene under ordinary controls and a second shader pass between HUD layers.
-- [ ] Query driver, shader formats, sample counts and resource limits. Handle unsupported renderers, failed allocation and invalid handles. Release owned resources on replacement, reset and close. Recreate after recovery and leave the host device under SDK ownership.
+- [x] Build on moi 2.23.0. Provide vertex and index buffers, samplers, uniforms, explicit vertex layouts, reusable pipelines and batched instanced draws. Accept packed instance data with checked offsets, strides and counts. Exercise both games' mesh layouts and 16-bit and 32-bit indices.
+- [x] Render into color and depth targets with optional multisampling and resolve. Composite opaque and transparent layers directly on the canvas without CPU readback. Test a scene under ordinary controls and a second shader pass between HUD layers.
+- [x] Query driver, shader formats, sample counts and resource limits. Handle unsupported renderers, failed allocation and invalid handles. Release owned resources on replacement, reset and close. Recreate after recovery and leave the host device under SDK ownership.
 - [ ] Verify Direct3D 12 and Vulkan on Windows, Vulkan on Linux and Metal on both Mac architectures. Exercise software fallback diagnostics and a non-game mesh viewer. Record untested combinations explicitly. Evaluate Android separately after desktop parity.
+
+See the [moi-gpu source](https://github.com/moi-meta/moi-gpu), [Facet mesh viewer](https://github.com/moi-meta/moi-gpu/tree/main/examples/viewer) and [render tests](https://github.com/moi-meta/moi-gpu/blob/main/tests/render.moi). Release builds passed on Windows x64 with Direct3D 12 and Vulkan and on Linux x64 with Vulkan through llvmpipe under WSL. Windows also covered software recovery after simulated device loss and builds with and without the package. Physical Linux GPU, Metal on Intel and Apple silicon, Android and both games' migration benchmarks remain unverified.
 
 ### moi-sound 0.5.0 · Effect banks and voice management
 
