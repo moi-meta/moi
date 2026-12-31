@@ -96,6 +96,7 @@ static bool submit(const MoiPaint *p, SDL_Texture *texture, SDL_Vertex *v, int n
                            : SDL_RenderGeometry(renderer, texture, v, n, indices, count);
     }
     if (clipped) SDL_SetRenderClipRect(renderer, had_clip ? &old : NULL);
+    if (ok) moi_media_drawn();
     return ok;
 }
 

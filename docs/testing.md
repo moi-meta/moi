@@ -370,6 +370,12 @@ The [0.3.0 regression tests](https://github.com/moi-meta/moi-bluetooth/tree/v0.3
 
 Linux and macOS release probes run the Classic-only and combined packages. Android release APKs built for ARM64 and x86-64. The API 35 x86-64 emulator exercised denied and granted access and Home/resume. These checks do not verify a physical RFCOMM or GATT peripheral. Before deployment, exercise a paired serial echo device, a known read/write characteristic, notification delivery, adapter power loss and reconnect on the intended systems.
 
+## Canvas resources and capture
+
+Run `moi test --suite renderers --require-gpu` on a GPU-equipped Windows host. Omit the flag for a fallback-only machine. The release probe alternates two 4 MiB scenes in one slot with a retained sprite, tests failed replacements, shrinks, restores after reset and checks software recovery. A [separate plugin](../tests/layer/native/plugin.c) submits a GPU clear pass and tests replacement, stale tokens, reset and shutdown. The normal application loop cancels and supersedes requests. The [pixel assertions](../tests/integration/renderers.ss) decode two explicit PNGs and check transform, clipping, opacity and layer order. The package timing value is synthetic.
+
+Run `moi test --suite graphics --target windows --renderer gpu` for shader diagnostics, archive entries and image-shader rendering. The macOS suite checks both compiled Metal stages. For Android, inspect the release APK for SPIR-V and run the graphics suite on the target device. Use `MOI_BUILD_TRACE=1` for cache reuse messages. Edit one stage and rebuild to check that only its variants recompile.
+
 ## Frame scheduling
 
 Run `moi test` to replay the [frame tests](../tests/frame.ss) through the production Scheme loop using a scripted native clock. They cover idle waits, cancellation from input and timers, one-shot rearming, redraws with an unchanged model, missed frames and background time. Ten seconds of jittered presentation at each of 30, 60, 120 and 144 Hz should produce 300 steps at 30 Hz and 600 at 60 Hz.

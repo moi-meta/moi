@@ -1,5 +1,5 @@
 ;; Freeze the public contract independently of prose, machine paths or caches.
-(define baseline "api/2.22.0.scm")
+(define baseline "api/2.23.0.scm")
 (define (generate-contract)
   (define out (open-output-string))
   (define (emit . row) (write row out) (newline out))
@@ -29,7 +29,7 @@
       (let ([s (trim line)])
         (unless (or (starts? s "//") (equal? s "")) (emit 'native file s))))
       (lines (path "platforms/shared/include" file))))
-  (emit 'manifest 1 'baseline "2.22.0")
+  (emit 'manifest 1 'baseline "2.23.0")
   (display (replace (capture scheme "--libdirs" "scheme" "--script" "tools/editor.ss" "manifest") "\r" "") out)
   (for-each validators
     '("tools/cli/project.ss" "tools/cli/flavors.ss" "tools/cli/libraries.ss" "tools/cli/features.ss"
@@ -75,6 +75,8 @@
       (effect procedure (send!) after-model-commit)
       (effect timer after every cancel)
       (effect frame request every cancel redraw)
+      (effect canvas screenshot worker)
+      (shader pipelines vertex fragment entry resources hlsl metal)
       (native-abi 2 (moi.playback 1) (moi.playback.host 1) (moi.metadata 1))))
   (get-output-string out))
 (define (check-contract file actual)

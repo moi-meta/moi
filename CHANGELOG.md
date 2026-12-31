@@ -1,5 +1,12 @@
 # Release notes
 
+## 2.23.0 · Canvas resources, shader builds and profiling
+
+- Configure ordinary and retained [texture budgets](docs/canvas.md#shared-layout-and-retained-images) per renderer. The original 8 MiB defaults remain. Read live usage even with frame sampling disabled.
+- Build [vertex and fragment stages](docs/canvas.md#pipeline-shaders-for-packages) and composite [package textures](docs/plugins.md#gpu-layers) between canvas draws. Plugin ABI 2 and existing image shaders remain compatible.
+- Request a [completed screenshot](docs/canvas.md#capturing-the-completed-canvas) with cancellable worker delivery. [Frame statistics](docs/profile.md#in-app-measurements) separate canvas counters and package reports. GPU timings require a reporting package.
+- [Proof](examples/proof.moi) and VS Code and Zed 0.72.0 demonstrate the new APIs. See [upgrading](docs/sdk-upgrades.md#moving-to-223).
+
 ## 2.22.0 · Frame scheduling and fixed simulation steps
 
 - Import [`moi/frame`](docs/frames.md) for one-shot or repeating frame events, cancellation and coalesced redraws. The active clock uses SDL's high-resolution time source and excludes background time.

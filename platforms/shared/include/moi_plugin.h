@@ -41,6 +41,21 @@ void moi_plugin_bind(const char *name, void *function);
 // Resolve a validated relative asset name. Release the result with SDL_free.
 char *moi_asset_path(const char *name);
 
+// Since 2.23. SDL thread only, primary GPU canvas. Borrow until reset/close.
+// The package owns the texture. Unregister before replacing or destroying it.
+#define MOI_CANVAS_LAYERS 1
+SDL_Renderer *moi_canvas_gpu_renderer(void);
+SDL_GPUDevice *moi_canvas_gpu_device(void);
+Uint64 moi_canvas_register_layer(SDL_Texture *texture);
+bool moi_canvas_unregister_layer(Uint64 layer);
+// Deltas for submitted work, absolute live resources (including this layer).
+bool moi_canvas_layer_stats(Uint64 layer, Uint64 calls, Uint64 instances, Uint64 upload_bytes,
+                            Uint64 resources, Uint64 resident_bytes);
+// Save the nonzero sampling token at submission. Report only completed GPU
+// measurements, without waiting. Reset and resampling retire old tokens.
+Uint64 moi_canvas_sample_token(void);
+bool moi_canvas_gpu_elapsed(Uint64 layer, Uint64 token, Uint64 nanoseconds);
+
 #ifdef __cplusplus
 }
 #endif

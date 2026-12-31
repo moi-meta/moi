@@ -79,4 +79,29 @@ A new text string used to initialize the Windows text and bitmap factories again
 
 ## In-app measurements
 
+The `canvas` and `package` entries of `frame-statistics` are association lists. For example, `(cdr (assq :draw-calls (cdr (assq :canvas stats))))` reads the canvas count from an enabled sampler.
+
+| Key | Canvas | Package |
+| --- | --- | --- |
+| `draw-calls` | Successful logical geometry submissions since sampling began, including layer composites | Reported draw calls since sampling began |
+| `instances` | One per geometry submission | Reported instances across draws |
+| `upload-bytes` | Estimated RGBA8 cache uploads since sampling began | Reported upload bytes since sampling began |
+| `resources`, `resident-bytes` | Live ordinary and retained textures and estimated RGBA8 bytes | Latest totals for currently registered layers |
+| `gpu-ms` | `#f` on SDL 3.4, which exposes no portable timestamp queries | Sum of completed GPU measurements for this sampling session, or `#f` before any arrive |
+
+Canvas counts exclude clears, legacy debug drawing, internal effect passes and driver batching. Package activity requires [explicit reports](plugins.md#gpu-layers). Each layer starts with one resource and its estimated texture bytes. The package's `gpu-samples` counts accepted measurements. Zero duration is a valid sample. The host never substitutes CPU submission time for GPU time.
+
+### Sampling cost
+
+On 2026-12-31, the [release probe](../tests/layer.ss) on Windows x64, Xeon E-2176M and Quadro P3200 measured CPU time to submit 1,000 rectangles per batch. Each of five fresh processes per renderer warmed up, then alternated the order of 21 pairs with sampling disabled and enabled at 120 intervals. These are paired differences between each process's medians, in nanoseconds per draw. Other build checks were running on the host.
+
+| SDL renderer | Median change | Range across runs |
+| --- | ---: | ---: |
+| GPU | +16 ns | −64 to +71 ns |
+| Software | +17 ns | −44 to +31 ns |
+
+Variation exceeded the median change on both renderers. This test excludes queries, presentation, screenshots and game workloads. Measure each game's release build separately.
+
+### Presentation intervals
+
 `(canvas/sample-frames! 120)` starts a fresh rolling window of 1–240 intervals on the current renderer. Zero disables it. It adds no timers or redraws. Read `(canvas/frame-statistics)` for an association list, or `#f` while disabled. `intervals-ms` runs oldest to newest. `app-fps`, `p50-ms`, `p95-ms` and `p99-ms` need consecutive successful presents. A long idle interval counts. Restart sampling around each active scenario. `renderer` names the backend. `uploads` and `evictions` count cache activity since sampling began. `texture-bytes` estimates current RGBA pixels including `retained-bytes`, excluding targets, driver padding and external textures. `presentation-fps` and `missed-deadlines` are explicitly `#f`. Use a platform trace for those figures.

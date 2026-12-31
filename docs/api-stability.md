@@ -4,6 +4,8 @@ Use the status of the **import** to choose an interface. In VS Code or Zed, hove
 
 ## Library inventory
 
+The [2.23 contract](../api/2.23.0.scm) adds four [canvas procedures](canvas.md#shared-layout-and-retained-images), a [shader manifest](canvas.md#pipeline-shaders-for-packages) and optional [GPU layer functions](plugins.md#gpu-layers). It preserves all 2.22 exports, the library inventory and the ABI 2 plugin descriptor layout.
+
 The [2.22 contract](../api/2.22.0.scm) adds [moi/frame](frames.md), frame effects and active-time events. It retains all 2.21 exports and plugin ABI 2. There are now 42 stable libraries and three experimental ones.
 
 The [2.21 contract](../api/2.21.0.scm) adds [moi/input](input.md) and opt-in window input notifications. It retains all 2.20 exports and plugin ABI 2.
@@ -53,7 +55,7 @@ Compare the [2.0 contract](../api/2.0.0.scm) against the [1.1 contract](https://
 ```sh
 moi tools api-manifest
 moi tools api-manifest --output build/proposed.scm
-git diff --no-index api/2.22.0.scm build/proposed.scm
+git diff --no-index api/2.23.0.scm build/proposed.scm
 moi test --suite contract
 ```
 

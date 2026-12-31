@@ -324,7 +324,7 @@ Put those files directly under `shaders/pipelines/`. Declare the same entry name
 
 `moi check` checks the target source, entry and binding declarations. It cannot verify buffer layouts or the interface between stages. The build invokes DXC and glslc on Windows, glslc on Linux and Android, or Xcode's Metal tools on macOS. A missing target source or compiler fails the build. Windows ships DXIL and SPIR-V, Linux and Android ship SPIR-V, and macOS ships a Metal library per stage. The SDK checks compiled SPIR-V descriptor sets and bindings against the manifest. Remove declarations for resources the compiler optimizes away. The cache verifies output hashes and keys each stage by source, entry, compiler, flags and format. Use `MOI_CACHE=off` to force compilation.
 
-Read the packaged `shaders/pipelines.json` with `canvas/asset-bytes` or `moi_asset_path`. It lists the entry, resources and compiled `formats` for each stage. Choose a format the borrowed device supports. For example, load `shaders/pipelines/sprite.vertex.spv` and `shaders/pipelines/sprite.fragment.spv` on Vulkan. Each binary is limited to 1 MiB. The [package](plugins.md#plugin-descriptor) owns pipeline creation and fallback drawing.
+Read the packaged `shaders/pipelines.json` with `canvas/asset-bytes` or `moi_asset_path`. It lists the entry, resources and compiled `formats` for each stage. Choose a format the borrowed device supports. For example, load `shaders/pipelines/sprite.vertex.spv` and `shaders/pipelines/sprite.fragment.spv` on Vulkan. Each binary is limited to 1 MiB. The [package](plugins.md#gpu-layers) owns pipeline creation and fallback drawing.
 
 ## Drawing
 
@@ -489,4 +489,16 @@ Calculate in logical units relative to a start-aligned stack. Pass the same name
 
 `layout/anchor` takes the first six arguments and returns a single rectangle. Width or height can be `#f` for all available space. Use `layout/hit-test` with coordinates in the same space.
 
-Call `(canvas/retain-image! "table.png")` at scene entry for a PNG that keeps getting evicted. It reserves full resolution once per renderer and returns a boolean. Repeated calls share the reservation. A separate pool permits up to 32 assets totaling 2,097,152 pixels (8 MiB RGBA) alongside the ordinary cache. If unavailable, continue drawing normally. Device resets reload reserved assets on demand. Call `(canvas/release-image! "table.png")` on scene exit. It returns true if the reservation existed. Avoid retaining every thumbnail in a scrolling list.
+Call `(canvas/retain-image! "table.png")` at scene entry for a PNG that keeps getting evicted. It reserves full resolution once per renderer and returns a boolean. Repeated calls share the reservation. If unavailable, continue drawing normally. Device resets reload reserved assets on demand. Call `(canvas/release-image! "table.png")` on scene exit. It returns true if the reservation existed. Avoid retaining every thumbnail in a scrolling list.
+
+The ordinary cache defaults to 512 entries and the retained pool to 32. Each has an independent 8 MiB budget. To allow ordinary textures 16 MiB while leaving the retained budget at its default, call `(canvas/texture-budgets! 16777216 8388608 512 32)` once from startup on the SDL thread. The two byte limits use multiples of four through 256 MiB, followed by ordinary slots (1–512) and retained slots (0–32). Allow at least four ordinary bytes. Each individual texture still has a 2,097,152 pixel ceiling.
+
+Shrinking evicts ordinary entries immediately. A retained reservation that would no longer fit makes the entire change return `#f`. A successful change returns `#t`. Leave room for labels and gradients. An ordinary texture larger than its pool fails to draw. The limits account for cached RGBA8 pixels and exclude temporary uploads, decode buffers, render targets, package resources and driver overhead.
+
+`(canvas/texture-usage)` works even with sampling off. Its association list has `ordinary-limit`, `ordinary-slots`, `ordinary-count`, `ordinary-bytes` and the corresponding `retained-` keys. Counts refer to entries or reservations, limits are in bytes and slots give entry capacities. `reserved-bytes` survives renderer reset alongside the limits. `retained-bytes` counts only resident textures.
+
+## Capturing the completed canvas
+
+Return `(canvas/screenshot :proof)` as an effect from update. The next primary-window draw includes [GPU layers](plugins.md#gpu-layers), controls and plugin overlays. Only a requested frame performs this synchronous pixel readback. PNG encoding runs on a worker. Expect `(worker proof done png-bytes)` or `(worker proof failed condition)`. [Proof](../examples/proof.moi) displays the encoded length without writing a file.
+
+One request waits for the next draw. A newer request before that draw replaces it. Use a dedicated key and `(async/cancel :proof)` to cancel before readback or discard a late worker result. The application can have one PNG encode in flight. A busy encoder, failed readback or output over 16,777,216 pixels yields a failure. The worker owns a copy of the pixels, so a later device reset cannot change the image. Native dialogs and other windows are outside the canvas.

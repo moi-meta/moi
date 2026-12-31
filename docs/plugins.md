@@ -301,6 +301,17 @@ New Scheme and UI packages include `tests/check.ss`. Run `scheme --libdirs "src;
 
 Native packages include `tests/probe/main.moi`. Run `moi test --suite package-probe --source ../package-name` from the SDK checkout. This builds and runs a temporary release against the package ZIP. Test all advertised targets before publishing.
 
+## GPU layers
+
+Declare a minimum SDK of 2.23.0 when using the optional `MOI_CANVAS_LAYERS` functions in [moi_plugin.h](../platforms/shared/include/moi_plugin.h). The `MoiPluginV2` layout and ABI remain unchanged. The application selects its renderer. Call these functions on the SDL thread only. See the [native fixture](../tests/layer/native/plugin.c) and its [canvas draw](../tests/layer.ss).
+
+1. Borrow `moi_canvas_gpu_renderer()` and `moi_canvas_gpu_device()` for the primary GPU canvas. Either can return NULL on a fallback or secondary renderer. Never claim the window, change the swapchain, present, or destroy the borrowed device.
+2. Create a straight-alpha target texture with the borrowed renderer. Use its `SDL_PROP_TEXTURE_GPU_TEXTURE_POINTER` only while the SDL texture lives. Flush earlier SDL draws before submitting a GPU pass that rewrites the texture. Finish and submit that pass before compositing. Packages own their command buffers, pipelines and textures.
+3. Call `moi_canvas_register_layer(texture)` once. It returns an opaque unsigned 64-bit handle, or zero for an invalid, duplicate, foreign or excess registration. Up to 32 layers can be live together. Expose the handle through a package procedure. Call `(canvas/gpu-layer handle box)` at the intended point in the view. It applies the current transform, clip, opacity and blend settings. Draw a fallback on `#f`, including for stale handles or drawing a target into itself.
+4. On resize, unregister a replaced handle with `moi_canvas_unregister_layer(handle)` before destroying its texture. Repeat cleanup for all resources in both reset and close. Reset invalidates all handles, even if a new device reuses an address. Reacquire the device and create new handles on the next draw. The SDK never destroys a package's registered texture.
+
+For [profiling](profile.md#in-app-measurements), pass `moi_canvas_layer_stats` the handle, draw count, instance count and uploaded bytes since the last report, then the current resource count and resident bytes including the target. Count shared resources once. Save a nonzero `moi_canvas_sample_token()` when submitting timed work. Later, only when a GPU result is ready, call `moi_canvas_gpu_elapsed(handle, token, nanoseconds)` on the SDL thread. It rejects retired handles and tokens after reset or resampling. Skip missing timestamps. Do not block on a fence to collect telemetry.
+
 ## Waking the renderer
 
 From moi 0.63.0, publish frame data under your own synchronization, release your lock and call `moi_plugin_request_redraw()`. The call is thread-safe. Repeated requests coalesce until SDL checks for a frame. It never calls Scheme from the producer thread. Omit the descriptor's `redraw` callback to allow idle sleep. Stop and join producers in `close`. A package supporting older SDKs can test `#ifdef MOI_PLUGIN_REDRAW_WAKE` and keep its existing polling callback in the fallback branch.

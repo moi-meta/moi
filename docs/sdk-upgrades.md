@@ -1,5 +1,11 @@
 # Upgrade moi
 
+## Moving to 2.23
+
+Keep the current project settings and package pins to retain existing behavior. The [texture pools](canvas.md#shared-layout-and-retained-images) still default to 8 MiB each. Existing image shaders continue to use top-level files. Reserve `shaders/pipelines.json` for the [new pipeline manifest](canvas.md#pipeline-shaders-for-packages).
+
+Packages using the [GPU layer functions](plugins.md#gpu-layers) need a minimum SDK of 2.23.0. Keep native ABI 2 and leave renderer selection to the app. Existing frame fields remain available. Read the nested `canvas` and `package` records for [additional counters](profile.md#in-app-measurements). Use a dedicated async key for each [screenshot](canvas.md#capturing-the-completed-canvas).
+
 ## Moving to 2.22
 
 Import [`moi/frame`](frames.md) to request a frame or subscribe to presentation updates. Existing timers and custom messages keep their behavior. If you already dispatch a custom `frame` message, give it a distinct name before subscribing. Remove the old simulation timer when switching to frames to avoid advancing twice.

@@ -6,12 +6,14 @@
           line polyline stroke-path arc bezier
           dash-pattern for-each-dash dashed-path
           asset-bytes make-bitmap bitmap? bitmap-rgba image image-size image-region fitted-image masked-image shader-image image-effect svg animation-info animated-image camera-preview
-          retain-image! release-image! sample-frames! frame-statistics render-to-bitmap target-supports?
+          retain-image! release-image! texture-budgets! texture-usage gpu-layer
+          sample-frames! frame-statistics render-to-bitmap target-supports? screenshot
           label measure-text fit-text measure-ink fit-text-size with-font
           shape-text shaped-text? text-advance text-bounds text-clusters draw-text-path
           layout-text text-lines text-height text-truncated? draw-text)
   (import (chezscheme) (prefix (moi private fonts) f:) (prefix (moi private insets) edge:) (moi private paint-state) (only (moi private instrument) project-clip mark-region note-paint) (prefix (moi layout) l:)
           (prefix (moi private dashes) d:)
+          (prefix (moi private capture) capture:)
           (only (moi text) grapheme-breaks text-direction) (only (moi storage) preferences-directory)
           (only (moi private control-metrics) measure-width) (prefix (moi private paragraph) p:))
 
@@ -316,16 +318,37 @@
   (define retention (foreign-procedure "moi_retain_image" (string int) int))
   (define (retain-image! path) (positive? (retention (asset-name path) 1)))
   (define (release-image! path) (positive? (retention (asset-name path) 0)))
+  (define (texture-budgets! ordinary retained slots pins)
+    (unless (and (for-all fixnum? (list ordinary retained slots pins))
+                 (<= 4 ordinary 268435456) (<= 0 retained 268435456)
+                 (zero? (modulo ordinary 4)) (zero? (modulo retained 4))
+                 (<= 1 slots 512) (<= 0 pins 32))
+      (error 'texture-budgets! "expected RGBA8 byte limits up to 256 MiB, 1..512 slots and 0..32 pins"))
+    (positive? ((foreign-procedure "moi_texture_budgets" (int int int int) int)
+                ordinary retained slots pins)))
+  (define (texture-usage)
+    (let ([data (make-bytevector 36)])
+      ((foreign-procedure "moi_texture_usage" (u8*) void) data)
+      (map (lambda (k i) (cons k (bytevector-u32-native-ref data (* i 4))))
+           '(ordinary-limit ordinary-slots ordinary-bytes ordinary-count
+             retained-limit retained-slots retained-bytes retained-count reserved-bytes)
+           (iota 9))))
+  (define (gpu-layer handle box)
+    (unless (and (integer? handle) (exact? handle) (<= 0 handle #xffffffffffffffff))
+      (error 'gpu-layer "expected an unsigned 64-bit layer handle" handle))
+    (positive? ((foreign-procedure "moi_gpu_layer" (unsigned-64 u8* u8*) int)
+                handle (pack-state) (pack-box box))))
+  (define (screenshot key) (capture:screenshot key))
   (define (sample-frames! capacity)
     (unless (and (fixnum? capacity) (<= 0 capacity 240))
       (error 'sample-frames! "expected 0 to 240 intervals" capacity))
     ((foreign-procedure "moi_frame_sampling" (unsigned) void) capacity))
   (define (frame-statistics)
-    (define data (make-bytevector (* 8 244)))
+    (define data (make-bytevector (* 8 254)))
     (define count ((foreign-procedure "moi_frame_stats" (u8*) int) data))
     (define (read-at i) (bytevector-u64-native-ref data (* 8 i)))
     (and (>= count 0)
-         (let* ([intervals (map (lambda (i) (/ (read-at (+ 4 i)) 1e6)) (iota count))]
+         (let* ([intervals (map (lambda (i) (/ (read-at (+ 14 i)) 1e6)) (iota count))]
                 [total (apply + intervals)] [ordered (sort < intervals)])
            (define (percentile p)
              (and (positive? count) (list-ref ordered (- (ceiling (* p count)) 1))))
@@ -334,7 +357,14 @@
              (p50-ms . ,(percentile 1/2)) (p95-ms . ,(percentile 95/100))
              (p99-ms . ,(percentile 99/100)) (presentation-fps . #f) (missed-deadlines . #f)
              (uploads . ,(read-at 0)) (evictions . ,(read-at 1))
-             (texture-bytes . ,(read-at 2)) (retained-bytes . ,(read-at 3))))))
+             (texture-bytes . ,(read-at 2)) (retained-bytes . ,(read-at 3))
+             (canvas (draw-calls . ,(read-at 4)) (instances . ,(read-at 4))
+                     (upload-bytes . ,(read-at 5)) (resources . ,(read-at 6))
+                     (resident-bytes . ,(read-at 2)) (gpu-ms . #f))
+             (package (draw-calls . ,(read-at 7)) (instances . ,(read-at 8))
+                      (upload-bytes . ,(read-at 9)) (resources . ,(read-at 10))
+                      (resident-bytes . ,(read-at 11)) (gpu-samples . ,(read-at 12))
+                      (gpu-ms . ,(and (positive? (read-at 12)) (/ (read-at 13) 1e6))))))))
   (define (image-size path)
     (if (bitmap? path) (l:bounds 0 0 (bitmap-width path) (bitmap-height path))
         (measure 'image-size (lambda (out) (png-size (asset-name path) out)))))

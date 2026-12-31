@@ -277,14 +277,31 @@ static int moi_request_quit(void) {
     return 1;
 }
 
-static void moi_present(void) {
+enum { CAPTURE_PIXELS = 16 * 1024 * 1024 };
+
+static int moi_capture_size(int *size) {
+    return SDL_GetRenderOutputSize(renderer, size, size + 1) &&
+           size[0] > 0 && size[1] > 0 && size[0] <= CAPTURE_PIXELS / size[1];
+}
+
+// No native request or surface survives present. The worker receives a
+// private copy, so a resize or device loss cannot invalidate its pixels.
+static int moi_present_frame(void *rgba, int width, int height) {
     if (!moi_active()) {
         moi_effects_end_frame(false);
-        return;
+        return 0;
     }
 #ifdef MOI_PLUGINS
     moi_plugins_draw(renderer);
 #endif
+    bool copied = false;
+    if (rgba) {
+        SDL_Surface *s = SDL_RenderReadPixels(renderer, NULL);
+        copied = s && s->w == width && s->h == height &&
+                 SDL_ConvertPixels(width, height, s->format, s->pixels, s->pitch,
+                                   SDL_PIXELFORMAT_RGBA32, rgba, width * 4);
+        SDL_DestroySurface(s);
+    }
 #ifdef MOI_RENDER_BENCHMARK
     profile_capture();
 #endif
@@ -319,6 +336,24 @@ static void moi_present(void) {
             SDL_Log("moi: cannot show window: %s", SDL_GetError());
 #endif
     }
+    return ok && copied;
+}
+
+static void moi_present(void) { moi_present_frame(NULL, 0, 0); }
+
+static SDL_IOStream *moi_encode_png(void *rgba, int width, int height) {
+    SDL_Surface *s = SDL_CreateSurfaceFrom(width, height, SDL_PIXELFORMAT_RGBA32, rgba, width * 4);
+    if (!s) return NULL;
+    SDL_IOStream *stream = SDL_IOFromDynamicMem();
+    bool ok = stream && SDL_SavePNG_IO(s, stream, false) && SDL_SeekIO(stream, 0, SDL_IO_SEEK_SET) == 0;
+    SDL_DestroySurface(s);
+    if (!ok && stream) SDL_CloseIO(stream);
+    return ok ? stream : NULL;
+}
+
+static int moi_png_bytes(SDL_IOStream *stream, void *out, int size) {
+    if (!size) return (int)SDL_GetIOSize(stream);
+    return (int)SDL_ReadIO(stream, out, (size_t)size);
 }
 
 // SDL can report a resume during SDL_PollEvent. Keep callbacks queued
@@ -533,6 +568,8 @@ static void register_api(void) {
 #define BIND(name) Sforeign_symbol(#name, (void *)name)
     BIND(moi_preferences); BIND(moi_replace_file);
     BIND(moi_log); BIND(moi_clear); BIND(moi_rect); BIND(moi_text); BIND(moi_present);
+    BIND(moi_capture_size); BIND(moi_present_frame); BIND(moi_encode_png); BIND(moi_png_bytes);
+    Sforeign_symbol("moi_close_png", (void *)SDL_CloseIO);
 #ifdef MOI_SERVICE_PROBE
     BIND(moi_test_events);
 #endif

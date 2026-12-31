@@ -85,10 +85,18 @@
    (bitmap? (("value")) "Test for an in-memory bitmap." "A boolean." "(@ cover)")
    (image "Stretch a packaged image or bitmap to fill a layout rectangle. Small whole-image PNG draws can reuse a filtered thumbnail. The first draw still decodes the source."
     "No useful value. Draws an image." "(@ \"art/cover.png\" box)")
-   (retain-image! "Keep a packaged PNG at full resolution across frames. Per renderer, up to 32 assets and 2,097,152 pixels. Repeated calls are idempotent." "True on success, false on failure." "(@ \"art/cover.png\")")
+   (retain-image! "Keep a packaged PNG at full resolution across frames. Defaults to 32 assets and 2,097,152 pixels per renderer. Repeated calls are idempotent." "True on success, false on failure." "(@ \"art/cover.png\")")
+   (texture-budgets! "Set ordinary and retained RGBA8 byte limits (multiples of four up to 256 MiB), ordinary slots (1–512) and pins (0–32). Allow at least four ordinary bytes. Shrinking can evict ordinary textures."
+    "True on success. A conflict with retained reservations returns false without changing either pool." "(@ 16777216 8388608 512 32)")
+   (texture-usage "Read this renderer's ordinary and retained limits, slot counts, resident bytes and reserved bytes. Reservations survive renderer reset."
+    "An association list, even when sampling is disabled." "(@)")
+   (gpu-layer "Composite a package-owned GPU texture into a layout box on the primary canvas. Inherits the current transform, clip and opacity. Refresh handles after replacement or reset."
+    "True on success, false for a stale handle, unavailable GPU or failed draw." "(@ handle box)")
+   (screenshot "Request the next completed primary canvas including controls. PNG encoding runs on a worker. Cancel with async/cancel using the same key. At most 16 megapixels."
+    "An effect delivering (worker key done png-bytes) or (worker key failed condition)." "(@ :preview)")
    (release-image! "Drop the PNG reservation for this renderer. Future draws use the normal cache." "True if reserved." "(@ \"art/cover.png\")")
    (sample-frames! "Reset the application frame sampler with room for 1 to 240 intervals. Zero disables it. Does not schedule frames." "Unspecified." "(@ 120)")
-   (frame-statistics "Read application intervals, percentiles, renderer and texture counters. Display FPS and missed deadlines are unavailable." "An association list, or #f when disabled." "(@)")
+   (frame-statistics "Read application intervals, percentiles, canvas and package counters. Display FPS, missed deadlines and unavailable GPU timings are #f." "An association list, or #f when disabled." "(@)")
    (image-size "Read the original pixel dimensions of a packaged image or bitmap, even when drawn as a thumbnail." "Pixel bounds at the origin." "(@ \"art/cover.png\")")
    (image-region "Draw a source rectangle in image pixels into a destination rectangle. Supply an optional RGB tint."
     "No useful value. Draws the selected region." "(@ \"atlas.png\" source box #xffffff)")

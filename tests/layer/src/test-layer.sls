@@ -1,0 +1,6 @@
+(library (test-layer)
+  (export layer elapsed reset-renderer!)
+  (import (chezscheme))
+  (define layer (foreign-procedure "test_layer" (int) unsigned-64))
+  (define elapsed (foreign-procedure "test_elapsed" () int))
+  (define reset-renderer! (foreign-procedure "test_reset" () void)))

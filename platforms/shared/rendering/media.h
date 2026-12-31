@@ -10,6 +10,7 @@ void moi_media_init(SDL_Renderer *renderer);
 void moi_media_clear(void);
 void moi_media_forget(void);
 void moi_media_presented(void);
+void moi_media_drawn(void);
 int moi_media_texture_count(void);
 void moi_media_register(void);
 

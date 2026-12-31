@@ -1,5 +1,5 @@
 (library (moi private workers)
-  (export perform cancel watch with-workers poll-workers! workers-pending? flush closing? abandon-workers!
+  (export perform cancel watch with-workers poll-workers! workers-pending? lane-busy? flush closing? abandon-workers!
           delivery-owner discard-deliveries!)
   (import (chezscheme))
 
@@ -162,6 +162,8 @@
       (deliver j result)
       (not finished?)))
   (define (workers-pending?) (pair? (pool-jobs (owner))))
+  (define (lane-busy? key)
+    (exists (lambda (j) (eq? (job-lane j) key)) (pool-jobs (owner))))
   ;; A new development branch keeps the pool and its lane ordering. In-flight
   ;; jobs must retain their slots until they finish, even after cancellation.
   (define (abandon-workers!)

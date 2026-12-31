@@ -4,14 +4,13 @@
           (prefix (moi private media-events) media:) (only (moi private locations) with-locations)
           (only (moi private preferences) preferences-changed?)
           (moi private timers) (prefix (moi private frames) frames:)
+          (only (moi private capture) present-canvas! invalidate-view!)
           (only (moi private workers) with-workers poll-workers! workers-pending? closing?
                                      delivery-owner discard-deliveries!)
           (prefix (moi private notices) notices:) (prefix (moi private session) session:) (only (moi private reactive) epoch))
 
   (define-record-type failure (fields phase event condition))
   (define-record-type delivery (fields key message))
-  ;; A UI-only effect can need a frame even if update returned the same model.
-  (define invalidate-view! (make-parameter #f))
 
   (define (report issue)
     (report! (failure-phase issue) (failure-event issue) (failure-condition issue)))
@@ -231,7 +230,7 @@
                 (set! redraw (if interval (+ now interval) +inf.0)))]
              [else (trace:measure 'draw (view (session:visible model)) (void))])
            (set! phase 'present)
-           (trace:measure 'present (present))
+           (trace:measure 'present (present-canvas!))
            (trace:finish-frame!)
            (set! dirty? #f)]
           [(session:paused?) (wait-event 40)]

@@ -1,0 +1,46 @@
+(import
+  moi
+  moi/async
+  moi/canvas
+  moi/layout)
+
+;; A screenshot lives only in memory. Keep the byte count for the caption.
+(defevent update [caption event]
+  (on :start []
+    => (canvas/texture-budgets! 8388608 4194304 512 8)
+       (canvas/sample-frames! 120)
+       caption)
+  (on :tap [x y]
+    => (if (eq? caption :busy)
+         (moi/with-effects "Cancelled" (async/cancel :proof))
+         (moi/with-effects :busy (canvas/screenshot :proof))))
+  (on :worker [:proof :done png]
+    => (format "PNG  /  ~a bytes" (bytevector-length png)))
+  (on :worker [:proof :failed reason]
+    => "Capture unavailable")
+  (else => caption))
+
+(defn paint [caption]
+  (def ink #x132e37)
+  (def paper #xf8f2e7)
+  (def orange #xf26a38)
+  (def busy? (eq? caption :busy))
+  (def budget (cdr (assq :ordinary-limit (canvas/texture-usage))))
+  (moi/clear paper)
+  (canvas/label 26 30 32 ink "Proof")
+  (canvas/label 26 83 14 ink (format "Texture cache  /  ~a MiB" (quotient budget 1048576)))
+  (canvas/rounded-rect (layout/bounds 26 132 308 308) 18 ink)
+  (canvas/with ([clip (layout/bounds 42 148 276 276)])
+    (for-each
+      (fn [i]
+        (def r (- 177 (* 14 i)))
+        (canvas/rounded-rect
+          (layout/bounds (- 180 r) (- 286 r) (* 2 r) (* 2 r))
+          r
+          (if (even? i) orange ink)))
+      (iota 12)))
+  (canvas/label 26 467 18 ink (if busy? "Capturing…" caption))
+  (canvas/rounded-rect (layout/bounds 26 534 308 64) 12 ink)
+  (canvas/label 48 552 19 paper (if busy? "Tap to cancel" "Tap to capture")))
+
+(moi/run "Ready" update paint)

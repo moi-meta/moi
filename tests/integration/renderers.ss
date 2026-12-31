@@ -33,6 +33,36 @@
           "targets reset, textures populated -> 0" "device reset, textures populated -> 0"))
   '("gpu" "software"))
 (render "software" "software" '() "renderer software")
+
+;; Exercise the public ABI from a separately packaged plugin. Run the normal
+;; loop (no smoke readbacks) and decode the two explicit asynchronous PNGs.
+(copy "tests/layer.ss" (path app "main.ss"))
+(let* ([pkg (tmp "layer")] [spec (path pkg "moi-package.json")] [version (cat "1.0.0-test." (fresh))])
+  (copy-tree "tests/layer" pkg)
+  (write-json spec (with (read-json spec) "version" version))
+  (moi "package" pkg "--format" "library" "--output" temp)
+  (moi "add" (tmp (cat "test-layer-" version ".zip")) "--project" app "--target" "windows"))
+(unzip (built (moi "build" app "--release" "--target" "windows")) (tmp "layers"))
+(for-each
+  (lambda (choice)
+    (putenv "MOI_RENDERER" choice)
+    (putenv "MOI_SHOT" (tmp (cat "shot-" choice)))
+    (let* ([log (parameterize ([limit-ms 30000]) (ok (tmp "layers/Renderer.exe")))]
+           [gpu? (find-at log "renderer gpu")])
+      (for-each (lambda (line) (when (find-at line "SAMPLER ") (printf "~a\n" line))) (split log "\n"))
+      (when (and (option 'require-gpu) (equal? choice "gpu")) (has log "renderer gpu"))
+      (for-each (lambda (n)
+        (let ([p (scaled (png (tmp (cat "shot-" choice n ".png"))) 360)])
+          (expect (rgb p 20 20) => #x0000ff)
+          (expect (rgb p 150 60) => #x0000ff)
+          (expect (rgb p 90 90) => #x00ff00)
+          (expect (rgb p 110 110) => #xffff00)
+          (if gpu?
+              (begin (expect (< 120 (p 60 60 0) 135)) (expect (< 120 (p 60 60 2) 135)))
+              (expect (rgb p 60 60) => #x0000ff))))
+        '("0" "1"))))
+  '("gpu" "software"))
+
 (putenv "SDL_GPU_DRIVER" "unavailable")
 (putenv "SDL_VIDEODRIVER" "dummy")
 (render "unavailable" "gpu" '() "GPU unavailable" "renderer software")

@@ -102,6 +102,10 @@ exports.run = async function () {
     const simulation = await vscode.workspace.openTextDocument(path.resolve(__dirname, "../../../examples/stride/stride/model.moi"));
     await vscode.window.showTextDocument(simulation);
     await checkHover(simulation, "frame/advance", 8, /catch-up limit/);
+    const proof = await vscode.workspace.openTextDocument(path.resolve(__dirname, "../../../examples/proof.moi"));
+    await vscode.window.showTextDocument(proof);
+    await checkHover(proof, "canvas/screenshot", 10, /PNG encoding/);
+    await checkHover(proof, "canvas/texture-budgets!", 10, /RGBA8/);
     const editor = await vscode.workspace.openTextDocument(path.resolve(__dirname, "../../../examples/editor.moi"));
     await vscode.window.showTextDocument(editor);
     await checkHover(editor, "view/semantic-group", 9, /AT-SPI.*AppKit/);

@@ -1,5 +1,5 @@
 ;; Compare whole snapshots, independently of the docs-only api export.
-(define baseline "api/2.22.0.scm")
+(define baseline "api/2.23.0.scm")
 (define copy (tmp "candidate.scm"))
 (define original (replace (text baseline) "\r" ""))
 (define (compare) (moi "tools" "api-manifest" "--source" copy))
@@ -29,7 +29,8 @@
       (exports (cat "api/" version ".scm")
         (lambda (key old)
           (ensure (compatible? old (hashtable-ref rows key #f)) "Changed ~a export ~s" version old))))
-    '("2.0.0" "2.2.0" "2.3.0" "2.4.0" "2.5.0" "2.6.0" "2.7.0" "2.8.0" "2.9.0" "2.10.0" "2.11.0" "2.12.0" "2.13.0" "2.14.0" "2.15.0" "2.16.0" "2.17.0" "2.18.0" "2.19.0" "2.20.0" "2.21.0")))
+    '("2.0.0" "2.2.0" "2.3.0" "2.4.0" "2.5.0" "2.6.0" "2.7.0" "2.8.0" "2.9.0" "2.10.0" "2.11.0" "2.12.0" "2.13.0" "2.14.0" "2.15.0" "2.16.0" "2.17.0" "2.18.0" "2.19.0" "2.20.0" "2.21.0" "2.22.0")))
+(has original "\"texture-budgets!\"" "\"texture-usage\"" "\"gpu-layer\"" "\"screenshot\"" "moi_canvas_register_layer" "(shader pipelines")
 (has original "(library \"moi/frame\" stable" "(event frame (frame key active-seconds elapsed-seconds)"
   "(effect frame request every cancel redraw)")
 (has original "(library \"moi/input\" stable" "(event watched-input (input window-id)")

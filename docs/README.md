@@ -1,5 +1,7 @@
 # moi documentation
 
+New in 2.23 · [Control texture budgets](canvas.md#shared-layout-and-retained-images), [build pipeline shaders](canvas.md#pipeline-shaders-for-packages) and [compose package layers](plugins.md#gpu-layers). Try [Proof](../examples/proof.moi) for a cancellable screenshot.
+
 New in 2.22 · [Schedule frame events and fixed simulation steps](frames.md). Try [Stride](../examples/stride/) with Space or a mouse.
 
 New in 2.21 · [Read keyboard and mouse input](input.md) from a watched window. Try [Ink](../examples/ink/) with a mouse.

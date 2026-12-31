@@ -27,11 +27,13 @@ See [moi/frame](docs/frames.md), [Stride](examples/stride/) and the [verificatio
 
 ### moi 2.23.0 · Canvas resources, shader builds and profiling
 
-- [ ] Add configurable limits and usage queries for the [ordinary and retained texture pools](docs/canvas.md#shared-layout-and-retained-images). Preserve current defaults. Exercise reservation failure, eviction, replacement, renderer reset and shutdown with alternating large scenes and frequently drawn sprites.
-- [ ] Extend [project shader builds](docs/canvas.md#project-shaders) to vertex and fragment stages with declared entry points and resources. Validate bindings, cache by source and toolchain, package matching DXIL, SPIR-V or Metal variants and diagnose missing compilers or variants. Preserve existing image shaders and builds without shaders.
-- [ ] Define how a package borrows the active GPU device and composites a texture at a chosen point in a canvas draw. Preserve transforms, clips, opacity, draw order and ownership across resize and reset. Keep [plugin ABI 2](docs/plugins.md#plugin-descriptor) compatible and renderer selection in the app.
-- [ ] Support an explicit screenshot request for the completed canvas, including GPU layers and overlaid controls. Verify the captured pixels, cancellation and reset. Avoid readback during ordinary frames and keep PNG encoding off the UI thread.
-- [ ] Extend [frame statistics](docs/profile.md) with separate canvas and package counters for draw calls, instances, upload bytes and resident resources. Report GPU timings asynchronously where supported. Distinguish unavailable readings from zero and application presents from display timing. Measure overhead with sampling on and off.
+- [x] Add configurable limits and usage queries for the [ordinary and retained texture pools](docs/canvas.md#shared-layout-and-retained-images). Preserve current defaults. Exercise reservation failure, eviction, replacement, renderer reset and shutdown with alternating large scenes and frequently drawn sprites.
+- [x] Extend [project shader builds](docs/canvas.md#project-shaders) to vertex and fragment stages with declared entry points and resources. Validate bindings, cache by source and toolchain, package matching DXIL, SPIR-V or Metal variants and diagnose missing compilers or variants. Preserve existing image shaders and builds without shaders.
+- [x] Define how a package borrows the active GPU device and composites a texture at a chosen point in a canvas draw. Preserve transforms, clips, opacity, draw order and ownership across resize and reset. Keep [plugin ABI 2](docs/plugins.md#plugin-descriptor) compatible and renderer selection in the app.
+- [x] Support an explicit screenshot request for the completed canvas, including GPU layers and overlaid controls. Verify the captured pixels, cancellation and reset. Avoid readback during ordinary frames and keep PNG encoding off the UI thread.
+- [x] Extend [frame statistics](docs/profile.md) with separate canvas and package counters for draw calls, instances, upload bytes and resident resources. Report GPU timings asynchronously where supported. Distinguish unavailable readings from zero and application presents from display timing. Measure overhead with sampling on and off.
+
+See [canvas verification](docs/testing.md#canvas-resources-and-capture), [sampling costs](docs/profile.md#sampling-cost) and [Proof](examples/proof.moi). Windows release tests covered GPU and software capture. The Linux probe used software rendering under Xvfb. Both Android ABIs built with SPIR-V. Android device checks, macOS Metal execution and the game migration measurements remain separate.
 
 ### moi-gpu 0.1.0 · Optional desktop GPU rendering
 
