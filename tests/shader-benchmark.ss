@@ -1,0 +1,16 @@
+;; Run from the SDK root with Chez. Measure host work separately from external compilers.
+(import (chezscheme))
+(include "tools/cli/shader-language.ss")
+(define (bench name run)
+  (define iterations 2000)
+  (run)
+  (collect)
+  (let ([start (real-time)] [before (sstats-bytes (statistics))])
+    (do ([i 0 (+ i 1)]) ((= i iterations)) (run))
+    (printf "~a: ~a iterations, ~a ms, ~a bytes/iteration~n"
+            name iterations (- (real-time) start) (quotient (- (sstats-bytes (statistics)) before) iterations))))
+(define ripple (call-with-input-file "examples/shaders/ripple.moi" get-string-all))
+(define (compile-ripple) (read-canvas-shader "ripple" ripple))
+(define program (compile-ripple))
+(bench "parse + typecheck ripple" compile-ripple)
+(bench "emit GLSL + HLSL + Metal" (lambda () (map (lambda (b) (shader-source program b)) '(glsl hlsl metal))))

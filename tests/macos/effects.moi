@@ -17,6 +17,7 @@
   (expect (eq? (if gpu? 'gpu 'cpu) (canvas/image-effect "icon.png" image 'invert)))
   (expect (eq? expected (canvas/shader-image "icon.png" (layout/bounds 180 24 96 96)
                           "swap" '(1 1 1 1))))
+  (expect (eq? expected (canvas/shader-image "icon.png" image "swap-moi" '(1 1 1 1))))
   (moi/log-line (format "PASS effects ~a" (canvas/backend))))
 
 (canvas/responsive!)

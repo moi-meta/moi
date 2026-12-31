@@ -1,5 +1,7 @@
 # Examples
 
+Copy [Ripple](shaders/ripple.moi) or [Grayscale](shaders/grayscale.moi) into a project's `shaders/` directory. The [shader guide](../docs/shaders.md) shows how to draw each effect.
+
 The [settings import example](https://github.com/moi-meta/moi-settings/blob/v0.5.0/examples/import/main.moi) restores a snapshot before reading selected Android SharedPreferences. [Sona](sona/sona/settings.moi) uses just the portable store.
 
 The [Bluetooth pairing example](https://github.com/moi-meta/moi-bluetooth/blob/v0.4.0/tests/pair/main.moi) lives with the package. It shows how to request Android access, pair with a selected Classic device, cancel a pending request and check the bond. Configure a consenting test peer in a private copy.

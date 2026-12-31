@@ -5,6 +5,7 @@
 (include "tools/cli/base.ss")
 (include "tools/cli/clean.ss")
 (include "tools/cli/modules.ss")
+(include "tests/shader-language.ss")
 (define (reject! thunk)
   (expect-raises condition? (thunk)))
 (test "shared code keeps OS headers and JNI entry points in host adapters"

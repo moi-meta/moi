@@ -1,0 +1,4 @@
+(defshader swap-moi :fragment [source uv color]
+  (uniforms {.gain vec4})
+  (let [pixel (sample source uv)]
+    (* color pixel.bgra gain)))

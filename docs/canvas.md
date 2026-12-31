@@ -279,6 +279,8 @@ On macOS, the built-in panel and image filters embed Metal Shading Language sour
 
 ### Project shaders
 
+Write a single [moi fragment shader](shaders.md) for all backends or supply the native files below. Pick one source family per name.
+
 Place fragment programs directly in the project's `shaders/` folder. Use a matching basename for `swap.frag` (GLSL for Vulkan) and `swap.hlsl` (HLSL for Direct3D 12). See the [GLSL](../tests/shaders/swap.frag) and [HLSL](../tests/shaders/swap.hlsl) fixtures. The build invokes the NDK's `glslc` and, for HLSL on Windows, the Windows SDK's `dxc`. Rebuild after changing shader code.
 
 On macOS use [swap.metal](../tests/shaders/swap.metal). The CLI invokes `xcrun metal` and `xcrun metallib` from the selected Xcode toolchain and ships only the compiled variant. Use entry point `main0`, color and UV at `user(locn0)` and `user(locn1)`, and slot 0 for each of the texture, sampler and uniform buffer.

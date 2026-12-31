@@ -128,6 +128,8 @@
     (cond [(equal? format "dxil")
            (list "-T" (if (equal? stage "vertex") "vs_6_0" "ps_6_0")
                  "-E" entry "-Qstrip_debug" "-Qstrip_reflect" "-Fo" out input)]
+          [(and (equal? format "spv") (equal? (ext input) "frag"))
+           (list "-fshader-stage=fragment" "-Werror" "-O" "-o" out input)]
           [(equal? format "spv")
            (list "-x" "hlsl" (cat "-fshader-stage=" stage) (cat "-fentry-point=" entry)
                  "-fauto-combined-image-sampler" "-Werror" "-O" "-o" out input)]
@@ -154,7 +156,18 @@
               (begin (compile!) (store-group cache (list out))))))
       (compile!)))
 
-(define (pipeline-shaders! dest)
+(define (check-canvas-shader file name)
+  (ensure (<= (size file) 262144) "Shader source too large: ~a" file)
+  (let ([src (text file)])
+    (guard (e [(shader-language-error? e)
+               (let loop ([i 0] [line 1] [col 1])
+                 (cond [(or (>= i (shader-error-start e)) (= i (len src)))
+                        (fail "~a:~a:~a: ~a" file line col (shader-error-message e))]
+                       [(char=? (string-ref src i) #\newline) (loop (+ i 1) (+ line 1) 1)]
+                       [else (loop (+ i 1) line (+ col 1))]))])
+      (read-canvas-shader name src))))
+
+(define (project-shaders! dest)
   (define src (and project (path project "shaders")))
   (define manifest (and src (dir? (safe! src)) (under src "pipelines.json")))
   (define formats (cond [(and desktop? mac?) '("metallib")]
@@ -169,6 +182,35 @@
                [item (list format tools (hash-strings (cons version (map hash-file tools))))])
           (set! compilers (cons item compilers))
           item)))
+  (define (canvas-files files)
+    (define used '())
+    (for-each
+      (lambda (file)
+        (let* ([name (stem file)] [key (string-downcase name)] [input (under src file)])
+          (ensure (and (token? name "_-") (letter? (string-ref name 0)))
+                  "Use a shader name starting with a letter in ~a" file)
+          (when (or (member key used)
+                    (exists (lambda (suffix) (member (cat key suffix) files)) '(".hlsl" ".frag" ".metal")))
+            (fail "Duplicate canvas shader ~a. Choose one .moi or handwritten source family." name))
+          (set! used (cons key used))
+          (let ([program (check-canvas-shader input name)])
+            (when dest
+              (scratch work
+                (lambda (d)
+                  (for-each
+                    (lambda (format)
+                      (let* ([tool (compiler format)]
+                             [backend (cond [(equal? format "spv") 'glsl]
+                                            [(equal? format "metallib") 'metal]
+                                            [else 'hlsl])]
+                             [ext (if (eq? backend 'glsl) "frag" (symbol->string backend))]
+                             [stage (path d (cat name "." ext))]
+                             [out (under dest (path "shaders" (cat name "." format)))])
+                        (save stage (shader-source program backend))
+                        (compile-shader! "fragment" (if (eq? backend 'metal) "main0" "main")
+                                         stage format (cadr tool) (caddr tool) out)))
+                    formats)))))))
+      (filter (lambda (file) (and (equal? (ext file) "moi") (file? (under src file)))) (names src))))
   (define (process name stage spec)
     (validate-keys spec '("entry" "resources" "hlsl" "metal") (cat name "." stage))
     (let* ([entry (ref spec "entry")] [resources (ref spec "resources")]
@@ -188,6 +230,7 @@
                 (compile-shader! stage entry input format (cadr tool) (caddr tool) out)
                 (when (equal? format "spv") (verify-spirv! out bindings)))) formats))))
       (obj (cons "entry" entry) (cons "resources" resources) (cons "formats" (list->vector formats)))))
+  (when manifest (canvas-files (map string-downcase (names src))))
   (when (file? manifest)
     (let ([data (read-json manifest)] [result empty])
       (ensure (and (json:object? data) (pair? (keys data))) "Expected named programs in shaders/pipelines.json")

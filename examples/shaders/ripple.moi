@@ -1,0 +1,6 @@
+(defshader ripple :fragment [source uv color]
+  (uniforms {.time float .strength float .frequency float})
+  (let* [wave (sin (+ (* uv.y frequency) time))
+      offset (* wave strength)
+      position (+ uv (vec2 offset 0.0))]
+    (* color (sample source position))))

@@ -110,7 +110,7 @@
   (expect (rejects? (lambda () (c:sweep-gradient 0 0 0 '((0 0) (0 0))))))
   (let ([expected (if (equal? (c:backend) "gpu") 'gpu 'fallback)])
     (expect (eq? expected (c:shader-image "tiles.png" (l:bounds 20 50 80 40) "swap" '(1 1 1 1))))
-    (expect (eq? expected (c:shader-image "tiles.png" (l:bounds 120 50 80 40) "swap" '(1 1 .5 1))))
+    (expect (eq? expected (c:shader-image "tiles.png" (l:bounds 120 50 80 40) "swap-moi" '(1 1 .5 1))))
     (expect (eq? 'fallback (c:shader-image "tiles.png" (l:bounds 220 50 80 40) "missing" '(1 1 1 1)))))
   (c:masked-image "tiles.png" "mask.png" (l:bounds 20 430 80 40))
   (c:masked-image "tiles.png" "mask.png" (l:bounds 120 430 80 40) 'luminance)

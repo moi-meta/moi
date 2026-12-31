@@ -40,6 +40,13 @@
   (put (cat "app/assets/" name ".png") (data)))
 (tiles "tiles" #vu8(255 0 0 255) #vu8(0 255 0 255))
 (tiles "mask" #vu8(0 0 0 255) #vu8(255 255 255 0))
+(let* ([file (path app "shaders/swap-moi.moi")] [original (text file)])
+  (save file (replace original "pixel.bgra" "uv.z"))
+  (bad "swap-moi.moi:4:14: Invalid swizzle .z on vec2" "check" app)
+  (save file original)
+  (save (path app "shaders/swap.moi") (replace original "swap-moi" "swap"))
+  (bad "Duplicate canvas shader swap" "check" app)
+  (remove-file (path app "shaders/swap.moi")))
 (let* ([manifest (path app "shaders/pipelines.json")] [spec (text manifest)]
        [shader (path app "shaders/pipelines/shade.hlsl")] [source (text shader)])
   (save manifest (replace spec "shade.hlsl" "missing.hlsl"))
@@ -62,6 +69,9 @@
 (expect (sorted (map leaf (filter (lambda (s) (find-at s "shaders/swap."))
                      (entries (if desktop "build/moi-windows-x64.zip" apk))))) =>
       (if desktop '("swap.dxil" "swap.spv") '("swap.spv")))
+(expect (sorted (map leaf (filter (lambda (s) (find-at s "shaders/swap-moi."))
+                     (entries (if desktop "build/moi-windows-x64.zip" apk))))) =>
+        (if desktop '("swap-moi.dxil" "swap-moi.spv") '("swap-moi.spv")))
 (define (verify frame log)
   (define p (scaled frame 360))
   (define (check-pixel x y r g b)
