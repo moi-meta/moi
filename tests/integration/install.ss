@@ -89,7 +89,10 @@
 (has (installed "api" "search" "--filter" "ui/button" "--project" "Counter") "**Example**" "ui/button")
 ;; No packages are installed in the new project. These results must ship
 ;; with the SDK, including the version a 1.0 project would have used.
-(has (installed "api" "list" "moi-cafebazaar-billing" "--project" "Counter") "3 results" "moi-cafebazaar-billing/session")
+(has (installed "api" "list" "moi-cafebazaar-billing" "--project" "Counter")
+     "(moi-cafebazaar-billing/purchase serial)" "(moi-cafebazaar-billing/purchase-for serial payload)"
+     "(moi-cafebazaar-billing/refresh serial)" "(moi-cafebazaar-billing/session ")
+(has (installed "api" "list" "moi-gpu/batch" "--project" "Counter") "(batch/group! ")
 (has (installed "api" "show" "moi-crypto/unseal") "default empty bytevector")
 (has (installed "api" "show" "moi-crypto@0.2.0/unseal") "moi-crypto@0.2.0")
 (has (installed "api" "open" "moi/ui/button" "--dry-run") (cat "/v" release "/#moi/ui/button"))
