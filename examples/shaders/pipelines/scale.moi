@@ -1,0 +1,4 @@
+(defshader scale :compute [index value]
+  (workgroup 64)
+  (uniforms {.gain float})
+  (+ (* value gain) (vec4 index)))

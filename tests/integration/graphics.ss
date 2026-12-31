@@ -7,6 +7,10 @@
 (if desktop (windows-only) (check-avd))
 (write-json (path app "moi.json") (obj '("name" . "Graphics") (cons "id" id)))
 (copy-tree "tests/shaders" (path app "shaders"))
+(copy-tree "examples/shaders/lib" (path app "shaders/lib"))
+(copy "examples/shaders/pipelines/scale.moi" (path app "shaders/pipelines/scale.moi"))
+(save (path app "shaders/pipelines/quad.moi")
+      (replace (text "examples/shaders/pipelines/sprite.moi") "sprite" "quad"))
 (copy "tests/graphics.ss" (path app "main.ss"))
 (put "app/assets/mark.svg" "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"50\" viewBox=\"0 0 100 50\"><path d=\"M0 0H100V50H0z\" fill=\"#ff3300\"/></svg>")
 (put "app/assets/pulse.gif" #vu8(71 73 70 56 57 97 1 0 1 0 128 0 0 255 0 0 0 255 0 33 249 4 0 10 0 0 0 44 0 0 0 0 1 0 1 0 0 2 2 68 1 0 33 249 4 0 20 0 0 0 44 0 0 0 0 1 0 1 0 0 2 2 76 1 0 59))
@@ -60,12 +64,14 @@
     (save shader (replace source "atlas.Sample(filtering, uv)" "float4(1,1,1,1)"))
     (bad "Compiled SPIR-V bindings" "build" app "--target" "windows"))
   (save shader source))
+(has (moi "check" app "--show-shaders") "main0" "numthreads(64,1,1)" "pipelines/quad.fragment")
 (moi "build" app "--target" (if desktop "windows" abi) "--renderer" choice)
 (expect (sorted (map leaf (filter (lambda (s) (find-at s "shaders/pipelines"))
                      (entries (if desktop "build/moi-windows-x64.zip" apk))))) =>
         (if desktop
-            '("pipelines.json" "sprite.fragment.dxil" "sprite.fragment.spv" "sprite.vertex.dxil" "sprite.vertex.spv")
-            '("pipelines.json" "sprite.fragment.spv" "sprite.vertex.spv")))
+            '("pipelines.json" "quad.fragment.dxil" "quad.fragment.spv" "quad.vertex.dxil" "quad.vertex.spv"
+              "scale.compute.dxil" "scale.compute.spv" "sprite.fragment.dxil" "sprite.fragment.spv" "sprite.vertex.dxil" "sprite.vertex.spv")
+            '("pipelines.json" "quad.fragment.spv" "quad.vertex.spv" "scale.compute.spv" "sprite.fragment.spv" "sprite.vertex.spv")))
 (expect (sorted (map leaf (filter (lambda (s) (find-at s "shaders/swap."))
                      (entries (if desktop "build/moi-windows-x64.zip" apk))))) =>
       (if desktop '("swap.dxil" "swap.spv") '("swap.spv")))

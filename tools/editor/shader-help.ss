@@ -3,12 +3,28 @@
   (append
     '(("defshader" "(defshader name :fragment [source uv color] expression)"
        "Declare one canvas fragment per file. Return a vec4 color, for example `(* color (sample source uv))`. The name must match the file stem.")
+      (":vertex" "(defshader name :vertex (inputs {.xy vec2}) (vertex (vec4 xy 0 1)))"
+       "Transform one vertex. Return a clip-space position and optional named values for interpolation.")
+      (":compute" "(defshader name :compute [index value] (workgroup 64) (* value 2))"
+       "Map a packed vec4 buffer to an equally sized output. The index is zero based and the host bounds the last group.")
+      ("inputs" "(inputs {.position vec2 .tint vec4})"
+       "Declare vertex attributes in layout order or fragment inputs matching the names, types and order of vertex outputs.")
+      ("textures" "(textures [atlas])" "Bind sampled textures by slot, starting at zero. Each graphics stage can use up to eight.")
+      ("vertex" "(vertex position {.uv texcoord})"
+       "Finish a vertex stage with a vec4 clip position and optional interpolated floats or vectors.")
+      ("workgroup" "(workgroup size)" "Choose 1 to 128 threads per compute group. Use 64 for a first experiment.")
+      ("use" "(use colors)" "Import helper definitions from shaders/lib/colors.moi. Libraries cannot import other files.")
+      ("defconst" "(defconst name literal)" "Bind a boolean or numeric constant at compile time. Try (defconst tint? #t).")
+      ("defmacro" "(defmacro name [arguments] expression)" "Expand a shader expression with lexical argument substitution. Each use of a parameter expands its argument.")
+      ("static-if" "(static-if enabled yes no)" "Specialize on a literal boolean or boolean constant. Only the chosen expression is compiled.")
+      ("mat4" "(mat4 a b c d) → mat4" "Construct a matrix from four vec4 columns. Multiply by a vec4 or mat4 with *.")
+      ("transpose" "(transpose matrix) → mat4" "Interchange rows and columns of a mat4.")
       (":fragment" ":fragment"
        "Run once per image fragment on the GPU. Inputs are a texture, normalized vec2 coordinates and a vec4 tint. Return a vec4.")
       ("defn" "(defn name [arguments] expression)"
        "Declare a pure helper in this file. Argument and result types follow from each call. Recursion is unavailable.")
       ("uniforms" "(uniforms {.time float .tint vec3})"
-       "Name up to four float components from canvas/shader-image in declaration order. Use time and tint directly in the expression.")
+       "Canvas packs up to four floats. Pipeline stages reserve one 16-byte slot per field or four per mat4. Use names directly in the expression.")
       ("let" "(let [name value ...] expression)" "Bind independent values and return the body. Use let* for dependent values.")
       ("let*" "(let* [name value ...] expression)" "Bind values in order and return the body. Later values can use earlier names.")
       ("if" "(if condition yes no)" "Select one of two same-type values with a boolean. Both alternatives may be evaluated.")

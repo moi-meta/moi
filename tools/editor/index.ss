@@ -90,7 +90,7 @@
          (and fields (map (lambda (a) (if (id a) a (nth (children a) 1))) (cdr (children fields)))))]
       [else #f])))
 (define (definition b a)
-  (and (memq (head a) '(def defn defshader defstruct defview defevent defsignal defcomputed defmemo define
+  (and (memq (head a) '(def defn defmacro defconst defshader defstruct defview defevent defsignal defcomputed defmemo define
                        define-component define-control define-painter define-syntax define-record-type))
        (let* ([xs (children a)] [target (nth xs 1)]
               ;; A dotted rest parameter makes the signature an improper
@@ -273,16 +273,20 @@
                   [second (nth xs 1)] [third (nth xs 2)])
              (cond
                [(eq? tag 'defshader)
-                (let* ([block (nth xs 4)]
-                       [fields (and (eq? (head block) 'uniforms) (nth (children block) 1))])
-                  (append (params (children (nth xs 3)))
+                (apply append (map (lambda (block)
+                  (let ([fields (nth (children block) 1)])
+                    (case (head block)
+                      [(textures) (params (children fields))]
+                      [(inputs uniforms)
                     (filter-map
                       (lambda (a)
                         (let ([s (id a)])
                           (and s (starts? s ".") (> (string-length s) 1)
                                (cons (substring s 1 (string-length s)) (make-decl b a #f #f #f #f)))))
-                      (children fields))))]
-               [(memq tag '(defn defevent defview defmemo fn lambda))
+                      (children fields))]
+                      [else (if (eq? block (nth xs 3)) (params (children block)) '())])))
+                  (list-tail xs (min (length xs) 3))))]
+               [(memq tag '(defn defmacro defevent defview defmemo fn lambda))
                 (let* ([i (if (memq tag '(lambda fn)) 1 2)]
                        [p (if (string? (raw (nth xs i))) (nth xs (+ 1 i)) (nth xs i))])
                   (cond
@@ -476,6 +480,15 @@
       [(pair? (buffer-errors b)) (buffer-errors b)]
       [else
        (guard (e [(shader-language-error? e)
-                  (list (make-issue (shader-error-start e) (shader-error-end e) (shader-error-message e)))])
-         (read-canvas-shader (path-root (path-last path)) (buffer-text b))
+                  (let ([file (shader-error-file e)])
+                    (if (starts? file "lib/")
+                        (list (make-issue 0 0 (format "~a: ~a" file (shader-error-message e))))
+                        (list (make-issue (shader-error-start e) (shader-error-end e) (shader-error-message e)))))])
+         (let* ([kind (shader-kind path)] [dir (path-parent path)]
+                [root (if (eq? kind 'canvas) dir (path-parent dir))])
+           (define (library-source key)
+             (let ([file (path+ root (string-append "lib/" key ".moi"))])
+               (and (file-regular? file) (not (file-symbolic-link? file)) (source-text file))))
+           ((case kind [(library) read-shader-library] [(pipeline) read-pipeline-shader] [else read-canvas-shader])
+            (path-root (path-last path)) (buffer-text b) library-source))
          '())])))

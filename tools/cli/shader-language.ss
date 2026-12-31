@@ -1,19 +1,24 @@
 ;; Host only. Read annotated data, never expand or execute a project's code.
 ;; Each instruction is typed before lowering. Naming each result once also
 ;; bounds generated source for repeated use of the same expression.
-(module (read-canvas-shader shader-source shader-fields shader-language-error?
-         shader-error-start shader-error-end shader-error-message)
+(module (read-canvas-shader read-pipeline-shader read-shader-library shader-stage shader-inputs shader-textures
+         shader-group shader-slots shader-source shader-fields shader-language-error?
+         shader-error-file shader-error-start shader-error-end shader-error-message)
   (import (chezscheme))
-  (define-record-type shader-language-error (fields start end message))
+  (define-record-type shader-language-error (fields file start end message))
+  (define shader-error-file shader-language-error-file)
   (define shader-error-start shader-language-error-start)
   (define shader-error-end shader-language-error-end)
   (define shader-error-message shader-language-error-message)
-  (define-record-type shader (fields fields body result))
+  (define-record-type shader (fields fields body result stage inputs outputs textures group))
+  (define (shader-slots s)
+    (fold-left (lambda (n f) (+ n (if (eq? (cadr f) 'mat4) 4 1))) 0 (shader-fields s)))
   (define-record-type operand (fields type value))
   (define raw annotation-stripped)
   (define (at a) (source-object-bfp (annotation-source a)))
   (define (bad a fmt . args)
-    (raise (make-shader-language-error (at a) (source-object-efp (annotation-source a))
+    (raise (make-shader-language-error (source-file-descriptor-path (source-object-sfd (annotation-source a)))
+             (at a) (source-object-efp (annotation-source a))
              (apply format fmt args))))
   (define (items a)
     (let ([xs (annotation-expression a)])
@@ -26,12 +31,12 @@
     (define p (open-string-input-port text))
     (define sfd (make-source-file-descriptor name (open-bytevector-input-port (string->utf8 text)) #t))
     (when (> (string-length text) 65536)
-      (raise (make-shader-language-error 0 1 "Shader source exceeds 65536 characters")))
+      (raise (make-shader-language-error name 0 1 "Shader source exceeds 65536 characters")))
     (let loop ([fp 0] [forms '()])
       (let-values ([(x next)
                     (guard (e [else
                                (let ([i (max 0 (- (port-position p) 1))])
-                                 (raise (make-shader-language-error i (+ i 1)
+                                 (raise (make-shader-language-error name i (+ i 1)
                                    (with-output-to-string (lambda () (display-condition e))))))])
                       (get-datum/annotations p sfd fp))])
         (if (eof-object? x) (reverse forms)
@@ -55,7 +60,7 @@
   (define (require-type a op type)
     (unless (eq? type (operand-type op))
       (bad a "Expected ~a, received ~a" type (operand-type op))))
-  (define (field-layout block)
+  (define (field-layout block kind)
     (let ([xs (cdr (items block))])
       (unless (and (>= (length xs) 4) (even? (length xs))
                    (eq? (raw (car xs)) (string->symbol "{"))
@@ -64,19 +69,47 @@
       (let loop ([xs (cdr xs)] [slot 0] [fields '()])
         (if (null? (cdr xs)) (reverse fields)
             (let* ([a (car xs)] [s (and (symbol? (raw a)) (symbol->string (raw a)))]
-                   [t (raw (cadr xs))] [n (width t)])
+                   [t (raw (cadr xs))] [n (case kind [(canvas) (width t)] [(inputs) (and (width t) 1)]
+                                    [else (if (eq? t 'mat4) 4 (and (width t) 1))])])
               (unless (and s (> (string-length s) 1) (char=? (string-ref s 0) #\.)
                            (shader-id? (substring s 1 (string-length s))))
                 (bad a "Expected .name followed by a uniform type"))
-              (unless n (bad (cadr xs) "Canvas uniforms use float, vec2, vec3 or vec4"))
-              (when (> (+ slot n) 4) (bad a "Canvas uniforms exceed four floats"))
+              (unless n (bad (cadr xs) "Invalid ~a type ~a" kind t))
+              (when (> (+ slot n) (if (eq? kind 'canvas) 4 255))
+                (bad a (if (eq? kind 'canvas) "Canvas uniforms exceed four floats" "Stage block exceeds 255 slots")))
               (let ([name (string->symbol (substring s 1 (string-length s)))])
                 (when (assq name fields) (bad a "Duplicate uniform ~a" name))
                 (loop (cddr xs) (+ slot n)
                   (cons (list name t slot) fields))))))))
-  (define (read-canvas-shader name text)
-    (define forms (parse name text))
+  (define (read-canvas-shader name text . libraries)
+    (compile-forms name text #f libraries))
+  (define (read-pipeline-shader name text . libraries)
+    (compile-forms name text #t libraries))
+  (define (read-shader-library name text . libraries)
+    (compile-forms name text 'library '()))
+  (define (compile-forms name text pipeline? libraries)
+    (define included '())
+    (define forms
+      (apply append
+        (map (lambda (a)
+               (if (not (eq? (tag a) 'use)) (list a)
+                   (let ([xs (items a)])
+                     (unless (and (= (length xs) 2) (pair? libraries)) (bad a "Expected (use library-name)"))
+                     (let* ([lib (symbol->string (binding (cadr xs)))])
+                       (when (or (member lib included) (>= (length included) 16))
+                         (bad a "Expected at most 16 unique shader libraries"))
+                       (set! included (cons lib included))
+                       (let ([src ((car libraries) lib)])
+                       (unless src (bad a "Missing shader library ~a" lib))
+                       (let ([forms (parse (string-append "lib/" lib ".moi") src)])
+                         (unless (for-all (lambda (f) (memq (tag f) '(defn defconst defmacro))) forms)
+                           (bad a "Shader libraries may only contain helpers, macros and constants"))
+                         forms)))))) (parse name text))))
+    (define current-stage 'canvas)
+    (define stages '())
+    (define varyings #f)
     (define helpers '())
+    (define constants '())
     (define main #f)
     (define fields '())
     (define counter 0)
@@ -103,7 +136,8 @@
                 [(char=? (string-ref s i) #\.)
                  (cons (substring s from i) (loop (+ i 1) (+ i 1)))]
                 [else (loop (+ i 1) from)])))
-      (define entry (assq (string->symbol (car parts)) env))
+      (define entry (or (assq (string->symbol (car parts)) env)
+                        (assq (string->symbol (car parts)) constants)))
       (unless entry (bad a "Unknown shader value ~a" (car parts)))
       (fold-left
         (lambda (v suffix)
@@ -115,7 +149,7 @@
                        (or (valid? '(#\x #\y #\z #\w)) (valid? '(#\r #\g #\b #\a))))
             (bad a "Invalid swizzle .~a on ~a" suffix (operand-type v)))
           (make-operand (shape n) (string-append (operand-value v) "." suffix)))
-        (cdr entry) (cdr parts)))
+        (if (procedure? (cdr entry)) ((cdr entry)) (cdr entry)) (cdr parts)))
     (define (numeric a v)
       (or (width (operand-type v)) (bad a "Expected a float or vector, received ~a" (operand-type v))))
     (define (common a vs)
@@ -140,6 +174,12 @@
            (unless (or (= n 1) (= n (width op)))
              (bad a "~a needs one scalar or ~a components, received ~a" op (width op) n))
            (emit op op vs))]
+        [(mat4)
+         (check 4)
+         (for-each (lambda (v) (require-type a v 'vec4)) vs)
+         (emit 'mat4 'mat4 vs)]
+        [(transpose)
+         (check 1) (require-type a (car vs) 'mat4) (emit 'mat4 op vs)]
         [(sample)
          (check 2)
          (require-type a (car vs) 'texture)
@@ -147,7 +187,13 @@
          (emit 'vec4 op vs)]
         [(+ - * /)
          (when (< (length vs) (if (eq? op '-) 1 2)) (bad a "Missing operand for ~a" op))
-         (vector-math (length vs))]
+         (if (and (eq? op '*) (eq? (operand-type (car vs)) 'mat4))
+             (begin
+               (check 2)
+               (unless (memq (operand-type (cadr vs)) '(mat4 vec4))
+                 (bad a "Multiply a mat4 by a vec4 or mat4"))
+               (emit (operand-type (cadr vs)) 'matrix-product vs))
+             (vector-math (length vs)))]
         [(min max pow step mod) (vector-math 2)]
         [(clamp mix smoothstep) (vector-math 3)]
         [(abs floor ceil fract sqrt sin cos tan asin acos exp exp2 log log2 sign saturate)
@@ -174,7 +220,7 @@
         (let* ([c (sub test)] [u (sub yes)] [v (no)])
           (require-type test c 'bool)
           (require-type a v (operand-type u))
-          (when (eq? (operand-type u) 'texture) (bad a "Sample textures before choosing a value"))
+          (when (memq (operand-type u) '(texture vertex)) (bad a "Sample textures before choosing a value"))
           (emit (operand-type u) 'if (list c u v))))
       (define (branches clauses)
         (when (null? clauses) (bad a "Shader cond needs a final (else => value)"))
@@ -204,6 +250,27 @@
            (let* ([xs (items a)] [op (tag a)] [args (cdr xs)])
              (unless (symbol? op) (bad a "Expected a shader operation"))
              (case op
+               [(vertex)
+                (unless (and (eq? current-stage ':vertex) (not varyings) (pair? args))
+                  (bad a "Use one (vertex clip-position {.varying value ...}) in the vertex stage"))
+                (let* ([clip (sub (car args))] [rest (cdr args)])
+                  (require-type (car args) clip 'vec4)
+                  (set! varyings '())
+                  (unless (null? rest)
+                    (unless (and (even? (length rest)) (<= 4 (length rest) 34)
+                                 (eq? (raw (car rest)) (string->symbol "{"))
+                                 (eq? (raw (car (last-pair rest))) (string->symbol "}")))
+                      (bad a "Expected up to sixteen named vertex outputs"))
+                    (let loop ([xs (cdr rest)] [out '()])
+                      (if (null? (cdr xs)) (set! varyings (reverse out))
+                          (let* ([k (raw (car xs))] [s (and (symbol? k) (symbol->string k))]
+                                 [key (and s (> (string-length s) 1) (char=? (string-ref s 0) #\.)
+                                           (string->symbol (substring s 1 (string-length s))))]
+                                 [value (sub (cadr xs))])
+                            (unless (and key (not (assq key out))) (bad (car xs) "Expected a unique .name"))
+                            (numeric (cadr xs) value)
+                            (loop (cddr xs) (cons (cons key value) out))))))
+                  (make-operand 'vertex (operand-value clip)))]
                [(let let*)
                 (arity a args 2)
                 (let loop ([xs (items (car args))] [bound '()] [scope env])
@@ -214,10 +281,20 @@
                      (let* ([key (declare (car xs) (if (eq? op 'let) bound '()))]
                             [v (expression (cadr xs) (if (eq? op 'let) env scope) stack (+ depth 1))])
                        (loop (cddr xs) (cons key bound) (cons (cons key v) scope)))]))]
+               [(static-if)
+                (arity a args 3)
+                (let ([v (sub (car args))])
+                  (require-type (car args) v 'bool)
+                  (case (string->symbol (operand-value v))
+                    [(true) (sub (cadr args))]
+                    [(false) (sub (caddr args))]
+                    [else (bad (car args) "static-if requires a literal boolean or boolean constant")]))]
                [(if) (arity a args 3) (branch (car args) (cadr args) (lambda () (sub (caddr args))))]
                [(cond) (branches args)]
                [else
-                (let ([helper (assq op helpers)] [vs (map sub args)])
+                (let* ([helper (assq op helpers)]
+                       [macro? (and helper (eq? (cadddr helper) 'defmacro))]
+                       [vs (if macro? (map (lambda (x) (lambda () (sub x))) args) (map sub args))])
                   (if helper
                       (begin
                         (when (memq op stack) (bad a "Recursive shader helper ~a" op))
@@ -227,19 +304,114 @@
                       (operation a op vs)))]))]
           [else (bad a "Expected a shader expression")])))
 
+    (define (compile-stage main)
+      (define xs (items main))
+      (define stage (raw (caddr xs)))
+      (define vertex? (eq? stage ':vertex))
+      (define compute? (eq? stage ':compute))
+      (define clauses (cdddr xs))
+      (define body (car (last-pair clauses)))
+      (define header (list-head clauses (- (length clauses) 1)))
+      (define env '())
+      (define inputs '())
+      (define textures '())
+      (define group #f)
+      (define seen '())
+      (define (bind! a key v)
+        (when (assq key env) (bad a "Duplicate stage binding ~a" key))
+        (set! env (cons (cons key v) env)))
+      (define (slot f)
+        (let ([type (cadr f)] [index (caddr f)])
+          (if (eq? type 'mat4)
+              (emit 'mat4 'mat4
+                (map (lambda (k) (make-operand 'vec4 (format "params[~a]" (+ index k)))) (iota 4)))
+              (make-operand type (format "params[~a].~a" index (substring "xyzw" 0 (width type)))))))
+      (set! steps '()) (set! counter 0) (set! visits 0) (set! fields '()) (set! varyings #f)
+      (set! current-stage stage)
+      (when compute?
+        (unless (and (pair? header) (= (length (items (car header))) 2))
+          (bad main "Expected :compute [index value] (workgroup size) expression"))
+        (let ([p (parameters (car header))])
+          (bind! main (car p) (make-operand 'float "float(idx)"))
+          (bind! main (cadr p) (make-operand 'vec4 "recordValue")))
+        (set! header (cdr header)))
+      (for-each
+        (lambda (a)
+          (define key (tag a))
+          (define args (cdr (items a)))
+          (when (memq key seen) (bad a "Duplicate stage declaration ~a" key))
+          (set! seen (cons key seen))
+          (case key
+            [(workgroup)
+             (arity a args 1)
+             (set! group (raw (car args)))
+             (unless (and compute? (fixnum? group) (<= 1 group 128))
+               (bad a "Compute workgroup size must be an integer from 1 through 128"))]
+            [(inputs)
+             (when compute? (bad a "Compute receives [index value]"))
+             (set! inputs (field-layout a 'inputs))
+             (when (> (length inputs) 16) (bad a "At most 16 stage inputs"))
+             (for-each (lambda (f i)
+               (bind! a (car f) (make-operand (cadr f) (format "inputData.a~a" i))))
+               inputs (iota (length inputs)))]
+            [(uniforms)
+             (set! fields (field-layout a 'uniforms))
+             (for-each (lambda (f) (bind! a (car f) (slot f))) fields)]
+            [(textures)
+             (arity a args 1)
+             (set! textures (parameters (car args)))
+             (when (or compute? (> (length textures) 8)) (bad a "Graphics stages support up to eight textures"))
+             (for-each (lambda (key i) (bind! a key (make-operand 'texture (format "image~a" i))))
+                       textures (iota (length textures)))]
+            [else (bad a "Unknown stage declaration")]))
+        header)
+      (when (and compute? (not group)) (bad main "Expected (workgroup size)"))
+      (let ([result (expression body env '() 0)])
+        (require-type body result (if vertex? 'vertex 'vec4))
+        (make-shader fields (reverse steps) result stage inputs varyings textures group)))
+    (define (pipeline)
+      (let* ([v (assq ':vertex stages)] [f (assq ':fragment stages)] [c (assq ':compute stages)])
+        (cond
+          [c (when (or v f) (bad (cdr c) "Keep compute in a separate pipeline"))
+             (list (compile-stage (cdr c)))]
+          [else
+           (unless (and v f) (bad (cdar stages) "A graphics pipeline needs :vertex and :fragment"))
+           (let* ([vertex (compile-stage (cdr v))] [fragment (compile-stage (cdr f))]
+                  [out (map (lambda (p) (list (car p) (operand-type (cdr p)))) (shader-outputs vertex))]
+                  [in (map (lambda (p) (list-head p 2)) (shader-inputs fragment))])
+             (unless (equal? out in)
+               (bad (cdr f) "Fragment inputs ~s do not match vertex outputs ~s" in out))
+             (list vertex fragment))])))
     (for-each
       (lambda (a)
         (let ([xs (items a)])
           (case (tag a)
-            [(defn)
-             (unless (= (length xs) 4) (bad a "Expected (defn name [arguments] expression)"))
+            [(defconst)
+             (unless (and (= (length xs) 3)
+                          (or (real? (raw (caddr xs))) (boolean? (raw (caddr xs)))))
+               (bad a "Expected (defconst name number-or-boolean)"))
+             (let ([key (declare (cadr xs) (map car constants))])
+               (set! constants (cons (cons key (expression (caddr xs) '() '() 0)) constants)))]
+            [(defn defmacro)
+             (unless (= (length xs) 4) (bad a "Expected a name, argument list and expression"))
              (let ([key (declare (cadr xs) (map car helpers))])
-               (set! helpers (cons (list key (parameters (caddr xs)) (cadddr xs)) helpers)))]
+               (set! helpers (cons (list key (parameters (caddr xs)) (cadddr xs) (tag a)) helpers)))]
             [(defshader)
-             (when main (bad a "Only one defshader is allowed per file"))
+             (unless (>= (length xs) 4) (bad a "Incomplete defshader"))
+             (unless (eq? (raw (cadr xs)) (string->symbol name))
+               (bad (cadr xs) "Shader name must match the filename ~a.moi" name))
+             (let ([stage (raw (caddr xs))])
+               (unless (memq stage '(:vertex :fragment :compute)) (bad (caddr xs) "Unknown shader stage"))
+               (when (or (and main (not pipeline?)) (assq stage stages)) (bad a "Duplicate shader stage"))
+               (set! stages (cons (cons stage a) stages)))
              (set! main a)]
             [else (bad a "Expected defn or defshader")]))) forms)
-    (unless main (raise (make-shader-language-error 0 0 "Missing defshader")))
+    (when (and (not main) (not (eq? pipeline? 'library)))
+      (raise (make-shader-language-error name 0 0 "Missing defshader")))
+    (cond
+      [(eq? pipeline? 'library) (when main (bad main "Shader libraries may only contain helpers, macros and constants"))]
+      [pipeline? (pipeline)]
+      [else
     (let ([xs (items main)])
       (unless (<= 5 (length xs) 6)
         (bad main "Expected (defshader name :fragment [source uv color] expression)"))
@@ -258,7 +430,7 @@
           (bad (cadddr xs) "Expected [source uv color] and optional fourth vec4 parameter"))
         (when (and block (not (eq? (tag block) 'uniforms)))
           (bad block "Expected (uniforms {.name type ...})"))
-        (set! fields (cond [block (field-layout block)]
+        (set! fields (cond [block (field-layout block 'canvas)]
                            [(= 4 (length params)) (list (list (cadddr params) 'vec4 0))]
                            [else '()]))
         (let* ([env (append (map variable (list-head params 3)
@@ -267,14 +439,16 @@
                [last (car (last-pair body))]
                [result (expression last env '() 0)])
           (require-type last result 'vec4)
-          (make-shader fields (reverse steps) result)))))
+          (make-shader fields (reverse steps) result 'canvas '() #f '() #f))))]))
 
+  (include "tools/cli/shader-stages.ss")
   (define (shader-source program backend)
     (define gl? (eq? backend 'glsl))
     (define hlsl? (eq? backend 'hlsl))
     (define out (open-output-string))
     (define (type-name t)
-      (if (or gl? (memq t '(float bool))) (symbol->string t) (format "float~a" (width t))))
+      (cond [(or gl? (memq t '(float bool))) (symbol->string t)]
+            [(eq? t 'mat4) "float4x4"] [else (format "float~a" (width t))]))
     (define (infix args separator)
       (apply string-append (car args) (map (lambda (item) (string-append separator item)) (cdr args))))
     (define (call fn args) (string-append fn "(" (infix args ", ") ")"))
@@ -283,11 +457,18 @@
         [(vec2 vec3 vec4)
          (call (type-name op) (if (and hlsl? (= (length args) 1))
                                   (make-list (width op) (car args)) args))]
+        [(mat4)
+         (let ([m (call (type-name 'mat4) args)]) (if hlsl? (call "transpose" (list m)) m))]
+        [(matrix-product) (if hlsl? (call "mul" args) (infix args " * "))]
         [(sample)
-         (case backend
-           [(glsl) (call "texture" args)]
-           [(hlsl) (call "image.Sample" (cons "sampling" (cdr args)))]
-           [(metal) (call "image.sample" (cons "sampling" (cdr args)))])]
+         (let* ([image (car args)] [sampler (string-append "sampling" (substring image 5 (string-length image)))]
+                [vertex? (eq? (shader-stage program) ':vertex)])
+           (case backend
+             [(glsl) (call "texture" args)]
+             [(hlsl) (call (string-append image (if vertex? ".SampleLevel" ".Sample"))
+                           (append (cons sampler (cdr args)) (if vertex? '("0.0") '())))]
+             [(metal) (call (string-append image ".sample") (append (cons sampler (cdr args))
+                                                         (if vertex? '("level(0.0)") '())))]))]
         [(+ - * / < <= > >=)
          (if (= (length args) 1) (format "-(~a)" (car args))
              (infix args (format " ~a " op)))]
@@ -301,6 +482,8 @@
         [(saturate) (if gl? (call "clamp" (append args '("0.0" "1.0"))) (call "saturate" args))]
         [(mod) (format "~a - ~a * floor(~a / ~a)" (car args) (cadr args) (car args) (cadr args))]
         [else (call (symbol->string op) args)]))
+    (if (not (eq? (shader-stage program) 'canvas))
+        (stage-header program out hlsl? type-name)
     (display
       (case backend
         [(glsl)
@@ -327,12 +510,21 @@ fragment float4 main0(Input in [[stage_in]], texture2d<float> image [[texture(0)
     float2 uv = in.uv;
     float4 color = in.color;
 "]
-        [else (error 'shader-source "Unknown shader backend" backend)]) out)
+        [else (error 'shader-source "Unknown shader backend" backend)]) out))
     (for-each
       (lambda (step)
         (let ([v (car step)])
           (fprintf out "    ~a ~a = ~a;\n" (type-name (operand-type v)) (operand-value v)
                    (render (cadr step) (map operand-value (caddr step))))))
       (shader-body program))
-    (fprintf out "    ~a ~a;\n}\n" (if gl? "result =" "return") (operand-value (shader-result program)))
+    (let ([value (operand-value (shader-result program))])
+      (case (shader-stage program)
+        [(:vertex)
+         (fprintf out "    Output outputData;\n    outputData.pos = ~a;\n" value)
+         (for-each (lambda (v i) (fprintf out "    outputData.a~a = ~a;\n" i (operand-value (cdr v))))
+                   (shader-outputs program) (iota (length (shader-outputs program))))
+         (display "    return outputData;\n}\n" out)]
+        [(:compute) (fprintf out (if hlsl? "    dataOut.Store4(idx * 16, asuint(~a));\n}\n"
+                                     "    dataOut[idx] = ~a;\n}\n") value)]
+        [else (fprintf out "    ~a ~a;\n}\n" (if gl? "result =" "return") value)]))
     (get-output-string out)))

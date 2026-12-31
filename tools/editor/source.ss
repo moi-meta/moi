@@ -1,9 +1,14 @@
 ;; Source offsets in this file are Unicode scalar offsets, including CRs.
 ;; Keep delimiters, comments and literal text in the original buffer.
 (include "tools/cli/shader-language.ss")
-(define (shader-path? path)
+(define (shader-kind path)
   (and (equal? (path-extension path) "moi")
-       (equal? (path-last (path-parent path)) "shaders")))
+       (let* ([parent (path-parent path)] [dir (path-last parent)])
+         (cond [(equal? dir "shaders") 'canvas]
+               [(equal? (path-last (path-parent parent)) "shaders")
+                (cond [(equal? dir "pipelines") 'pipeline] [(equal? dir "lib") 'library] [else #f])]
+               [else #f]))))
+(define shader-path? shader-kind)
 (define (string-map proc s) (list->string (map proc (string->list s))))
 (define (filter-map proc xs) (filter values (map proc xs)))
 (define (starts? s prefix)

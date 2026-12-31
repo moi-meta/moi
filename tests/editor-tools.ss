@@ -93,7 +93,7 @@
            [s (format-buffer b)] [again (read-buffer path s)])
       ;; Keep the shipped examples readable while allowing applications
       ;; to choose their own aliases or use legacy Scheme import sets.
-      (let ([specs (cdr (raw (imports b)))])
+      (let ([specs (if (shader-path? path) '() (cdr (raw (imports b))))])
         (when (exists (lambda (s) (and (pair? s) (eq? (car s) 'prefix))) specs)
           (error 'examples "use short imports" path))
         (for-each
@@ -166,6 +166,11 @@
                   (vector->list (completions b (+ sample 3)))))
   (expect (issue-from (car (diagnostics bad))) => (string-length prefix))
   (expect (starts? (issue-message (car (diagnostics bad))) "Invalid swizzle")))
+(let* ([file (path+ sdk-root "examples/shaders/pipelines/sprite.moi")]
+       [b (read-buffer file (source-text file))])
+  (expect (null? (diagnostics b)))
+  (expect (starts? (hover-text b (car (identifier-offsets b ":vertex"))) "```scheme\n(defshader name :vertex"))
+  (expect (lookup (at-bindings b (car (last-pair (identifier-offsets b "atlas")))) "atlas")))
 (let* ([b (parse (string-append "(import moi/canvas:draw) (defn clip-rounded [local] local) "
                                 "(draw/with ([clip-rounded box 5] [clip-circle 1 2 3]) (clip-rounded box)) "
                                 "(draw/dashed-path ps 2 0 (draw/dash-pattern 4 2)) (draw/for-each-dash ps pat #f draw)"))]

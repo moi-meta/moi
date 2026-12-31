@@ -9,7 +9,7 @@
 (define suite-values
   '(service runs app baseline candidate metric percentile max-ratio pattern hertz budget))
 (define flags
-  (append history-flags suite-flags '(no-features pin check dry-run cache dev json release host-only pick reset disabled selected offline write-lock no-shrink
+  (append history-flags suite-flags '(show-shaders no-features pin check dry-run cache dev json release host-only pick reset disabled selected offline write-lock no-shrink
                         screenshots update-baselines live restore scheme checkout publish warm-framework prepare-only headless with-examples undo save edits)))
 (define values-needed
   (append suite-values '(features template previous certificate record rewind exclude suite registry kind project sha256 format target renderer seconds output serial name site flavor filter
@@ -65,6 +65,7 @@
     (ensure (and (real? n) (<= lo n hi) (or (not integer?) (fixnum? n))) "~a must be between ~a and ~a" k lo hi)
     n))
 (define (validate-options)
+  (when (option 'show-shaders) (ensure (eq? action 'check) "Use moi check PROJECT --show-shaders"))
   (when (or (option 'features) (option 'no-features))
     (ensure (and input (memq action '(add update)) (not (and (option 'features) (option 'no-features))))
             "Use --features name,name or --no-features with a single moi add or moi update."))

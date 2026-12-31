@@ -372,7 +372,7 @@
     [(or (not (id (nth forms 0)))
          (exists literal? (if operator? (cddr forms) forms))) 'null]
     [(and (shader-path? (buffer-path b))
-          (or operator? (equal? name ":fragment") (exists (lambda (a) (eq? 'uniforms (head a))) forms))
+          (or operator? (starts? name ":") (exists (lambda (a) (memq (head a) '(inputs uniforms))) forms))
           (assoc name shader-help))
      => (lambda (entry) (apply show (cdr entry)))]
     [(let ([clauses (extension-clauses b forms)]) (and clauses (json:ref clauses name)))

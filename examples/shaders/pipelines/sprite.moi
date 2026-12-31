@@ -1,0 +1,12 @@
+(use colors)
+
+(defshader sprite :vertex
+  (inputs {.position vec2 .texcoord vec2 .color vec4})
+  (uniforms {.projection mat4 .gain vec4})
+  (vertex (* projection (vec4 position 0 1))
+    {.uv texcoord .ink (tint color gain)}))
+
+(defshader sprite :fragment
+  (inputs {.uv vec2 .ink vec4})
+  (textures [atlas])
+  (tint (sample atlas uv) ink))

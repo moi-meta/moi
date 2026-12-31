@@ -126,7 +126,8 @@
 (define (compile-shader! stage entry input format tools identity out)
   (define flags
     (cond [(equal? format "dxil")
-           (list "-T" (if (equal? stage "vertex") "vs_6_0" "ps_6_0")
+           (list "-T" (cond [(equal? stage "vertex") "vs_6_0"]
+                           [(equal? stage "compute") "cs_6_0"] [else "ps_6_0"])
                  "-E" entry "-Qstrip_debug" "-Qstrip_reflect" "-Fo" out input)]
           [(and (equal? format "spv") (equal? (ext input) "frag"))
            (list "-fshader-stage=fragment" "-Werror" "-O" "-o" out input)]
@@ -156,16 +157,22 @@
               (begin (compile!) (store-group cache (list out))))))
       (compile!)))
 
-(define (check-canvas-shader file name)
+(define (check-shader file name read src-dir)
   (ensure (<= (size file) 262144) "Shader source too large: ~a" file)
   (let ([src (text file)])
     (guard (e [(shader-language-error? e)
+               (let* ([lib (shader-error-file e)]
+                      [file (if (starts? lib "lib/") (under src-dir lib) file)]
+                      [src (if (starts? lib "lib/") (text file) src)])
                (let loop ([i 0] [line 1] [col 1])
                  (cond [(or (>= i (shader-error-start e)) (= i (len src)))
                         (fail "~a:~a:~a: ~a" file line col (shader-error-message e))]
                        [(char=? (string-ref src i) #\newline) (loop (+ i 1) (+ line 1) 1)]
-                       [else (loop (+ i 1) line (+ col 1))]))])
-      (read-canvas-shader name src))))
+                       [else (loop (+ i 1) line (+ col 1))])))])
+      (read name src (lambda (lib)
+        (let ([path (under src-dir (cat "lib/" lib ".moi"))])
+          (and (file? path) (<= (size path) 262144) (text path))))))))
+
 
 (define (project-shaders! dest)
   (define src (and project (path project "shaders")))
@@ -182,6 +189,64 @@
                [item (list format tools (hash-strings (cons version (map hash-file tools))))])
           (set! compilers (cons item compilers))
           item)))
+  (define result empty)
+  (define pipeline-dir (and manifest (under src "pipelines")))
+  (define (generate stage prefix program)
+    (define (emit backend)
+      (let ([s (shader-source program backend)])
+        (when (option 'show-shaders) (printf "--- ~a (~a) ---\n~a" prefix backend s))
+        s))
+    (cond
+      [dest
+       (scratch work
+         (lambda (d)
+           (for-each
+             (lambda (format)
+               (let* ([tool (compiler format)]
+                      [backend (cond [(equal? format "metallib") 'metal]
+                                     [(and (equal? format "spv") (eq? (shader-stage program) 'canvas)) 'glsl]
+                                     [else 'hlsl])]
+                      [ext (if (eq? backend 'glsl) "frag" (symbol->string backend))]
+                      [input (path d (cat "stage." ext))]
+                      [out (under dest (path "shaders" (cat prefix "." format)))])
+                 (save input (emit backend))
+                 (compile-shader! stage (if (eq? backend 'metal) "main0" "main")
+                                  input format (cadr tool) (caddr tool) out)
+                 (when (and (equal? format "spv") (not (eq? (shader-stage program) 'canvas)))
+                   (let* ([compute? (equal? stage "compute")] [space (if (equal? stage "vertex") 0 2)]
+                          [storage (if compute? '((0 . 0) (1 . 0) (2 . 0)) '())]
+                          [uniforms (if (null? (shader-fields program)) '()
+                                        (if compute? '((2 . 1)) (list (cons (+ 1 space) 0))))]
+                          [samplers (map (lambda (i) (cons space i)) (iota (length (shader-textures program))))])
+                     (verify-spirv! out (append storage uniforms samplers)))))) formats)))]
+      [(option 'show-shaders)
+       (for-each emit (if (eq? (shader-stage program) 'canvas) '(glsl hlsl metal) '(hlsl metal)))]))
+  (define (compile-pipeline file)
+    (define name (stem file))
+    (define (schema f)
+      (obj (cons "name" (symbol->string (car f))) (cons "type" (symbol->string (cadr f)))
+           (cons "slot" (caddr f))))
+    (ensure (and (token? name "_-") (letter? (string-ref name 0)) (equal? name (string-downcase name)))
+            "Expected a lowercase pipeline name starting with a letter in ~a" file)
+    (ensure (not (ref result name #f)) "Duplicate shader pipeline ~a" name)
+    (let ([stages (check-shader (under pipeline-dir file) name read-pipeline-shader src)])
+      (set! result (with result name
+        (fold-left (lambda (spec p)
+          (let* ([stage (substring (symbol->string (shader-stage p)) 1 (len (symbol->string (shader-stage p))))]
+                 [group (shader-group p)]
+                 [resources (obj (cons "uniformBuffers" (+ (if group 1 0) (if (pair? (shader-fields p)) 1 0)))
+                                 (cons "samplers" (length (shader-textures p))))]
+                 [data (obj (cons "entry" (if (member "metallib" formats) "main0" "main"))
+                            (cons "resources" resources) (cons "formats" (list->vector formats))
+                            (cons "inputs" (list->vector (map schema (shader-inputs p))))
+                            (cons "uniforms" (list->vector (map schema (shader-fields p))))
+                            (cons "uniformBytes" (* 16 (shader-slots p)))
+                            (cons "textures" (list->vector (map symbol->string (shader-textures p)))))])
+            (generate stage (cat "pipelines/" name "." stage) p)
+            (with spec stage (if group
+              (with (with data "workgroup" group) "resources"
+                    (with (with resources "storageBuffers" 1) "readWriteStorageBuffers" 1))
+              data)))) empty stages)))))
   (define (canvas-files files)
     (define used '())
     (for-each
@@ -193,23 +258,7 @@
                     (exists (lambda (suffix) (member (cat key suffix) files)) '(".hlsl" ".frag" ".metal")))
             (fail "Duplicate canvas shader ~a. Choose one .moi or handwritten source family." name))
           (set! used (cons key used))
-          (let ([program (check-canvas-shader input name)])
-            (when dest
-              (scratch work
-                (lambda (d)
-                  (for-each
-                    (lambda (format)
-                      (let* ([tool (compiler format)]
-                             [backend (cond [(equal? format "spv") 'glsl]
-                                            [(equal? format "metallib") 'metal]
-                                            [else 'hlsl])]
-                             [ext (if (eq? backend 'glsl) "frag" (symbol->string backend))]
-                             [stage (path d (cat name "." ext))]
-                             [out (under dest (path "shaders" (cat name "." format)))])
-                        (save stage (shader-source program backend))
-                        (compile-shader! "fragment" (if (eq? backend 'metal) "main0" "main")
-                                         stage format (cadr tool) (caddr tool) out)))
-                    formats)))))))
+          (generate "fragment" name (check-shader input name read-canvas-shader src))))
       (filter (lambda (file) (and (equal? (ext file) "moi") (file? (under src file)))) (names src))))
   (define (process name stage spec)
     (validate-keys spec '("entry" "resources" "hlsl" "metal") (cat name "." stage))
@@ -232,7 +281,7 @@
       (obj (cons "entry" entry) (cons "resources" resources) (cons "formats" (list->vector formats)))))
   (when manifest (canvas-files (map string-downcase (names src))))
   (when (file? manifest)
-    (let ([data (read-json manifest)] [result empty])
+    (let ([data (read-json manifest)])
       (ensure (and (json:object? data) (pair? (keys data))) "Expected named programs in shaders/pipelines.json")
       (for-each (lambda (name)
         (let ([program (ref data name)])
@@ -240,8 +289,12 @@
           (validate-keys program '("vertex" "fragment") name)
           (let* ([v (process name "vertex" (ref program "vertex"))]
                  [f (process name "fragment" (ref program "fragment"))])
-            (set! result (with result name (obj (cons "vertex" v) (cons "fragment" f))))))) (keys data))
-      (when dest
-        (let ([out (under dest "shaders/pipelines.json")])
-          (no-clobber out)
-          (write-json out result))))))
+            (set! result (with result name (obj (cons "vertex" v) (cons "fragment" f))))))) (keys data))))
+  (when (and pipeline-dir (dir? pipeline-dir))
+    (for-each compile-pipeline
+      (filter (lambda (file) (and (equal? (ext file) "moi") (file? (under pipeline-dir file))))
+              (names pipeline-dir))))
+  (when (and dest (pair? (keys result)))
+    (let ([out (under dest "shaders/pipelines.json")])
+      (no-clobber out)
+      (write-json out result))))

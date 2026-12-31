@@ -27,7 +27,8 @@ moi • Chez Scheme and SDL3
   moi search [query] [--target ...] [--registry file-or-https] [--json]
   moi info package[@version] [--target ...] [--registry file-or-https] [--json]
   moi add github:owner/package-name@1.2.3 --sha256 HEX
-  moi check [project|entry.moi|entry.ss] [--target ...]
+  moi check [project|entry.moi|entry.ss] [--target ...] [--show-shaders]
+      Print generated GPU sources with --show-shaders. No device is needed.
   moi test --suite NAME [--target TARGET] [--serial DEVICE]
   moi test [project]
   moi test PROJECT --filter TEXT   Run named tests containing TEXT (case-insensitive)

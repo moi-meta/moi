@@ -1,0 +1,2 @@
+(defn tint [pixel gain]
+  (* pixel gain))
