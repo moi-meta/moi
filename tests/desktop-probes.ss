@@ -18,9 +18,8 @@
                (copy "tests/services/provider.sls" (path pkg "src/test-provider.sls"))
                (save (path dir "assets/clip.bin") "fixture\n"))
         (begin
-          (save (path pkg "src/test-plugin.sls")
-            "(library (test-plugin) (export answer) (import (chezscheme)) (define answer (foreign-procedure \"test_plugin_answer\" (int) int)))\n")
-          (copy "tests/services/plugin/native/plugin.c" (path pkg "native/plugin.c"))
+          (for-each (lambda (file) (copy (path "tests/services/plugin" file) (path pkg file)))
+            '("src/test-plugin.sls" "native/plugin.c" "native/input.c"))
           (if mac? (save (path pkg "native/macos/platform.m")
                      "#import <Foundation/Foundation.h>\nint add_two(int n) { return n + (int)[@\"ok\" length]; }\n")
               (save (path pkg "native/linux/platform.c") "int add_two(int n) { return n + 2; }\n"))))
