@@ -141,7 +141,24 @@ The 2026-12-31 reference runs used moi 2.20.0 (checkout `1d868dc`), Exoshell `9f
 
 ### Research · Shared 3D scene APIs
 
-- [ ] After both migrations, review remaining duplication in mesh loading, transforms, cameras, materials and animation. Prototype `moi-3d` 0.1.0 only if the games and a non-game example share a useful contract above `moi-gpu`. Leave game rules, physics, entity management and level editing outside these milestones.
+- [x] Compare mesh loading, transforms, cameras, materials and animation in both migrated games and a non-game viewer.
+
+**Defer `moi-3d` 0.1.0.** The 2026-12-31 review found that all three applications use indexed instancing, depth targets and canvas composition. [moi-gpu 0.1.1](https://github.com/moi-meta/moi-gpu/tree/v0.1.1) already provides those operations and checks draw ranges. The clearest duplication above that API is grouping instances for reuse across draws.
+
+| Consumer | Mesh ranges | Index addressing | Bytes per vertex / instance | How it draws |
+| --- | ---: | --- | ---: | --- |
+| [Exoshell 0.3.0](https://github.com/Borderliner/exoshell/tree/21aeb6248215f9626c5c9b168916b00008033ed5/app) | 75 | Local 16-bit, 74 nonzero base vertices | 16 / 48 | Up to 135 poses. Terrain and selection rings share the stream with shadow and actor draws. |
+| [Grimfall 0.8.0](https://github.com/Borderliner/grimfall/tree/f554da667727eb3d6fd18f59b4fd745005f45e70/app) | 22 | Global 32-bit, base zero | 32 / 64 | Up to 512 poses. Shadows and actors share one upload. Coverage and health use separate targets. |
+| [Facet viewer](https://github.com/moi-meta/moi-gpu/tree/v0.1.1/examples/viewer) | 1 | Generated 16-bit, base zero | 16 / 48 | Three static instances in one draw. Rotation changes a uniform. There is nothing to regroup. |
+
+The host check decoded 494,484 triangles in Exoshell and 92,882 in Grimfall, then generated Facet's eight-triangle octahedron. Every index resolved to a valid vertex using first index, index count and base vertex. The asset headers, validation rules and vertex encodings differ. Even where Facet and Exoshell use identical attribute layouts, Facet writes scale and depth where Exoshell writes yaw and lift.
+
+Exoshell projects a zoomable XZ battlefield with Y up. Grimfall feeds screen-relative positions to a Z-up shader with different projections for the menu and arena. Facet rotates the mesh in the XZ plane and projects directly into clip space. The games also encode joints, lighting, transparency and motion differently. Keep those conventions in the applications.
+
+Both games have the same 13-line stable counting sort. A host check exercised every instance count from zero through each game's capacity with interleaved mesh IDs, then cleared a populated batch. Counts, byte offsets and complete records matched a reference scan in insertion order within each mesh. These checks cover correctness only.
+
+- [ ] If maintaining the duplicate batch code becomes costly, evaluate an optional Scheme helper in `moi-gpu`. Use caller-owned storage, explicit stride and capacity, and return counts and byte offsets for populated ranges. Preserve order within a range. Let the caller decide when regrouping is safe for transparent draws, how to handle an empty frame and when to upload. Compare both games' captures, allocations and paired release timings before adopting it.
+- [ ] Revisit `moi-3d` only when both games and a non-game application such as a multi-part model viewer can share a higher-level operation such as transformed bounds, camera fitting or picking. Demonstrate that it removes application code while preserving custom shaders. Keep game rules, physics, entity management and level editing in the applications.
 
 ## General APIs after the Spool review
 
