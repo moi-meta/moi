@@ -155,10 +155,25 @@ The host check decoded 494,484 triangles in Exoshell and 92,882 in Grimfall, the
 
 Exoshell projects a zoomable XZ battlefield with Y up. Grimfall feeds screen-relative positions to a Z-up shader with different projections for the menu and arena. Facet rotates the mesh in the XZ plane and projects directly into clip space. The games also encode joints, lighting, transparency and motion differently. Keep those conventions in the applications.
 
-Both games have the same 13-line stable counting sort. A host check exercised every instance count from zero through each game's capacity with interleaved mesh IDs, then cleared a populated batch. Counts, byte offsets and complete records matched a reference scan in insertion order within each mesh. These checks cover correctness only.
+Both games initially had the same 13-line stable counting sort. A host check exercised every instance count from zero through each game's capacity with interleaved mesh IDs, then cleared a populated batch. Counts, byte offsets and complete records matched a reference scan in insertion order within each mesh. These checks cover correctness only.
 
-- [ ] If maintaining the duplicate batch code becomes costly, evaluate an optional Scheme helper in `moi-gpu`. Use caller-owned storage, explicit stride and capacity, and return counts and byte offsets for populated ranges. Preserve order within a range. Let the caller decide when regrouping is safe for transparent draws, how to handle an empty frame and when to upload. Compare both games' captures, allocations and paired release timings before adopting it.
 - [ ] Revisit `moi-3d` only when both games and a non-game application such as a multi-part model viewer can share a higher-level operation such as transformed bounds, camera fitting or picking. Demonstrate that it removes application code while preserving custom shaders. Keep game rules, physics, entity management and level editing in the applications.
+
+### moi-gpu 0.2.0 · Stable instance batching
+
+- [x] [Publish](https://github.com/moi-meta/moi-gpu/releases/tag/v0.2.0) and [register](https://github.com/moi-meta/moi-registry/pull/29) `moi-gpu/batch`. Group packed records by integer key in caller-owned storage. Preserve order within each group. Return the active byte length and fill counts and byte offsets. Check stride, capacity, aliasing and every active key before changing outputs.
+- [x] Verify that importing only the batching library omits the native plugin. Exercise 48-byte and 64-byte records, empty frames and reuse. Draw from the returned ranges on Direct3D 12, Vulkan and Metal with both target and device resets.
+- [x] Remove both local sorts. Keep upload timing, transparency order and empty-frame behavior in the games. Compare release builds against both the local sorts and the original private plugins.
+
+On 2026-12-31, three alternating Windows Direct3D 12 release pairs per game isolated the change from moi-gpu 0.1.1 to 0.2.0 on moi 2.23.0. Three more reversed the starting order against each original baseline. The same machine and thresholds as the first migration were used. All comparisons passed. The table shows medians of the per-run percentiles for the isolated change.
+
+| Scene | P95 ms before → after | P99 ms before → after |
+| --- | ---: | ---: |
+| [Exoshell 0.3.1](https://github.com/Borderliner/exoshell/blob/7c621acd23d834f931de8c985403d07f2449f35d/benchmarks/batching.md) formation | 17.176 → 17.149 | 17.460 → 17.418 |
+| Exoshell combat | 17.770 → 18.093 | 18.896 → 19.421 |
+| [Grimfall 0.8.1](https://github.com/Borderliner/grimfall/blob/8545f4e0678887a32ae9f03b00b9ee283012ed7f/benchmarks/batching.md) stress | 17.833 → 17.622 | 19.239 → 17.958 |
+
+Both games held about 60 app FPS. No candidate interval exceeded 25 ms in 5,898 samples. Canvas evictions stayed at zero. Grimfall's three captures matched byte for byte. Exoshell's mean RGB differences stayed below 0.001 per channel on a 0–255 scale, with small differences even between control launches. A separate Chez 10.4.1 Windows x64 host diagnostic measured 16 allocated bytes per grouping call at both capacities over 10,000 calls after warm-up. The games reuse the record storage across frames.
 
 ## General APIs after the Spool review
 

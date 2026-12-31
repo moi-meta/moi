@@ -422,13 +422,15 @@ Both billing packages use a keyed `billing/session` in a root stack. Send number
 
 ## Desktop GPU layers
 
-On moi 2.23.0 or later in the 2.x series, add [moi-gpu 0.1.1](https://github.com/moi-meta/moi-gpu/blob/v0.1.1/README.md) to a desktop project using `"renderer": "gpu"`.
+On moi 2.23.0 or later in the 2.x series, add [moi-gpu 0.2.0](https://github.com/moi-meta/moi-gpu/blob/v0.2.0/README.md) to a desktop project using `"renderer": "gpu"`.
 
 ```sh
-moi add moi-gpu@0.1.1 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
+moi add moi-gpu@0.2.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
 ```
 
-Import `moi-gpu:gpu`. Check the driver and sample counts in `(gpu/capabilities)` before allocating a target. If the driver is unavailable, keep a fallback view. The [Facet viewer](https://github.com/moi-meta/moi-gpu/tree/v0.1.1/examples/viewer) builds [pipeline shaders](canvas.md#pipeline-shaders-for-packages), draws instances into a depth target and places the result between canvas layers. Rebuild stale resources after a reset and release owned handles on close. The SDK owns the device.
+Import `moi-gpu/batch:batch` for [stable instance batching](https://github.com/moi-meta/moi-gpu/blob/v0.2.0/README.md#stable-instance-batching) in Scheme. `batch/group!` fills caller-owned counts and byte offsets for a packed instance stream. Keep order-sensitive draws separate. This import alone leaves out the GPU plugin.
+
+Import `moi-gpu:gpu` to render. Check the driver and sample counts in `(gpu/capabilities)` before allocating a target. If the driver is unavailable, keep a fallback view. The [Facet viewer](https://github.com/moi-meta/moi-gpu/tree/v0.2.0/examples/viewer) builds [pipeline shaders](canvas.md#pipeline-shaders-for-packages), draws instances into a depth target and places the result between canvas layers. Rebuild stale resources after a reset and release owned handles on close. The SDK owns the device.
 
 ## Short sound effects
 

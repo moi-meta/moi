@@ -3920,6 +3920,27 @@
         "macos-x64"
       ],
       "requires": {}
+    },
+    {
+      "name": "moi-gpu",
+      "version": "0.2.0",
+      "summary": "Group packed instances stably, draw meshes into color and depth targets and compose them on the desktop canvas.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-gpu",
+      "documentation": "https://github.com/moi-meta/moi-gpu/blob/v0.2.0/README.md",
+      "source": "https://github.com/moi-meta/moi-gpu/releases/download/v0.2.0/moi-gpu-0.2.0.zip",
+      "sha256": "419edf76453294353f54d86dbf3c1a7b88d82cf457ebea3d3b18e19ac04ac729",
+      "sdk": {
+        "min": "2.23.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64"
+      ],
+      "requires": {}
     }
   ]
 }
