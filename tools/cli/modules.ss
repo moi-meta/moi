@@ -37,6 +37,7 @@
 (include "tools/cli/android-plugins.ss")
 (include "tools/cli/cache.ss")
 (include "tools/cli/build.ss")
+(include "tools/cli/shaders.ss")
 (include "tools/cli/assets.ss")
 (include "tools/cli/artifacts.ss")
 (include "tools/cli/receipt.ss")

@@ -40,7 +40,25 @@
   (put (cat "app/assets/" name ".png") (data)))
 (tiles "tiles" #vu8(255 0 0 255) #vu8(0 255 0 255))
 (tiles "mask" #vu8(0 0 0 255) #vu8(255 255 255 0))
+(let* ([manifest (path app "shaders/pipelines.json")] [spec (text manifest)]
+       [shader (path app "shaders/pipelines/shade.hlsl")] [source (text shader)])
+  (save manifest (replace spec "shade.hlsl" "missing.hlsl"))
+  (bad "Missing hlsl variant" "check" app "--target" (if desktop "windows" abi))
+  (save manifest (replace spec "\"place\"" "\"lace\""))
+  (bad "Missing vertex entry" "check" app "--target" (if desktop "windows" abi))
+  (save manifest spec)
+  (save shader (replace source "space2" "space0"))
+  (bad "Shader bindings" "check" app "--target" (if desktop "windows" abi))
+  (when desktop
+    (save shader (replace source "atlas.Sample(filtering, uv)" "float4(1,1,1,1)"))
+    (bad "Compiled SPIR-V bindings" "build" app "--target" "windows"))
+  (save shader source))
 (moi "build" app "--target" (if desktop "windows" abi) "--renderer" choice)
+(expect (sorted (map leaf (filter (lambda (s) (find-at s "shaders/pipelines"))
+                     (entries (if desktop "build/moi-windows-x64.zip" apk))))) =>
+        (if desktop
+            '("pipelines.json" "sprite.fragment.dxil" "sprite.fragment.spv" "sprite.vertex.dxil" "sprite.vertex.spv")
+            '("pipelines.json" "sprite.fragment.spv" "sprite.vertex.spv")))
 (expect (sorted (map leaf (filter (lambda (s) (find-at s "shaders/swap."))
                      (entries (if desktop "build/moi-windows-x64.zip" apk))))) =>
       (if desktop '("swap.dxil" "swap.spv") '("swap.spv")))

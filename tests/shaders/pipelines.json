@@ -1,0 +1,16 @@
+{
+  "sprite": {
+    "vertex": {
+      "entry": "place",
+      "hlsl": "place.hlsl",
+      "metal": "place.metal",
+      "resources": { "uniformBuffers": 1 }
+    },
+    "fragment": {
+      "entry": "shade",
+      "hlsl": "shade.hlsl",
+      "metal": "shade.metal",
+      "resources": { "samplers": 1 }
+    }
+  }
+}

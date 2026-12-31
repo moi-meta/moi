@@ -291,6 +291,41 @@ The PNG supplies the first sampler. The fragment program receives vertex color a
 
 The call returns `'gpu` when the program ran and `'fallback` when it drew the original image because the backend or variant was unavailable. The renderer caches up to 16 programs. Changing uniforms on a program can flush pending work, so group draws with the same settings. Only bundle shader code you control.
 
+#### Pipeline shaders for packages
+
+For a package that builds an SDL graphics pipeline, add [shaders/pipelines.json](../tests/shaders/pipelines.json) and a [source file per stage and language](../tests/shaders/pipelines/). This opt-in build step leaves top-level image shaders alone. A program name uses lowercase ASCII letters, digits, hyphens and underscores. Each program needs a vertex and a fragment stage.
+
+```json
+{
+  "sprite": {
+    "vertex": {
+      "entry": "place",
+      "hlsl": "place.hlsl",
+      "metal": "place.metal",
+      "resources": { "uniformBuffers": 1 }
+    },
+    "fragment": {
+      "entry": "shade",
+      "hlsl": "shade.hlsl",
+      "metal": "shade.metal",
+      "resources": { "samplers": 1 }
+    }
+  }
+}
+```
+
+Put those files directly under `shaders/pipelines/`. Declare the same entry name on both backends. Use a single self-contained stage per file with explicit registers or attributes. Only Metal's `#include <metal_stdlib>` directive is supported. A stage may specify `samplers` (0–16), `storageTextures` (0–8), `storageBuffers` (0–8) and `uniformBuffers` (0–4). Omitted counts are zero. Actual device limits still apply.
+
+| Backend | Binding order starting at zero |
+| --- | --- |
+| HLSL vertex | In space 0, assign `t` slots to sampled textures, storage textures and storage buffers in order. Match sampled textures with `s` slots. Use `b` in space 1 for uniforms. |
+| HLSL fragment | Use the same order in space 2 and uniforms in space 3. |
+| Metal | Put sampled textures before storage textures, with corresponding sampler slots. Put uniforms before storage buffers. Use `stage_in` for vertex attributes. |
+
+`moi check` checks the target source, entry and binding declarations. It cannot verify buffer layouts or the interface between stages. The build invokes DXC and glslc on Windows, glslc on Linux and Android, or Xcode's Metal tools on macOS. A missing target source or compiler fails the build. Windows ships DXIL and SPIR-V, Linux and Android ship SPIR-V, and macOS ships a Metal library per stage. The SDK checks compiled SPIR-V descriptor sets and bindings against the manifest. Remove declarations for resources the compiler optimizes away. The cache verifies output hashes and keys each stage by source, entry, compiler, flags and format. Use `MOI_CACHE=off` to force compilation.
+
+Read the packaged `shaders/pipelines.json` with `canvas/asset-bytes` or `moi_asset_path`. It lists the entry, resources and compiled `formats` for each stage. Choose a format the borrowed device supports. For example, load `shaders/pipelines/sprite.vertex.spv` and `shaders/pipelines/sprite.fragment.spv` on Vulkan. Each binary is limited to 1 MiB. The [package](plugins.md#plugin-descriptor) owns pipeline creation and fallback drawing.
+
 ## Drawing
 
 ```scheme

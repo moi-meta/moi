@@ -44,6 +44,7 @@
             [star (loop star (+ mark 1) star (+ mark 1))]
             [else #f]))))
 (define (shaders! dest)
+  (pipeline-shaders! dest)
   (when (and project (dir? (path project "shaders")))
     (let ([src (safe! (path project "shaders"))])
       (for-each (lambda (n)

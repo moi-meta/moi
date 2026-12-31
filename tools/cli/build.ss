@@ -99,6 +99,7 @@
      (printf "Ready ~a\n" boot)]
     [else
      (ensure (file? source) "Missing Scheme entry file ~a" source)
+     (when (eq? action 'check) (pipeline-shaders! #f))
      (unless (eq? action 'check) (build-phase 'setup (install! profile)))
      (build-phase 'prepare (prepare!))
      (printf "Compiling ~a (~a)\n" source target)

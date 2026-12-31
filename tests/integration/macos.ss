@@ -27,6 +27,8 @@
   (copy-tree "tests/shaders" (path effects "shaders"))
   (has (test-release effects "test.moi.effects" "effects" "0.1.0") "PASS effects software")
   (must-exist (path (resources "effects") "content/shaders/swap.metallib"))
+  (must-exist (path (resources "effects") "content/shaders/pipelines/sprite.vertex.metallib"))
+  (must-exist (path (resources "effects") "content/shaders/pipelines/sprite.fragment.metallib"))
   (let ([s (draw "effects" "metal" "gpu" "SDL_GPU_DRIVER=metal")])
     (if (find-at (string-downcase s) "gpu driver metal")
         (has s "PASS effects gpu")
