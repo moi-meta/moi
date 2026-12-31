@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.25.0 · Cooperative compute shaders
+
+- [Compute kernels](docs/shaders.md#compute) can read indexed input records, identify lanes and groups, and reduce into group-local unsigned counters with atomic addition, maximum and barriers. Partial groups participate safely in synchronization.
+- The [Counts example](examples/shaders/pipelines/counts.moi) exercises these operations. The shared editor server provides completion and hover help.
+- Existing one-pass kernels remain compatible. The optional moi-gpu 0.4.0 package adds resident storage and explicit downloads.
+
 ## 2.24.0 · Write GPU shaders in moi
 
 - Write [canvas image filters](docs/shaders.md) in `.moi` with typed vectors, texture sampling, uniform fields and helpers. Existing handwritten shaders and software fallback keep working.

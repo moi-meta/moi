@@ -10,7 +10,7 @@
   (define shader-error-start shader-language-error-start)
   (define shader-error-end shader-language-error-end)
   (define shader-error-message shader-language-error-message)
-  (define-record-type shader (fields fields body result stage inputs outputs textures group))
+  (define-record-type shader (fields fields body result stage inputs outputs textures group shared))
   (define (shader-slots s)
     (fold-left (lambda (n f) (+ n (if (eq? (cadr f) 'mat4) 4 1))) 0 (shader-fields s)))
   (define-record-type operand (fields type value))
@@ -105,6 +105,9 @@
                          (unless (for-all (lambda (f) (memq (tag f) '(defn defconst defmacro))) forms)
                            (bad a "Shader libraries may only contain helpers, macros and constants"))
                          forms)))))) (parse name text))))
+    (define shared #f)
+    (define group #f)
+    (define reading? #f)
     (define current-stage 'canvas)
     (define stages '())
     (define varyings #f)
@@ -250,6 +253,22 @@
            (let* ([xs (items a)] [op (tag a)] [args (cdr xs)])
              (unless (symbol? op) (bad a "Expected a shader operation"))
              (case op
+               [(lane-index group-index input-count)
+                (arity a args 0)
+                (unless group (bad a "~a requires a compute kernel" op))
+                (make-operand 'float
+                  (case op
+                    [(input-count) "float(inputCount)"]
+                    [(lane-index) (format "float(idx % ~au)" group)]
+                    [else (format "float(idx / ~au)" group)]))]
+               [(input-at shared-ref)
+                (arity a args 1)
+                (unless group (bad a "~a requires a compute kernel" op))
+                (when (and (eq? op 'shared-ref) (not (and shared reading?)))
+                  (bad a "Read shared counters only in the result after a barrier"))
+                (let ([v (sub (car args))])
+                  (require-type (car args) v 'float)
+                  (emit (if (eq? op 'input-at) 'vec4 'float) op (list v)))]
                [(vertex)
                 (unless (and (eq? current-stage ':vertex) (not varyings) (pair? args))
                   (bad a "Use one (vertex clip-position {.varying value ...}) in the vertex stage"))
@@ -315,7 +334,30 @@
       (define env '())
       (define inputs '())
       (define textures '())
-      (define group #f)
+      ;; Only top-level phases can synchronize. No helper, conditional or
+      ;; early exit can skip a barrier, including in the partial last group.
+      (define (compute-body)
+        (define parts (cdr (items body)))
+        (unless (and shared (pair? parts)) (bad body "Expected (shared size) and a phases result"))
+        (let loop ([xs parts] [dirty? #f])
+          (if (null? (cdr xs))
+              (begin
+                (when dirty? (bad (car xs) "Insert (barrier) before the phases result"))
+                (set! reading? #t)
+                (expression (car xs) env '() 0))
+              (let* ([a (car xs)] [op (tag a)] [args (cdr (items a))])
+                (case op
+                  [(barrier)
+                   (arity a args 0)
+                   (emit 'void op '())
+                   (loop (cdr xs) #f)]
+                  [(atomic-add! atomic-max!)
+                   (arity a args 2)
+                   (let ([vs (map (lambda (item) (expression item env '() 0)) args)])
+                     (for-each (lambda (item v) (require-type item v 'float)) args vs)
+                     (emit 'void op vs))
+                   (loop (cdr xs) #t)]
+                  [else (bad a "Expected atomic-add!, atomic-max! or barrier")])))))
       (define seen '())
       (define (bind! a key v)
         (when (assq key env) (bad a "Duplicate stage binding ~a" key))
@@ -327,6 +369,7 @@
                 (map (lambda (k) (make-operand 'vec4 (format "params[~a]" (+ index k)))) (iota 4)))
               (make-operand type (format "params[~a].~a" index (substring "xyzw" 0 (width type)))))))
       (set! steps '()) (set! counter 0) (set! visits 0) (set! fields '()) (set! varyings #f)
+      (set! group #f) (set! shared #f) (set! reading? #f)
       (set! current-stage stage)
       (when compute?
         (unless (and (pair? header) (= (length (items (car header))) 2))
@@ -342,6 +385,11 @@
           (when (memq key seen) (bad a "Duplicate stage declaration ~a" key))
           (set! seen (cons key seen))
           (case key
+            [(shared)
+             (arity a args 1)
+             (set! shared (raw (car args)))
+             (unless (and compute? (fixnum? shared) (<= 1 shared 4096))
+               (bad a "Compute shared size must be an integer from 1 through 4096"))]
             [(workgroup)
              (arity a args 1)
              (set! group (raw (car args)))
@@ -366,9 +414,10 @@
             [else (bad a "Unknown stage declaration")]))
         header)
       (when (and compute? (not group)) (bad main "Expected (workgroup size)"))
-      (let ([result (expression body env '() 0)])
+      (when (and shared (not (eq? (tag body) 'phases))) (bad body "Expected (phases ... result)"))
+      (let ([result (if shared (compute-body) (expression body env '() 0))])
         (require-type body result (if vertex? 'vertex 'vec4))
-        (make-shader fields (reverse steps) result stage inputs varyings textures group)))
+        (make-shader fields (reverse steps) result stage inputs varyings textures group shared)))
     (define (pipeline)
       (let* ([v (assq ':vertex stages)] [f (assq ':fragment stages)] [c (assq ':compute stages)])
         (cond
@@ -439,7 +488,7 @@
                [last (car (last-pair body))]
                [result (expression last env '() 0)])
           (require-type last result 'vec4)
-          (make-shader fields (reverse steps) result 'canvas '() #f '() #f))))]))
+          (make-shader fields (reverse steps) result 'canvas '() #f '() #f #f))))]))
 
   (include "tools/cli/shader-stages.ss")
   (define (shader-source program backend)
@@ -452,8 +501,27 @@
     (define (infix args separator)
       (apply string-append (car args) (map (lambda (item) (string-append separator item)) (cdr args))))
     (define (call fn args) (string-append fn "(" (infix args ", ") ")"))
+    (define (render-effect op args)
+      (case op
+        [(barrier) (fprintf out "    ~a;\n" (group-barrier hlsl?))]
+        [else
+         (let ([i (car args)] [v (cadr args)] [add? (eq? op 'atomic-add!)])
+           (fprintf out "    if (idx < limits.x && ~a >= 0.0 && ~a < ~a.0 && ~a > 0.0)\n"
+                    i i (shader-shared program) v)
+           (fprintf out (if hlsl? "        Interlocked~a(scratch[uint(~a)], uint(min(~a, 16777215.0)));\n"
+                            "        atomic_fetch_~a_explicit(&scratch[uint(~a)], uint(min(~a, 16777215.0)), memory_order_relaxed);\n")
+                    (if hlsl? (if add? "Add" "Max") (if add? "add" "max")) i v))]))
     (define (render op args)
       (case op
+        [(input-at shared-ref)
+         (let* ([i (car args)] [input? (eq? op 'input-at)]
+                [size (if input? "inputCount" (format "~au" (shader-shared program)))]
+                [slot (format "min(uint(max(~a, 0.0)), ~a - 1u)" i size)])
+           (format "(~a >= 0.0 && ~a < float(~a)) ? ~a : ~a" i i size
+             (cond [input? (format (if hlsl? "asfloat(dataIn.Load4(~a * 16u))" "dataIn[~a]") slot)]
+                   [hlsl? (format "float(scratch[~a])" slot)]
+                   [else (format "float(atomic_load_explicit(&scratch[~a], memory_order_relaxed))" slot)])
+             (if input? "float4(0.0, 0.0, 0.0, 0.0)" "0.0")))]
         [(vec2 vec3 vec4)
          (call (type-name op) (if (and hlsl? (= (length args) 1))
                                   (make-list (width op) (car args)) args))]
@@ -513,9 +581,10 @@ fragment float4 main0(Input in [[stage_in]], texture2d<float> image [[texture(0)
         [else (error 'shader-source "Unknown shader backend" backend)]) out))
     (for-each
       (lambda (step)
-        (let ([v (car step)])
-          (fprintf out "    ~a ~a = ~a;\n" (type-name (operand-type v)) (operand-value v)
-                   (render (cadr step) (map operand-value (caddr step))))))
+        (let ([v (car step)] [op (cadr step)] [args (map operand-value (caddr step))])
+          (if (eq? (operand-type v) 'void) (render-effect op args)
+              (fprintf out "    ~a ~a = ~a;\n" (type-name (operand-type v)) (operand-value v)
+                       (render op args)))))
       (shader-body program))
     (let ([value (operand-value (shader-result program))])
       (case (shader-stage program)
@@ -524,7 +593,9 @@ fragment float4 main0(Input in [[stage_in]], texture2d<float> image [[texture(0)
          (for-each (lambda (v i) (fprintf out "    outputData.a~a = ~a;\n" i (operand-value (cdr v))))
                    (shader-outputs program) (iota (length (shader-outputs program))))
          (display "    return outputData;\n}\n" out)]
-        [(:compute) (fprintf out (if hlsl? "    dataOut.Store4(idx * 16, asuint(~a));\n}\n"
+        [(:compute)
+         (when (shader-shared program) (display "    if (idx >= limits.x) return;\n" out))
+         (fprintf out (if hlsl? "    dataOut.Store4(idx * 16, asuint(~a));\n}\n"
                                      "    dataOut[idx] = ~a;\n}\n") value)]
         [else (fprintf out "    ~a ~a;\n}\n" (if gl? "result =" "return") value)]))
     (get-output-string out)))

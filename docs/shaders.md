@@ -70,7 +70,7 @@ In `moi dev`, saving a shader rebuilds changed variants in a separate directory.
 
 ## Compute
 
-Copy [scale.moi](../examples/shaders/pipelines/scale.moi) into `shaders/pipelines/`. A compute file contains one compute stage. The first release maps one read-only vec4 storage buffer into a separate write-only vec4 buffer, with one result per input. The zero-based index is a float, exact over the supported buffer size. Each invocation can read its own record. No cross-thread communication or arbitrary writes are exposed.
+Copy [scale.moi](../examples/shaders/pipelines/scale.moi) into `shaders/pipelines/`. A compute file contains one compute stage. A compute kernel reads a packed vec4 storage buffer and writes one vec4 at each active output index. The zero-based index is a float, exact over the supported buffer size.
 
 ```scheme
 (defshader scale :compute [index value]
@@ -78,5 +78,25 @@ Copy [scale.moi](../examples/shaders/pipelines/scale.moi) into `shaders/pipeline
   (uniforms {.gain float})
   (+ (* value gain) (vec4 index)))
 ```
+
+From moi 2.25, `(input-count)` gives the valid source length, `(input-at i)` reads any source record, and `(lane-index)` and `(group-index)` give the zero-based local and group numbers. Indices must be floats. A nonnegative in-range index truncates toward zero. Out-of-range reads return zero.
+
+[Counts](../examples/shaders/pipelines/counts.moi) reverses the input’s first channel and reports each group’s active size and highest lane. Try 65 records to exercise a partially filled group.
+
+```scheme
+(defshader counts :compute [index value]
+  (workgroup 64)
+  (shared 2)
+  (phases
+    (atomic-add! 0 1)
+    (atomic-max! 1 (lane-index))
+    (barrier)
+    (let [other (input-at (- (input-count) 1 index))]
+      (vec4 (shared-ref 0) (shared-ref 1) (group-index) other.x))))
+```
+
+`shared` reserves 1–4096 zeroed unsigned 32-bit counters per group. Inside `phases`, apply atomic adds or maxima at an index. Invalid indices have no effect. Values truncate after clamping to 0–16,777,215. Addition wraps at 32 bits and results convert to float, so keep integer totals below 2²⁴ for exact results. Avoid combining different operations on one counter without an intervening barrier. `(shared-ref i)` reads a counter in the final expression. Separate updates and the result with `(barrier)`. Only top-level phase operations can synchronize. Inactive lanes reach all barriers without updating counters or writing output. Groups cannot synchronize with each other.
+
+With moi-gpu 0.4.0, allocate two `:storage` buffers, upload once, and use `gpu/dispatch-into!` to chain passes. A smaller destination limits the output count while `input-at` can still read the entire source. Start an asynchronous `gpu/download!` only for the final buffer. Keep independent CPU fallback logic when GPU work can miss a simulation deadline.
 
 Use 1–128 invocations per group. The compiler guards the tail of a partial group. SDL binds read-only storage at slot zero, writable storage at slot zero in its separate namespace, the record count in uniform buffer zero and optional parameters in buffer one. In `moi-gpu` 0.3.0 on desktop, submit packed records with `gpu/dispatch!`, poll `gpu/read-result!` on later frames and release each job, even on cancellation. The limit is 65,535 groups and 64 MiB per buffer. Recreate resources after a renderer reset. Without an SDL GPU device, select an application fallback. Canvas effects do not require this package.

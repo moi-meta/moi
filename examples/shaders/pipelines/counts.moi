@@ -1,0 +1,9 @@
+(defshader counts :compute [index value]
+  (workgroup 64)
+  (shared 2)
+  (phases
+    (atomic-add! 0 1)
+    (atomic-max! 1 (lane-index))
+    (barrier)
+    (let [other (input-at (- (input-count) 1 index))]
+      (vec4 (shared-ref 0) (shared-ref 1) (group-index) other.x))))
