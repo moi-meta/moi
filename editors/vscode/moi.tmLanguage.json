@@ -29,7 +29,7 @@
       "match": "(?<![\\w/])[-+]?\\b\\d+(?:\\.\\d+)?\\b"
     },
     {
-      "begin": "(?<=\\()\\s*(defn|defview|defmemo|defshader|fn)(?=$|[\\s()\\[\\]{}\";])",
+      "begin": "(?<=\\()\\s*(defn|defview|defmemo|defshader|defmacro|fn)(?=$|[\\s()\\[\\]{}\";])",
       "beginCaptures": {
         "1": {
           "name": "keyword.declaration.moi"
@@ -53,7 +53,7 @@
         },
         {
           "name": "constant.language.moi",
-          "match": ":fragment\\b"
+          "match": ":(?:fragment|vertex|compute)\\b"
         },
         {
           "name": "entity.name.function.moi",
@@ -101,7 +101,7 @@
     },
     {
       "name": "keyword.control.moi",
-      "match": "(?<=\\()\\s*(?:import|open|library|export|rename|only|prefix|except|if|let\\*?|cond|when|match|case|unless|bind|fields|uniforms|if-let|when-let|test|test-each|expect|expect-near|expect-raises|with-fixture|->>?|as->)(?=$|[\\s()\\[\\]{}\";])"
+      "match": "(?<=\\()\\s*(?:import|open|library|export|rename|only|prefix|except|if|let\\*?|cond|when|match|case|unless|bind|fields|uniforms|textures|inputs|workgroup|static-if|use|defconst|if-let|when-let|test|test-each|expect|expect-near|expect-raises|with-fixture|->>?|as->)(?=$|[\\s()\\[\\]{}\";])"
     },
     {
       "name": "entity.name.function.call.moi",

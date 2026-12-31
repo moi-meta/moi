@@ -10,13 +10,13 @@
 ; Scheme parses all three delimiters as lists. Only parentheses start a call.
 ; In particular, [count event] and [name value] contain ordinary identifiers.
 (list "(" . (symbol) @function
-  (#not-match? @function "^(def|defsignal|defcomputed|defn|defview|defmemo|defevent|defstruct|defshader|uniforms|fn)$"))
+  (#not-match? @function "^(def|defsignal|defcomputed|defn|defview|defmemo|defevent|defstruct|defshader|defmacro|defconst|inputs|textures|static-if|workgroup|use|uniforms|fn)$"))
 ((symbol) @constant (#match? @constant "^:"))
 ((symbol) @property (#match? @property "^[^ ]+\\.[^ ]+$"))
 (list "(" . (symbol) @keyword
-  (#match? @keyword "^(library|import|open|export|rename|prefix|only|except|if|let\\*?|cond|when|match|case|unless|bind|fields|uniforms|if-let|when-let|test|test-each|expect|expect-near|expect-raises|with-fixture|fn|->>?|as->|def|defsignal|defcomputed|defn|defstruct|defview|defmemo|defevent|defshader|define|lambda|define-syntax)$"))
+  (#match? @keyword "^(library|import|open|export|rename|prefix|only|except|if|let\\*?|cond|when|match|case|unless|bind|fields|uniforms|textures|inputs|workgroup|static-if|use|defconst|defmacro|if-let|when-let|test|test-each|expect|expect-near|expect-raises|with-fixture|fn|->>?|as->|def|defsignal|defcomputed|defn|defstruct|defview|defmemo|defevent|defshader|define|lambda|define-syntax)$"))
 (list "(" . (symbol) @_declaration . [(comment) (block_comment)]* . (symbol) @function
-  (#match? @_declaration "^(defn|defview|defmemo|defevent|defshader)$"))
+  (#match? @_declaration "^(defn|defview|defmemo|defevent|defshader|defmacro)$"))
 (list "(" . (symbol) @_declaration . [(comment) (block_comment)]* . (symbol) @type
   (#match? @_declaration "^(defstruct)$"))
 ((symbol) @property (#match? @property "^\\.[^0-9.][^ .]*$"))
