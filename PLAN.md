@@ -6,7 +6,7 @@
 
 Exoshell 0.3.0 runs a 30 Hz strategy simulation. Grimfall 0.8.0 runs a 60 Hz arena shooter. On both migration branches, the application code is entirely in `.moi` files. The games supply their own assets and shaders, use `moi-gpu` for instanced drawing and draw their interfaces with the moi canvas.
 
-Desktop interaction and device validation follow these SDK changes in 2.24.0 and 2.25.0. Input belongs in the SDK as `moi/input`. The only new package for the migration is `moi-gpu`. SDK, package and game versions are independent [SemVer targets](README.md#versioning). Recheck each against the combined changes since its last release. Measurements and documentation alone require no release.
+The shader language targets 2.24.0. Desktop interaction and device validation follow in 2.25.0 and 2.26.0. Input belongs in the SDK as `moi/input`. The only new package for the migration is `moi-gpu`. SDK, package and game versions are independent [SemVer targets](README.md#versioning). Recheck each against the combined changes since its last release. Measurements and documentation alone require no release.
 
 ### moi 2.21.0 · Keyboard and pointer input in core
 
@@ -298,12 +298,23 @@ These are independent releases. Keep editing tools, printer commands, document f
 - [x] Move [notification](docs/integration.md#local-notifications) queries, delivery and withdrawal to a bounded worker. Test stalls, capacity, timeouts, cancellation, slot reuse and shutdown with a controlled service.
 - [x] Report Windows share selections and let apps offer explicit copy or email fallbacks. Opt in to [desktop protocol handlers](docs/navigation.md#platform-delivery) with ownership checks and cold and running delivery tests. See [release measurements and manual checks](docs/testing.md#system-integration).
 
-### moi 2.24.0 · Desktop interaction and file opening
+### moi 2.24.0 · Write shaders in moi
+
+One SDK release covers four phases. The build host reads a restricted, typed language and emits native shaders. Keep the compiler out of app runtimes. Preserve handwritten shaders and the existing canvas fallback. Applications using image effects need no package. The optional `moi-gpu` package owns explicit graphics and compute pipelines.
+
+- [ ] **1. Canvas fragments.** Compile `shaders/*.moi` with `defshader`, scalar and vector inference, swizzles, texture sampling, uniform fields, local bindings, conditionals and math. Diagnose errors at the original file and position. Verify matching pixels and fallback behavior, cached compilation, invalidation and release packaging.
+- [ ] **2. Graphics pipelines.** Share typed helper functions across stages. Lower vertex inputs, varyings, matrix operations, uniform layouts, textures and fragment outputs to the existing pipeline manifest and resource ABI. Check stage linkage before driver compilation. Exercise the result with `moi-gpu`.
+- [ ] **3. Specialization and development.** Expand bounded shader macros and constants at build time. Provide generated-source inspection and diagnostics. Rebuild changed stages during development, preserve the last working shader on errors and exclude debugging data from release assets.
+- [ ] **4. Compute.** Specify workgroups, invocation indices, storage buffer access, dispatch limits and synchronization. Test a readback against a CPU reference, unsupported devices, bounds, reset and cancellation. Keep device ownership with SDL and the host.
+
+Each phase needs regression tests, benchmarks, examples, documentation and shared editor support for VS Code and Zed. Verify DXIL, SPIR-V and Metal with the platform toolchains. Publish the verified SDK before any package that requires it.
+
+### moi 2.25.0 · Desktop interaction and file opening
 
 - [ ] Exercise menu and tray replacement, loss of a desktop service, keyboard navigation and fallback actions. Verify custom frames on multiple displays and window managers.
 - [ ] Test app associations, launch, reopen and drag-and-drop independently. In particular, verify that disabling drop events leaves Finder Open delivery intact. Preserve competing installations during upgrades and removal.
 
-### moi 2.25.0 · Device validation
+### moi 2.26.0 · Device validation
 
 - [ ] Check cameras, controllers, sensors and feedback against hardware where available. Exercise denial, busy, hotplug, backgrounding and reconnect. Keep controller rumble independent of device haptics.
 - [ ] Separate missing adapters from missing devices and transient failures. Publish a tested hardware matrix alongside synthetic probes before promoting experimental backends.
