@@ -3962,6 +3962,27 @@
         "macos-x64"
       ],
       "requires": {}
+    },
+    {
+      "name": "moi-gpu",
+      "version": "0.4.0",
+      "summary": "Draw instanced meshes, compose depth layers and chain compute kernels on reusable GPU buffers.",
+      "license": "MIT",
+      "repository": "https://github.com/moi-meta/moi-gpu",
+      "documentation": "https://github.com/moi-meta/moi-gpu/blob/v0.4.0/README.md",
+      "source": "https://github.com/moi-meta/moi-gpu/releases/download/v0.4.0/moi-gpu-0.4.0.zip",
+      "sha256": "226651da1a195f26e55c392a0d852a1ef180034ffeadff15742ca192f68d73ff",
+      "sdk": {
+        "min": "2.25.0",
+        "before": "3.0.0"
+      },
+      "targets": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64"
+      ],
+      "requires": {}
     }
   ]
 }

@@ -80,6 +80,7 @@ async function test(browser){
     ['moi-gpu','0.1.1','capabilities',/depth sample counts/,'moi-gpu.sls'],
     ['moi-gpu','0.2.0','batch/group!',/instance records/,'moi-gpu/batch.sls'],
     ['moi-gpu','0.3.0','dispatch!',/65,535 workgroups/,'moi-gpu.sls'],
+    ['moi-gpu','0.4.0','dispatch-into!',/distinct :storage buffers/,'moi-gpu.sls'],
     ['moi-sound','0.5.0','bank',/borrowed clips/,'moi-sound.sls'],
     ['moi-sound','0.5.0','load-pcm',/packed PCM/,'moi-sound.sls'],
     ['moi-cafebazaar-billing','0.5.0','purchase-for',/order reference/,'moi-cafebazaar-billing.sls'],

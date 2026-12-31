@@ -422,17 +422,17 @@ Both billing packages use a keyed `billing/session` in a root stack. Send number
 
 ## Desktop GPU layers
 
-On moi 2.24.0 or later in the 2.x series, add [moi-gpu 0.3.0](https://github.com/moi-meta/moi-gpu/blob/v0.3.0/README.md) to a desktop project using `"renderer": "gpu"`.
+On moi 2.25.0 or later in the 2.x series, add [moi-gpu 0.4.0](https://github.com/moi-meta/moi-gpu/blob/v0.4.0/README.md) to a desktop project using `"renderer": "gpu"`.
 
 ```sh
-moi add moi-gpu@0.3.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
+moi add moi-gpu@0.4.0 --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
 ```
 
-Import `moi-gpu/batch:batch` for [stable instance batching](https://github.com/moi-meta/moi-gpu/blob/v0.3.0/README.md#stable-instance-batching) in Scheme. `batch/group!` fills caller-owned counts and byte offsets for a packed instance stream. Keep order-sensitive draws separate. This import alone leaves out the GPU plugin.
+Import `moi-gpu/batch:batch` for [stable instance batching](https://github.com/moi-meta/moi-gpu/blob/v0.4.0/README.md#stable-instance-batching) in Scheme. `batch/group!` fills caller-owned counts and byte offsets for a packed instance stream. Keep order-sensitive draws separate. This import alone leaves out the GPU plugin.
 
-Import `moi-gpu:gpu` to render. Check the driver and sample counts in `(gpu/capabilities)` before allocating a target. If the driver is unavailable, keep a fallback view. The [Facet viewer](https://github.com/moi-meta/moi-gpu/tree/v0.3.0/examples/viewer) builds [pipeline shaders](canvas.md#pipeline-shaders-for-packages), draws instances into a depth target and places the result between canvas layers. Rebuild stale resources after a reset and release owned handles on close. The SDK owns the device.
+Import `moi-gpu:gpu` to render. Check the driver and sample counts in `(gpu/capabilities)` before allocating a target. If the driver is unavailable, keep a fallback view. The [Facet viewer](https://github.com/moi-meta/moi-gpu/tree/v0.4.0/examples/viewer) builds [pipeline shaders](canvas.md#pipeline-shaders-for-packages), draws instances into a depth target and places the result between canvas layers. Rebuild stale resources after a reset and release owned handles on close. The SDK owns the device.
 
-For [compute](https://github.com/moi-meta/moi-gpu/blob/v0.3.0/README.md#compute), compile a [kernel](shaders.md#compute) and submit packed `vec4` records with `gpu/dispatch!`. Poll `gpu/read-result!` on later frames and release the job after completion or cancellation. [Canvas image filters](shaders.md) work with the SDK alone.
+For [compute](https://github.com/moi-meta/moi-gpu/blob/v0.4.0/README.md#compute), compile a [kernel](shaders.md#compute) and submit packed `vec4` records with `gpu/dispatch!`. To keep intermediate records on the GPU, upload to a [`:storage` buffer](https://github.com/moi-meta/moi-gpu/blob/v0.4.0/README.md#resident-storage), chain `gpu/dispatch-into!` passes between distinct buffers and start `gpu/download!` on the last one. Poll `gpu/read-result!` on later frames and release the job after completion or cancellation. [Canvas image filters](shaders.md) work with the SDK alone.
 
 ## Short sound effects
 

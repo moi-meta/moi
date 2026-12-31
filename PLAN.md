@@ -309,9 +309,9 @@ One SDK release covers four phases. The build host reads a restricted, typed lan
 
 Each phase needs regression tests, benchmarks, examples, documentation and shared editor support for VS Code and Zed. Verify DXIL, SPIR-V and Metal with the platform toolchains. Publish the verified SDK before any package that requires it.
 
-### moi 2.25.0 · Cooperative compute
+### [moi 2.25.0](https://github.com/moi-meta/moi/releases/tag/v2.25.0) · Cooperative compute
 
-- [x] Support bounded indexed input, shared counters, atomic addition and maximum, and uniform workgroup barriers. Keep storage allocation, dispatch chaining and asynchronous downloads in moi-gpu.
+- [x] Support [bounded indexed input, shared counters, atomic addition and maximum, and uniform workgroup barriers](docs/shaders.md#compute). Keep storage allocation, dispatch chaining and asynchronous downloads in [moi-gpu 0.4.0](https://github.com/moi-meta/moi-gpu/releases/tag/v0.4.0).
 
 ### Planned · Desktop interaction and file opening
 
