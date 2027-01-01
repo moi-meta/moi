@@ -1,30 +1,8 @@
 # moi documentation
 
-New in 2.24 · [Write GPU shaders in moi](shaders.md).
+[Create a project](../README.md#create-a-project) · [Build from source](../README.md#build-from-source) · [Example apps](../examples/README.md) · [API reference](https://moi-meta.github.io/moi/) · [Package registry](https://moi-meta.github.io/moi-registry/)
 
-New in 2.23 · [Control texture budgets](canvas.md#shared-layout-and-retained-images), [build pipeline shaders](canvas.md#pipeline-shaders-for-packages) and [compose package layers](plugins.md#gpu-layers). Try [Proof](../examples/proof.moi) for a cancellable screenshot.
-
-New in 2.22 · [Schedule frame events and fixed simulation steps](frames.md). Try [Stride](../examples/stride/) with Space or a mouse.
-
-New in 2.21 · [Read keyboard and mouse input](input.md) from a watched window. Try [Ink](../examples/ink/) with a mouse.
-
-New in 2.16 · [Choose native implementations by platform and import](plugins.md#automatic-native-selection) while keeping a shared application manifest.
-
-New in 2.15 · [Encode bytes and validate Base64 streams](async.md#base64). [Integrate an Android library](plugins.md#android-library-integration) and test its release manifest, resources and startup.
-
-New in 2.14 · [Route keyboard commands and focus by key](ui.md#keyboard-commands-and-focus). [Check snapshot capabilities](canvas.md#snapshot-capabilities) to share a painter between a window and an exported image.
-
-New in 2.13 · [Stream a download](async.md#streaming-downloads) or [copy a document](documents.md#streaming-files) on a worker. Choose a byte budget and handle progress and cancellation. [Sona](../examples/sona/sona/subtitles.moi) uses the same API to import subtitles.
-
-New in 2.9 · [Export artwork](canvas.md#exporting-artwork) and [fit text using scoped fonts](canvas.md#runtime-typography). In 2.8 · [Send binary commands to Android services](native-views.md#binary-service-commands) and [scope permissions](libraries.md#scoped-permissions). See also [multi-touch](ui.md#multi-touch), [font families](canvas.md#font-families), [canvas paths](canvas.md#strokes-and-inspection) and [optional package features](libraries.md#package-features).
-
-Build a [first project](../README.md#create-a-project) or [build moi from source](../README.md#build-from-source). The [examples](../examples/README.md) run from a source checkout. The [release notes](../CHANGELOG.md) track changes between SDK versions.
-
-The SDK includes these guides. Run `moi docs` for a topic list or `moi docs index` to read this page offline. For project-specific instructions, see [coding assistants](projects.md#coding-assistants).
-
-[Browse the SDK and package reference](https://moi-meta.github.io/moi/v2.21.0/) for signatures, source, versions and examples. To find an API without an editor, try `moi api search --filter ui/button`. [Export an offline reference or compare signatures across SDKs](projects.md#search-and-compare-apis).
-
-See the [library stability policy](api-stability.md) and [checked API manifest](../api/2.13.0.scm) for the [2.13 release](sdk-upgrades.md#moving-to-213). [Upgrade a 1.x application](sdk-upgrades.md#moving-to-20) or review the [package migration table](sdk-upgrades.md#package-migration-table).
+Run `moi docs` to list the guides in your installed SDK. Use `moi docs index` to read this page offline or `moi api search --filter ui/button` to look up a control. You can also [export a project reference and compare SDK signatures](projects.md#search-and-compare-apis).
 
 ## From a counter to an application
 
@@ -40,21 +18,31 @@ Examples use the installed `moi` command unless they refer to files in the SDK c
 
 | I want to… | Read | Try |
 | --- | --- | --- |
+| Handle shortcuts, pointer input and gestures | [Keyboard and focus](ui.md#keyboard-commands-and-focus), [mouse input](input.md) and [multi-touch](ui.md#multi-touch) | [Ink](../examples/ink/) |
+| Run a simulation at a fixed rate | [Frame updates](frames.md) | [Stride](../examples/stride/) |
 | Draw images, typography, paths or glass | [Canvas](canvas.md) and [renderer choices](renderer.md) | [Daybreak](../examples/daybreak/) |
+| Write image effects, mesh shaders or compute kernels | [Shader language](shaders.md) and [desktop GPU layers](libraries.md#desktop-gpu-layers) | [Ripple](../examples/shaders/ripple.moi), [Sprite](../examples/shaders/pipelines/sprite.moi) and [Counts](../examples/shaders/pipelines/counts.moi) |
+| Capture a frame or export an image | [Retained images](canvas.md#shared-layout-and-retained-images) and [bitmap export](canvas.md#exporting-artwork) | [Proof](../examples/proof.moi) |
 | Save preferences or protect data | [Recoverable settings](services.md#recoverable-settings) and [OS credential stores](services.md#credentials-and-encrypted-data) | [Sona](../examples/sona/sona/settings.moi) |
 | Process data, use SQLite or talk to a server | [Async work, channels, JSON, HTTP and WebSockets](async.md) and [native services](services.md) | [Relay](../examples/relay/) and [Folio](../examples/folio/) |
+| Move large files with progress and cancellation | [Streaming downloads](async.md#streaming-downloads) and [file copies](documents.md#streaming-files) | [Sona subtitles](../examples/sona/sona/subtitles.moi) |
 | Exchange CSV, convert dates and generate a PDF | [Report packages](reports.md) | [Tally exports](../examples/tally/tally/exports.moi) |
 | Open files, save documents or use multiple windows | [Documents](documents.md) and [windows and displays](windows.md) | [Tally](../examples/tally/) |
 | Follow the OS theme, locale or motion preference | [System preferences and links](system.md) | [Theme studio](../examples/themes.moi) |
 | Notify, share, add menus or use the tray | [Desktop and mobile integration](integration.md) | [Capability checks](capabilities.md) |
 | Play a sound or build a media player | [Sound effects](libraries.md#short-sound-effects), [playback](services.md#audio-and-video) and [Android media sessions](media-session.md) | [Sona](../examples/sona/) |
 | Reuse Scheme or publish a plugin | [Package-defined forms](extensions.md), [Scheme syntax](syntax.md), [library locks](libraries.md) and [package authoring](plugins.md) | [Palette](../examples/palette/) |
-| Upgrade moi and pinned packages | [SDK selection](projects.md#pin-a-project-to-an-sdk), [dependency upgrades](libraries.md#upgrade-a-pinned-project) and the [2.0 migration guide](sdk-upgrades.md) | [Upgrade rehearsal](../tests/integration/upgrade.ss) |
 | Select Android SDKs by edition | [Distribution flavors](distribution.md#distribution-flavors), [manifest fields](libraries.md#android-plugin-fields) and [native views](native-views.md) | [Native tiles](../tests/fixtures/distributions/README.md) |
+
+## Upgrade a project
+
+Read the [release notes](../CHANGELOG.md) and [migration guide](sdk-upgrades.md) before changing an [SDK pin](projects.md#pin-a-project-to-an-sdk). Check the [package migration table](sdk-upgrades.md#package-migration-table), [update dependencies](libraries.md#upgrade-a-pinned-project) and run the project tests on each target.
 
 ## Understand the SDK
 
+- [API stability](api-stability.md) explains the compatibility policy and how to check the public API manifest.
+- [Project structure](projects.md#project-structure) covers the generated files, including [instructions for coding assistants](projects.md#coding-assistants).
 - [Architecture](architecture.md) connects the compiler, event loop, native host and package system. [Toolchain](toolchain.md) covers launchers and host dependencies.
-- [Platform hosts](../platforms/) describes the Android and desktop adapters. See the [Linux](linux.md) and [macOS](macos.md) setup guides for Linux x64 requirements and macOS preview limits.
+- [Platform hosts](../platforms/) describe the Android and desktop adapters. See the [Linux](linux.md) and [macOS](macos.md) setup guides for Linux x64 requirements and macOS preview limits.
 - [Testing](testing.md) lists the available suites, emulator checks and distribution procedures. [Contributor guidance](../AGENTS.md) maps changes to source files and checks.
 - [Performance](performance.md), [build times](build-speed.md) and [historical Android stability runs](stability.md) record measured configurations. Compare like builds and devices when reproducing a result.
