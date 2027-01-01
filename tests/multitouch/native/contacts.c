@@ -111,10 +111,29 @@ static int inject_drags(void) {
     return SDL_PeepEvents(events, count, SDL_ADDEVENT, 0, 0) == count;
 }
 
+// Two thumbs alternate for more than two full dispatch budgets. A release
+// separates the last sample for the first thumb from the other thumb's move.
+static int inject_pair(void) {
+    SDL_Event events[70] = {0};
+    for (int i = 0; i < 70; ++i) {
+        SDL_TouchFingerEvent *f = &events[i].tfinger;
+        f->type = i < 2 ? SDL_EVENT_FINGER_DOWN : i == 67 ? SDL_EVENT_FINGER_UP :
+                  i == 69 ? SDL_EVENT_FINGER_CANCELED : SDL_EVENT_FINGER_MOTION;
+        f->timestamp = SDL_MS_TO_NS(2000 + i);
+        f->windowID = window_id;
+        f->touchID = 2;
+        f->fingerID = i == 67 ? 1 : i >= 68 ? 2 : 1 + (i % 2);
+        f->x = f->fingerID == 1 ? .35f : .65f;
+        f->y = .5f;
+    }
+    return SDL_PeepEvents(events, 70, SDL_ADDEVENT, 0, 0) == 70;
+}
+
 static void start(SDL_Window *window) {
     window_id = SDL_GetWindowID(window);
     moi_plugin_bind("contacts_inject", inject);
     moi_plugin_bind("contacts_drags", inject_drags);
+    moi_plugin_bind("contacts_pair", inject_pair);
 }
 
 const MoiPluginV2 moi_contacts_plugin = { .init = start };

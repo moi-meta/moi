@@ -1,8 +1,9 @@
 # Release notes
 
-## 2.25.1 · Vulkan capture after a window resize
+## 2.25.1 · Vulkan capture and touch latency
 
 - On Windows, resizing a hidden SDL GPU window with Vulkan could leave the original backbuffer smaller than the requested screenshot. The runtime now renders the resized frame into a matching texture. This fixes invalid Vulkan copies, cropped captures and device loss during smoke tests and startup screenshots.
+- Under sustained multi-touch input, raw touch handlers receive up to 32 adjacent moves in order before a redraw. This prevents a frame of delay from accumulating for each joystick sample.
 
 ## 2.25.0 · Cooperative compute shaders
 

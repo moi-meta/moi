@@ -23,6 +23,7 @@
           node-enabled? node-selected? node-painter native-view native-dock native-service native-views?
           service-command! cancel-service-command!)
   (import (chezscheme) (only (moi private control-metrics) measure-width)
+          (only (moi private input-batch) next-motion)
           (only (moi private element) root-viewport)
           (prefix (moi private paragraph) p:)
           (prefix (moi private insets) edge:) (moi view tree) (only (moi private preferences) glass-allowed?) (only (moi private instrument) with-paint-node project-clip) (only (moi private loop) run-ui invalidate-view!)
@@ -88,6 +89,7 @@
   (define contact-id (foreign-procedure "moi_ui_contact_id" () unsigned-32))
   (define touch-device (foreign-procedure "moi_ui_touch_device" () unsigned-64))
   (define latest-drag! (foreign-procedure "moi_ui_latest_drag" () void))
+  (define next-touch-motion? (foreign-procedure "moi_next_touch_motion" () boolean))
   (define keyboard (foreign-procedure "moi_ui_keyboard" (double double double double double int int) void))
   (define shifted (foreign-procedure "moi_ui_shift" () int))
   (define shortcut-code (foreign-procedure "moi_ui_shortcut" () int))
@@ -714,6 +716,7 @@
         [(and (= code 6) (session:capture?))
          (session:pick-event! (read-event #f)) (values #t #f)]
         [else (route-input code now)]))
+    (define (read-motion) (and (next-touch-motion?) (read-event #f)))
     (define (route-input code now)
       (let* ([before (interaction)] [composing? (preedit (tree-editor tree))]
              [message
@@ -728,7 +731,9 @@
                    ;; Exclude idle time from the first animated wheel step.
                    (when (and (eq? (car event) 'wheel) (not (animating? tree)))
                      (set! last-frame (session:motion-time now)))
-                   (let ([result (pointer-action event)])
+                   (let ([result (if (eq? (car event) 'contact-move)
+                                     (parameterize ([next-motion read-motion]) (pointer-action event))
+                                     (pointer-action event))])
                      (when (and composing? (not (preedit (tree-editor tree)))
                                 (not (memq (car event) '(compose text))))
                        (clear-composition!))

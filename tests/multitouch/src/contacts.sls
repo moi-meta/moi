@@ -1,5 +1,6 @@
 (library (contacts)
-  (export inject! drags!)
+  (export inject! drags! pair!)
   (import (chezscheme))
   (define inject! (foreign-procedure "contacts_inject" () int))
+  (define pair! (foreign-procedure "contacts_pair" () int))
   (define drags! (foreign-procedure "contacts_drags" () int)))

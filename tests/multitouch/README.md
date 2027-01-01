@@ -10,3 +10,7 @@ the right, so a stale coordinate or timestamp fails independently.
 The expected sequence in `tests/multitouch.ss` covers the 32-event limit,
 synthetic mouse motion, a key boundary, cancellation, multiple devices
 and stylus input through both SDL pointer mappings.
+
+The final surface handles raw contacts. It checks all 70 samples of an
+alternating two-finger stream, including a release, one last move from
+the other finger and a cancellation. Each draw covers at most 32 moves.

@@ -831,6 +831,9 @@
                           (apply inside-node? n point))
                      (or (shape n) hit) hit))
                'pointer (nodes tree)))))
+  (define (raw-contacts? tree)
+    (let ([active (tree-fingers tree)])
+      (and (pair? active) (for-all (lambda (f) (eq? (finger-mode f) 'raw)) active))))
   (define (tracking-position? tree)
     (or (tree-dragging tree)
         (let ([p (tree-capture tree)])
@@ -2275,6 +2278,19 @@
            (and cancel? (fallback '(cancel-pointer))))]
         [else #f])))
   (define (contact-input! tree event fallback)
+    ;; Preserve each raw motion in order. Never batch a slider, gesture or
+    ;; pinch. At most 32 samples can delay the next draw, even under load.
+    (let ([more (next-motion)])
+      (if (and more (raw-contacts? tree))
+          (parameterize ([next-motion #f])
+            (let loop ([event event] [left 31] [out '()])
+              (let* ([result (route-contact! tree event fallback)]
+                     [next (and (positive? left) (eq? (car event) 'contact-move) (more))])
+                (cond [next (loop next (- left 1) (cons result out))]
+                      [(null? out) result]
+                      [else (collect-input (reverse (cons result out)))]))))
+          (route-contact! tree event fallback))))
+  (define (route-contact! tree event fallback)
     (unless (and (list? event) (memv (length event) '(5 6))
                  (integer? (cadr event)) (exact? (cadr event)) (>= (cadr event) 0)
                  (for-all (lambda (v) (and (real? v) (finite? v))) (list-head (cddr event) 3))

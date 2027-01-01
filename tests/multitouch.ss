@@ -2,11 +2,22 @@
         (prefix (moi layout) l:) (contacts))
 (define input-time (foreign-procedure "moi_ui_input_seconds" () double))
 (define received '())
+(define raw-count 0)
+(define raw-ids (make-vector 2))
+(define moves-in-frame 0)
+(define longest 0)
+(define (capture phase id x y)
+  (list 'raw phase id (- (exact (round (* (input-time) 1000))) 2000)))
 (define (sample phase)
   (lambda (x)
     (let ([i (- (exact (round (* (input-time) 1000))) 1000)])
       (list 'sample (if x phase 'cancel) i (or (not x) (eq? (odd? i) (< x 50)))))))
 (define (surface state)
+  (if (= state 4)
+      (v:on-touch capture
+        (v:canvas 'pair (lambda (tree node) (set! moves-in-frame 0))))
+      (controls state)))
+(define (controls state)
   (if (= state 3)
       (v:slider-preview (sample 'move) (v:slider 'drag "Drag" 50 0 100 1 (sample 'up)))
       (v:on-pinch (lambda (k x y nx ny) (list 'zoom k x y nx ny))
@@ -41,11 +52,23 @@
      (case (cadr event)
        [(inject) (bench) (unless (= 1 (inject!)) (error 'inject "SDL queue full"))]
        [(drags) (unless (= 1 (drags!)) (error 'drags "SDL queue full"))]
+       [(pair) (unless (= 1 (pair!)) (error 'pair "SDL queue full"))]
        [(finish)
-        (if (and (= state 3) (equal? (reverse received) expected))
+        (if (and (= state 4) (= raw-count 70) (= longest 32) (equal? (reverse received) expected))
             (m:log-line "PASS contacts")
-            (m:log-line (format "FAIL contacts ~a ~s" state (reverse received))))
+            (m:log-line (format "FAIL contacts ~a ~s samples ~a burst ~a" state (reverse received) raw-count longest)))
         (m:request-quit!)])
+     state]
+    [(raw)
+     (let* ([i raw-count] [side (cond [(= i 67) 0] [(>= i 68) 1] [else (mod i 2)])]
+            [phase (cond [(< i 2) 'down] [(= i 67) 'up] [(= i 69) 'cancel] [else 'move])])
+       (when (< i 2) (vector-set! raw-ids i (caddr event)))
+       (unless (and (= i (cadddr event)) (eq? phase (cadr event)) (= (vector-ref raw-ids side) (caddr event)))
+         (error 'raw "Misdirected or out-of-order touch" i event))
+       (set! raw-count (+ 1 i))
+       (when (eq? phase 'move)
+         (set! moves-in-frame (+ 1 moves-in-frame))
+         (set! longest (max longest moves-in-frame))))
      state]
     [(zoom) (if (and (= state 0) (< (abs (- (cadr event) 2)) .01)
                      (< (caddr event) (list-ref event 4))) 1 -1)]
@@ -55,6 +78,6 @@
        (set! received
          (cons (if (cadddr event) (case (cadr event) [(up) (- i)] [(cancel) 'cancel] [else i])
                    'wrong-position) received)))
-     state]
+     (if (= (caddr event) 108) (m:with-effects 4 (m:after 'pair .05)) state)]
     [else state]))
 (v:run 0 update surface)

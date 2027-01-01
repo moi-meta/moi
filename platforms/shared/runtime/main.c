@@ -407,6 +407,23 @@ static bool poll_event(SDL_Event *event) {
     return false;
 }
 
+// A raw touch surface can receive several motion samples per refresh, per
+// finger. Only consume an adjacent primary-window motion. Leave transitions,
+// other windows and the poll sentinel to the regular event loop.
+static int moi_next_touch_motion(void) {
+    SDL_Event e;
+    if (!moi_active() || SDL_GetAtomicInt(&stopping) ||
+        SDL_PeepEvents(&e, 1, SDL_PEEKEVENT, SDL_EVENT_FIRST, SDL_EVENT_LAST) != 1 ||
+        e.type != SDL_EVENT_FINGER_MOTION || e.tfinger.windowID != SDL_GetWindowID(window) ||
+        e.tfinger.touchID == SDL_MOUSE_TOUCHID || e.tfinger.touchID == SDL_PEN_TOUCHID ||
+        SDL_PeepEvents(&e, 1, SDL_GETEVENT, SDL_EVENT_FINGER_MOTION, SDL_EVENT_FINGER_MOTION) != 1)
+        return 0;
+#ifdef MOI_PLUGINS
+    if (moi_plugins_event(&e)) return 0;
+#endif
+    return moi_ui_event(&e) == 6;
+}
+
 // Return normalized events to Scheme. Convert touch coordinates through the
 // same logical viewport as mouse clicks and ignore SDL's synthetic clicks.
 static int moi_next(void) {
@@ -604,6 +621,7 @@ static void register_api(void) {
 #define BIND(name) Sforeign_symbol(#name, (void *)name)
     BIND(moi_preferences); BIND(moi_replace_file);
     BIND(moi_log); BIND(moi_clear); BIND(moi_rect); BIND(moi_text); BIND(moi_present);
+    BIND(moi_next_touch_motion);
     BIND(moi_capture_size); BIND(moi_present_frame); BIND(moi_encode_png); BIND(moi_png_bytes);
     Sforeign_symbol("moi_close_png", (void *)SDL_CloseIO);
 #ifdef MOI_SERVICE_PROBE
