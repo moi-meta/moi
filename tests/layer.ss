@@ -28,6 +28,7 @@
 (define (view state)
   (unless measured? (set! measured? #t) (measure))
   (m:clear #x0000ff)
+  (c:rectangle (bounds 464 20 24 24) #xe43982)
   (when (and stale (= state 2))
     (expect (not (c:gpu-layer stale layer-box)))
     (set! stale #f))
@@ -68,4 +69,6 @@
      (expect (cadr event) => 'capture)
      (m:with-effects 2 (c:screenshot 'second))]
     [else state]))
+(c:responsive!)
+(expect (c:window-size! 512 640))
 (m:run 0 update view)

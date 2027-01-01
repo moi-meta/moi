@@ -119,28 +119,43 @@ static void log_linux_display(void) {
     }
     if (adapter && *adapter) SDL_Log("moi: graphics device %s", adapter);
 }
+#endif
 
-// A hidden Wayland surface can keep its original buffer after a resize.
-// Read back a texture at the requested size without mapping the test window.
+#if defined(MOI_LINUX) || defined(_WIN32)
+// A hidden Vulkan window acquires no swapchain image. Presenting it cannot
+// resize SDL's backbuffer, even though RenderReadPixels uses the new window
+// extent. As on hidden Wayland, render into a texture of known dimensions.
 static SDL_Texture *capture;
+static bool capture_failed;
 bool moi_resize_capture(void) {
+#ifdef _WIN32
+    if (!(SDL_GetWindowFlags(window) & SDL_WINDOW_HIDDEN) ||
+        SDL_strcmp(SDL_GetRendererName(renderer), SDL_GPU_RENDERER) != 0) return true;
+    SDL_GPUDevice *device = SDL_GetGPURendererDevice(renderer);
+    if (!device || SDL_strcmp(SDL_GetGPUDeviceDriver(device), "vulkan") != 0) return true;
+#else
     if (!smoke) return true;
-    if (capture) {
-        SDL_SetRenderTarget(renderer, NULL);
-        SDL_DestroyTexture(capture);
-        capture = NULL;
-    }
+#endif
+    capture_failed = true;
     int w, h;
     SDL_SyncWindow(window);
     if (!SDL_GetWindowSizeInPixels(window, &w, &h)) return false;
-    capture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, w, h);
-    return capture && SDL_SetRenderTarget(renderer, capture);
+    SDL_Texture *next = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, w, h);
+    if (!next || !SDL_SetTextureBlendMode(next, SDL_BLENDMODE_NONE) || !SDL_SetRenderTarget(renderer, next)) {
+        if (next) SDL_DestroyTexture(next);
+        return false;
+    }
+    if (capture) SDL_DestroyTexture(capture);
+    capture = next;
+    capture_failed = false;
+    return true;
 }
 #endif
 
 static int renderer_lost(void) {
-#ifdef MOI_LINUX
+#if defined(MOI_LINUX) || defined(_WIN32)
     capture = NULL; // Destroyed with the renderer.
+    capture_failed = false;
 #endif
     moi_modules_bind_renderer(NULL);
     moi_media_clear();
@@ -279,6 +294,16 @@ static int moi_request_quit(void) {
 
 enum { CAPTURE_PIXELS = 16 * 1024 * 1024 };
 
+static SDL_Surface *read_frame(void) {
+#if defined(MOI_LINUX) || defined(_WIN32)
+    if (capture_failed || (capture && SDL_GetRenderTarget(renderer) != capture)) {
+        SDL_SetError("Resized capture target unavailable");
+        return NULL;
+    }
+#endif
+    return SDL_RenderReadPixels(renderer, NULL);
+}
+
 static int moi_capture_size(int *size) {
     return SDL_GetRenderOutputSize(renderer, size, size + 1) &&
            size[0] > 0 && size[1] > 0 && size[0] <= CAPTURE_PIXELS / size[1];
@@ -296,7 +321,7 @@ static int moi_present_frame(void *rgba, int width, int height) {
 #endif
     bool copied = false;
     if (rgba) {
-        SDL_Surface *s = SDL_RenderReadPixels(renderer, NULL);
+        SDL_Surface *s = read_frame();
         copied = s && s->w == width && s->h == height &&
                  SDL_ConvertPixels(width, height, s->format, s->pixels, s->pitch,
                                    SDL_PIXELFORMAT_RGBA32, rgba, width * 4);
@@ -308,16 +333,27 @@ static int moi_present_frame(void *rgba, int width, int height) {
     if (smoke) {
         char filename[48];
         SDL_snprintf(filename, sizeof(filename), "frame-%d.png", frames++);
-        SDL_Surface *pixels = SDL_RenderReadPixels(renderer, NULL);
+        SDL_Surface *pixels = read_frame();
         if (!pixels || !SDL_SavePNG(pixels, filename)) SDL_Log("Capture failed: %s", SDL_GetError());
         SDL_DestroySurface(pixels);
     }
-#ifdef MOI_LINUX
-    if (capture) SDL_SetRenderTarget(renderer, NULL);
+#if defined(MOI_LINUX) || defined(_WIN32)
+    if (capture && !SDL_SetRenderTarget(renderer, NULL)) {
+        moi_effects_end_frame(false);
+        return 0;
+    }
+    // Live windows need the staged startup frame only until they are shown.
+    // Restore the window's own display scale after leaving the texture.
+    if (capture && !smoke) {
+        moi_canvas_resize();
+        if (!SDL_RenderTexture(renderer, capture, NULL, NULL)) copied = false;
+        SDL_DestroyTexture(capture);
+        capture = NULL;
+    }
 #endif
     bool ok = SDL_RenderPresent(renderer);
-#ifdef MOI_LINUX
-    if (capture) SDL_SetRenderTarget(renderer, capture);
+#if defined(MOI_LINUX) || defined(_WIN32)
+    if (capture && !SDL_SetRenderTarget(renderer, capture)) ok = false;
 #endif
     moi_effects_end_frame(ok);
 #ifdef MOI_RENDER_BENCHMARK

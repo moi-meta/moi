@@ -380,6 +380,8 @@ Linux and macOS release probes run the Classic-only and combined packages. Andro
 
 ## Canvas resources and capture
 
+On Windows, run the renderer suite below with `SDL_GPU_DRIVER=vulkan` and again with `SDL_GPU_DRIVER=direct3d12` on hardware that supports both. The probes resize the hidden startup window from 360 to 512 logical units wide. A colored marker at x = 476 must appear in all three smoke frames and both application screenshots, including after renderer resets. With Vulkan validation enabled, check for out-of-bounds copies as well as device loss. A PNG with the expected dimensions alone cannot establish that the copied pixels were valid.
+
 Run `moi test --suite renderers --require-gpu` on a GPU-equipped Windows host. Omit the flag for a fallback-only machine. The release probe alternates two 4 MiB scenes in one slot with a retained sprite, tests failed replacements, shrinks, restores after reset and checks software recovery. A [separate plugin](../tests/layer/native/plugin.c) submits a GPU clear pass and tests replacement, stale tokens, reset and shutdown. The normal application loop cancels and supersedes requests. The [pixel assertions](../tests/integration/renderers.ss) decode two explicit PNGs and check transform, clipping, opacity and layer order. The package timing value is synthetic.
 
 Run `moi test --suite graphics --target windows --renderer gpu` for shader diagnostics, archive entries and image-shader rendering. The macOS suite checks both compiled Metal stages. For Android, inspect the release APK for SPIR-V and run the graphics suite on the target device. Use `MOI_BUILD_TRACE=1` for cache reuse messages. Edit one stage and rebuild to check that only its variants recompile.

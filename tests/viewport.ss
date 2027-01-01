@@ -11,6 +11,9 @@
                     (c:backend) (l:width screen) (l:height screen)
                     (l:width safe) (l:height safe) (c:display-scale) (c:texture-limit)))
     (moi:clear #x111b25)
+    ;; This marker is beyond the original 360-wide hidden backbuffer.
+    (when (getenv "MOI_TEST_WIDE")
+      (c:rectangle (l:bounds 464 20 24 24) #xe43982))
     (expect (= 768 (l:width (c:image-size "art/robot.png"))))
     (expect (= 137 (bytevector-u8-ref (c:asset-bytes "art/robot.png") 0)))
     (expect-raises condition? (c:asset-bytes "../app.boot"))
