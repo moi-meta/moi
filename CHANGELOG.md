@@ -1,5 +1,9 @@
 # Release notes
 
+## 2.25.2 · Sustained two-finger input
+
+- Fixed increasing lag when two fingers move together on a raw touch surface. Android can send a pinch notification between every pair of moves. These notifications no longer force a redraw per pair. Raw handlers and plugins still receive their events in order.
+
 ## 2.25.1 · Vulkan capture and touch latency
 
 - On Windows, resizing a hidden SDL GPU window with Vulkan could leave the original backbuffer smaller than the requested screenshot. The runtime now renders the resized frame into a matching texture. This fixes invalid Vulkan copies, cropped captures and device loss during smoke tests and startup screenshots.

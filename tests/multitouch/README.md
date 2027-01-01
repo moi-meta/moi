@@ -14,3 +14,7 @@ and stylus input through both SDL pointer mappings.
 The final surface handles raw contacts. It checks all 70 samples of an
 alternating two-finger stream, including a release, one last move from
 the other finger and a cancellation. Each draw covers at most 32 moves.
+With SDL 3.4 or newer, the fixture also inserts a scale gesture event
+between successive pairs of moves as Android does. Check that the raw
+handler still receives a full batch and the plugin sees all 33 gesture
+events in order.

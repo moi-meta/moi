@@ -276,7 +276,7 @@ The first finger can tap, scrub or scroll as usual. A second finger on the same 
 
 **Independent contacts.** Use this for a drawing surface or several simultaneous controls. A raw handler replaces the element's usual touch action. Mouse and keyboard behavior stay separate.
 
-When every active contact uses a raw handler, the live dispatcher can deliver up to 32 adjacent moves before painting. Each handler receives each sample in order. A press, release, cancellation or unrelated event ends the batch. Keep stroke history in the model if multiple samples must appear in one frame.
+When every active contact uses a raw handler, the live dispatcher can deliver up to 32 moves before painting. Each handler receives each sample in order. Duplicate pinch notifications from the same touchscreen can arrive between moves without forcing a redraw. Plugins still receive those notifications. A press, release, cancellation or unrelated event ends the batch. Keep stroke history in the model if multiple samples must appear in one frame.
 
 ```scheme
 (defn drawable [pad]

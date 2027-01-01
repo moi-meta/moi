@@ -407,14 +407,37 @@ static bool poll_event(SDL_Event *event) {
     return false;
 }
 
-// A raw touch surface can receive several motion samples per refresh, per
-// finger. Only consume an adjacent primary-window motion. Leave transitions,
-// other windows and the poll sentinel to the regular event loop.
+// Called only while routing a primary-window move with raw fingers captured.
+// Android can interleave a scale gesture with every pair of finger samples.
+// The UI already ignores those pinch events during direct touch. Give plugins
+// their normal opportunity, but don't force a redraw for each duplicate.
 static int moi_next_touch_motion(void) {
     SDL_Event e;
-    if (!moi_active() || SDL_GetAtomicInt(&stopping) ||
-        SDL_PeepEvents(&e, 1, SDL_PEEKEVENT, SDL_EVENT_FIRST, SDL_EVENT_LAST) != 1 ||
-        e.type != SDL_EVENT_FINGER_MOTION || e.tfinger.windowID != SDL_GetWindowID(window) ||
+    SDL_WindowID id = SDL_GetWindowID(window);
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+    int gestures = 0;
+#endif
+    for (;;) {
+        if (!moi_active() || SDL_GetAtomicInt(&stopping) ||
+            SDL_PeepEvents(&e, 1, SDL_PEEKEVENT, SDL_EVENT_FIRST, SDL_EVENT_LAST) != 1)
+            return 0;
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+        if (e.type == SDL_EVENT_PINCH_BEGIN || e.type == SDL_EVENT_PINCH_UPDATE ||
+            e.type == SDL_EVENT_PINCH_END) {
+            // Bound even a stream of gestures with no following motion.
+            // A type-specific GET leaves the hidden poll sentinel in place.
+            if ((e.pinch.windowID && e.pinch.windowID != id) || ++gestures > 3 ||
+                SDL_PeepEvents(&e, 1, SDL_GETEVENT, e.type, e.type) != 1)
+                return 0;
+#ifdef MOI_PLUGINS
+            if (moi_plugins_event(&e)) return 0;
+#endif
+            continue;
+        }
+#endif
+        break;
+    }
+    if (e.type != SDL_EVENT_FINGER_MOTION || e.tfinger.windowID != id ||
         e.tfinger.touchID == SDL_MOUSE_TOUCHID || e.tfinger.touchID == SDL_PEN_TOUCHID ||
         SDL_PeepEvents(&e, 1, SDL_GETEVENT, SDL_EVENT_FINGER_MOTION, SDL_EVENT_FINGER_MOTION) != 1)
         return 0;

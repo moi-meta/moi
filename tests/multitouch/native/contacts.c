@@ -111,12 +111,39 @@ static int inject_drags(void) {
     return SDL_PeepEvents(events, count, SDL_ADDEVENT, 0, 0) == count;
 }
 
+static int expected_gestures, seen_gestures;
+
+static bool observe(const SDL_Event *e) {
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+    if (e->type == SDL_EVENT_PINCH_BEGIN || e->type == SDL_EVENT_PINCH_UPDATE ||
+        e->type == SDL_EVENT_PINCH_END) {
+        if (e->pinch.timestamp == SDL_MS_TO_NS(3000 + seen_gestures)) ++seen_gestures;
+    }
+#endif
+    return false;
+}
+
+static int gestures_seen(void) { return seen_gestures == expected_gestures; }
+
 // Two thumbs alternate for more than two full dispatch budgets. A release
 // separates the last sample for the first thumb from the other thumb's move.
 static int inject_pair(void) {
-    SDL_Event events[70] = {0};
+    SDL_Event events[70 + 33] = {0};
+    int count = 0;
+    expected_gestures = seen_gestures = 0;
     for (int i = 0; i < 70; ++i) {
-        SDL_TouchFingerEvent *f = &events[i].tfinger;
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+        // Android's scale detector runs alongside raw multi-finger movement.
+        if (i >= 2 && i <= 66 && !(i % 2)) {
+            SDL_PinchFingerEvent *p = &events[count++].pinch;
+            p->type = i == 2 ? SDL_EVENT_PINCH_BEGIN :
+                      i == 66 ? SDL_EVENT_PINCH_END : SDL_EVENT_PINCH_UPDATE;
+            p->timestamp = SDL_MS_TO_NS(3000 + expected_gestures);
+            p->windowID = expected_gestures++ % 2 ? window_id : 0;
+            p->scale = 1.01f;
+        }
+#endif
+        SDL_TouchFingerEvent *f = &events[count++].tfinger;
         f->type = i < 2 ? SDL_EVENT_FINGER_DOWN : i == 67 ? SDL_EVENT_FINGER_UP :
                   i == 69 ? SDL_EVENT_FINGER_CANCELED : SDL_EVENT_FINGER_MOTION;
         f->timestamp = SDL_MS_TO_NS(2000 + i);
@@ -126,7 +153,7 @@ static int inject_pair(void) {
         f->x = f->fingerID == 1 ? .35f : .65f;
         f->y = .5f;
     }
-    return SDL_PeepEvents(events, 70, SDL_ADDEVENT, 0, 0) == 70;
+    return SDL_PeepEvents(events, count, SDL_ADDEVENT, 0, 0) == count;
 }
 
 static void start(SDL_Window *window) {
@@ -134,6 +161,7 @@ static void start(SDL_Window *window) {
     moi_plugin_bind("contacts_inject", inject);
     moi_plugin_bind("contacts_drags", inject_drags);
     moi_plugin_bind("contacts_pair", inject_pair);
+    moi_plugin_bind("contacts_gestures_seen", gestures_seen);
 }
 
-const MoiPluginV2 moi_contacts_plugin = { .init = start };
+const MoiPluginV2 moi_contacts_plugin = { .init = start, .event = observe };

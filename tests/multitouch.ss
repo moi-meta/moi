@@ -54,6 +54,7 @@
        [(drags) (unless (= 1 (drags!)) (error 'drags "SDL queue full"))]
        [(pair) (unless (= 1 (pair!)) (error 'pair "SDL queue full"))]
        [(finish)
+        (unless (gestures-seen?) (error 'pair "Plugin missed an interleaved scale gesture"))
         (if (and (= state 4) (= raw-count 70) (= longest 32) (equal? (reverse received) expected))
             (m:log-line "PASS contacts")
             (m:log-line (format "FAIL contacts ~a ~s samples ~a burst ~a" state (reverse received) raw-count longest)))
